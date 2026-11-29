@@ -623,11 +623,11 @@ const AMB_COMP = ['G', 'G', 'C', 'G', 'D', 'D', 'G', 'G', 'Em', 'Em', 'C', 'G', 
 const AMB_MEL = [[71, 0, 0, 74, 0, 72], [71, 0, 0, 67, 0, 0], [72, 0, 0, 76, 0, 74], [71, 0, 0, 0, 0, 0], [69, 0, 0, 72, 0, 71], [69, 0, 0, 66, 0, 0], [67, 0, 69, 71, 0, 72], [74, 0, 0, 0, 0, 0],
   [76, 0, 0, 79, 0, 78], [76, 0, 0, 71, 0, 0], [72, 0, 0, 76, 0, 74], [71, 0, 0, 67, 0, 0], [69, 0, 72, 76, 0, 74], [72, 0, 71, 69, 0, 66], [67, 0, 0, 71, 0, 69], [67, 0, 0, 0, 0, 0]];
 const ambCapas = () => LUGARES.filter(L => S.hecho[L.id]).length;
-function ambAplicar(r = .5) { const a = AC; if (!a || !AMB.g) return; const v = (S.son && S.mus !== 0 ? .9 : 0) * AMB.nivel * AMB.voz * AMB.med; try { AMB.g.gain.cancelScheduledValues(a.currentTime); AMB.g.gain.setTargetAtTime(v, a.currentTime, r); } catch (e) {} }
+function ambAplicar(r = .5) { const a = AC; if (!a || !AMB.g) return; const v = (S.son && S.mus !== 0 ? 1 : 0) * AMB.nivel * AMB.voz * AMB.med; try { AMB.g.gain.cancelScheduledValues(a.currentTime); AMB.g.gain.setTargetAtTime(v, a.currentTime, r); } catch (e) {} }
 function ambNivel(k) { AMB.nivel = k; ambAplicar(); }
 function ambIniciar() {
   if (AMB.g) return; const a = ac(); if (!a) return;
-  try { AMB.g = a.createGain(); AMB.g.gain.value = 0; AMB.g.connect(a.destination); AMB.bus = a.createGain(); AMB.bus.gain.value = 1; AMB.bus.connect(AMB.g);
+  try { AMB.g = a.createGain(); AMB.g.gain.value = 0; AMB.g.connect(a.destination); AMB.bus = a.createGain(); AMB.bus.gain.value = 1.6; AMB.bus.connect(AMB.g);
     // reverberación suave (impulso de ruido que decae): sala de piedra, plaza de noche
     const n = a.sampleRate * 2.2, ir = a.createBuffer(2, n, a.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); }
     const rv = a.createConvolver(); rv.buffer = ir; const env = a.createGain(); env.gain.value = .35; AMB.bus.connect(env).connect(rv).connect(AMB.g);
@@ -945,7 +945,7 @@ function entrar(id, k) {     // abre UNA actividad; el alumno elige el orden (pa
   $('#efec').textContent = E.f; $('#etit').textContent = E.t; $('#esalir').textContent = 'Volver a la plaza'; $('#esalir').onclick = salir; $('#esc').classList.add('on');
   $('#epasos').innerHTML = E.pasos.map((x, j) => `<li class="${j === k ? 'act' : S.act[id + ':' + j] ? 'ya' : ''}" data-k="${j}">${x.n}</li>`).join('');
   $$('#epasos li').forEach(li => li.onclick = () => entrar(id, +li.dataset.k));
-  parar(); C.tabla.innerHTML = ''; C.msg('', ''); C.boton('', null); C.glosa(''); ambNivel(id === 'belen' && k === 2 ? 0 : .45);   // los villancicos tienen su propia música
+  parar(); C.tabla.innerHTML = ''; C.msg('', ''); C.boton('', null); C.glosa(''); ambNivel(id === 'belen' && k === 2 ? 0 : .55);   // los villancicos tienen su propia música
   E.pasos[k].f((a, t) => terminarAct(id, k, a, t));
 }
 function terminarAct(id, k, a, t) {
