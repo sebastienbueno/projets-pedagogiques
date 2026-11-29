@@ -8,7 +8,7 @@ Deux étapes par mini-jeu :
 | Mini-jeu | Validé | Détails terminés |
 |---|:-:|:-:|
 | El sorteo de la lotería | ☑ | ☐ |
-| La cena de Nochebuena | ☐ | ☐ |
+| La cena de Nochebuena | ☑ | ☐ |
 | El belén y los villancicos | ☑ | ☐ |
 | El reloj de la plaza | ☑ | ☐ |
 | La cabalgata de Reyes | ☑ | ☐ |
