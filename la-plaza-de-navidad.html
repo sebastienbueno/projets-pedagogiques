@@ -439,6 +439,11 @@ video{width:100%;border-radius:.9rem;background:#000;display:block;box-shadow:0 
 #velo{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(5,12,32,.7);backdrop-filter:blur(6px)}
 #velo.on{display:flex}
 .vent{background:linear-gradient(var(--crema),var(--crema2));color:var(--tinta);border-radius:1.4rem;padding:2.2rem 2.8rem;width:min(44rem,92vw);text-align:center;user-select:text;box-shadow:0 1.6rem 4rem rgba(0,0,0,.6),inset 0 0 0 .16rem var(--oro),inset 0 0 0 .55rem rgba(255,255,255,.5)}
+.cuad{margin:1rem auto .4rem;max-width:36rem;text-align:left;background:#fff;border-radius:1rem;padding:.9rem 1.2rem;box-shadow:inset 0 0 0 .14rem #e2cf9f}
+.cuad .ver{text-align:center;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.cuad h3{margin:.2rem 0 .5rem;text-align:center;font-family:Georgia,serif;font-size:1.35rem;color:var(--rojo)}
+.cuad ol{margin:0;padding-left:1.4rem;display:flex;flex-direction:column;gap:.3rem}.cuad li b{display:block;color:var(--verde2)}
+.cuad p{margin:.5rem 0 0;max-width:none}.cuad .ay{font-size:.92rem}
 .vent h1{font-family:Georgia,serif;font-weight:700;font-style:italic;font-size:3.3rem;line-height:1.15;color:var(--rojo)}
 .vent h1 em{color:var(--verde)}
 .vent h2{font-family:Georgia,serif;font-weight:700;font-size:1.95rem;margin-bottom:.8rem;color:var(--rojo)}
@@ -1303,7 +1308,7 @@ const J3 = {
       fiesta = () => { hecho = 1; figs.forEach((f, i) => { f.userData.fiesta = .8 + i * .13; }); };
       animar = (t) => { es.rotation.y = t * (hecho ? 2.5 : .6); es.scale.setScalar(hecho ? 1.4 + Math.sin(t * 4) * .12 : 1); anillos.forEach((a, k) => { if (a.material.color.getHex() === 0xffd66b) a.scale.setScalar(1 + Math.sin(t * 3 + k) * .06); });
         figs.forEach(f => { const u = f.userData, m = u.m; if (u.fiesta != null) { u.t0 = t + u.fiesta; u.fiesta = null; u.pend = 1; } if (u.t0 === -1) { u.t0 = t + .25; u.pend = 1; } const p = u.t0 ? (t - u.t0) / 1.2 : -1, on = p > 0 && p < 1, sa = on ? Math.sin(p * Math.PI) : 0; if (p > 0 && u.pend) { u.pend = 0; chispa(f); }
-          m.position.y = sa * 1.4 + (u.fijo ? 0 : Math.abs(Math.sin(t * 2.2 + u.k)) * .14); m.rotation.y = (on ? p * 6.2832 : 0) + Math.sin(t * 1.1 + u.k) * (u.fijo ? .1 : .3); m.scale.setScalar(1 + sa * .2);
+          m.position.y = sa * .55 + (u.fijo ? 0 : Math.abs(Math.sin(t * 2.2 + u.k)) * .14); m.rotation.y = (on ? Math.sin(p * Math.PI * 2) * .3 : 0) + Math.sin(t * 1.1 + u.k) * (u.fijo ? .06 : .3); m.scale.setScalar(1 + sa * .06);
           if (u.ch) { const e = Math.min(1, Math.max(0, p)), a = u.ch.p.geometry.attributes.position; u.ch.dir.forEach((d, i) => { u.ch.pos[i * 3] = d[0] * e; u.ch.pos[i * 3 + 1] = d[1] * e - e * e * 1.6; u.ch.pos[i * 3 + 2] = d[2] * e; }); a.needsUpdate = true; u.ch.p.material.opacity = 1 - e; if (p >= 1) { esc.remove(u.ch.p); u.ch = null; } } }); }; } }, fin); },
   /* ---------- El puzle: Jesús, su madre, su padre ---------- */
   puzle(fin, plano) { let animar = null; const W = 3.6, H = 1.6, XS = [-9.3, -5.7, -2.1], filas = PUZLE.map(() => 0), pzs = [], iconos = [];
@@ -1745,6 +1750,7 @@ function pasoSoler(fin) {
   const final = () => { C.tabla.querySelector('.sol3').classList.add('todo'); cartas.forEach(c => c.classList.remove('elegido'));
     bar.innerHTML = `<div class="hecha3 bienp"><span class="ok3">✓</span> ¡La Nochebuena está llena de vida!</div><span class="nota3"><b>suelo, sueles, suele, solemos, soléis, suelen</b></span>${cuenta()}`; campana(262, .14);
     setTimeout(() => decir('Suelo, sueles, suele, solemos, soléis, suelen.'), 1400); seguir(fin, ok, 6, `${ok} / 6 a la primera.`); };
+  { const gr = $('.esc3s', C.tabla); baraja(cartas).forEach((c, i) => { gr.append(c); $('.num', c).textContent = i + 1; }); }   // en desorden: no siguen la tabla de conjugación
   cartas.forEach((c, k) => { pie(k); c.onclick = () => { clic(); elegir(k); }; c.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); elegir(k); } }; });
   C.tabla.__sr = { elige: elegir, escribe: (v) => { const i = $('#in3s'); if (i) { i.value = v; $('#f3s').requestSubmit(); } }, forma: () => act >= 0 && F[ESC_SOLER[act].i] };
   guia();
@@ -1921,6 +1927,7 @@ const EST = {
 
 /* Selección final (55 minutos) y versiones 3D: sin WebGL, cada mini-juego conserva su versión 2D. */
 const COMPARAR = EST.cafe.pasos.splice(2, 1)[0];
+EST.cafe.pasos.pop();   // «Tu comparación» se hace al final, en el cuaderno (ver CUADERNO)
 EST.loteria.pasos[1].n = 'El calendario'; EST.cafe.pasos[1].n = 'La balanza'; EST.reloj.pasos[0].n = 'Medianoche'; 
 const en3D = (id, k, juego) => { const st = EST[id].pasos[k], plano = st.f.bind(st); st.f = (fin) => (H3 && H3.kit) ? juego(fin, plano) : plano(fin); };
 en3D('loteria', 0, J3.sorteo); en3D('loteria', 1, J3.vinetas); en3D('cena', 0, J3.menu); en3D('cena', 1, J3.intrusos); en3D('belen', 0, J3.belen); en3D('belen', 1, J3.puzle); en3D('belen', 2, J3.villancicos); en3D('reloj', 0, J3.reloj); en3D('reyes', EST.reyes.pasos.length - 1, J3.reyes);
@@ -1940,9 +1947,13 @@ function portada() {
   $('#ir', n).onclick = ir; $('#nom', n).onkeydown = (e) => { if (e.key === 'Enter') ir(); }; abrirVelo(n); setTimeout(() => $('#nom', n).focus(), 50);
 }
 function total() { let a = 0, t = 0; Object.values(S.pts).forEach(([x, y]) => { a += x; t += y; }); return [a, t]; }
+/* Expresión escrita final, en el cuaderno: comparar la Navidad en España y en Francia */
+const CUADERNO = [['Lo que se parece', '¿Qué hacemos igual en España y en Francia?'], ['Lo que es diferente', '¿Qué es diferente? Compara las fiestas de los dos países.'], ['Tu opinión', '¿Qué tradición prefieres? ¿Por qué?']];
+const CUADERNO_AYUDA = 'Escribe 30 palabras como mínimo. Usa: más... que · menos... que · mientras que · en cambio · el verbo soler (suelo, suelen...).';
+const CUADERNO_HTML = `<div class="cuad"><div class="ver">En tu cuaderno · Expresión escrita</div><h3>Compara la Navidad en España y en Francia</h3><ol>${CUADERNO.map(([k, q]) => `<li><b>${k}</b>${q}</li>`).join('')}</ol><p class="ay">Escribe <b>30 palabras</b> como mínimo. Usa: <i>más… que · menos… que · mientras que · en cambio</i> y el verbo <i>soler</i> (suelo, suelen…).</p><p class="fr">Écris dans ton cahier, avec tes mots, en suivant les trois étapes.</p></div>`;
 function final() {
   const [a, t] = total(), falta = !S.hecho.inocente;
-  const n = el(`<div class="vent" style="width:min(50rem,94vw)"><div class="ver">La plaza está iluminada</div><h1>¡Felices <em>fiestas</em>, ${S.nombre}!</h1><div class="filete"></div><p>Total: <b>${a} / ${t}</b> respuestas correctas a la primera.</p><div class="res">${LUGARES.map(L => `<div>${EST[L.id].t}<b>${(S.pts[L.id] || ['–', '–']).join(' / ')}</b></div>`).join('')}</div>${falta ? '<p class="fr">Falta una fecha: el 28 de diciembre. Una broma se esconde en la plaza… Búscala.</p>' : '<p><b>Las ocho fechas del calendario están encendidas.</b></p>'}<p>Descarga tu ficha: te ayuda a preparar tu presentación oral.</p><p><button class="btn" id="pdf">Mi ficha de Navidad (PDF)</button><button class="btn sec" id="vol">Volver a la plaza</button><button class="btn sec" id="otra">Empezar de nuevo</button></p></div>`);
+  const n = el(`<div class="vent" style="width:min(50rem,94vw);max-height:94vh;overflow:auto;padding-top:1.6rem;padding-bottom:1.4rem"><div class="ver">La plaza está iluminada</div><h1>¡Felices <em>fiestas</em>, ${S.nombre}!</h1><div class="filete"></div><p>Total: <b>${a} / ${t}</b> respuestas correctas a la primera.</p><div class="res">${LUGARES.map(L => `<div>${EST[L.id].t}<b>${(S.pts[L.id] || ['–', '–']).join(' / ')}</b></div>`).join('')}</div>${falta ? '<p class="fr">Falta una fecha: el 28 de diciembre. Una broma se esconde en la plaza… Búscala.</p>' : '<p><b>Las ocho fechas del calendario están encendidas.</b></p>'}${CUADERNO_HTML}<p>Descarga tu ficha: te ayuda a preparar tu presentación oral.</p><p><button class="btn" id="pdf">Mi ficha de Navidad (PDF)</button><button class="btn sec" id="vol">Volver a la plaza</button><button class="btn sec" id="otra">Empezar de nuevo</button></p></div>`);
   $('#otra', n).onclick = reiniciar; $('#pdf', n).onclick = ficha; $('#vol', n).onclick = cerrarVelo; abrirVelo(n); fuegos(); setTimeout(fuegos, 900);
 }
 function ficha() {
@@ -1959,6 +1970,7 @@ function ficha() {
   tit('Lo que sé');
   ['El belén es una representación del nacimiento de Jesús.', 'El villancico es una composición musical popular y tradicional de significado religioso que se canta durante las festividades navideñas.', 'Para Nochebuena, a los españoles les gusta reunirse con la familia. Les encantan las recetas navideñas. Suelen cenar platos típicos, como el pavo. De postre, suelen preparar o comprar turrones, polvorones y mazapanes.', 'En Nochevieja, los españoles suelen comer doce uvas al son de las campanadas, a medianoche, para tener buena suerte. La tradición nace en 1909.', 'La noche del 5 de enero, Melchor, Gaspar y Baltasar suelen desfilar por las calles. Les gusta repartir caramelos. A los niños les encanta escribir una carta a los Reyes Magos.'].forEach(s => { txt('• ' + s); y += 1; }); y += 2;
   tit('Para comparar'); txt('más ... que · menos ... que · mientras que · en cambio'); txt('SOLER: suelo, sueles, suele, solemos, soléis, suelen'); y += 3;
+  tit('En tu cuaderno: compara la Navidad en España y en Francia'); CUADERNO.forEach(([k, q], i) => txt(`${i + 1}. ${k}: ${q}`)); txt(CUADERNO_AYUDA); y += 3;
   if (S.comp) { tit('Mi comparación España / Francia'); txt(S.comp); y += 3; }
   if (S.carta) { tit('Mi carta a los Reyes Magos'); txt(S.carta); }
   d.save('ficha-navidad-' + (S.nombre || 'alumno').replace(/[^\wáéíóúñ]+/gi, '-') + '.pdf');
