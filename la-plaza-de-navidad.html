@@ -328,27 +328,86 @@ video{width:100%;border-radius:.9rem;background:#000;display:block;box-shadow:0 
 .intro3 li{display:flex;align-items:center;gap:.7rem;font-size:1.12rem;font-weight:700}.intro3 li b{flex:none;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--oro);display:grid;place-items:center}.intro3 em{font-style:normal;color:#b3182f}
 .intro3 p{margin:0 0 1rem;font-size:.92rem;color:#7a5a2a;line-height:1.45}
 .intro3.fuera{animation:sale .33s forwards}
-.sr-regla{position:absolute;left:1rem;top:1rem;width:14.5rem;background:rgba(255,248,234,.97);color:#3a1410;border-radius:1rem;padding:.75rem 1rem .85rem;box-shadow:0 .8rem 2rem rgba(0,0,0,.45),inset 0 0 0 .16rem var(--oro);font-size:.9rem}
-.sr-regla h4{margin:0;font-family:Georgia,serif;font-size:1.5rem;color:#8f1526;letter-spacing:.06em}
-.sr-regla .tr{margin:0 0 .45rem;font-style:italic;color:#8a6a3a;font-size:.82rem}
-.sr-regla .term{width:100%;border-collapse:collapse;margin:.1rem 0 .2rem;font-size:.82rem}.sr-regla .term td{padding:.12rem .15rem;color:#8a6a3a}.sr-regla .term td:nth-child(even){color:#3a1410;font-weight:700}
-.sr-regla .r1{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;border-top:.08rem solid #ecdcb8;padding:.35rem 0}.sr-regla .r1 span{color:#8a6a3a}.sr-regla .r1 b{text-align:right;line-height:1.35}
-.sr-regla .r2{background:#fff1c4;border:.14rem dashed #e9b949;border-radius:.7rem;padding:.45rem .6rem;margin-top:.4rem;line-height:1.45}
-.sr-regla .r3{background:#e6f4ec;border-radius:.7rem;padding:.45rem .6rem;margin-top:.45rem;line-height:1.45}
-.sr-regla .ue{color:#b3182f}.sr-regla .o{color:#1f6b4c}.sr-regla i{font-size:.82rem;color:#5a4a3a}
-.sr-bar{position:absolute;left:50%;bottom:1rem;translate:-50% 0;background:rgba(255,248,234,.97);color:#3a1410;border-radius:1rem;padding:.5rem 1.4rem .7rem;box-shadow:0 .8rem 2rem rgba(0,0,0,.45),inset 0 0 0 .16rem var(--oro);text-align:center;min-width:24rem}
-.sr-bar small{display:block;font-size:.74rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#b8862b}
-.sr-bar p{margin:.15rem 0 .45rem;font-family:Georgia,serif;font-size:1.6rem;font-weight:700}
-.sr-in{display:flex;gap:.4rem;justify-content:center}
-.sr-in input{font:1.3rem Georgia,serif;width:12rem;padding:.35rem .7rem;border:.14rem solid #e2cf9f;border-radius:.6rem;outline:none;text-align:center;color:#3a1410;background:#fff;user-select:text}
-.sr-in input:focus{border-color:var(--oro);box-shadow:0 0 0 .2rem rgba(233,185,73,.35)}
-.sr-in .ac{border:.1rem solid #c9b07a;background:#f4ead4;border-radius:.5rem;padding:0 .8rem;font-size:1.15rem;cursor:pointer;color:#3a1410}
-.sr2{position:relative;width:100%;height:100%;min-height:30rem}
-.bota2{position:absolute;left:50%;top:4rem;translate:-25% 0;display:grid;grid-template-columns:repeat(2,11rem);grid-template-rows:repeat(3,4.6rem);grid-auto-flow:column;gap:.7rem 2rem}
-.bota2 .pl{border-radius:1rem;background:#fff;border:.14rem solid #e2cf9f;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.bota2 .pl:nth-child(-n+3),.bota2 .pl:nth-child(6){background:#fff7dc;border:.16rem dashed #e9b949}
-.bota2 .pl.on{box-shadow:0 0 0 .25rem var(--oro)}.bota2 .pl.ok b{color:#1f6b4c}.bota2 .pl.no{animation:no .35s}
-.bota2 small{color:#8a6a3a}.bota2 b{font-family:Georgia,serif;font-size:1.3rem;min-height:1.6rem}
+.sol3{position:absolute;inset:0;display:grid;grid-template-columns:15.5rem minmax(0,1fr);gap:1rem;padding:1rem;border-radius:1.4rem;background:radial-gradient(ellipse at 50% 110%,#7a1a24,#3a0812 55%,#1e050a);color:var(--crema);overflow:hidden}
+.regla3{background:rgba(255,248,234,.97);color:#3a1410;border-radius:1.1rem;padding:.8rem .95rem;box-shadow:0 .8rem 2rem rgba(0,0,0,.45),inset 0 0 0 .16rem var(--oro);font-size:.88rem;display:flex;flex-direction:column;gap:.1rem;overflow:auto}
+.regla3 h4{margin:0;font-family:Georgia,serif;font-size:1.55rem;color:#8f1526;letter-spacing:.08em}
+.regla3 .tr{margin:0 0 .35rem;color:#5a4a3a;line-height:1.3}.regla3 .tr i{color:#8a6a3a}
+.regla3 .r1{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;border-top:.08rem solid #ecdcb8;padding:.32rem 0}.regla3 .r1 span{color:#8a6a3a}.regla3 .r1 b{text-align:right;line-height:1.35;font-size:.95rem}
+.bota3{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,2.75rem);grid-auto-flow:column;gap:.3rem .5rem;margin:.45rem 0 .5rem}
+.bota3 svg{position:absolute;inset:-.25rem;width:calc(100% + .5rem);height:calc(100% + .5rem);pointer-events:none}
+.bota3 path{fill:rgba(233,185,73,.2);stroke:#d9a23a;stroke-width:2.4;stroke-dasharray:6 4}
+.bota3 .c{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:.5rem;background:rgba(255,255,255,.55);border:.08rem solid #ecdcb8;line-height:1.1}
+.bota3 small{font-size:.72rem;color:#8a6a3a}.bota3 em{font-style:normal;color:#b8862b;font-family:Georgia,serif}.bota3 b{font-family:Georgia,serif;font-size:1.05rem;min-height:1.15rem;color:#1f6b4c}
+.bota3 .c.ok{background:#e6f4ec;border-color:#5fd39a}.bota3 .c.ok b{animation:pop .5s}
+.regla3 .ley{display:flex;gap:.5rem;align-items:flex-start;margin:.25rem 0 0;line-height:1.35}.regla3 .d{flex:none;width:1rem;height:1rem;margin-top:.15rem;border-radius:.25rem;border:.12rem solid #c9b07a;background:#fff}.regla3 .d.in{background:rgba(233,185,73,.35);border:.12rem dashed #d9a23a}
+.regla3 .ue{color:#b3182f}.regla3 .o{color:#1f6b4c}
+.der3{display:flex;flex-direction:column;gap:.8rem;min-width:0;min-height:0}
+.bar3{flex:none;min-height:5.6rem;display:flex;flex-wrap:nowrap;align-items:center;gap:.4rem 1rem;background:rgba(255,248,234,.97);color:#3a1410;border-radius:1.1rem;padding:.55rem 1rem;box-shadow:0 .8rem 2rem rgba(0,0,0,.4),inset 0 0 0 .16rem var(--oro)}
+.pasos3{list-style:none;display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;margin:0;padding:0;font-weight:700;font-size:1rem}.pasos3 li{display:flex;align-items:center;gap:.45rem}.pasos3 b{width:1.6rem;height:1.6rem;border-radius:50%;background:var(--oro);display:grid;place-items:center;font-size:.9rem}
+.med3{margin-left:auto;width:7rem;height:.55rem;border-radius:1rem;background:#ecdcb8;overflow:hidden}.med3 i{display:block;height:100%;background:linear-gradient(90deg,#e9b949,#5fd39a);transition:width .6s}
+.bar3 .cnt{font-weight:800;color:#8f1526}
+.b3m{flex:1;min-width:0;display:flex;flex-direction:column;gap:.3rem}
+.fr3s{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font-family:Georgia,serif;font-size:1.45rem;font-weight:700}
+.fr3s span{font-size:inherit;font-family:inherit}.fr3s .suj{color:#8f1526}
+.fr3s input{font:1.3rem Georgia,serif;width:9rem;padding:.3rem .6rem;border:.14rem solid #e2cf9f;border-radius:.6rem;outline:none;text-align:center;color:#3a1410;background:#fff;user-select:text}
+.fr3s input:focus{border-color:var(--oro);box-shadow:0 0 0 .2rem rgba(233,185,73,.35)}.fr3s input.mal{border-color:#d4364a;animation:no .35s}
+.fr3s .ac{border:.1rem solid #c9b07a;background:#f4ead4;border-radius:.5rem;padding:.25rem .75rem;font-size:1.1rem;cursor:pointer;color:#3a1410;font-family:inherit}
+.fr3s .btn{flex:none;width:auto;margin:0 0 0 .3rem;font-size:1rem;padding:.45rem 1.1rem}
+.pista3{font-size:.95rem;color:#7a5a2a;min-height:1.3rem}.pista3.mal{color:#b3182f;font-weight:700}
+.hecha3{font-family:Georgia,serif;font-size:1.45rem}.hecha3 b{color:#1f6b4c}.ok3{color:#2f8f68;font-weight:900}
+.nota3{font-size:.95rem;color:#7a5a2a}
+.esc3s{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:.7rem}
+.e3{position:relative;display:flex;flex-direction:column;min-height:0;min-width:0;border-radius:1.2rem;border:.18rem solid #6d5a52;background:#2a2024;overflow:hidden;cursor:pointer;transition:transform .2s,box-shadow .3s,border-color .4s;box-shadow:0 .5rem 1.1rem rgba(0,0,0,.45)}
+.e3:hover{transform:translateY(-.2rem)}
+.e3 .vin{flex:1;min-height:0;padding:.3rem .3rem 0;background:linear-gradient(to top,#4a2a18 0 9%,#e9b949 9% 10%,transparent 10%),radial-gradient(ellipse at 50% 30%,rgba(255,220,150,.35),transparent 70%),linear-gradient(var(--c1),var(--c2));filter:grayscale(1) brightness(.62) contrast(1.05);transition:filter 1.2s}
+.e3 .vin svg{width:100%;height:100%;display:block;overflow:visible}
+.e3:not(.vivo):hover .vin,.e3.elegido:not(.vivo) .vin{filter:grayscale(1) brightness(.9)}
+.e3.vivo .vin{filter:none}
+.e3:not(.vivo) .s3{display:none}
+.e3.elegido{outline:.25rem solid #ffd66b;outline-offset:.12rem;transform:translateY(-.2rem) scale(1.02);z-index:2}
+.e3.vivo{border-color:var(--oro);box-shadow:0 .5rem 1.3rem rgba(0,0,0,.45),0 0 1.2rem rgba(255,200,90,.4)}
+.e3.nace{animation:nace3 1.4s}
+@keyframes nace3{0%{transform:scale(.94);filter:brightness(2.4)}35%{transform:scale(1.05);filter:brightness(1.4)}100%{transform:none;filter:none}}
+.e3.no{animation:no .35s}
+.e3 .num{position:absolute;top:.45rem;left:.55rem;z-index:2;width:1.8rem;height:1.8rem;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.95rem;background:var(--oro);color:#3a1410;border:.12rem solid #fff;animation:marca3 1.2s ease-in-out infinite alternate}
+@keyframes marca3{from{transform:scale(.85)}to{transform:scale(1.1)}}
+.e3.vivo .num{animation:none;background:#5fd39a;color:#0b3320}
+.e3 .pie{flex:none;padding:.32rem .5rem;font-size:.9rem;font-weight:700;text-align:center;background:#1a1014;color:#e9e0d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e3 .pie u{text-decoration:none;border-bottom:.12rem dashed #e9b949;color:#e9b949}
+.e3.vivo .pie{background:var(--c2);color:#fff}.e3.vivo .pie b{color:#ffe08a}.e3.vivo .pie .ok3{color:#5fd39a}
+.chis3{position:absolute;left:50%;top:45%;pointer-events:none;z-index:3}.chis3 i{position:absolute;width:.55rem;height:.55rem;border-radius:50%;animation:chis3 1.1s ease-out forwards}
+@keyframes chis3{0%{transform:translate(0,0) scale(1.2);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.sol3.todo .e3 .vin{animation:fiesta3 2.4s ease-in-out infinite alternate}
+@keyframes fiesta3{to{filter:brightness(1.15) saturate(1.15)}}
+.p3a{transform-origin:0px 0px}
+.vivo .p3sw{animation:p3sw var(--d,.6s) ease-in-out infinite alternate}
+@keyframes p3sw{from{transform:rotate(var(--f,0deg))}to{transform:rotate(var(--t,0deg))}}
+.vivo .p3bob{animation:p3bob var(--d,.5s) ease-in-out infinite alternate}
+@keyframes p3bob{from{transform:translate(0,0) rotate(calc(var(--br,0deg)*-1))}to{transform:translate(var(--bx,0px),var(--by,-4px)) rotate(var(--br,0deg))}}
+.vivo .p3boca{animation:p3boca .32s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}
+@keyframes p3boca{from{transform:scaleY(.3)}to{transform:scaleY(1.1)}}
+.p3nt{animation:p3nt 2.4s linear infinite}
+@keyframes p3nt{0%{transform:translate(0,10px);opacity:0}20%{opacity:1}100%{transform:translate(14px,-40px);opacity:0}}
+.p3vapor{animation:p3vapor 2.1s ease-out infinite}
+@keyframes p3vapor{0%{transform:translateY(4px);opacity:0}30%{opacity:.85}100%{transform:translateY(-16px);opacity:0}}
+.p3luz{fill:#4a4a4a}.vivo .p3luz{fill:var(--lc);animation:p3luz 1.1s ease-in-out infinite alternate}
+@keyframes p3luz{from{opacity:.35}to{opacity:1}}
+.p3est{fill:#7a7060}.vivo .p3est{fill:#ffd66b}
+.p3rayos{animation:p3giro 6s linear infinite}
+@keyframes p3giro{to{transform:rotate(360deg)}}
+.vivo .p3led{fill:#5fd39a}
+.p3horno{animation:p3luz 1.6s ease-in-out infinite alternate}
+.p3copo{animation:p3copo 3.2s linear infinite}
+@keyframes p3copo{0%{transform:translateY(-10px);opacity:0}15%{opacity:1}100%{transform:translateY(26px);opacity:0}}
+.p3llama{animation:p3llama .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes p3llama{from{transform:scale(.9,.85)}to{transform:scale(1.08,1.15)}}
+.p3pop{animation:p3pop .5s cubic-bezier(.2,1.5,.4,1) both;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes p3pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.p3brillo{animation:p3luz .8s ease-in-out infinite alternate}
+@media (max-width:1100px){.sol3{grid-template-columns:13rem minmax(0,1fr)}.e3 .pie{font-size:.78rem}.fr3s{font-size:1.2rem}}
+.velo3{position:absolute;inset:0;z-index:6;border-radius:1.4rem;background:rgba(20,4,8,.55);display:grid;place-items:center;animation:entra .3s}
+.velo3 .intro3{position:static;translate:none}.velo3.fuera{animation:sale .33s forwards}
+.intro3 .btn{width:auto;padding:.7rem 2.4rem}
 .ayu3{position:absolute;right:1rem;top:1rem;background:rgba(24,6,12,.85);color:var(--crema);border:.1rem solid var(--oro);border-radius:2rem;padding:.4rem 1rem;font-weight:700;font-size:.9rem;cursor:pointer}
 .ayu3:hover{background:#3a1410}
 .memo3{position:absolute;right:1rem;top:3.6rem;width:15rem;background:rgba(255,248,234,.98);color:#3a1410;border-radius:1rem;padding:.7rem 1rem;box-shadow:0 .8rem 2rem rgba(0,0,0,.5),inset 0 0 0 .14rem var(--oro);font-size:.9rem;animation:entra .35s}
@@ -984,6 +1043,9 @@ function juego3D(o, fin) {
     if (o.anim) o.anim(t, dt, J); R.render(esc, cam); })();
   limpiar.push(() => { vivo = false; removeEventListener('resize', medir); try { R.dispose(); R.forceContextLoss(); } catch (e) {} });
 }
+/* Tarjeta de explicación al empezar un paso (la escena queda velada detrás hasta pulsar «¡Vamos!») */
+function intro3(h, pasos, p, alCerrar) { const v = el(`<div class="velo3"><div class="intro3"><h4>${h}</h4><ol>${pasos.map((x, i) => `<li><b>${i + 1}</b><span>${x}</span></li>`).join('')}</ol>${p ? `<p>${p}</p>` : ''}<button class="btn">¡Vamos!</button></div></div>`); C.tabla.append(v);
+  $('button', v).onclick = () => { v.classList.add('fuera'); setTimeout(() => v.remove(), 330); if (alCerrar) alCerrar(); }; return v; }
 const J3 = {
   /* ---------- La cena de Nochebuena: los platos en 3D (los usan los tres juegos de la cena) ----------
      Cada constructor recibe un grupo (base en y = 0, unos 2,6 de ancho) y devuelve su animación (o nada). */
@@ -1048,10 +1110,11 @@ const J3 = {
     alColocar: (f, q) => { ev.q.push([f, q]); },
     alTerminar: (J, ok, tot) => { ev.fin = [ok, tot]; },
     montar(J) { const { K, M, T, esc } = J, U = J3.reyesKit(J), P = J3.platos(J), luz = J3.comedor(J, U, 10.6), oroV = new T.MeshStandardMaterial({ color: 0xe9b949, metalness: .5, roughness: .35, emissive: 0xffb020, emissiveIntensity: .12 }), br = (c) => new T.MeshStandardMaterial({ color: c, roughness: .45 }), TX = 3.3, TY = 2.5, SX = -9.7, SY = 2.8, E1 = .6;
-      C.consigna('La cena de Nochebuena en dos pasos: primero, el orden del menú; después, los platos.', 'Le réveillon en deux étapes : d’abord, l’ordre du menu ; ensuite, les plats.');
+      C.consigna('Paso 1: ordena el menú. Lleva cada tarjeta a su línea en la carta de la pared.', 'Étape 1 : mets le menu dans l’ordre. Amène chaque étiquette sur sa ligne de la carte, au mur.');
       C.glosa('<b>los entrantes</b> : les entrées · <b>el plato principal</b> : le plat principal · <b>el postre</b> : le dessert<br><b>el cochinillo asado</b> : le cochon de lait rôti · <b>los langostinos</b> : les crevettes · <b>el turrón</b> : le touron<br>Arrastra, o haz clic en la pieza y después en su sitio.');
       const banner = (a, b, c) => { $('#b3a').textContent = a; $('#b3b').textContent = b; $('#b3c').innerHTML = c; };
       J3.salon(J, U, TX, TY, 17.4);
+      intro3('Paso 1 · El orden del menú', ['Mira la carta del menú, en la pared.', 'Lleva cada tarjeta a su línea: <em>1</em>, <em>2</em> o <em>3</em>.'], '¿Qué se come primero, después y al final?');
       // la carta del menú, colgada en la pared: tres líneas que se rellenan
       const pz = document.createElement('canvas'); pz.width = 1000; pz.height = 460; const pk = pz.getContext('2d'), ptx = new T.CanvasTexture(pz); ptx.encoding = T.sRGBEncoding; const vals = [null, null, null];
       const dibuja = (ok = -1, malo = -1) => { const k = pk; k.fillStyle = '#fff6e2'; k.fillRect(0, 0, 1000, 460); k.strokeStyle = '#b8862b'; k.lineWidth = 14; k.strokeRect(10, 10, 980, 440); k.lineWidth = 3; k.strokeRect(32, 32, 936, 396); k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillStyle = '#8f1526'; k.font = 'bold 56px Georgia, serif'; k.fillText('Menú de Nochebuena', 500, 92);
@@ -1061,9 +1124,10 @@ const J3 = {
       dibuja(); K.caja(esc, 10.5, 5.05, .14, new T.MeshStandardMaterial({ color: 0x5a3418, roughness: .6 }), TX, 7.15, -5.93); const carta = J.pon(new T.Mesh(new T.PlaneGeometry(10, 4.6), new T.MeshBasicMaterial({ map: ptx })), TX, 7.15, -5.84);
       const LIN = [7.65, 6.63, 5.61], PARTES = [['e', 'los entrantes', 'un entrante'], ['p', 'el plato principal', 'el plato principal'], ['d', 'el postre', 'un postre']];
       const LINEAS = PARTES.map(([c], i) => Object.assign(J.sitio(c.toUpperCase(), TX + .4, LIN[i], -5.6, 3.9, 0, .5), { linea: i, num0: i + 1 }));
-      const SIT = PARTES.map(([c, nombre, nom2], i) => { const x = TX + (i - 1) * 5.6, rim = new T.MeshStandardMaterial({ color: 0xe9b949, metalness: .5, roughness: .35 }); K.cil(esc, 2.3, 2.05, .12, 40, new T.MeshStandardMaterial({ color: 0xfffaf0, roughness: .3 }), x, TY + .1, -.3); K.pon(esc, new T.TorusGeometry(2.3, .07, 8, 48), rim, x, TY + .17, -.3).rotation.x = Math.PI / 2;
-        const badge = J.pon(U.signo(String(i + 1), 1.1), x, TY - .5, 2.4); const rotulo = J.pon(J.carta(nombre, .78, '#1f6b4c', '#fff8ea', 420), x + .45, TY - .55, 2.35); rotulo.visible = false;
-        return Object.assign(J.sitio(c, x, TY + .5, 0, 2.5, 1, 1.9), { rim, badge, rotulo, nombre, nom2, num0: i + 1, n2: 0 }); });
+      const SIT = PARTES.map(([c, nombre, nom2], i) => { const x = TX + (i - 1) * 5.6, rim = new T.MeshStandardMaterial({ color: 0xe9b949, metalness: .5, roughness: .35 }), pg = new T.Group(); pg.position.set(x, TY, -.3); pg.visible = false; esc.add(pg); K.cil(pg, 2.3, 2.05, .12, 40, new T.MeshStandardMaterial({ color: 0xfffaf0, roughness: .3 }), 0, .1, 0); K.pon(pg, new T.TorusGeometry(2.3, .07, 8, 48), rim, 0, .17, 0).rotation.x = Math.PI / 2;
+        const badge = J.pon(U.signo(String(i + 1), 1.1), x, TY - .5, 2.4); badge.visible = false; const rotulo = J.pon(J.carta(nombre, .78, '#1f6b4c', '#fff8ea', 420), x + .45, TY - .55, 2.35); rotulo.visible = false;
+        return Object.assign(J.sitio(c, x, TY + .5, 0, 2.5, 1, 1.9), { rim, pg, badge, rotulo, nombre, nom2, num0: i + 1, n2: 0 }); });
+      SIT.forEach(q => J.sitios.splice(J.sitios.indexOf(q), 1));   // las fuentes aparecen solo en el paso 2
       const velas = [TX - 8.3, TX - 2.8, TX + 2.8, TX + 8.3].map(x => J3.vela(J, x, TY + .05, -1.7, 1));
       // el pedestal: una pieza cada vez
       K.cil(esc, 2.05, 2.25, SY - .3, 40, new T.MeshStandardMaterial({ color: 0x5a3418, roughness: .45 }), SX, (SY + .3) / 2, -.6); K.cil(esc, 2.6, 2.7, .3, 40, br(0x4a2a14), SX, .15, -.6); K.cil(esc, 2.65, 2.65, .06, 40, oroV, SX, .32, -.6); K.cil(esc, 2.3, 2.3, .12, 40, oroV, SX, SY, -.6); const foco = J.pon(new T.Mesh(new T.PlaneGeometry(7, 7), new T.MeshBasicMaterial({ map: U.haloT, transparent: true, opacity: .35, depthWrite: false })), SX, SY + 1.7, -2.6);
@@ -1072,18 +1136,21 @@ const J3 = {
       CARTAS.forEach(([txt, c], k) => { const g = new T.Group(), m = new T.Group(); g.add(m); m.userData.capa = k ? 1 : 0; const ct = J.carta(txt, 1.15, '#1f6b4c', '#fff8ea', 480); ct.position.y = 1.1; m.add(ct); const f = J.pieza(g, c, SX, SY + .1, .5, 1.9, 2.2); Object.assign(f.userData, { txt, m, g, e1: 1, carta: 1 }); if (k) { f.visible = false; f.traverse(o => o.layers.set(1)); } piezas.push(f); TIT.push(null); });
       PLATOS.forEach(([txt, c, hacer, pl]) => { const g = new T.Group(), m = new T.Group(); g.add(m); m.userData.capa = 1; m.scale.setScalar(.95); const an = hacer(m); const f = J.pieza(g, c, SX, SY + .08, .5, 2, 3); Object.assign(f.userData, { txt, m, an, g, e1: 1, pl }); f.visible = false; f.traverse(o => o.layers.set(1)); piezas.push(f); const ti = J.pon(J.carta(txt, 1.1, '#b3182f', '#fff8ea', 480), SX, SY - 1.5, 3); ti.visible = false; TIT.push(ti); });
       const HUECO = { e: [[-1.05, .1], [1.05, -.1]], p: [[-1.1, .1], [1.1, -.1]], d: [[-1.35, .35], [0, -.45], [1.35, .35]] };
-      const textoPaso = (k) => k < 3 ? banner('Paso 1 de 2 · El orden', '¿Qué se come primero, después y al final?', `Lleva la tarjeta del pedestal a su línea de la carta.<br><i>Tarjeta ${k + 1} de 3</i>`) : banner('Paso 2 de 2 · Los platos', '¿Es un entrante, el plato principal o un postre?', `Lleva el plato a su fuente: 1, 2 o 3.<br><i>Plato ${k - 2} de 7</i>`);
+      const textoPaso = (k) => k < 3 ? banner('Paso 1 de 2 · El orden del menú', '¿Qué se come primero?', `<i>Tarjeta ${k + 1} de 3</i>`) : banner('Paso 2 de 2 · Los platos', '¿Entrante, plato principal o postre?', `<i>Plato ${k - 2} de 7</i>`);
       textoPaso(0);
       let act = 0, tEnt = 0, tSig = 0, tFin = 0, hecho = 0, cartel = null, fase = 1, tMalL = -9, malL = -1, tOkL = -9;
       animar = (t, dt) => { U.efectos(t, dt); luz(t);
         while (ev.q.length) { const [f, q] = ev.q.shift(), u = f.userData; u.q = q; u.t0 = t; q.ok = t; if (u.carta) { u.e1 = .8; decir(`${q.num0}. ${u.txt}`); } else { u.n = q.n2++; u.e1 = E1; decir(`${cap(u.txt)}: ${q.nombre}.`); U.onda(q.x, q.y + .2, .3, 1.8, 0x5fd39a, .6); }
           U.estalla(q.x, q.y + (u.carta ? 0 : 1), u.carta ? -5.2 : .4, 0xffe08a, 16, 1.5, 1); TIT.forEach(x => { if (x) x.visible = false; }); tSig = t + 1.1; }
         // la tarjeta llega a la carta: se escribe en su línea y la fuente recibe su nombre
-        piezas.forEach(f => { const u = f.userData; if (u.carta && u.fijo && !u.oculto && f.position.distanceTo(u.dest) < .35) { u.oculto = 1; f.visible = false; f.traverse(o => o.layers.set(1)); const i = u.q.linea; vals[i] = cap(u.txt); tOkL = t; dibuja(i); SIT[i].rotulo.visible = true; SIT[i].rotulo.userData.t0 = t; } });
+        piezas.forEach(f => { const u = f.userData; if (u.carta && u.fijo && !u.oculto && f.position.distanceTo(u.dest) < .35) { u.oculto = 1; f.visible = false; f.traverse(o => o.layers.set(1)); const i = u.q.linea; vals[i] = cap(u.txt); tOkL = t; dibuja(i); } });
         LINEAS.forEach(q => { if (q.mal) { q.mal = 0; malL = q.linea; tMalL = t; dibuja(-1, malL); } }); if (malL >= 0 && t - tMalL > .6) { malL = -1; dibuja(); } carta.position.x = TX + (t - tMalL < .5 ? Math.sin((t - tMalL) * 40) * .08 : 0);
-        if (tSig && t > tSig) { tSig = 0; const k = piezas.findIndex(f => !f.userData.fijo); if (k >= 0) { if (k >= 3 && fase === 1) { fase = 2; C.msg('¡El menú está en orden! Ahora, los platos.', 'bien'); campana(262, .14); }
+        if (tSig && t > tSig) { tSig = 0; const k = piezas.findIndex(f => !f.userData.fijo); if (k >= 0) { if (k >= 3 && fase === 1) { fase = 2; C.msg('¡El menú está en orden! Ahora, los platos.', 'bien'); campana(262, .14);
+            SIT.forEach((q, i) => { q.pg.visible = true; q.badge.visible = true; q.rotulo.visible = true; q.tPop = t + i * .2; q.rotulo.userData.t0 = t + i * .2; J.sitios.push(q); setTimeout(() => U.estalla(q.x, TY + .8, .4, 0xffe08a, 14, 1.4, 1), i * 200); });
+            C.consigna('Paso 2: ¿entrante, plato principal o postre? Lleva cada plato a su fuente de la mesa.', 'Étape 2 : entrée, plat principal ou dessert ? Amène chaque plat sur son plat de service, sur la table.');
+            intro3('Paso 2 · Los platos', ['Mira el plato del pedestal y su nombre.', 'Llévalo a su fuente de la mesa: <em>entrante</em>, <em>plato principal</em> o <em>postre</em>.'], 'Los números de la mesa son los de la carta: 1, 2 y 3.'); }
           const f = piezas[k]; act = k; f.visible = true; f.userData.m.userData.capa = 0; f.traverse(o => o.layers.set(0)); if (TIT[k]) TIT[k].visible = true; textoPaso(k); tEnt = t; } }
-        SIT.forEach(q => { if (q.mal) { q.mal = 0; q.tMal = t; } const dm = t - (q.tMal || -9), sh = dm < .5 ? Math.sin(dm * 40) * .15 * (1 - dm * 2) : 0; q.rim.color.set(dm < .5 ? 0xff5a6e : q.ok && t - q.ok < 1 ? 0x5fd39a : 0xe9b949); q.badge.position.x = q.x + sh + (q.rotulo.visible ? .45 - q.rotulo.userData.ancho / 2 - .5 : 0); if (q.rotulo.visible) { const d = t - q.rotulo.userData.t0, e = d < .5 ? U.pop(d / .5) : 1; q.rotulo.scale.set(q.rotulo.userData.ancho * e, q.rotulo.userData.alto * e, 1); } });
+        SIT.forEach(q => { if (q.mal) { q.mal = 0; q.tMal = t; } const dm = t - (q.tMal || -9), sh = dm < .5 ? Math.sin(dm * 40) * .15 * (1 - dm * 2) : 0; q.rim.color.set(dm < .5 ? 0xff5a6e : q.ok && t - q.ok < 1 ? 0x5fd39a : 0xe9b949); q.badge.position.x = q.x + sh + (q.rotulo.visible ? .45 - q.rotulo.userData.ancho / 2 - .5 : 0); if (q.tPop) { const dp = t - q.tPop; q.pg.scale.setScalar(dp < .5 ? Math.max(.001, U.pop(Math.max(0, dp) / .5)) : 1); } if (q.rotulo.visible) { const d = Math.max(0, t - q.rotulo.userData.t0), e = d < .5 ? Math.max(.001, U.pop(d / .5)) : 1; q.rotulo.scale.set(q.rotulo.userData.ancho * e, q.rotulo.userData.alto * e, 1); } });
         piezas.forEach((f, k) => { const u = f.userData, m = u.m; if (!f.visible) return; if (u.an) u.an(t);
           if (u.fijo && u.q && !u.carta) { const q = u.q, h = HUECO[q.clave][u.n] || [0, 0]; u.dest.set(q.x + h[0], TY + .2, -.3 + h[1]); }
           const ent = k === act && !u.fijo ? U.pop(Math.min(1, (t - tEnt) / .45)) : 1; u.g.scale.setScalar(u.fijo ? u.g.scale.x + (u.e1 - u.g.scale.x) * .15 : ent); const d = u.t0 ? t - u.t0 : 9, sa = d < .7 ? Math.sin(d / .7 * Math.PI) : 0; m.position.y = sa * (u.carta ? .2 : .45) + (u.fijo ? 0 : Math.abs(Math.sin(t * 2.2)) * .08); if (!u.carta) m.rotation.y = (d < .7 ? d / .7 * 6.2832 : 0) + Math.sin(t * 1.1 + k) * (u.fijo ? .1 : .3); });
@@ -1093,75 +1160,58 @@ const J3 = {
         if (ev.fin && !tFin) tFin = t + 1.2;
         if (tFin && t > tFin && !hecho) { hecho = 1; campana(196, .25); banner('¡Terminado!', 'El menú de Nochebuena está listo.', 'Entrantes, plato principal y postre: ¡a la mesa!'); cartel = J.carta('¡El menú está listo!', 1.25, '#b8862b', '#fff8ea', 420); cartel.userData.t0 = t; J.pon(cartel, SX, SY + 2.2, 3); SIT.forEach((q, i) => setTimeout(() => U.estalla(q.x, TY + 2, .6, [0xffd66b, 0x5fd39a, 0xff5a6e][i], 24, 2, 1.2), i * 220)); J.terminar(ev.fin[0], ev.fin[1], '¡El menú de Nochebuena está listo!'); }
         if (cartel) { const e = U.pop(Math.min(1, (t - cartel.userData.t0) / .6)) * (1 + Math.sin(t * 3) * .02); cartel.scale.set(cartel.userData.ancho * e, cartel.userData.alto * e, 1); } }; } }, fin); },
-  /* ---------- 2. Los intrusos: en la mesa hay cosas de OTRAS fiestas; cada una vuelve a su fiesta ---------- */
-  intrusos(fin, plano) { let animar = null; const ev = { q: [] }, cap = (s) => s[0].toUpperCase() + s.slice(1); let errNB = 0, pinta = () => {};
-    juego3D({ plano, modo: 'pantalla', ancho: 24, cam: [0, 10.6, 25, 0, 2.3, 1.2], fov: 26,
-    html: '<div class="cnt3" id="b3c"></div><div class="intro3" id="in3"><h4>¿Qué no es de Nochebuena?</h4><ol><li><b>1</b>Busca en la mesa algo de <em>otra fiesta</em>.</li><li><b>2</b>Llévalo a la caja de <em>su fiesta</em>.</li></ol><p>Lo que es de Nochebuena se queda en la mesa.<br>Pasa el ratón por un plato para ver su nombre.</p><button class="btn">¡Vamos!</button></div>',
+  /* ---------- 2. Los intrusos: un objeto cada vez; ¿es de Nochebuena o de otra fiesta? Se lleva a su fecha del calendario ---------- */
+  intrusos(fin, plano) { let animar = null; const ev = { q: [] }, cap = (s) => s[0].toUpperCase() + s.slice(1);
+    juego3D({ plano, modo: 'pantalla', ancho: 30, cam: [0, 7.2, 28, .3, 4.4, 0], fov: 24,
+    html: '<div class="cnt3" id="b3c"></div>',
     anim: (t, dt, J) => animar && animar(t, dt, J),
     pos: (q) => [q.x, q.y, q.z],
     bien: (f) => `${cap(f.userData.txt)}: ${f.userData.razon}`,
-    pista: (f, q) => { q.mal = 1; const u = f.userData; if (u.clave === '-') { errNB++; pinta(); return `¡No! ${cap(u.txt)} ${u.pl ? 'son' : 'es'} de Nochebuena: ${u.pl ? 'se quedan' : 'se queda'} en la mesa.`; } return `No: ${u.txt} no ${u.pl ? 'son' : 'es'} de esta fiesta. Piensa en la fecha.`; },
+    pista: (f, q) => { q.mal = 1; return `No es de esta fecha. ${f.userData.pista}`; },
     alColocar: (f, q) => { ev.q.push([f, q]); },
     alTerminar: (J, ok, tot) => { ev.fin = [ok, tot]; },
-    montar(J) { const { K, M, T, esc } = J, U = J3.reyesKit(J), P = J3.platos(J), luz = J3.comedor(J, U, 9.8), TX = 0, TY = 2.4, E = .56;
-      C.consigna('Busca los 6 intrusos de la mesa y llévalos a la caja de su fiesta.', 'Trouve les 6 intrus de la table et mets-les dans la caisse de leur fête.');
-      C.glosa('<b>un intruso</b> : un intrus · <b>el décimo</b> : le billet de loterie · <b>los caramelos</b> : les bonbons<br>Pasa el ratón por un plato para ver su nombre. Atención: cada error cuenta.');
-      J3.salon(J, U, TX, TY, 21.6, 3.4);
-      $('#in3 button').onclick = () => { $('#in3').classList.add('fuera'); setTimeout(() => $('#in3').remove(), 350); };
-      const velas = [-7.7, 0, 7.7].map(x => J3.vela(J, TX + x, TY + .05, -1.75, .85));
-      // las cuatro fiestas: cajas en el suelo, delante de la mesa
-      const FIESTAS = [['g', 'El Gordo · 22 dic.', 0x8f1526], ['v', 'Nochevieja · 31 dic.', 0x1f4a7a], ['r', 'Los Reyes · 5-6 ene.', 0x6a45a8], ['f', 'Francia', 0x0055a4]];
-      const CAJ = FIESTAS.map(([c, txt, col], i) => { const x = (i - 1.5) * 5.4, rim = new T.MeshStandardMaterial({ color: 0xe9b949, metalness: .5, roughness: .35 }); const cm = new T.MeshStandardMaterial({ color: col, roughness: .6 }); K.caja(esc, 4.2, .12, 2, cm, x, .06, 4.8); [[0, -.95, 4.2, .1], [0, .95, 4.2, .1]].forEach(([dx, dz, w, d]) => K.caja(esc, w, .9, d, cm, x + dx, .45, 4.8 + dz)); [-2.05, 2.05].forEach(dx => K.caja(esc, .1, .9, 2, cm, x + dx, .45, 4.8)); K.caja(esc, 4, .04, 1.8, new T.MeshStandardMaterial({ color: 0x2a1410, roughness: .9 }), x, .14, 4.8); [[0, -1, 4.3, .12], [0, 1, 4.3, .12]].forEach(([dx, dz, w, d]) => K.caja(esc, w, .08, d, rim, x + dx, .93, 4.8 + dz)); [-2.1, 2.1].forEach(dx => K.caja(esc, .12, .08, 2.1, rim, x + dx, .93, 4.8));
-        const et = J.pon(J.carta(txt, .85, '#3a1410', '#fff8ea', 420), x, .55, 6.05); return Object.assign(J.sitio(c, x, 1.4, 4.8, 2.2, 1, 1.3), { rim, et, n2: 0, x0: x }); });
-      const NB = baraja([['el jamón', P.jamon], ['los langostinos', P.langostinos, 1], ['el pavo', P.pavo], ['el cochinillo asado', P.cochinillo], ['los turrones', P.turrones, 1], ['los polvorones', P.polvorones, 1], ['los mazapanes', P.mazapanes, 1]]).slice(0, 6).map(([txt, h, pl]) => [txt, '-', h, pl]);
-      const INT = [['las doce uvas', 'v', P.uvas, 1, 'Nochevieja, el 31 de diciembre.'], ['el décimo de lotería', 'g', P.decimo, 0, 'el sorteo del Gordo, el 22 de diciembre.'], ['el roscón de Reyes', 'r', P.roscon, 0, 'el Día de Reyes, el 6 de enero.'], ['los caramelos', 'r', P.caramelos, 1, 'la cabalgata de Reyes, el 5 de enero.'], ['la carta a los Reyes Magos', 'r', P.carta, 0, 'los niños la escriben antes del 6 de enero.'], ['la «bûche»', 'f', P.buche, 0, 'un postre francés.']];
-      const ITEMS = baraja(NB.concat(INT)), halla = [];
-      pinta = () => { $('#b3c').innerHTML = `Intrusos <b>${halla.length} / ${INT.length}</b><span>Errores <b>${errNB}</b></span>`; };
-      const piezas = ITEMS.map(([txt, c, hacer, pl, razon], k) => { const x = TX + (k - 5.5) * 1.78, g = new T.Group(), m = new T.Group(); g.add(m); m.userData.capa = 0; m.scale.setScalar(E); const an = hacer(m); const f = J.pieza(g, c, x, TY + .07, -.5, .85, 1.8); const et = J.pon(J.carta(txt, .85, '#3a1410', '#fff8ea', 360), x, TY + 2.25, -.3); et.visible = false; Object.assign(f.userData, { txt, m, an, g, pl, razon, et, k }); return f; });
-      pinta();
-      // el nombre de un plato aparece al pasar el ratón (o al arrastrarlo)
-      let encima = null; const ray = new T.Raycaster(), v2 = new T.Vector2(), cv = $('#g3');
-      cv.addEventListener('pointermove', (e) => { const b = cv.getBoundingClientRect(); v2.set((e.clientX - b.left) / b.width * 2 - 1, -(e.clientY - b.top) / b.height * 2 + 1); ray.setFromCamera(v2, J.cam); const h = ray.intersectObjects(piezas.filter(f => !f.userData.fijo), true)[0]; let q = h && h.object; while (q && !q.userData.pieza) q = q.parent; if (e.buttons && encima) return; encima = q || null; });
-      cv.addEventListener('pointerleave', () => { encima = null; });
-      const HUECO = [[-1.1, 0], [1.1, 0], [0, .45]];
-      let tFin = 0, hecho = 0, cartel = null;
+    montar(J) { const { K, M, T, esc } = J, U = J3.reyesKit(J), P = J3.platos(J), luz = J3.comedor(J, U, 10.6), br = (c, r = .5) => new T.MeshStandardMaterial({ color: c, roughness: r }), oroV = new T.MeshStandardMaterial({ color: 0xe9b949, metalness: .5, roughness: .35, emissive: 0xffb020, emissiveIntensity: .12 }), SX = -11.6, SY = 2.6, TY = 2.4, ZM = -3.3, E1 = .95, E2 = .56;
+      C.consigna('¿Es de Nochebuena o de otra fiesta? Lleva cada cosa a su fecha.', 'C’est du réveillon de Noël ou d’une autre fête ? Amène chaque chose à sa date.');
+      C.glosa('<b>el décimo</b> : le billet de loterie · <b>los caramelos</b> : les bonbons · <b>el roscón</b> : la galette des rois<br>22 dic.: el Gordo · 24 dic.: Nochebuena · 31 dic.: Nochevieja · 6 ene.: los Reyes');
+      intro3('¿De qué fiesta es?', ['Mira la cosa del pedestal y su nombre.', 'Llévala a su fecha: el <em>24 de diciembre</em> es Nochebuena.'], 'Las cosas de otras fiestas son los intrusos de la cena.');
+      // el calendario de las fiestas: una hoja por fecha y, debajo, un aparador donde se ponen las cosas
+      const FECHAS = [['g', 'DICIEMBRE', '22', 'El Gordo', -6.4, 3.4, '#2f6b8f', 0x123a52], ['n', 'DICIEMBRE', '24', 'Nochebuena', .2, 7.8, '#b3182f', 0x5e0814], ['v', 'DICIEMBRE', '31', 'Nochevieja', 6.6, 3.4, '#1f4a7a', 0x10284a], ['r', 'ENERO', '6', 'Los Reyes', 11.6, 4.6, '#6a45a8', 0x33205e]];
+      const SITIOS = FECHAS.map(([c, mes, dia, nom, x, w, css, col]) => {
+        const hoja = U.lienzo(320, 360, (k) => { k.fillStyle = '#fffaf0'; k.fillRect(0, 0, 320, 360); k.fillStyle = css; k.fillRect(0, 0, 320, 84); k.fillStyle = '#fff'; k.font = 'bold 36px Georgia, serif'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(mes, 160, 48);
+          k.fillStyle = '#3a1410'; k.font = 'bold 150px Georgia, serif'; k.fillText(dia, 160, 196); k.fillStyle = css; k.font = 'bold 40px Georgia, serif'; k.fillText(nom, 160, 316); [80, 240].forEach(a => { k.fillStyle = '#c9b07a'; k.beginPath(); k.arc(a, 16, 9, 0, 6.3); k.fill(); }); });
+        const rim = new T.MeshStandardMaterial({ color: 0xe9b949, metalness: .5, roughness: .35 }); K.caja(esc, 3.35, 3.75, .1, rim, x, 6.75, -5.85); J.pon(new T.Mesh(new T.PlaneGeometry(3.1, 3.5), new T.MeshBasicMaterial({ map: hoja })), x, 6.75, -5.78);
+        // el aparador (o la mesa de Nochebuena, con mantel y velas)
+        K.caja(esc, w, TY - .1, 2.3, br(0x5a3418, .65), x, (TY - .1) / 2, ZM); K.caja(esc, w + .2, .1, 2.5, br(0x6b4526, .55), x, TY - .05, ZM); K.caja(esc, w + .24, .05, 2.54, new T.MeshStandardMaterial({ color: col, roughness: .9 }), x, TY + .02, ZM); K.caja(esc, w + .26, .5, .04, new T.MeshStandardMaterial({ color: col, roughness: .9 }), x, TY - .2, ZM + 1.28); K.caja(esc, w + .28, .06, .06, M.oro, x, TY - .44, ZM + 1.3);
+        if (c === 'n') [-3.4, 3.4].forEach(d => J3.vela(J, x + d, TY + .05, ZM - .7, .8));
+        return Object.assign(J.sitio(c, x, 4.6, ZM, w / 2 + .1, 1, 3.1), { rim, n2: 0, x0: x, w }); });
+      // el pedestal: una cosa cada vez
+      K.cil(esc, 2.05, 2.25, SY - .3, 40, new T.MeshStandardMaterial({ color: 0x5a3418, roughness: .45 }), SX, (SY + .3) / 2, -.6); K.cil(esc, 2.6, 2.7, .3, 40, br(0x4a2a14), SX, .15, -.6); K.cil(esc, 2.65, 2.65, .06, 40, oroV, SX, .32, -.6); K.cil(esc, 2.3, 2.3, .12, 40, oroV, SX, SY, -.6);
+      const foco = J.pon(new T.Mesh(new T.PlaneGeometry(7, 7), new T.MeshBasicMaterial({ map: U.haloT, transparent: true, opacity: .35, depthWrite: false })), SX, SY + 1.7, -2.6);
+      const NB = (txt, h, pl, que) => [txt, 'n', h, pl, `${que} de la cena de Nochebuena, el 24 de diciembre.`, 'Pista: se come en la cena en familia.'];
+      const ITEMS = baraja([NB('el jamón', P.jamon, 0, 'un entrante'), NB('los langostinos', P.langostinos, 1, 'un entrante'), NB('el pavo', P.pavo, 0, 'el plato principal'), NB('el cochinillo asado', P.cochinillo, 0, 'el plato principal'), NB('los turrones', P.turrones, 1, 'el postre'), NB('los polvorones', P.polvorones, 1, 'el postre'), NB('los mazapanes', P.mazapanes, 1, 'el postre'),
+        ['las doce uvas', 'v', P.uvas, 1, 'se comen con las doce campanadas, el 31 de diciembre.', 'Pista: se comen a medianoche, con las doce campanadas.'],
+        ['el décimo de lotería', 'g', P.decimo, 0, 'es para el sorteo del Gordo, el 22 de diciembre.', 'Pista: es un billete para el gran sorteo de la lotería.'],
+        ['el roscón de Reyes', 'r', P.roscon, 0, 'se come el 6 de enero, el Día de Reyes.', 'Pista: es el dulce del día de los Reyes Magos.'],
+        ['los caramelos', 'r', P.caramelos, 1, 'los Reyes los tiran en la cabalgata, el 5 de enero.', 'Pista: los tiran desde las carrozas de la cabalgata.'],
+        ['la carta a los Reyes Magos', 'r', P.carta, 0, 'los niños la escriben antes del 6 de enero.', 'Pista: los niños la escriben a Melchor, Gaspar y Baltasar.']]);
+      const piezas = [], TIT = [];
+      ITEMS.forEach(([txt, c, hacer, pl, razon, pista], k) => { const g = new T.Group(), m = new T.Group(); g.add(m); m.userData.capa = k ? 1 : 0; const an = hacer(m); const f = J.pieza(g, c, SX, SY + .08, .5, 2, 3); Object.assign(f.userData, { txt, m, an, g, pl, razon, pista, e1: E1 }); if (k) { f.visible = false; f.traverse(o => o.layers.set(1)); } piezas.push(f);
+        const ti = J.pon(J.carta(txt, 1.1, '#b3182f', '#fff8ea', 480), SX, SY - 1.5, 3); ti.visible = !k; TIT.push(ti); });
+      const HUECO = { n: [[-2.7, -.5], [-.9, -.5], [.9, -.5], [2.7, -.5], [-1.8, .5], [0, .5], [1.8, .5]], g: [[0, 0]], v: [[0, 0]], r: [[-1.45, 0], [0, 0], [1.45, 0]] };
+      const cuenta = (k) => { $('#b3c').innerHTML = `Objeto <b>${Math.min(k + 1, ITEMS.length)} / ${ITEMS.length}</b>`; }; cuenta(0);
+      let act = 0, tEnt = 0, tSig = 0, tFin = 0, hecho = 0, cartel = null;
       animar = (t, dt) => { U.efectos(t, dt); luz(t);
-        while (ev.q.length) { const [f, q] = ev.q.shift(), u = f.userData; u.n = q.n2++; u.t0 = t; q.ok = t; decir(`${cap(u.txt)}: ${u.razon}`); halla.push(u.txt); pinta(); U.estalla(q.x, 1.8, 4.8, 0xffe08a, 16, 1.4, 1); }
-        CAJ.forEach(q => { if (q.mal) { q.mal = 0; q.tMal = t; } const dm = t - (q.tMal || -9); q.rim.color.set(dm < .5 ? 0xff5a6e : q.ok && t - q.ok < 1 ? 0x5fd39a : 0xe9b949); q.et.position.x = q.x0 + (dm < .5 ? Math.sin(dm * 40) * .12 * (1 - dm * 2) : 0); });
-        piezas.forEach((f) => { const u = f.userData, m = u.m; if (u.an) u.an(t); const ve = !u.fijo && (f === encima || f.position.distanceTo(u.casa) > .3); u.et.visible = ve; if (ve) u.et.position.set(f.position.x, f.position.y + 2.2, f.position.z + .2); if (u.fijo && u.q) { const h = HUECO[u.n] || [0, 0]; u.dest.set(u.q.x + h[0], .2, 4.6 + h[1]); } u.g.scale.setScalar(u.fijo ? u.g.scale.x + (.9 - u.g.scale.x) * .15 : 1); const d = u.t0 ? t - u.t0 : 9, sa = d < .7 ? Math.sin(d / .7 * Math.PI) : 0; m.position.y = sa * .3; m.rotation.y = (d < .7 ? d / .7 * 6.2832 : 0) + Math.sin(t * 1.1 + u.k) * .1; });
-        velas.forEach((v, k) => { const s = hecho ? 1.6 : 1; v.f.scale.set(s * (1 + Math.sin(t * 9 + k * 2) * .12), s * (1 + Math.sin(t * 7 + k) * .2), s); });
-        if (ev.fin && !tFin) tFin = t + 1.4;
-        if (tFin && t > tFin && !hecho) { hecho = 1; campana(196, .25); cartel = J.carta('¡La mesa de Nochebuena está lista!', 1.1, '#b8862b', '#fff8ea', 760); cartel.userData.t0 = t; J.pon(cartel, TX, 5.4, 0); const ok = Math.max(0, ev.fin[0] - errNB); J.terminar(ok, INT.length, errNB ? `Mesa lista · ${errNB} ${errNB > 1 ? 'errores' : 'error'} con los platos de Nochebuena.` : '¡Mesa lista!'); }
+        while (ev.q.length) { const [f, q] = ev.q.shift(), u = f.userData; u.q = q; u.n = q.n2++; u.t0 = t; u.e1 = E2; q.ok = t; decir(`${cap(u.txt)}: ${u.razon}`); U.estalla(q.x0, TY + 1.4, ZM + .4, 0xffe08a, 16, 1.5, 1); U.onda(q.x0, TY + .2, ZM, 2.2, 0x5fd39a, .6); TIT.forEach(x => { x.visible = false; }); tSig = t + 1.1; }
+        if (tSig && t > tSig) { tSig = 0; const k = piezas.findIndex(f => !f.userData.fijo); if (k >= 0) { const f = piezas[k]; act = k; f.visible = true; f.userData.m.userData.capa = 0; f.traverse(o => o.layers.set(0)); TIT[k].visible = true; tEnt = t; cuenta(k); } }
+        SITIOS.forEach(q => { if (q.mal) { q.mal = 0; q.tMal = t; } const dm = t - (q.tMal || -9); q.rim.color.set(dm < .6 ? 0xff5a6e : q.ok && t - q.ok < 1 ? 0x5fd39a : 0xe9b949); });
+        piezas.forEach((f, k) => { const u = f.userData, m = u.m; if (!f.visible) return; if (u.an) u.an(t);
+          if (u.fijo && u.q) { const h = HUECO[u.q.clave][u.n] || [0, 0]; u.dest.set(u.q.x0 + h[0], TY + .1, ZM + h[1]); }
+          const ent = k === act && !u.fijo ? U.pop(Math.min(1, (t - tEnt) / .45)) : 1; u.g.scale.setScalar(u.fijo ? u.g.scale.x + (u.e1 - u.g.scale.x) * .15 : ent * E1); const d = u.t0 ? t - u.t0 : 9, sa = d < .7 ? Math.sin(d / .7 * Math.PI) : 0; m.position.y = sa * .45 + (u.fijo ? 0 : Math.abs(Math.sin(t * 2.2)) * .08); m.rotation.y = (d < .7 ? d / .7 * 6.2832 : 0) + Math.sin(t * 1.1 + k) * (u.fijo ? .1 : .3); });
+        { const ti = TIT[act]; if (ti && ti.visible) { const e = U.pop(Math.min(1, (t - tEnt) / .45)); ti.scale.set(ti.userData.ancho * e, ti.userData.alto * e, 1); } }
+        foco.material.opacity = hecho ? .15 : .3 + Math.sin(t * 2) * .06;
+        if (ev.fin && !tFin) tFin = t + 1.2;
+        if (tFin && t > tFin && !hecho) { hecho = 1; campana(196, .25); $('#b3c').innerHTML = '¡Terminado!'; cartel = J.carta('¡Cada cosa en su fiesta!', 1.2, '#b8862b', '#fff8ea', 520); cartel.userData.t0 = t; J.pon(cartel, SX + 2.6, SY + 2.6, 3); SITIOS.forEach((q, i) => setTimeout(() => U.estalla(q.x0, TY + 2, ZM + .5, [0xffd66b, 0x5fd39a, 0xff5a6e, 0x6aa8ff][i], 22, 2, 1.2), i * 200)); J.terminar(ev.fin[0], ev.fin[1], 'Los intrusos han vuelto a su fiesta. ¡La cena de Nochebuena está lista!'); }
         if (cartel) { const e = U.pop(Math.min(1, (t - cartel.userData.t0) / .6)) * (1 + Math.sin(t * 3) * .02); cartel.scale.set(cartel.userData.ancho * e, cartel.userData.alto * e, 1); } }; } }, fin); },
-  /* ---------- 3. Conjugar SOLER: la regla (la bota) a la vista y el alumno escribe cada forma ----------
-     Paso 1: las seis personas, en orden, sobre la mesa (los platos dentro de la bota diptongan).
-     Paso 2: cuatro frases de la cena con el verbo que falta. */
-  conjuga(fin, plano) { let anim = null; juego3D({ plano, modo: 'pantalla', ancho: 15.5, cam: [0, 13.6, 10.6, 0, 1.2, -.3], fov: 36, anim: (t, dt) => anim && anim(t, dt),
-    html: SOLER_HTML,
-    montar(J) { const { K, M, T, esc } = J, U = J3.reyesKit(J), luz = J3.comedor(J, U, 9), TY = 2.3, W = 13, D = 9.6;
-      C.consigna('Conjuga el verbo SOLER: mira la regla y escribe cada forma.', 'Conjugue le verbe SOLER : regarde la règle et écris chaque forme.');
-      C.glosa('<b>soler</b> + infinitivo : avoir l’habitude de<br>Dentro de la bota, la <b>o</b> de la raíz se convierte en <b>ue</b>.<br>Escribe la forma y pulsa <b>Intro</b> o «Comprobar».');
-      // la mesa, con la bota dibujada en el mantel
-      const ma = new T.MeshStandardMaterial({ color: 0x5e0814, roughness: .9 }); K.caja(esc, W + .4, .2, D + .4, new T.MeshStandardMaterial({ color: 0x5a3418, roughness: .7 }), 0, TY - .12, 0); K.caja(esc, W + .5, 1.6, .06, ma, 0, TY - .8, D / 2 + .22); K.caja(esc, W + .52, .09, .08, M.oro, 0, TY - .2, D / 2 + .25);
-      const px = (x, z) => [(x + W / 2) * 100, (z + D / 2) * 100];
-      const tela = U.lienzo(1300, 960, (k) => { k.fillStyle = '#7a0f20'; k.fillRect(0, 0, 1300, 960); k.fillStyle = 'rgba(255,214,107,.06)'; for (let i = 0; i < 1300; i += 60) k.fillRect(i, 0, 3, 960);
-        const bota = [[-5.7, -4.3], [-.5, -4.3], [-.5, 1.25], [5.7, 1.25], [5.7, 4.3], [-5.7, 4.3]].map(([x, z]) => px(x, z)); k.beginPath(); bota.forEach(([x, y], i) => i ? k.lineTo(x, y) : k.moveTo(x, y)); k.closePath(); k.fillStyle = 'rgba(255,214,107,.16)'; k.fill(); k.setLineDash([26, 16]); k.lineWidth = 12; k.strokeStyle = '#ffd66b'; k.stroke(); k.setLineDash([]);
-        k.textAlign = 'center'; k.textBaseline = 'middle'; k.font = 'bold 60px Georgia, serif'; k.fillStyle = '#ffd66b'; const [a, b] = px(0, 2.85); k.fillText('o → ue', a, b); const [c, d] = px(5.35, -1.4); k.font = 'bold 44px Georgia, serif'; k.fillStyle = '#bff0d6'; k.fillText('sol-', c, d); });
-      const mantel = new T.Mesh(new T.PlaneGeometry(W, D), new T.MeshStandardMaterial({ map: tela, roughness: .9 })); mantel.rotation.x = -Math.PI / 2; mantel.position.set(0, TY + .01, 0); mantel.receiveShadow = true; esc.add(mantel);
-      const POS = [[-3.1, -2.8], [-3.1, -.1], [-3.1, 2.7], [3.1, -2.8], [3.1, -.1], [3.1, 2.7]];
-      const platos = POS.map(([x, z], i) => { const g = new T.Group(); g.position.set(x, TY + .02, z); esc.add(g); const rim = new T.MeshStandardMaterial({ color: 0xe9b949, metalness: .5, roughness: .35 }); K.cil(g, 1.05, .9, .1, 36, new T.MeshStandardMaterial({ color: 0xfffaf0, roughness: .3 }), 0, .05, 0); K.pon(g, new T.TorusGeometry(1.05, .06, 8, 40), rim, 0, .11, 0).rotation.x = Math.PI / 2;
-        const per = J.pon(J.carta(SOLER.pers[i], .9, '#7a5a2a', '#fff8ea'), x, TY + .3, z + .62); const halo = J.pon(new T.Mesh(new T.PlaneGeometry(3.4, 3.4), new T.MeshBasicMaterial({ map: U.haloT, transparent: true, opacity: 0, depthWrite: false })), x, TY + .2, z); halo.rotation.x = -Math.PI / 2;
-        return { g, rim, per, halo, x, z, forma: null, on: 0, tMal: -9, tOk: -9 }; });
-      const velas = [[-6, -4], [6, -4]].map(([x, z]) => J3.vela(J, x, TY + .02, z, .8));
-      let tA = 0;
-      const vis = { actual: (i) => platos.forEach((p, j) => { p.on = j === i ? 1 : 0; }),
-        forma: (i, txt) => { const p = platos[i]; if (p.forma) esc.remove(p.forma); p.forma = J.pon(J.carta(txt, 1.1, '#1f6b4c', '#eaf7ef'), p.x, TY + .75, p.z - .35); p.forma.userData.t0 = tA; p.tOk = tA; U.estalla(p.x, TY + 1.2, p.z, 0xffe08a, 14, 1.2, .9); },
-        mal: (i) => { platos[i].tMal = tA; },
-        fin: (ok, tot) => { platos.forEach(p => { p.on = 0; }); J.terminar(ok, tot, `${ok} / ${tot} a la primera.`); } };
-      anim = (t, dt) => { tA = t; U.efectos(t, dt); luz(t); velas.forEach((v, k) => v.f.scale.set(1 + Math.sin(t * 9 + k * 2) * .12, 1 + Math.sin(t * 7 + k) * .2, 1));
-        platos.forEach(p => { const dm = t - p.tMal, dk = t - p.tOk; p.rim.color.set(dm < .6 ? 0xff5a6e : dk < 1.2 ? 0x5fd39a : p.on ? 0xffd66b : 0xe9b949); p.halo.material.opacity += ((p.on ? .7 + Math.sin(t * 4) * .15 : 0) - p.halo.material.opacity) * .15; p.g.position.x = p.x + (dm < .5 ? Math.sin(dm * 40) * .1 * (1 - dm * 2) : 0);
-          if (p.forma) { const d = t - p.forma.userData.t0, e = d < .5 ? U.pop(d / .5) : 1; p.forma.scale.set(p.forma.userData.ancho * e, p.forma.userData.alto * e, 1); } }); };
-      solerCtrl(fin, vis); } }, fin); },
   /* ---------- El belén: cada figura en su sitio ---------- */
   belen(fin, plano) { let animar = null, fiesta = null; juego3D({ plano, ancho: 29.5, cam: [0, 11.6, 20.6, 0, .4, 2.9], fov: 36, anim: (t, dt) => animar && animar(t, dt),
     pista: () => 'No es su sitio. Lee el cartel.',
@@ -1519,32 +1569,125 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
 const CAMPANA = '<svg viewBox="0 0 60 70"><path d="M30 6a5 5 0 0 1 5 5c11 4 14 14 14 26 0 8 3 12 7 16H4c4-4 7-8 7-16 0-12 3-22 14-26a5 5 0 0 1 5-5z"/><circle cx="30" cy="60" r="6"/></svg>';
 function reyFig(piel, pelo, capa) { return `<svg viewBox="0 0 150 190"><circle cx="75" cy="52" r="15" fill="${piel}"/><path d="M60 52q15 40 30 0q-5 9-15 9t-15-9z" fill="${pelo}" stroke="#17362a" stroke-width="1.5"/><path d="M59 44l-3-20 9 9 10-15 10 15 9-9-3 20z" fill="url(#gOro)"/><path d="M47 150l10-76q18-12 36 0l10 76z" fill="${capa}"/><path d="M68 76h14v74h-14z" fill="url(#gOro)" opacity=".9"/><path d="M14 150h122l-8 22h-106z" fill="url(#gRojo)"/><circle cx="42" cy="176" r="10" fill="#2a2f45" stroke="url(#gOro)" stroke-width="3"/><circle cx="108" cy="176" r="10" fill="#2a2f45" stroke="url(#gOro)" stroke-width="3"/>${[24, 44, 64, 86, 106, 126].map((x, i) => `<circle cx="${x}" cy="160" r="4" fill="${i % 2 ? '#ffd66b' : '#fff8ea'}"/>`).join('')}</svg>`; }
 const ESFERA = (extra) => `<circle cx="50" cy="50" r="45" fill="#fffaf0" stroke="url(#gOro)" stroke-width="6"/>${[...Array(12)].map((_, k) => `<path d="M50 10v7" stroke="#1d4d3a" stroke-width="3" transform="rotate(${k * 30} 50 50)"/>`).join('')}<path d="M50 50V26M50 50V17" stroke="#a4142c" stroke-width="4" stroke-linecap="round"/>${extra}`;
-/* ====== CONJUGAR SOLER (común a la versión 3D y a la versión 2D) ====== */
+/* ====== CONJUGAR SOLER: seis escenas de la Nochebuena, en gris; cada forma correcta las ilumina y las anima ====== */
 const SOLER = { formas: ['suelo', 'sueles', 'suele', 'solemos', 'soléis', 'suelen'], pers: ['yo', 'tú', 'él / ella', 'nosotros', 'vosotros', 'ellos / ellas'], fin: ['o', 'es', 'e', 'emos', 'éis', 'en'] };
-const FRASES_SOLER = [['Yo ___ poner la mesa con mi madre.', 0], ['¿Tú ___ cantar villancicos?', 1], ['Nosotros ___ cenar a las diez.', 3], ['¿Vosotros ___ comer turrón?', 4],
-  ['Mi abuela ___ preparar el pavo.', 2, '«mi abuela» = ella'], ['Mis tíos ___ traer los polvorones.', 5, '«mis tíos» = ellos'], ['Mi primo ___ comer langostinos.', 2, '«mi primo» = él'], ['Los españoles ___ cenar en familia.', 5, '«los españoles» = ellos'], ['Mi hermana y yo ___ decorar el árbol.', 3, '«mi hermana y yo» = nosotros']];
-const SOLER_HTML = `<div class="sr-regla"><h4>SOLER</h4><p class="tr">avoir l’habitude de</p><div class="r1"><span>raíz</span><b>sol-</b></div><table class="term"><tr><td>yo</td><td>-o</td><td>nosotros</td><td>-emos</td></tr><tr><td>tú</td><td>-es</td><td>vosotros</td><td>-éis</td></tr><tr><td>él / ella</td><td>-e</td><td>ellos</td><td>-en</td></tr></table><div class="r2"><b>Dentro de la bota</b><br>la o cambia: <b class="ue">o → ue</b><br><i>yo, tú, él / ella, ellos / ellas</i></div><div class="r3"><b>Fuera de la bota</b><br>la raíz no cambia: <b class="o">sol-</b><br><i>nosotros, vosotros</i></div></div><div class="sr-bar"><div id="sr-q"></div><div class="sr-in"><input id="sr-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe aquí…"><button type="button" class="ac">é</button></div></div>`;
-function solerCtrl(fin, vis) {
-  const F = SOLER.formas, sinT = (x) => x.normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const frases = baraja(FRASES_SOLER.filter(f => f[2])).slice(0, 2).concat(baraja(FRASES_SOLER.filter(f => !f[2])).slice(0, 2));
-  const cola = [0, 1, 2, 3, 4, 5].map(i => ({ i })).concat(baraja(frases).map(([f, i, e]) => ({ f, i, e }))), tot = cola.length;
-  let k = -1, ok = 0, fallo = false, act = null, listo = false; const inp = $('#sr-in'), q = $('#sr-q');
-  $('.sr-in .ac').onclick = () => { const a = inp.selectionStart; inp.setRangeText('é', a, inp.selectionEnd, 'end'); inp.focus(); };
-  const hueco = (v, cls) => `<span class="slot ${cls || ''}">${v || '&nbsp;'}</span>`;
-  const pinta = (v, cls) => { q.innerHTML = act.f ? `<small>Paso 2 de 2 · En la cena · frase ${k - 5} de ${tot - 6}</small><p>${act.f.replace('___', hueco(v, cls))}</p>` : `<small>Paso 1 de 2 · Conjuga SOLER · ${k + 1} de 6</small><p><b>${SOLER.pers[act.i]}</b> ${hueco(v, cls)}</p>`; };
-  const pide = () => { k++; if (k >= tot) { inp.disabled = true; q.innerHTML = '<small>¡Terminado!</small><p>suelo, sueles, suele, solemos, soléis, suelen</p>'; decir('Suelo, sueles, suele, solemos, soléis, suelen.'); C.boton('', null); return vis.fin(ok, tot); }
-    act = cola[k]; fallo = false; listo = false; inp.value = ''; inp.disabled = false; pinta(); vis.actual(act.i); if (k === 6) C.msg('¡Muy bien! Ahora, las frases de la cena.', 'bien'); else C.msg(act.f ? '¿Cuál es el sujeto? Escribe la forma de soler.' : 'Escribe la forma de soler para esta persona.', ''); setTimeout(() => inp.focus(), 50); };
-  const pista = (v) => { const i = act.i, bota = i !== 3 && i !== 4, raiz = v.startsWith('suel') ? 'suel' : v.startsWith('sol') ? 'sol' : '', p = SOLER.pers[i], pre = act.e ? `Pista: ${act.e}. ` : '';
-    if (bota && raiz !== 'suel') return pre + `«${p}» está dentro de la bota: la raíz es «suel-».`;
+const ESC_SOLER = [
+  { id: 'mesa', suj: 'Yo', i: 0, cola: 'poner la mesa', c1: '#2f8f68', c2: '#0f3d2c' },
+  { id: 'canta', suj: 'Tú', i: 1, cola: 'cantar villancicos', c1: '#3b5fc0', c2: '#16245e' },
+  { id: 'pavo', suj: 'Mi abuela', i: 2, cola: 'preparar el pavo', e: '«mi abuela» = ella', pr: 'ella', c1: '#e07a2a', c2: '#7a2f0a' },
+  { id: 'arbol', suj: 'Mi hermano y yo', i: 3, cola: 'encender las luces', e: '«mi hermano y yo» = nosotros', pr: 'nosotros', c1: '#1f8a52', c2: '#0b3320' },
+  { id: 'turron', suj: 'Vosotros', i: 4, cola: 'comer turrón', c1: '#c22a40', c2: '#4f0814' },
+  { id: 'tios', suj: 'Mis tíos', i: 5, cola: 'traer los polvorones', e: '«mis tíos» = ellos', pr: 'ellos', c1: '#7a52c0', c2: '#2a1650' }];
+const T3 = '#2a1410', r3 = (n) => Math.round(n * 10) / 10;
+/* Personaje articulado (origen en los pies). L / R: [ángulo del brazo, ángulo del antebrazo, estilo hombro, estilo codo] */
+function persona(o) {
+  const { x = 0, s = 1, flip = 0, piel = '#f2c9a2', pelo = '#4a2a18', tipo = 'corto', c1 = '#b3182f', c2 = '#fff3d6', pant = '#2c3352', falda = 0, L = [10, 6], R = [10, 6], pL = '', pR = '', body = '', head = '', gafas = 0, barba = 0, gorro = 0, boca = 0, delantal = 0 } = o, T = T3;
+  const seg = (a, b) => `<path d="M0,0L${a},${b}" stroke="${T}" stroke-width="12.6" stroke-linecap="round"/><path d="M0,0L${a},${b}" stroke="${c1}" stroke-width="10" stroke-linecap="round"/>`;
+  const brazo = (sg, a, prop) => { const A = a[0] * Math.PI / 180, ex = r3(Math.sin(A) * 27 * sg), ey = r3(Math.cos(A) * 27), B = (a[0] + a[1]) * Math.PI / 180, hx = r3(Math.sin(B) * 25 * sg), hy = r3(Math.cos(B) * 25);
+    return `<g transform="translate(${15 * sg},-136)"><g class="p3a p3sw" style="${a[2] || ''}">${seg(ex, ey)}<g transform="translate(${ex},${ey})"><g class="p3a p3sw" style="${a[3] || ''}">${seg(hx, hy)}<g transform="translate(${hx},${hy})"><circle r="5.4" fill="${piel}" stroke="${T}" stroke-width="1.3"/>${prop}</g></g></g></g></g>`; };
+  const piernas = falda
+    ? `<path d="M-6,-34L-7,-6M6,-34L7,-6" stroke="${T}" stroke-width="7.6" stroke-linecap="round"/><path d="M-6,-34L-7,-6M6,-34L7,-6" stroke="${pant}" stroke-width="5" stroke-linecap="round"/><path d="M-15,-86H15L27,-32Q0,-25 -27,-32Z" fill="${falda}" stroke="${T}" stroke-width="1.4"/><path d="M-25,-38Q0,-31 25,-38" stroke="${c2}" stroke-width="2.4" fill="none"/>`
+    : `<path d="M-7,-84L-8,-6M7,-84L8,-6" stroke="${T}" stroke-width="13.6" stroke-linecap="round"/><path d="M-7,-84L-8,-6M7,-84L8,-6" stroke="${pant}" stroke-width="11" stroke-linecap="round"/>`;
+  const torso = `<path d="M-18,-142Q0,-148 18,-142L16,-80Q0,-75 -16,-80Z" fill="${c1}" stroke="${T}" stroke-width="1.4"/><path d="M18,-142L16,-80Q11,-77.5 6,-77L8,-145Z" fill="#000" opacity=".16"/><path d="M-17,-118l5.7,-6l5.7,6l5.7,-6l5.7,6l5.7,-6l5.7,6" stroke="${c2}" stroke-width="2.6" fill="none" stroke-linejoin="round"/><path d="M-16.5,-108H16.5" stroke="${c2}" stroke-width="2" stroke-dasharray="2.5 3"/><path d="M-9,-145Q0,-138 9,-145" stroke="${c2}" stroke-width="2.4" fill="none"/>`
+    + (delantal ? `<path d="M-11,-124H11L15,-40Q0,-36 -15,-40Z" fill="#fff8ea" stroke="${T}" stroke-width="1.2"/><path d="M-11,-124Q0,-152 11,-124" stroke="#fff8ea" stroke-width="2.2" fill="none"/><rect x="-7" y="-92" width="14" height="10" rx="2" fill="none" stroke="#d9c7a0" stroke-width="1.4"/>` : '');
+  const ps = `fill="${pelo}" stroke="${T}" stroke-width="1.3"`;
+  const atras = { largo: `<path d="M-21,-6Q-26,24 -18,36Q0,40 18,36Q26,24 21,-6Z" ${ps}/>`, mono: `<circle cy="-24" r="9.5" ${ps}/>`, coleta: `<path d="M14,-14Q40,-8 29,26Q24,8 11,-1Z" ${ps}/>` }[tipo] || '';
+  const fl = `<path d="M-20,4Q-24,-25 0,-24Q24,-25 20,4Q17,-11 6,-14Q-4,-6 -20,4Z" ${ps}/>`;
+  const delante = { corto: `<path d="M-20,-1Q-23,-25 0,-24Q23,-25 20,-1Q17,-14 5,-15Q-7,-11 -20,-1Z" ${ps}/>`, largo: fl, coleta: fl, mono: `<path d="M-20,0Q-22,-24 0,-23Q22,-24 20,0Q14,-15 0,-15Q-14,-15 -20,0Z" ${ps}/>`,
+    rizos: [[-17, -8], [-10, -17], [0, -20], [10, -17], [17, -8]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="7.5" ${ps}/>`).join('') }[tipo];
+  const cara = `<circle cx="-19.5" cy="2" r="4.2" fill="${piel}" stroke="${T}" stroke-width="1.2"/><circle cx="19.5" cy="2" r="4.2" fill="${piel}" stroke="${T}" stroke-width="1.2"/><circle r="20" fill="${piel}" stroke="${T}" stroke-width="1.4"/><circle cx="-11" cy="7" r="3.6" fill="#ff7a7a" opacity=".45"/><circle cx="11" cy="7" r="3.6" fill="#ff7a7a" opacity=".45"/><ellipse cx="-7" cy="0" rx="2.1" ry="2.7" fill="${T}"/><ellipse cx="7" cy="0" rx="2.1" ry="2.7" fill="${T}"/><path d="M-10,-7Q-7,-9 -4,-7M4,-7Q7,-9 10,-7" stroke="${T}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`
+    + (barba ? `<path d="M-18,3Q-17,25 0,26Q17,25 18,3Q12,14 0,14Q-12,14 -18,3Z" ${ps}/>` : '')
+    + (boca ? `<g transform="translate(0,10)"><ellipse class="p3boca" rx="4.2" ry="3.6" fill="#7a1020" stroke="${T}" stroke-width="1"/></g>` : `<path d="M-5.5,9Q0,13.5 5.5,9" stroke="${T}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`)
+    + delante + (gafas ? `<g fill="none" stroke="${T}" stroke-width="1.5"><circle cx="-7" cy="0" r="5.4"/><circle cx="7" cy="0" r="5.4"/><path d="M-1.6,0H1.6"/></g>` : '')
+    + (gorro ? `<g transform="translate(0,-15) rotate(-8)"><path d="M-20,2Q-8,-34 26,-28Q8,-22 20,2Z" fill="#c8102e" stroke="${T}" stroke-width="1.3"/><rect x="-22" y="-2" width="44" height="9" rx="4.5" fill="#fff" stroke="${T}" stroke-width="1.2"/><circle cx="27" cy="-28" r="5.5" fill="#fff" stroke="${T}" stroke-width="1.2"/></g>` : '');
+  return `<g transform="translate(${x},0) scale(${flip ? -s : s},${s})"><ellipse rx="${falda ? 30 : 25}" ry="4.5" fill="#000" opacity=".28"/><g class="p3a p3bob" style="${body}">${piernas}<ellipse cx="-10" cy="-3" rx="8.5" ry="4.2" fill="${T}"/><ellipse cx="10" cy="-3" rx="8.5" ry="4.2" fill="${T}"/><rect x="-4.5" y="-154" width="9" height="13" fill="${piel}" stroke="${T}" stroke-width="1.2"/>${torso}${brazo(-1, L, pL)}<g transform="translate(0,-150)"><g class="p3a p3sw" style="${head}"><g transform="translate(0,-21)">${atras}${cara}</g></g></g>${brazo(1, R, pR)}</g></g>`;
+}
+const PR3 = {
+  plato: `<g transform="translate(5,-3)"><ellipse rx="12" ry="4" fill="#fffaf0" stroke="${T3}" stroke-width="1.3"/><ellipse rx="7" ry="2" fill="none" stroke="#e9b949" stroke-width="1"/></g>`,
+  platos: `<g transform="translate(3,2)">${[0, 1, 2].map(k => `<ellipse cy="${-k * 3}" rx="12" ry="4" fill="#fffaf0" stroke="${T3}" stroke-width="1.2"/>`).join('')}</g>`,
+  pandereta: `<g transform="translate(2,-11)"><circle r="12.5" fill="#d9a54a" stroke="${T3}" stroke-width="2"/><circle r="8.6" fill="#fff3d6"/>${[0, 1, 2, 3, 4, 5].map(k => `<circle cx="${r3(Math.cos(k * 1.047) * 12.5)}" cy="${r3(Math.sin(k * 1.047) * 12.5)}" r="2.7" fill="#eee6cc" stroke="${T3}" stroke-width=".8"/>`).join('')}<path d="M-4,-2l3,3M2,-3l2,4" stroke="#c8102e" stroke-width="1.4"/></g>`,
+  turron: `<g transform="translate(1,-9) rotate(-20)"><rect x="-5" y="-10" width="10" height="17" rx="1.5" fill="#f1e4c4" stroke="${T3}" stroke-width="1.2"/><path d="M-2,-6l1.5,1M1.5,-1l1,1.5M-1.5,3l1.5,.5" stroke="#b27a3a" stroke-width="1.8" stroke-linecap="round"/></g>`,
+  bola: `<g transform="translate(0,9)"><path d="M0,-13V-6" stroke="#e9b949" stroke-width="1.3"/><circle r="6.8" fill="#d4203a" stroke="${T3}" stroke-width="1.2"/><circle cx="-2" cy="-2" r="1.9" fill="#fff" opacity=".7"/></g>`,
+  boton: `<g transform="translate(3,-2)"><rect x="-6" y="-8" width="12" height="15" rx="2.5" fill="#f4ead4" stroke="${T3}" stroke-width="1.2"/><circle cy="-1" r="3" fill="#7a7a7a" class="p3led"/></g>`,
+  caja: `<g transform="translate(-16,-6)"><rect x="-23" y="-9" width="46" height="19" rx="2" fill="#d4203a" stroke="${T3}" stroke-width="1.3"/><path d="M0,-9V10M-23,0H23" stroke="#e9b949" stroke-width="3.2"/><path d="M0,-9q-9,-10 -13,-2q6,3 13,2q9,-10 13,-2q-6,3 -13,2" fill="#e9b949" stroke="${T3}" stroke-width=".8"/></g>`,
+  pavo: `<g transform="translate(-15,-5)"><ellipse cy="5" rx="28" ry="6.5" fill="#e4ded2" stroke="${T3}" stroke-width="1.4"/><path d="M14,-8l9,-7M-14,-8l-9,-7" stroke="${T3}" stroke-width="6.6" stroke-linecap="round"/><path d="M14,-8l9,-7M-14,-8l-9,-7" stroke="#b8641e" stroke-width="4.6" stroke-linecap="round"/><circle cx="24.5" cy="-16" r="2.8" fill="#fff8ea" stroke="${T3}"/><circle cx="-24.5" cy="-16" r="2.8" fill="#fff8ea" stroke="${T3}"/><ellipse cy="-4" rx="17" ry="11" fill="#b8641e" stroke="${T3}" stroke-width="1.4"/><ellipse cx="-4" cy="-8" rx="8" ry="3.6" fill="#e0943f" opacity=".85"/><circle cx="-20" cy="4" r="3" fill="#3fa34d"/><circle cx="20" cy="4" r="3" fill="#f08a2c"/>`
+    + `<g class="s3">${[-8, 2, 11].map((x, k) => `<path class="p3vapor" style="animation-delay:${-k * .7}s" d="M${x},-18q-5,-7 0,-13q5,-6 0,-13" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>`).join('')}</g></g>`
+};
+const NOTA3 = (x, y, d) => `<g transform="translate(${x},${y})"><g class="p3nt s3" style="animation-delay:${d}s"><path d="M0,0v-15l10,-3v13" stroke="#ffd66b" stroke-width="2.4" fill="none"/><ellipse cx="-3" cy="0" rx="4.2" ry="3.2" fill="#ffd66b"/><ellipse cx="7" cy="-5" rx="4.2" ry="3.2" fill="#ffd66b"/></g></g>`;
+const COPOS3 = (x0, y0, w, h, n) => Array.from({ length: n }, (_, k) => `<circle class="p3copo s3" cx="${r3(x0 + (k * 37 % w))}" cy="${r3(y0 + (k * 23 % h))}" r="${1.6 + k % 3 * .7}" fill="#fff" style="animation-delay:${-k * .45}s"/>`).join('');
+const LLAMA3 = (x, y) => `<g transform="translate(${x},${y})"><g class="p3llama s3"><path d="M0,-11Q5,-4 0,0Q-5,-4 0,-11Z" fill="#ffb02e"/><path d="M0,-6Q2,-2 0,0Q-2,-2 0,-6Z" fill="#fff3b0"/></g></g>`;
+const POP3 = (d, h) => `<g class="p3pop s3" style="animation-delay:${d}s">${h}</g>`;
+function escena3(id) { const T = T3;
+  if (id === 'mesa') return `<g transform="translate(72,0)"><rect x="-62" y="-72" width="7" height="72" fill="#6b4526" stroke="${T}"/><rect x="55" y="-72" width="7" height="72" fill="#6b4526" stroke="${T}"/><path d="M-74,-82H74L69,-50Q0,-43 -69,-50Z" fill="#b3182f" stroke="${T}" stroke-width="1.4"/><path d="M-71,-57Q0,-50 71,-57" stroke="#e9b949" stroke-width="2.6" fill="none"/>
+    <rect x="-3" y="-106" width="6" height="22" fill="#fff8ea" stroke="${T}"/><ellipse cy="-84" rx="8" ry="2.6" fill="#e9b949" stroke="${T}"/>${LLAMA3(0, -107)}
+    <ellipse cx="-46" cy="-84" rx="15" ry="4.4" fill="#fffaf0" stroke="${T}" stroke-width="1.3"/>${POP3(0, `<ellipse cx="-22" cy="-84" rx="15" ry="4.4" fill="#fffaf0" stroke="${T}" stroke-width="1.3"/>`)}${POP3(.35, `<ellipse cx="24" cy="-84" rx="15" ry="4.4" fill="#fffaf0" stroke="${T}" stroke-width="1.3"/>`)}${POP3(.7, `<ellipse cx="48" cy="-84" rx="15" ry="4.4" fill="#fffaf0" stroke="${T}" stroke-width="1.3"/>`)}
+    ${POP3(1, `<path d="M-60,-86l3,-12M-34,-86l3,-12M36,-86l3,-12M60,-86l3,-12" stroke="#e9b949" stroke-width="2.4" stroke-linecap="round"/>`)}</g>`
+    + persona({ x: -88, tipo: 'corto', pelo: '#3a2316', c1: '#2f8f68', c2: '#fff3d6', pant: '#2c3352', R: [80, 20, '--f:-8deg;--t:10deg;--d:.8s'], pR: PR3.plato, L: [25, -50], pL: PR3.platos, head: '--f:-4deg;--t:6deg;--d:.8s', body: '--by:-3px;--br:2deg;--d:.8s' });
+  if (id === 'canta') return `<g transform="translate(-150,-196)"><rect width="76" height="96" rx="4" fill="#142050" stroke="#6b4526" stroke-width="6"/><circle cx="54" cy="22" r="9" fill="#fff3c4"/>${COPOS3(6, 6, 64, 84, 9)}<path d="M38,0V96M0,48H76" stroke="#6b4526" stroke-width="4"/></g>
+    <path d="M-170,-214Q-80,-190 10,-214Q90,-190 170,-214" stroke="#1f5a3a" stroke-width="6" fill="none"/>${[-140, -105, -70, -35, 0, 40, 80, 120, 155].map((x, k) => `<circle class="p3luz" cx="${x}" cy="${r3(-206 + Math.sin((x + 170) / 180 * Math.PI) * 9)}" r="4.5" style="--lc:${['#ff5a6e', '#ffd66b', '#5fd39a', '#6aa8ff'][k % 4]};animation-delay:${-k * .3}s" stroke="${T}" stroke-width=".8"/>`).join('')}
+    ${NOTA3(82, -170, 0)}${NOTA3(108, -138, -.9)}${NOTA3(66, -120, -1.6)}`
+    + persona({ x: 15, tipo: 'coleta', pelo: '#7a3a1a', gorro: 1, boca: 1, c1: '#c8102e', c2: '#fff', pant: '#2c3352', R: [150, 10, '--f:-16deg;--t:14deg;--d:.3s'], pR: PR3.pandereta, L: [35, -70], head: '--f:-7deg;--t:7deg;--d:.6s', body: '--by:-4px;--br:2deg;--d:.6s' });
+  if (id === 'pavo') return `<g transform="translate(100,0)"><rect x="-48" y="-104" width="96" height="104" rx="5" fill="#e8e2d6" stroke="${T}" stroke-width="1.6"/><rect x="-38" y="-74" width="76" height="54" rx="5" fill="#3a2a22" stroke="${T}" stroke-width="1.4"/><rect class="p3horno s3" x="-34" y="-70" width="68" height="46" rx="4" fill="#ff9a3a"/><path d="M-30,-62H30M-30,-50H30" stroke="#7a3a1a" stroke-width="2" class="s3"/><rect x="-32" y="-92" width="64" height="7" rx="3.5" fill="#b8b0a0" stroke="${T}"/>${[-26, -12, 2].map(x => `<circle cx="${x}" cy="-98" r="3" fill="#5a4a3a"/>`).join('')}<circle class="p3led" cx="28" cy="-98" r="3" fill="#7a7a7a"/></g>
+    <g transform="translate(-130,-170)"><rect width="34" height="44" rx="3" fill="#f4ead4" stroke="${T}" stroke-width="1.2"/><path d="M6,10H28M6,18H28M6,26H22" stroke="#b8862b" stroke-width="2"/></g>`
+    + persona({ x: -50, tipo: 'mono', pelo: '#dcd6cc', gafas: 1, falda: '#5a3a8a', c1: '#8f5fc8', c2: '#fff3d6', pant: '#e8d9c4', delantal: 1, L: [-40, -50, '--f:-3deg;--t:3deg;--d:1s'], R: [40, 40, '--f:-3deg;--t:3deg;--d:1s'], pR: PR3.pavo, head: '--f:-5deg;--t:5deg;--d:1.2s', body: '--by:-2px;--br:1deg;--d:1s' });
+  if (id === 'arbol') { const luz = [[-48, -40], [-20, -50], [12, -46], [42, -38], [-34, -96], [-6, -104], [24, -98], [-18, -150], [10, -156], [0, -122], [-52, -66], [50, -64], [-26, -74], [26, -78]];
+    return `<rect x="-9" y="-26" width="18" height="26" fill="#6b4526" stroke="${T}"/><path d="M-72,-24L0,-112L72,-24Z" fill="#1f6b3a" stroke="${T}" stroke-width="1.4"/><path d="M-58,-80L0,-162L58,-80Z" fill="#23784a" stroke="${T}" stroke-width="1.4"/><path d="M-42,-136L0,-204L42,-136Z" fill="#2a8a55" stroke="${T}" stroke-width="1.4"/>
+      <path d="M-60,-36Q0,-20 58,-44M-48,-90Q0,-74 46,-96M-32,-142Q0,-130 30,-150" stroke="#e9b949" stroke-width="2.4" fill="none" stroke-dasharray="5 3"/>${[[-30, -32, '#d4203a'], [34, -30, '#e9b949'], [-14, -86, '#e9b949'], [30, -88, '#d4203a'], [6, -140, '#d4203a']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="6" fill="${c}" stroke="${T}"/>`).join('')}
+      ${luz.map(([x, y], k) => `<circle class="p3luz" cx="${x}" cy="${y}" r="3.6" style="--lc:${['#ff5a6e', '#ffd66b', '#5fd39a', '#6aa8ff'][k % 4]};animation-delay:${-k * .27}s" stroke="${T}" stroke-width=".8"/>`).join('')}
+      <g transform="translate(0,-210)"><g class="p3rayos s3"><path d="M0,-26V-16M0,16V26M-26,0H-16M16,0H26M-18,-18L-12,-12M18,18L12,12M-18,18L-12,12M18,-18L12,-12" stroke="#ffd66b" stroke-width="3" stroke-linecap="round"/></g><path class="p3est" d="M0,-13L3.8,-4.2L13,-4L5.8,2.4L8,12L0,6.8L-8,12L-5.8,2.4L-13,-4L-3.8,-4.2Z" stroke="${T}" stroke-width="1.2"/></g>
+      <path d="M-66,-104Q-74,-60 -46,-30" stroke="${T}" stroke-width="1.6" fill="none" stroke-dasharray="3 2"/>`
+      + persona({ x: -122, s: .86, tipo: 'corto', pelo: '#2a1a10', piel: '#d9a47a', c1: '#3b5fc0', c2: '#fff3d6', R: [60, 30, '--f:-4deg;--t:6deg;--d:.7s'], pR: PR3.boton, L: [15, 10], head: '--f:-6deg;--t:6deg;--d:.7s', body: '--by:-4px;--d:.7s' })
+      + persona({ x: 124, s: .86, flip: 1, tipo: 'rizos', pelo: '#7a4a1a', c1: '#e9b949', c2: '#8f1526', R: [132, 8, '--f:-9deg;--t:9deg;--d:.65s'], pR: PR3.bola, L: [15, 10], head: '--f:-6deg;--t:6deg;--d:.65s', body: '--by:-4px;--d:.65s' }); }
+  if (id === 'turron') return `<g><path d="M-6,-58V-6M6,-58V-6" stroke="#6b4526" stroke-width="6"/><ellipse cy="-4" rx="22" ry="4.6" fill="#6b4526" stroke="${T}"/><ellipse cy="-64" rx="50" ry="10" fill="#b3182f" stroke="${T}" stroke-width="1.4"/><path d="M-50,-64Q-50,-48 -44,-46M50,-64Q50,-48 44,-46" stroke="#b3182f" stroke-width="6" fill="none"/>
+    <ellipse cy="-69" rx="26" ry="6" fill="#fffaf0" stroke="${T}" stroke-width="1.2"/>${[-14, -4, 6].map((x, k) => `<rect x="${x}" y="-78" width="9" height="9" rx="1" fill="${k % 2 ? '#c79a5c' : '#f1e4c4'}" stroke="${T}" stroke-width="1"/>`).join('')}${LLAMA3(-34, -88)}<rect x="-37" y="-87" width="6" height="18" fill="#fff8ea" stroke="${T}"/></g>
+    ${POP3(.2, `<g class="p3brillo">${[[-40, -150], [44, -160], [0, -190]].map(([x, y]) => `<path d="M${x},${y - 8}L${x + 2},${y - 2}L${x + 8},${y}L${x + 2},${y + 2}L${x},${y + 8}L${x - 2},${y + 2}L${x - 8},${y}L${x - 2},${y - 2}Z" fill="#ffd66b"/>`).join('')}</g>`)}`
+    + persona({ x: -96, tipo: 'largo', pelo: '#2a1a10', c1: '#e9b949', c2: '#8f1526', falda: '#1f4a7a', pant: '#2a1410', boca: 1, R: [10, 150, '', '--f:-16deg;--t:8deg;--d:.7s'], pR: PR3.turron, L: [15, 8], head: '--f:-4deg;--t:4deg;--d:.7s', body: '--by:-2px;--d:.7s' })
+    + persona({ x: 96, flip: 1, tipo: 'corto', pelo: '#b8641e', piel: '#e8b48a', c1: '#2f8f68', c2: '#fff3d6', boca: 1, R: [10, 150, '', '--f:-16deg;--t:8deg;--d:.8s'], pR: PR3.turron, L: [15, 8], head: '--f:-4deg;--t:4deg;--d:.8s', body: '--by:-2px;--d:.8s' });
+  if (id === 'tios') return `<g><rect x="-168" y="-196" width="76" height="196" fill="#142050"/>${COPOS3(-164, -190, 68, 180, 12)}<rect x="-168" y="-196" width="76" height="196" fill="none" stroke="#6b4526" stroke-width="7"/><path d="M-92,-196L-66,-186V-10L-92,0Z" fill="#7a4a26" stroke="${T}" stroke-width="1.4"/><circle cx="-72" cy="-100" r="3" fill="#e9b949"/>
+    <g transform="translate(-130,-150)"><circle r="15" fill="none" stroke="#1f6b3a" stroke-width="7"/>${[0, 1, 2, 3, 4].map(k => `<circle cx="${r3(Math.cos(k * 1.257) * 15)}" cy="${r3(Math.sin(k * 1.257) * 15)}" r="2.6" fill="#d4203a"/>`).join('')}</g>
+    <rect x="-150" y="-6" width="56" height="6" rx="2" fill="#8a5a2c"/></g>`
+    + persona({ x: -20, tipo: 'corto', pelo: '#3a2316', barba: 1, c1: '#1f4a7a', c2: '#fff3d6', L: [-40, -50, '--f:-3deg;--t:3deg;--d:.5s'], R: [40, 40, '--f:-3deg;--t:3deg;--d:.5s'], pR: PR3.caja, head: '--f:-5deg;--t:5deg;--d:.5s', body: '--by:-5px;--bx:3px;--br:2deg;--d:.5s' })
+    + persona({ x: 86, tipo: 'largo', pelo: '#b8641e', c1: '#8f1526', c2: '#fff3d6', falda: '#2a1650', pant: '#2a1410', R: [155, 15, '--f:-18deg;--t:16deg;--d:.42s', '--f:-12deg;--t:12deg;--d:.42s'], L: [35, -70], head: '--f:-6deg;--t:6deg;--d:.84s', body: '--by:-4px;--br:2deg;--d:.5s' });
+  return ''; }
+const ESC3_HTML = () => `<div class="sol3"><div class="regla3"><h4>SOLER</h4><p class="tr">soler + infinitivo<br><i>= avoir l’habitude de</i></p><div class="r1"><span>forma</span><b>raíz + terminación</b></div><div class="r1"><span>raíz</span><b>sol-</b></div>
+  <div class="bota3"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0H50V66.7H100V100H0Z" vector-effect="non-scaling-stroke"/></svg>${SOLER.pers.map((p, i) => `<div class="c" data-i="${i}"><small>${p}</small><b><em>-${SOLER.fin[i]}</em></b></div>`).join('')}</div>
+  <p class="ley"><i class="d in"></i><span><b>Dentro de la bota</b><br>la o cambia: <b class="ue">o → ue</b> (suel-)</span></p><p class="ley"><i class="d"></i><span><b>Fuera de la bota</b><br>no cambia: <b class="o">sol-</b></span></p></div>
+  <section class="der3"><div class="bar3" id="bar3"></div><div class="esc3s">${ESC_SOLER.map((e, k) => `<div class="e3" data-k="${k}" role="button" tabindex="0" style="--c1:${e.c1};--c2:${e.c2}"><span class="num">${k + 1}</span><div class="vin"><svg viewBox="-170 -232 340 240" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${escena3(e.id)}</svg></div><span class="pie"></span></div>`).join('')}</div></section></div>`;
+function pasoSoler(fin) {
+  C.consigna('Conjuga SOLER: elige una escena gris y escribe la forma del verbo.', 'Conjugue SOLER : choisis une scène grise et écris la forme du verbe.');
+  C.glosa('<b>soler</b> + infinitivo : avoir l’habitude de · <b>encender</b> : allumer · <b>los villancicos</b> : les chants de Noël<br>Dentro de la bota: <b>o → ue</b> (suel-). Fuera de la bota: <b>sol-</b>.');
+  C.tabla.innerHTML = ESC3_HTML(); C.boton('', null); C.msg('', '');
+  const F = SOLER.formas, sinT = (x) => x.normalize('NFD').replace(/[̀-ͯ]/g, ''), bar = $('#bar3'), cartas = $$('.e3', C.tabla), celdas = $$('.bota3 .c', C.tabla);
+  const hecho = new Set(), fallos = {}; let ok = 0, act = -1;
+  const frase = (e, v) => `${e.suj} <b>${v}</b> ${e.cola}.`;
+  const pie = (k) => { const e = ESC_SOLER[k], c = cartas[k]; $('.pie', c).innerHTML = hecho.has(k) ? `<span class="ok3">✓</span> ${frase(e, F[e.i])}` : `${e.suj} <u>&nbsp;?&nbsp;</u> ${e.cola}`; };
+  const cuenta = () => `<span class="med3"><i style="width:${hecho.size / 6 * 100}%"></i></span><span class="cnt">${hecho.size} / 6</span>`;
+  const guia = () => { bar.innerHTML = `<ol class="pasos3"><li><b>1</b><span>Elige una escena gris.</span></li><li><b>2</b><span>¿Quién es el sujeto?</span></li><li><b>3</b><span>Escribe la forma de <i>soler</i>.</span></li><li><b>4</b><span>¡La escena se ilumina!</span></li></ol>${cuenta()}`; };
+  const pista = (e, v) => { const i = e.i, bota = i !== 3 && i !== 4, raiz = v.startsWith('suel') ? 'suel' : v.startsWith('sol') ? 'sol' : '', p = e.pr || SOLER.pers[i], n = fallos[e.id] || 0, pre = e.e ? `${e.e}. ` : '';
+    if (n >= 2) return `${pre}La raíz es «${bota ? 'suel' : 'sol'}-» y la terminación de «${p}» es «-${SOLER.fin[i]}».`;
+    if (bota && raiz !== 'suel') return pre + `«${p}» está dentro de la bota: la o cambia, «suel-».`;
     if (!bota && raiz !== 'sol') return pre + `«${p}» está fuera de la bota: la raíz no cambia, «sol-».`;
     return pre + `Mira la terminación de «${p}»: «-${SOLER.fin[i]}».`; };
-  const comprobar = () => { if (!act || listo) return; const v = inp.value.trim().toLowerCase(); if (!v) return C.msg('Escribe la forma del verbo.', 'mal');
-    if (v === F[act.i]) { listo = true; if (!fallo) ok++; pinta(F[act.i], 'ok'); vis.forma(act.i, F[act.i]); bien(); decir(act.f ? act.f.replace('___', F[act.i]) : `${SOLER.pers[act.i].split(' /')[0]} ${F[act.i]}`); C.msg('¡Muy bien!', 'bien'); setTimeout(pide, 1300); return; }
-    if (sinT(v) === sinT(F[act.i])) return C.msg('¡Casi! Falta el acento: usa el botón «é».', 'mal');
-    fallo = true; mal(); vis.mal(act.i); pinta(v, 'mal'); C.msg(pista(v), 'mal'); inp.select(); setTimeout(() => { if (!listo) pinta(); }, 1400); };
-  inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); comprobar(); } };
-  C.boton('Comprobar', comprobar); C.tabla.__sr = { escribe: (v) => { inp.value = v; comprobar(); }, act: () => act && F[act.i] };
-  pide();
+  const elegir = (k) => { if (hecho.size === 6) return; act = k; cartas.forEach((c, j) => c.classList.toggle('elegido', j === k)); const e = ESC_SOLER[k];
+    if (hecho.has(k)) { bar.innerHTML = `<div class="hecha3"><span class="ok3">✓</span> ${frase(e, F[e.i])}</div><span class="nota3">Elige otra escena gris.</span>${cuenta()}`; decir(`${e.suj} ${F[e.i]} ${e.cola}.`); return; }
+    bar.innerHTML = `<div class="b3m"><form class="fr3s" id="f3s" autocomplete="off"><span class="suj">${e.suj}</span><input id="in3s" autocapitalize="off" spellcheck="false" placeholder="soler…" aria-label="Forma de soler"><span>${e.cola}.</span><button type="button" class="ac">é</button><button class="btn" type="submit">Comprobar</button></form><div class="pista3" id="p3s">¿Quién es el sujeto? Mira la regla y escribe la forma.</div></div>${cuenta()}`;
+    const inp = $('#in3s'); inp.focus({ preventScroll: true });
+    $('.fr3s .ac', bar).onclick = () => { const a = inp.selectionStart; inp.setRangeText('é', a, inp.selectionEnd, 'end'); inp.focus(); };
+    $('#f3s').onsubmit = (ev) => { ev.preventDefault(); const v = inp.value.trim().toLowerCase(), ps = $('#p3s'); if (!v) return;
+      if (v === F[e.i]) { hecho.add(k); if (!fallos[e.id]) ok++; bien(); const c = cartas[k]; c.classList.add('vivo', 'nace'); setTimeout(() => c.classList.remove('nace'), 1500); chispas(c); pie(k);
+        const cel = celdas[e.i]; $('b', cel).textContent = F[e.i]; cel.classList.add('ok'); decir(`${e.suj} ${F[e.i]} ${e.cola}.`);
+        if (hecho.size === 6) return final();
+        bar.innerHTML = `<div class="hecha3 bienp"><span class="ok3">✓</span> ${frase(e, F[e.i])}</div><span class="nota3">¡Muy bien! Elige otra escena gris.</span>${cuenta()}`; C.msg('¡Muy bien!', 'bien'); return; }
+      mal(); inp.classList.remove('mal'); void inp.offsetWidth; inp.classList.add('mal'); const c = cartas[k]; c.classList.remove('no'); void c.offsetWidth; c.classList.add('no');
+      if (sinT(v) === sinT(F[e.i])) { ps.innerHTML = '¡Casi! Falta el acento: usa el botón «é».'; ps.className = 'pista3 mal'; inp.select(); return; }
+      fallos[e.id] = (fallos[e.id] || 0) + 1; ps.textContent = pista(e, v); ps.className = 'pista3 mal'; inp.select(); }; };
+  const chispas = (c) => { const z = el('<div class="chis3"></div>'); for (let i = 0; i < 16; i++) { const s = el('<i></i>'), a = i / 16 * 6.283, d = 70 + (i % 3) * 30; s.style.cssText = `--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d * .7}px;background:${['#ffd66b', '#5fd39a', '#ff5a6e', '#fff'][i % 4]};animation-delay:${(i % 4) * .04}s`; z.append(s); } c.append(z); setTimeout(() => z.remove(), 1300); };
+  const final = () => { C.tabla.querySelector('.sol3').classList.add('todo'); cartas.forEach(c => c.classList.remove('elegido'));
+    bar.innerHTML = `<div class="hecha3 bienp"><span class="ok3">✓</span> ¡La Nochebuena está llena de vida!</div><span class="nota3"><b>suelo, sueles, suele, solemos, soléis, suelen</b></span>${cuenta()}`; campana(262, .14);
+    setTimeout(() => decir('Suelo, sueles, suele, solemos, soléis, suelen.'), 1400); seguir(fin, ok, 6, `${ok} / 6 a la primera.`); };
+  cartas.forEach((c, k) => { pie(k); c.onclick = () => { clic(); elegir(k); }; c.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); elegir(k); } }; });
+  C.tabla.__sr = { elige: elegir, escribe: (v) => { const i = $('#in3s'); if (i) { i.value = v; $('#f3s').requestSubmit(); } }, forma: () => act >= 0 && F[ESC_SOLER[act].i] };
+  guia();
 }
 const EST = {
   /* ---------- 22 de diciembre ---------- */
@@ -1593,16 +1736,11 @@ const EST = {
       C.tabla.innerHTML = `<div class="menu2">${[1, 2, 3].map(n => `<div class="col"><b>${n}</b><div class="caja dest" data-a="${'epd'[n - 1]}"></div></div>`).join('')}</div><div class="bandeja">${fichasHTML(partes.map(([c, n]) => [n, c]))}</div>`;
       arrastre({ total: 3, pista: () => 'Piensa en el orden de la cena, del principio al final.', fin: (a, t) => { C.msg('¡El orden es correcto! Ahora, los platos.', 'bien'); setTimeout(() => platos(a, t), 900); } }); } },
     { n: 'Los intrusos', f(fin) {
-      C.consigna('En la mesa de Nochebuena hay intrusos: cosas de otras fiestas. Lleva cada intruso a su fiesta.', 'Sur la table du réveillon, il y a des intrus : des choses d’autres fêtes. Amène chaque intrus dans sa fête.');
-      C.glosa('<b>un intruso</b> : un intrus · <b>el décimo</b> : le billet de loterie · <b>los caramelos</b> : les bonbons<br>Lo que es de Nochebuena se queda en la mesa. Atención: cada error cuenta.');
-      C.tabla.innerHTML = `<div class="bandeja">${fichasHTML([['el jamón', '-'], ['los langostinos', '-'], ['el pavo', '-'], ['el cochinillo asado', '-'], ['los turrones', '-'], ['los polvorones', '-'], ['las doce uvas', 'v'], ['el décimo de lotería', 'g'], ['el roscón de Reyes', 'r'], ['los caramelos', 'r'], ['la carta a los Reyes Magos', 'r'], ['la «bûche»', 'f']])}</div><div class="menu2">${[['g', '22 dic. · El Gordo'], ['v', '31 dic. · Nochevieja'], ['r', '5 y 6 ene. · Los Reyes'], ['f', 'Francia']].map(([c, n]) => `<div class="col"><b>${n}</b><div class="caja dest" data-a="${c}" data-multi="1"></div></div>`).join('')}</div>`;
-      let err = 0; arrastre({ total: 6, pista: (f) => { if (f.dataset.c === '-') { err++; return '¡No! Este plato es de Nochebuena: se queda en la mesa.'; } return 'No es de esta fiesta. Piensa en la fecha.'; }, fin: (a) => seguir(fin, Math.max(0, a - err), 6, '¡La mesa está lista!') }); } },
-    { n: 'Soler', f(fin) {
-      C.consigna('Conjuga el verbo SOLER: mira la regla y escribe cada forma.', 'Conjugue le verbe SOLER : regarde la règle et écris chaque forme.');
-      C.glosa('<b>soler</b> + infinitivo : avoir l’habitude de<br>Dentro de la bota, la <b>o</b> de la raíz se convierte en <b>ue</b>.');
-      C.tabla.innerHTML = `<div class="sr2">${SOLER_HTML}<div class="bota2">${SOLER.pers.map((x, i) => `<div class="pl"><small>${x}</small><b></b></div>`).join('')}</div></div>`;
-      const cel = $$('.bota2 .pl', C.tabla);
-      solerCtrl(fin, { actual: (i) => cel.forEach((x, j) => x.classList.toggle('on', j === i)), forma: (i, t) => { $('b', cel[i]).textContent = t; cel[i].classList.add('ok'); }, mal: (i) => { cel[i].classList.remove('no'); void cel[i].offsetWidth; cel[i].classList.add('no'); }, fin: (ok, tot) => seguir(fin, ok, tot, `${ok} / ${tot} a la primera.`) }); } }
+      C.consigna('¿Es de Nochebuena o de otra fiesta? Lleva cada cosa a su fecha.', 'C’est du réveillon de Noël ou d’une autre fête ? Amène chaque chose à sa date.');
+      C.glosa('<b>el décimo</b> : le billet de loterie · <b>los caramelos</b> : les bonbons · <b>el roscón</b> : la galette des rois<br>22 dic.: el Gordo · 24 dic.: Nochebuena · 31 dic.: Nochevieja · 6 ene.: los Reyes');
+      C.tabla.innerHTML = `<div class="bandeja">${fichasHTML([['el jamón', 'n'], ['los langostinos', 'n'], ['el pavo', 'n'], ['el cochinillo asado', 'n'], ['los turrones', 'n'], ['los polvorones', 'n'], ['los mazapanes', 'n'], ['las doce uvas', 'v'], ['el décimo de lotería', 'g'], ['el roscón de Reyes', 'r'], ['los caramelos', 'r'], ['la carta a los Reyes Magos', 'r']])}</div><div class="menu2">${[['g', '22 dic. · El Gordo'], ['n', '24 dic. · Nochebuena'], ['v', '31 dic. · Nochevieja'], ['r', '6 ene. · Los Reyes']].map(([c, n]) => `<div class="col"><b>${n}</b><div class="caja dest" data-a="${c}" data-multi="1"></div></div>`).join('')}</div>`;
+      arrastre({ total: 12, pista: () => 'No es de esta fecha. Piensa en la fiesta.', fin: (a, t) => seguir(fin, a, t, '¡Cada cosa en su fiesta!') }); } },
+    { n: 'Soler', f: pasoSoler }
   ] },
   /* ---------- Navidad ---------- */
   belen: { t: 'El belén y los villancicos', f: '25 de diciembre · Navidad', pasos: [
@@ -1725,7 +1863,7 @@ const EST = {
 const COMPARAR = EST.cafe.pasos.splice(2, 1)[0];
 EST.loteria.pasos[1].n = 'El calendario'; EST.cafe.pasos[1].n = 'La balanza'; EST.reloj.pasos[0].n = 'Medianoche'; 
 const en3D = (id, k, juego) => { const st = EST[id].pasos[k], plano = st.f.bind(st); st.f = (fin) => (H3 && H3.kit) ? juego(fin, plano) : plano(fin); };
-en3D('loteria', 0, J3.sorteo); en3D('loteria', 1, J3.vinetas); en3D('cena', 0, J3.menu); en3D('cena', 1, J3.intrusos); en3D('cena', 2, J3.conjuga); en3D('belen', 0, J3.belen); en3D('belen', 1, J3.puzle); en3D('belen', 2, J3.villancicos); en3D('reloj', 0, J3.reloj); en3D('reyes', EST.reyes.pasos.length - 1, J3.reyes);
+en3D('loteria', 0, J3.sorteo); en3D('loteria', 1, J3.vinetas); en3D('cena', 0, J3.menu); en3D('cena', 1, J3.intrusos); en3D('belen', 0, J3.belen); en3D('belen', 1, J3.puzle); en3D('belen', 2, J3.villancicos); en3D('reloj', 0, J3.reloj); en3D('reyes', EST.reyes.pasos.length - 1, J3.reyes);
 { const st = EST.cafe.pasos[1], venn = st.f.bind(st), conectores = (fin) => COMPARAR.f(fin), todo2D = (fin) => venn((a, t) => conectores((a2, t2) => fin(a + a2, t + t2))); st.f = (fin) => (H3 && H3.kit) ? J3.balanza(fin, todo2D, conectores) : todo2D(fin); }
 /* ====== 6. VENTANAS, FINAL, FICHA PDF ================================== */
 function abrirVelo(n) { const v = $('#velo'); v.innerHTML = ''; v.append(n); v.classList.add('on'); }
