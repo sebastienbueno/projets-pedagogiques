@@ -529,7 +529,7 @@ video{width:100%;border-radius:.9rem;background:#000;display:block;box-shadow:0 
 <filter id="fHalo" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs></svg>
 <div id="plaza"></div>
-<div id="cab"><h1 class="serif dorado">La plaza de Navidad</h1><span class="ver" id="quien"></span><span class="sp"></span><button id="bson"></button><button id="bayuda">Ayuda</button><button id="bnuevo">Empezar de nuevo</button></div>
+<div id="cab"><h1 class="serif dorado">La plaza de Navidad</h1><span class="ver" id="quien"></span><span class="sp"></span><button id="bson"></button><button id="bmus"></button><button id="bayuda">Ayuda</button><button id="bnuevo">Empezar de nuevo</button></div>
 <div id="esc"><header><div><div class="ver" id="efec"></div><h2 class="serif" id="etit"></h2></div><ol class="pasos" id="epasos"></ol><button class="salir" id="esalir">Volver a la plaza</button></header>
 <aside><div class="cons" id="econs"></div><div class="ut"><button class="mini" id="evoz">Escuchar</button><button class="mini" id="efr">En français</button><button class="mini" id="eayu">Ayuda</button></div><div class="glos" id="eglos"></div><div class="msg" id="emsg"></div><div id="ebt"></div></aside>
 <main id="tabla"></main></div>
@@ -558,7 +558,7 @@ const CODIGO_ADMIN = 'profe';
 const CLAVE = 'plaza-navidad-v6';
 
 /* ====== 1. ESTADO ==================================================== */
-const base = () => ({ v: 2, nombre: '', hecho: {}, act: {}, pts: {}, carta: '', comp: '', son: 1 });
+const base = () => ({ v: 2, nombre: '', hecho: {}, act: {}, pts: {}, carta: '', comp: '', son: 1, mus: 1 });
 let S = base();
 try { const r = JSON.parse(localStorage.getItem(CLAVE)); if (r && r.v === 2) S = Object.assign(base(), r); } catch (e) {}
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch (e) {} };
@@ -609,9 +609,59 @@ if ('speechSynthesis' in window) { cargarVoces(); speechSynthesis.addEventListen
 function decir(txt, btn) {
   if (!('speechSynthesis' in window) || !S.son) return;
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt.replace(/<[^>]+>/g, ' ').replace(/_+/g, '...')); u.lang = 'es-ES'; if (VOCES[0]) u.voice = VOCES[0]; u.rate = .85;
-    if (btn) { btn.classList.add('habla'); u.onend = u.onerror = () => btn.classList.remove('habla'); } speechSynthesis.speak(u); } catch (e) {}
+    if (btn) btn.classList.add('habla'); u.onend = u.onerror = () => { if (btn) btn.classList.remove('habla'); AMB.voz = 1; ambAplicar(.8); }; AMB.voz = .3; ambAplicar(.15); speechSynthesis.speak(u); } catch (e) {}
 }
-const callar = () => { try { speechSynthesis.cancel(); } catch (e) {} };
+const callar = () => { try { speechSynthesis.cancel(); } catch (e) {} AMB.voz = 1; ambAplicar(.8); };
+/* ====== AMBIENTE MUSICAL ==================================================
+   Una nana de Navidad de caja de música (6/8, sol mayor, melodía original), sintetizada.
+   Crece con la plaza, como el camino de cempasúchil: cada lugar terminado añade un instrumento.
+   0 celesta + acordes · 1 bajo · 2 cascabeles · 3 zambomba · 4 pandereta · 5 flauta · 6 campanas.
+   Suena entera en la plaza, más baja en las actividades y se calla con los vídeos, los extractos y la voz. */
+const AMB = { g: null, bus: null, nivel: 1, voz: 1, med: 1, paso: 0, sig: 0, ruido: null };
+const AMB_AC = { G: [55, 59, 62], C: [55, 60, 64], D: [54, 57, 62], Em: [55, 59, 64], Am: [57, 60, 64] }, AMB_BAJO = { G: 43, C: 48, D: 50, Em: 40, Am: 45 }, AMB_FL = { G: 74, C: 76, D: 78, Em: 79, Am: 81 };
+const AMB_COMP = ['G', 'G', 'C', 'G', 'D', 'D', 'G', 'G', 'Em', 'Em', 'C', 'G', 'Am', 'D', 'G', 'G'];
+const AMB_MEL = [[71, 0, 0, 74, 0, 72], [71, 0, 0, 67, 0, 0], [72, 0, 0, 76, 0, 74], [71, 0, 0, 0, 0, 0], [69, 0, 0, 72, 0, 71], [69, 0, 0, 66, 0, 0], [67, 0, 69, 71, 0, 72], [74, 0, 0, 0, 0, 0],
+  [76, 0, 0, 79, 0, 78], [76, 0, 0, 71, 0, 0], [72, 0, 0, 76, 0, 74], [71, 0, 0, 67, 0, 0], [69, 0, 72, 76, 0, 74], [72, 0, 71, 69, 0, 66], [67, 0, 0, 71, 0, 69], [67, 0, 0, 0, 0, 0]];
+const ambCapas = () => LUGARES.filter(L => S.hecho[L.id]).length;
+function ambAplicar(r = .5) { const a = AC; if (!a || !AMB.g) return; const v = (S.son && S.mus !== 0 ? 1 : 0) * AMB.nivel * AMB.voz * AMB.med; try { AMB.g.gain.cancelScheduledValues(a.currentTime); AMB.g.gain.setTargetAtTime(v, a.currentTime, r); } catch (e) {} }
+function ambNivel(k) { AMB.nivel = k; ambAplicar(); }
+function ambIniciar() {
+  if (AMB.g) return; const a = ac(); if (!a) return;
+  try { AMB.g = a.createGain(); AMB.g.gain.value = 0; AMB.g.connect(a.destination); AMB.bus = a.createGain(); AMB.bus.gain.value = 1.6; AMB.bus.connect(AMB.g);
+    // reverberación suave (impulso de ruido que decae): sala de piedra, plaza de noche
+    const n = a.sampleRate * 2.2, ir = a.createBuffer(2, n, a.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); }
+    const rv = a.createConvolver(); rv.buffer = ir; const env = a.createGain(); env.gain.value = .35; AMB.bus.connect(env).connect(rv).connect(AMB.g);
+    const m = a.sampleRate * .4, b = a.createBuffer(1, m, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < m; i++) d[i] = Math.random() * 2 - 1; AMB.ruido = b;
+    AMB.sig = a.currentTime + .3; setInterval(ambSecuencia, 90); ambAplicar(1.5);
+  } catch (e) { AMB.g = null; }
+}
+function ambTono(f, t, o = {}) { const a = AC, { tipo = 'sine', g = .1, at = .005, sos = 0, d = .8, vib = 0 } = o; const os = a.createOscillator(), ga = a.createGain(); os.type = tipo; os.frequency.value = f;
+  if (vib) { const l = a.createOscillator(), lg = a.createGain(); l.frequency.value = 5; lg.gain.value = f * .006; l.connect(lg).connect(os.frequency); l.start(t); l.stop(t + at + sos + d + .1); }
+  ga.gain.setValueAtTime(0, t); ga.gain.linearRampToValueAtTime(g, t + at); if (sos) ga.gain.setValueAtTime(g, t + at + sos); ga.gain.exponentialRampToValueAtTime(.0006, t + at + sos + d); os.connect(ga).connect(AMB.bus); os.start(t); os.stop(t + at + sos + d + .05); }
+function ambRuido(t, o = {}) { const a = AC, { tipo = 'highpass', f = 7000, q = .7, g = .05, d = .08 } = o; const s = a.createBufferSource(), fl = a.createBiquadFilter(), ga = a.createGain(); s.buffer = AMB.ruido; fl.type = tipo; fl.frequency.value = f; fl.Q.value = q;
+  ga.gain.setValueAtTime(0, t); ga.gain.linearRampToValueAtTime(g, t + .004); ga.gain.exponentialRampToValueAtTime(.0005, t + d); s.connect(fl).connect(ga).connect(AMB.bus); s.start(t); s.stop(t + d + .02); }
+const ambCelesta = (m, t, g = .1) => { const f = hz(m); ambTono(f, t, { g, d: 1.6 }); ambTono(f * 4, t, { g: g * .18, d: .35 }); ambTono(f * 2, t, { g: g * .12, d: .6 }); };
+function ambSecuencia() {
+  const a = AC; if (!a || a.state !== 'running' || !AMB.g) return; if (AMB.sig < a.currentTime - .5) AMB.sig = a.currentTime + .1;
+  const ef = .34; if (AMB.g.gain.value < .002 && !(S.son && S.mus !== 0 && AMB.nivel * AMB.voz * AMB.med > 0)) { while (AMB.sig < a.currentTime + .3) { AMB.paso++; AMB.sig += ef; } return; }
+  while (AMB.sig < a.currentTime + .3) {
+    const p = AMB.paso % 96, cp = Math.floor(p / 6), s = p % 6, t = AMB.sig, ch = AMB_COMP[cp], me = AMB_MEL[cp][s], k = ambCapas();
+    if (me) ambCelesta(me + 12, t, s ? .075 : .095);                                                                  // celesta (caja de música)
+    if (s === 0) AMB_AC[ch].forEach(m => ambTono(hz(m), t, { g: .035, at: .5, sos: 1, d: 1.2 }));                  // acordes suaves
+    if (k >= 1 && (s === 0 || s === 3)) ambTono(hz(AMB_BAJO[ch]), t, { tipo: 'triangle', g: .16, d: .55 });          // bajo
+    if (k >= 2 && s !== 1 && s !== 4) { ambRuido(t, { g: s === 0 ? .045 : .03, d: .07 }); ambRuido(t + .03, { g: .02, d: .05, f: 9000 }); } // cascabeles
+    if (k >= 3 && (s === 0 || s === 3)) { ambRuido(t, { tipo: 'lowpass', f: 180, q: 4, g: .5, d: .4 }); ambTono(72, t, { g: .09, at: .03, d: .35 }); } // zambomba
+    if (k >= 4 && (s === 2 || s === 5)) { ambRuido(t, { tipo: 'bandpass', f: 5200, q: 1.2, g: .06, d: .16 }); ambRuido(t + .025, { tipo: 'bandpass', f: 6500, q: 1.5, g: .03, d: .12 }); } // pandereta
+    if (k >= 5 && s === 0 && cp % 2 === 0) ambTono(hz(AMB_FL[ch]), t, { tipo: 'triangle', g: .035, at: .25, sos: 1.4, d: .8, vib: 1 });    // flauta
+    if (k >= 6 && s === 0 && cp % 4 === 0) [[1, .06, 3], [2.01, .03, 2], [2.4, .02, 1.6], [3.02, .015, 1.2]].forEach(([r, g, d]) => ambTono(hz(55) * r, t, { g, d }));  // campana
+    if (p === 0) [86, 88, 91, 93, 95].forEach((m, i) => ambCelesta(m, t + i * .07, .035));                             // destello al empezar la vuelta
+    AMB.paso++; AMB.sig += ef;
+  }
+}
+// la voz y los vídeos bajan o callan la música
+document.addEventListener('play', (e) => { if (e.target.tagName === 'VIDEO' || e.target.tagName === 'AUDIO') { AMB.med = 0; ambAplicar(.2); } }, true);
+['pause', 'ended'].forEach(ev => document.addEventListener(ev, (e) => { if (e.target.tagName === 'VIDEO' || e.target.tagName === 'AUDIO') { AMB.med = 1; ambAplicar(1); } }, true));
+addEventListener('pointerdown', () => { if (S.son && S.mus !== 0) ambIniciar(); }, true);
 
 /* ====== 3. LA PLAZA: una sola pantalla, de noche; lo terminado se ilumina */
 /* ====== 3. EL MAPA EN 3D: seis islas flotantes alrededor del árbol =======
@@ -875,7 +925,7 @@ function pintarHud() {
   $$('.chip').forEach(c => c.onclick = () => { const f = FECHAS[c.dataset.i]; if (f.est === 'inocente') { elegir(null); $('#pista').textContent = 'El 28 de diciembre se esconde cerca del árbol…'; } else elegir(LUGARES.findIndex(L => L.id === f.est)); });
   pintarPanel(); if (H3) H3.estado();
   $('#quien').textContent = S.nombre ? S.nombre + ' · ' + FECHAS.filter(f => S.hecho[f.est]).length + ' / 8 fechas' : '';
-  $('#bson').textContent = S.son ? 'Sonido: sí' : 'Sonido: no';
+  $('#bson').textContent = S.son ? 'Sonido: sí' : 'Sonido: no'; $('#bmus').textContent = S.mus !== 0 ? 'Música: sí' : 'Música: no'; $('#bmus').disabled = !S.son;
 }
 
 /* ====== 4. ESCENA DE EJERCICIO ======================================== */
@@ -888,14 +938,14 @@ const C = {
   boton(t, fn) { const z = $('#ebt'); z.innerHTML = ''; if (!t) return; const b = el(`<button class="btn" ${fn ? '' : 'disabled'}>${t}</button>`); if (fn) b.onclick = fn; z.append(b); }
 };
 function parar() { callar(); $$('video').forEach(v => v.pause()); clearInterval(relojT); clearInterval(lluviaT); clearInterval(mechaT); limpiar.forEach(f => f()); limpiar = []; }
-function salir() { parar(); $('#esc').classList.remove('on'); C.tabla.innerHTML = ''; }
+function salir() { parar(); $('#esc').classList.remove('on'); C.tabla.innerHTML = ''; ambNivel(1); }
 function entrar(id, k) {     // abre UNA actividad; el alumno elige el orden (panel de la isla o pestañas de arriba)
   ac(); const E = EST[id];
   if (k === undefined) { k = E.pasos.findIndex((x, j) => !S.act[id + ':' + j]); if (k < 0) k = 0; }
   $('#efec').textContent = E.f; $('#etit').textContent = E.t; $('#esalir').textContent = 'Volver a la plaza'; $('#esalir').onclick = salir; $('#esc').classList.add('on');
   $('#epasos').innerHTML = E.pasos.map((x, j) => `<li class="${j === k ? 'act' : S.act[id + ':' + j] ? 'ya' : ''}" data-k="${j}">${x.n}</li>`).join('');
   $$('#epasos li').forEach(li => li.onclick = () => entrar(id, +li.dataset.k));
-  parar(); C.tabla.innerHTML = ''; C.msg('', ''); C.boton('', null); C.glosa('');
+  parar(); C.tabla.innerHTML = ''; C.msg('', ''); C.boton('', null); C.glosa(''); ambNivel(id === 'belen' && k === 2 ? 0 : .55);   // los villancicos tienen su propia música
   E.pasos[k].f((a, t) => terminarAct(id, k, a, t));
 }
 function terminarAct(id, k, a, t) {
@@ -1930,7 +1980,8 @@ function profe() {
 
 /* ====== 7. INICIO ====================================================== */
 pintarPlaza(); pintarHud();
-$('#bson').onclick = () => { S.son = S.son ? 0 : 1; guardar(); pintarHud(); if (S.son) campana(294, .15); else callar(); };
+$('#bson').onclick = () => { S.son = S.son ? 0 : 1; guardar(); pintarHud(); if (S.son) campana(294, .15); else callar(); ambAplicar(.3); };
+$('#bmus').onclick = () => { S.mus = S.mus !== 0 ? 0 : 1; guardar(); pintarHud(); if (S.mus) ambIniciar(); ambAplicar(.4); };
 function reiniciar() {
   const n = el(`<div class="vent"><h2>¿Empezar de nuevo?</h2><p>Vas a borrar toda tu partida: los lugares terminados, tus puntos, tu carta y tu comparación.</p><p class="fr">Tu vas effacer toute ta partie : les lieux terminés, tes points, ta lettre et ta comparaison. C’est définitif.</p><p><button class="btn" id="rs">Sí, borrar todo</button><button class="btn sec" id="rn">No, continuar mi partida</button></p></div>`);
   $('#rn', n).onclick = cerrarVelo;
