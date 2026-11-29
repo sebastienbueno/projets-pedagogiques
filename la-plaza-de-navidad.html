@@ -968,14 +968,16 @@ function escribir(d, fin) {
 /* ====== EXTRACTOS MUSICALES (sintetizados) ================================
    Tres villancicos tradicionales (dominio público) y cuatro músicas que no lo son.
    MUSICA_MP3 permite sustituir un extracto por una grabación: { paz: 'audio/noche-de-paz.mp3' } */
-const MUSICAS = [{ id: 'paz', n: 'Noche de paz', v: 1 }, { id: 'cascabel', n: 'Navidad, Navidad', v: 1 }, { id: 'adeste', n: 'Venid, fieles todos', v: 1 },
-  { id: 'rock', n: 'rock', v: 0 }, { id: 'electro', n: 'música electrónica', v: 0 }, { id: 'regueton', n: 'reguetón', v: 0 }, { id: 'cumple', n: 'Cumpleaños feliz', v: 0 }];
-const MUSICA_MP3 = {};
+/* Grabaciones reales (extractos de 15 s, carpeta musica/, licencias en musica/CREDITOS.txt) */
+const MUSICAS = [{ id: 'peces', n: 'Los peces en el río · villancico', v: 1 }, { id: 'fum', n: 'Fum, fum, fum · villancico', v: 1 }, { id: 'riu', n: 'Riu, riu, chiu · villancico', v: 1 }, { id: 'tambor', n: 'El tamborilero · villancico', v: 1 },
+  { id: 'flamenco', n: 'Flamenco · España', v: 0 }, { id: 'sevillanas', n: 'Sevillanas · España', v: 0 }, { id: 'jota', n: 'Jota aragonesa · España', v: 0 },
+  { id: 'tango', n: 'Tango · Argentina y Uruguay', v: 0 }, { id: 'cumbia', n: 'Cumbia · Panamá', v: 0 }, { id: 'salsa', n: 'Salsa · el Caribe', v: 0 }];
+const MUSICA_MP3 = Object.fromEntries(MUSICAS.map(m => [m.id, `musica/${m.id}.mp3`]));
 const PUZLE = [['Jesús', 'es el Niño:', 'nace el 25 de diciembre.'], ['María', 'es la madre', 'de Jesús.'], ['José', 'es el padre', 'de Jesús.']];
 let musG = null, musEl = null, ruidoBuf = null;
 function pararMusica() { const a = AC; if (musG && a) { const g = musG; try { g.gain.cancelScheduledValues(a.currentTime); g.gain.setValueAtTime(g.gain.value, a.currentTime); g.gain.linearRampToValueAtTime(0, a.currentTime + .06); } catch (e) {} setTimeout(() => { try { g.disconnect(); } catch (e) {} }, 150); musG = null; } if (musEl) { try { musEl.pause(); } catch (e) {} musEl = null; } }
 function musica(id) {              // toca un extracto; devuelve su duración en ms
-  pararMusica(); if (MUSICA_MP3[id]) { musEl = new Audio(MUSICA_MP3[id]); musEl.play().catch(() => {}); return 9000; }
+  pararMusica(); if (MUSICA_MP3[id]) { musEl = new Audio(MUSICA_MP3[id]); musEl.play().catch(() => {}); return 15000; }
   const a = ac(); if (!a) return 0; const G = a.createGain(); G.gain.value = .85; G.connect(a.destination); musG = G; const t0 = a.currentTime + .08;
   if (!ruidoBuf) { ruidoBuf = a.createBuffer(1, a.sampleRate, a.sampleRate); const d = ruidoBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   const os = (f, t, d, tipo, v, f2, dest) => { const o = a.createOscillator(), g = a.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(g).connect(dest || G); o.start(t); o.stop(t + d + .05); };
@@ -1283,15 +1285,15 @@ const J3 = {
       pos: (q, n) => [q.x - 4.6 + (n % 4) * 2.85, 7.9 - Math.floor(n / 4) * 2.6, .2],
       alMover: (J) => { if (J.piezas.every(f => f.userData.en)) { C.msg('¿Has terminado? Comprueba tus respuestas.', ''); C.boton('Comprobar', () => comprobar(J)); } else C.boton('', null); },
       montar(J) { const { K, M, T, esc } = J; limpiar.push(pararMusica);
-        C.consigna('Haz clic en un disco para escuchar. ¿Es un villancico o no? Coloca los siete discos y comprueba.', 'Clique sur un disque pour écouter. Est-ce un « villancico » ou non ? Place les sept disques, puis vérifie.');
-        C.glosa('<b>un villancico</b> : un chant de Noël traditionnel<br>Puedes escuchar cada disco varias veces y cambiarlo de sitio antes de comprobar.');
+        C.consigna('Haz clic en un disco para escuchar. ¿Es un villancico o no? Coloca los diez discos y comprueba.', 'Clique sur un disque pour écouter. Est-ce un « villancico » ou non ? Place les dix disques, puis vérifie.');
+        C.glosa('<b>un villancico</b> : un chant de Noël traditionnel<br>Otras músicas: el flamenco, las sevillanas, la jota (España) · el tango, la cumbia, la salsa (América Latina)<br>Puedes escuchar cada disco varias veces y cambiarlo de sitio antes de comprobar.');
         [[-6.8, 'v', 'Es un villancico', '#1f6b4c'], [6.8, 'n', 'No es un villancico', '#b3182f']].forEach(([x, c, t, col]) => { J.pon(J.carta(t, 1.1, col), x, 9.9, 0); J.marco(x, 6.55, -.2, 12.4, 5.7); J.pon(new T.Mesh(new T.PlaneGeometry(12.4, 5.7), new T.MeshBasicMaterial({ color: 0x1a0308, transparent: true, opacity: .3 })), x, 6.55, -.3); J.sitio(c, x, 6.55, 0, 6.2, 1, 2.85); });
         const vin = new T.MeshStandardMaterial({ color: 0x15100f, roughness: .35, metalness: .3 }), sur = new T.MeshStandardMaterial({ color: 0x3a302c, roughness: .5 }), COL = [0xd4203a, 0x2f9a4e, 0xe9b949, 0x3f7fd0, 0xb04fc0, 0xf08a2a, 0x28b0a8], discos = [];
         baraja(MUSICAS).forEach((mu, k) => { const g = new T.Group(), in2 = new T.Group(), d = new T.Group(), h = new T.Group(); in2.rotation.set(-.14, -.4, 0); g.add(in2); d.position.set(.3, 0, .18); in2.add(d); h.rotation.x = Math.PI / 2; d.add(h);
           const pv = new T.Group(); d.add(pv); K.cil(pv, 1, 1, .06, 44, vin, 0, 0, 0).rotation.x = Math.PI / 2; [.62, .8].forEach(r => K.pon(pv, new T.TorusGeometry(r, .012, 4, 40), sur, 0, 0, .04)); K.cil(pv, .36, .36, .07, 24, M.crema, 0, 0, 0).rotation.x = Math.PI / 2; K.caja(pv, .3, .07, .02, M.oscuro, .2, 0, .05);
           K.modelo(h, 'modelos/vinilo.glb', .01576, 0, -.01, 0, 0, [pv], (c, o3) => o3.traverse(n => { if (n.isMesh) (Array.isArray(n.material) ? n.material : [n.material]).forEach(m => { m.roughness = .32; }); }));
           K.caja(in2, 1.95, 1.95, .14, new T.MeshStandardMaterial({ color: COL[k], roughness: .55 }), -.55, 0, -.05); K.caja(in2, 1.6, 1.6, .02, new T.MeshStandardMaterial({ color: 0xfff3d6, roughness: .8 }), -.55, 0, .025); K.cil(d, .36, .36, .05, 28, new T.MeshStandardMaterial({ color: COL[k], roughness: .5 }), 0, 0, .04).rotation.x = Math.PI / 2; K.caja(d, .26, .06, .02, M.crema, .52, 0, .06);
-          const n = J.carta(String(k + 1), 1.3, 'rgba(0,0,0,0)', 'rgba(0,0,0,0)'); n.position.set(0, 0, .25); d.add(n); const f = J.pieza(g, mu.v ? 'v' : 'n', -9 + k * 3, 1.1, .3, 0); f.userData.mus = mu; f.userData.d = d; f.userData.in2 = in2; discos.push(f); });
+          const n = J.carta(String(k + 1), 1.3, 'rgba(0,0,0,0)', 'rgba(0,0,0,0)'); n.position.set(0, 0, .25); d.add(n); const f = J.pieza(g, mu.v ? 'v' : 'n', (k - 4.5) * 2.6, 1.1, .3, 0); f.userData.mus = mu; f.userData.d = d; f.userData.in2 = in2; discos.push(f); });
         const nota = J.carta('♪', 1.7, 'rgba(0,0,0,0)', 'rgba(0,0,0,0)'); nota.visible = false; esc.add(nota);
         animar = (t, dt) => { ahoraT = t; const on = suena && t < hasta && !suena.userData.fijo; discos.forEach(f => { const d = f.userData.d, toca = on && suena === f; f.userData.in2.rotation.y = -.32 - Math.atan2(f.position.x, 17); if (toca) d.rotation.z -= dt * 5; d.position.x += ((toca ? .7 : .3) - d.position.x) * .15; }); nota.visible = !!on; if (on) nota.position.set(suena.position.x + 1.7 + Math.sin(t * 5) * .15, suena.position.y + 1.2 + Math.sin(t * 3) * .2, 1); };
         C.tabla.__mus = { oir, discos }; C.msg('', ''); } }, fin); },
@@ -1771,8 +1773,8 @@ const EST = {
       C.tabla.innerHTML = `<div class="bandeja">${fichasHTML(PUZLE.flatMap(fr => fr.map((t, c) => [t, c + '|' + t])))}</div>` + PUZLE.map(fr => `<div style="display:flex;gap:.5rem;margin:.5rem 1rem">${fr.map((t, c) => `<div class="caja dest" data-a="${c}|${t}" style="flex:1;min-height:2.8rem"></div>`).join('')}</div>`).join('');
       arrastre({ total: PUZLE.length * 3, ok(f, d) { d.append(f); d.classList.add('lleno'); d.dataset.a = 'fin'; }, pista: () => 'Esta pieza no va aquí.', fin: (a, t) => seguir(fin, a, t, '¡El puzle está completo!') }); } },
     { n: 'Los villancicos', f(fin) {
-      C.consigna('Escucha los siete extractos musicales. ¿Cuáles son villancicos?', 'Écoute les sept extraits musicaux. Lesquels sont des « villancicos » ?');
-      C.glosa('<b>un villancico</b> : un chant de Noël traditionnel');
+      C.consigna('Escucha los diez extractos musicales. ¿Cuáles son villancicos?', 'Écoute les dix extraits musicaux. Lesquels sont des « villancicos » ?');
+      C.glosa('<b>un villancico</b> : un chant de Noël traditionnel<br>Otras músicas: el flamenco, las sevillanas, la jota (España) · el tango, la cumbia, la salsa (América Latina)');
       let ok = 0, hechos = 0; const fallo = new Set();
       C.tabla.innerHTML = '<div style="display:grid;gap:.7rem;padding:1.5rem 2rem;align-content:center;height:100%;box-sizing:border-box">' + baraja(MUSICAS).map((m, i) => `<div class="mus" data-i="${m.id}" style="display:flex;gap:.8rem;align-items:center"><button class="btn" data-o="e">▶ Música ${i + 1}</button><button class="btn" data-o="v">Es un villancico</button><button class="btn" data-o="n">No es un villancico</button><b class="res"></b></div>`).join('') + '</div>';
       C.tabla.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const fila = b.closest('.mus'), m = MUSICAS.find(x => x.id === fila.dataset.i); if (b.dataset.o === 'e') return void musica(m.id);
