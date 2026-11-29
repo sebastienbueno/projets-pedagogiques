@@ -969,7 +969,7 @@ function escribir(d, fin) {
    Tres villancicos tradicionales (dominio público) y cuatro músicas que no lo son.
    MUSICA_MP3 permite sustituir un extracto por una grabación: { paz: 'audio/noche-de-paz.mp3' } */
 /* Grabaciones reales (extractos de 15 s, carpeta musica/, licencias en musica/CREDITOS.txt) */
-const MUSICAS = [{ id: 'fum', n: 'Fum, fum, fum · villancico', v: 1 }, { id: 'riu', n: 'Riu, riu, chiu · villancico', v: 1 }, { id: 'paz', n: 'Noche de paz · villancico', v: 1 }, { id: 'cascabel', n: 'Navidad, Navidad · villancico', v: 1 }, { id: 'tambor', n: 'El tamborilero · villancico', v: 1 },
+const MUSICAS = [{ id: 'fum', n: 'Fum, fum, fum · villancico', v: 1 }, { id: 'riu', n: 'Riu, riu, chiu · villancico', v: 1 }, { id: 'paz', n: 'Noche de paz · villancico', v: 1 }, { id: 'cascabel', n: 'Navidad, Navidad · villancico', v: 1 }, { id: 'adeste', n: 'Venid, fieles todos · villancico', v: 1 },
   { id: 'flamenco', n: 'Flamenco · España', v: 0 }, { id: 'rumba', n: 'Rumba catalana · España', v: 0 },
   { id: 'tango', n: 'Tango · Argentina y Uruguay', v: 0 }, { id: 'cumbia', n: 'Cumbia · Panamá', v: 0 }, { id: 'salsa', n: 'Salsa · el Caribe', v: 0 }];
 const MUSICA_MP3 = Object.fromEntries(MUSICAS.map(m => [m.id, `musica/${m.id}.mp3`]));

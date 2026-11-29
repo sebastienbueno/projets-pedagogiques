@@ -3,22 +3,22 @@ Extraits de 15 secondes, coupés et normalisés à partir d'enregistrements de W
 Les extraits sous licence CC BY-SA sont redistribués sous la même licence.
 
 Villancicos
-- peces.mp3 : « Suben y bajan los peces del río », Fundación Joaquín Díaz (ATO 00231 13) — CC BY-SA 3.0
-  https://commons.wikimedia.org/wiki/File:Fundación_Joaquín_Díaz_-_ATO_00231_13_-_Suben_y_bajan_los_peces_del_río.ogg
 - fum.mp3 : « Fum, Fum, Fum », chœur de l'U.S. Army Band « Pershing's Own » — domaine public
   https://commons.wikimedia.org/wiki/File:U.S._Army_Band_-_Fum,_Fum,_Fum.ogg
-- riu.mp3 : « Riu, Riu Chiu », Cwlwm (album Carolau'r Byd, 1993) — CC BY-SA 3.0
-  https://commons.wikimedia.org/wiki/File:Riu,_Riu_Chiu_-_Cwlwm.ogg
-- tambor.mp3 : « El tamborilero », Fundación Joaquín Díaz (ATO 00475 24) — CC BY-SA 3.0
-  https://commons.wikimedia.org/wiki/File:Fundación_Joaquín_Díaz_-_ATO_00475_24_-_El_tamborilero.ogg
+- riu.mp3 : « Riu, Riu Chiu », chœur d'enfants Advanced Choirs (Childrenschorussa), nov. 2012 — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Advanced_Choirs_-_"Riu,_Riu_Chiu"_(Nov._2012).ogg
+- paz.mp3 : « Silent Night » (Noche de paz), version chorale (album Christmas With The Chorus, 2010) — domaine public
+  https://commons.wikimedia.org/wiki/File:Silent_Night_(choral).ogg
+- cascabel.mp3 : « Jingle Bells » (Navidad, Navidad), Kevin MacLeod (incompetech.com) — CC BY 3.0
+  https://commons.wikimedia.org/wiki/File:Jingle_Bells_(ISRC_USUAN1100187).mp3
+- adeste.mp3 : « Adeste Fideles » (Venid, fieles todos), Llanelli Male Voice Choir (album Gwawr Y Geni, 1983) — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Adeste_Fideles_-_Llanelli_Male_Voice_Choir.ogg
 
 Musiques d'Espagne
 - flamenco.mp3 : « Entre dos aguas » (Paco de Lucía), arrangé et joué par Michael Laucke — CC BY-SA 4.0
   https://commons.wikimedia.org/wiki/File:Between_Two_Seas_("Entre_dos_Aguas")_by_Paco_de_Lucía,_arranged_and_played_by_Laucke.flac
-- sevillanas.mp3 : « Sevillanas », Fundación Joaquín Díaz (ATO 00460 11) — CC BY-SA 3.0
-  https://commons.wikimedia.org/wiki/File:Fundación_Joaquín_Díaz_-_ATO_00460_11_-_Sevillanas.ogg
-- jota.mp3 : « Jota aragonesa », Fundación Joaquín Díaz (ATO 00726 21) — CC BY-SA 3.0
-  https://commons.wikimedia.org/wiki/File:Fundación_Joaquín_Díaz_-_ATO_00726_21_-_Jota_aragonesa.ogg
+- rumba.mp3 : « Rumba catalana (garrotín) » — CC0
+  https://commons.wikimedia.org/wiki/File:Rumba-catalana-garrotin.ogg
 
 Musiques d'Amérique latine
 - tango.mp3 : « La Cumparsita » (G. Matos Rodríguez), arrangée et jouée par Bagher Moazen — CC BY-SA 3.0
