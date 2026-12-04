@@ -10,4 +10,4 @@ Supports interactifs d'espagnol (collège), conçus avec l'aide de l'intelligenc
 - **¿Humano o IA?** — séquence complète sur l'IA (4e, 6 séances) → `humano-o-ia.html` : fiches `sesion-1.html` … `sesion-6.html`, applications `plan-de-trabajo-ia.html` et `entrenamiento-examen.html`, PDF et pages dans `fichas/`, vidéos dans `videos/`
 - **Socle 3D** — démo technique (montagne, ruisseau, village) qui servira de base à de futurs jeux en 3D → `socle-3d/` (voir `socle-3d/README.md`)
 
-Site : page d'accueil `index.html` (publiée via GitHub Pages).
+Site : page d'accueil `index.html` (publiée via GitHub Pages) ; les vignettes des projets sont dans `accueil/` (captures 960 × 600 de l'écran d'ouverture de chaque support).
