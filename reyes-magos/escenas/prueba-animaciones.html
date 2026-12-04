@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Reyes Magos — test des animations</title>
+<style>
+  @font-face { font-family: Atkinson; src: url(../../vendor/fonts/AtkinsonHyperlegible-Bold.ttf); }
+  html, body { margin: 0; background: #0b1230; overflow: hidden; }
+  #cadre { position: relative; width: 1280px; height: 720px; }
+  canvas { display: block; }
+  #etiquette { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; color: #f4d58d;
+    font: 34px Atkinson, sans-serif; text-shadow: 0 2px 8px #000; }
+  .nom { position: absolute; top: 28px; width: 300px; margin-left: -150px; text-align: center; color: #fff;
+    font: 26px Atkinson, sans-serif; text-shadow: 0 2px 8px #000; }
+</style>
+<script type="importmap">{"imports":{"three":"../../socle-3d/vendor/three/build/three.module.min.js","three/addons/":"../../socle-3d/vendor/three/addons/"}}</script>
+</head>
+<body>
+<div id="cadre">
+  <div id="etiquette"></div>
+  <div class="nom">Melchor</div><div class="nom">Gaspar</div><div class="nom">Baltasar</div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { chargerPersonnage, Personnage } from './js/personajes.js';
+
+const L = 1280, H = 720;
+const DUREE = 15;
+const rendu = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+rendu.setSize(L, H);
+rendu.shadowMap.enabled = true; rendu.shadowMap.type = THREE.PCFSoftShadowMap;
+rendu.toneMapping = THREE.ACESFilmicToneMapping; rendu.toneMappingExposure = 1.15;
+document.getElementById('cadre').prepend(rendu.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1230);
+scene.fog = new THREE.Fog(0x0b1230, 9, 22);
+const camera = new THREE.PerspectiveCamera(32, L / H, 0.1, 60);
+
+scene.add(new THREE.HemisphereLight(0xa9b8ff, 0x3a2a20, 1.9));
+const cle = new THREE.DirectionalLight(0xffd9a0, 3.2);
+cle.position.set(3, 5, 5); cle.castShadow = true; cle.shadow.mapSize.set(2048, 2048);
+Object.assign(cle.shadow.camera, { left: -4, right: 4, top: 4, bottom: -1, near: 1, far: 15 });
+cle.shadow.bias = -0.0005; cle.shadow.normalBias = 0.02;
+scene.add(cle);
+const face = new THREE.DirectionalLight(0xfff0d8, 1.4); face.position.set(-1, 2, 6); scene.add(face);
+const contre = new THREE.DirectionalLight(0x6f8cff, 1.6); contre.position.set(-4, 3, -4); scene.add(contre);
+
+const sol = new THREE.Mesh(new THREE.CircleGeometry(14, 64), new THREE.MeshStandardMaterial({ color: 0x1a2350, roughness: 0.95 }));
+sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; scene.add(sol);
+
+// Caramelos : petites papillotes lancées depuis la main.
+const COULEURS = [0xe63946, 0xf4d58d, 0x2a9d8f, 0xffffff, 0xf28482];
+const geoBonbon = new THREE.CapsuleGeometry(0.022, 0.035, 3, 8);
+const bonbons = [];
+function creerPoignee(perso, tLacher, graine) {
+  let s = graine; const alea = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 9; i++) {
+    const m = new THREE.Mesh(geoBonbon, new THREE.MeshStandardMaterial({ color: COULEURS[i % COULEURS.length], roughness: 0.4 }));
+    m.castShadow = true; m.visible = false; scene.add(m);
+    bonbons.push({ m, perso, t0: tLacher, v: new THREE.Vector3((alea() - 0.5) * 1.6, 2.6 + alea() * 1.4, 2.2 + alea() * 1.6), rot: new THREE.Vector3(alea() * 9, alea() * 9, alea() * 9), origine: null });
+  }
+}
+
+const [melchor, gaspar, baltasar] = await Promise.all([
+  chargerPersonnage('assets/modelos/melchor.glb', 1.82),
+  chargerPersonnage('assets/modelos/gaspar.glb', 1.75),
+  chargerPersonnage('assets/modelos/baltasar.glb', 1.8),
+]);
+melchor.objet.position.x = -1.9; gaspar.objet.position.x = 0; baltasar.objet.position.x = 1.9;
+melchor.objet.rotation.y = 0.18; baltasar.objet.rotation.y = -0.18;
+gaspar.torsion = new URLSearchParams(location.search).has('tors') ? +new URLSearchParams(location.search).get('tors') : 1.2;
+gaspar.decalage = 1.3; baltasar.decalage = 2.9;
+scene.add(melchor.objet, gaspar.objet, baltasar.objet);
+
+// Déroulé : attente, salut, puis deux lancers chacun.
+gaspar.gestes = [{ type: 'salut', debut: 3.2, fin: 7.6 }, { type: 'lancer', debut: 8.6, fin: 11.2 }, { type: 'lancer', debut: 11.6, fin: 14.2 }];
+baltasar.gestes = [{ type: 'salut', debut: 3.9, fin: 8.0 }, { type: 'lancer', debut: 9.3, fin: 11.9 }, { type: 'lancer', debut: 12.2, fin: 14.8 }];
+let graine = 7;
+for (const p of [gaspar, baltasar]) for (const g of p.gestes) if (g.type === 'lancer') creerPoignee(p, Personnage.instantLacher(g.debut), graine += 101);
+
+const etiquette = document.getElementById('etiquette');
+const noms = [...document.querySelectorAll('.nom')];
+function image(t) {
+  for (const p of [melchor, gaspar, baltasar]) p.poser(t);
+  scene.updateMatrixWorld(true);
+  for (const b of bonbons) {
+    const u = t - b.t0;
+    if (u < 0) { b.m.visible = false; b.origine = null; continue; }
+    if (!b.origine) { b.perso.poser(b.t0); scene.updateMatrixWorld(true); b.origine = b.perso.mainDroite(); b.perso.poser(t); }
+    const y = b.origine.y + b.v.y * u - 4.9 * u * u;
+    b.m.visible = y > 0.02;
+    b.m.position.set(b.origine.x + b.v.x * u, Math.max(y, 0.02), b.origine.z + b.v.z * u);
+    b.m.rotation.set(b.rot.x * u, b.rot.y * u, b.rot.z * u);
+  }
+  const k = t / DUREE;
+  camera.position.set(-0.9 + 1.8 * k, 1.45, 7.6 - 0.9 * k);
+  camera.lookAt(0, 0.98, 0);
+  camera.updateMatrixWorld();
+  [melchor, gaspar, baltasar].forEach((p, i) => {
+    const v = p.objet.position.clone().setY(2.05).project(camera);
+    noms[i].style.left = ((v.x + 1) / 2 * L) + 'px'; noms[i].style.top = ((1 - v.y) / 2 * H - 40) + 'px';
+  });
+  etiquette.textContent = t < 3.2 ? 'Attente' : t < 8.3 ? 'Salut' : 'Lancer des caramelos';
+  rendu.render(scene, camera);
+}
+window.image = image; window.DUREE = DUREE; window.pret = true;
+
+// Lecture en direct quand la page est ouverte normalement (sans ?rendu=1).
+if (!new URLSearchParams(location.search).has('rendu')) {
+  const t0 = performance.now();
+  const boucle = () => { image(((performance.now() - t0) / 1000) % DUREE); requestAnimationFrame(boucle); };
+  boucle();
+}
+</script>
+</body>
+</html>
