@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Projets pédagogiques — Sébastien Bueno</title>
-<meta name="description" content="Ludo-éducation en espagnol au collège : jeux sérieux et séquences interactives de Sébastien Bueno, testés en classe, réutilisables à la maison, avec différenciation intégrée. Accès libre, sans compte.">
+<meta name="description" content="Ludo-éducation en espagnol au collège : jeux et séquences interactives de Sébastien Bueno, testés en classe, réutilisables à la maison, avec différenciation intégrée. Accès libre, sans compte.">
 <meta name="theme-color" content="#EEF2FF">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -73,10 +73,10 @@
 
   /* ---------- barre du haut ---------- */
   .top{position:sticky;top:12px;z-index:10;margin:12px auto 0;max-width:1120px;padding:0 20px}
-  .top-in{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:999px;padding:8px 8px 8px 18px}
+  .top-in{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:999px;padding:6px 8px 6px 8px}
   .who{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.95rem;white-space:nowrap}
-  .dot{width:26px;height:26px;border-radius:50%;background:conic-gradient(from 210deg,#FF5A5F,#FFB703,#3DDC97,#4F6BFF,#B46BFF,#FF5A5F);animation:spin 14s linear infinite}
-  @keyframes spin{to{transform:rotate(1turn)}}
+  .avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--edge);box-shadow:0 6px 14px -6px rgba(30,40,110,.5);transition:transform .4s var(--ease)}
+  .who:hover .avatar{transform:scale(1.12)}
   .top nav{display:flex;gap:6px}
   .top nav a{text-decoration:none;font-weight:600;font-size:.88rem;padding:8px 14px;border-radius:999px;transition:background .25s var(--ease)}
   .top nav a:hover{background:var(--glass-strong)}
@@ -214,7 +214,7 @@
 
 <header class="top">
   <div class="top-in glass">
-    <span class="who"><i class="dot" aria-hidden="true"></i>Sébastien Bueno</span>
+    <span class="who"><img class="avatar" src="accueil/sebastien-bueno.jpg" alt="" width="240" height="240">Sébastien Bueno</span>
     <nav aria-label="Navigation">
       <a href="#projets">Projets</a>
       <a class="opt" href="#contact">Contact</a>
@@ -226,7 +226,7 @@
   <section class="hero">
     <div>
       <h1 class="reveal">Projets pédagogiques <span>pour apprendre l’espagnol en jouant</span></h1>
-      <p class="lead reveal" style="--d:.12s">Des supports de ludo-éducation pour l’espagnol au collège : jeux sérieux et séquences interactives, où chaque activité vise un objectif de langue précis. Tous ont été testés en classe et se réutilisent à la maison, en autonomie. La différenciation est prévue dès la conception : versions par niveau, documents au choix, parcours avec aides. Supports conçus avec l’aide de l’intelligence artificielle.</p>
+      <p class="lead reveal" style="--d:.12s">Des supports de ludo-éducation pour l’espagnol au collège : jeux et séquences interactives, où chaque activité vise un objectif de langue précis. Tous ont été testés en classe et se réutilisent à la maison, en autonomie. La différenciation est prévue dès la conception : versions par niveau, documents au choix, parcours avec aides. Supports conçus avec l’aide de l’intelligence artificielle.</p>
       <ul class="facts reveal" style="--d:.24s">
         <li class="glass">Testés en classe</li>
         <li class="glass">Réutilisables à la maison</li>
