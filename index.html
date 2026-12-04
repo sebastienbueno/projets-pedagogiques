@@ -4,8 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Projets pédagogiques — Sébastien Bueno</title>
-<meta name="description" content="Jeux et séquences interactives d’espagnol pour le collège, par Sébastien Bueno. Jouables en ligne, sans compte, sur tablette, téléphone et ordinateur.">
-<meta name="theme-color" content="#EEF2FF">
+<meta name="description" content="Ludo-éducation en espagnol au collège : jeux et séquences interactives de Sébastien Bueno, testés en classe, réutilisables à la maison, avec différenciation intégrée. Accès libre, sans compte.">
+<meta name="theme-color" content="#EEF2FF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B1026" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -73,12 +74,12 @@
 
   /* ---------- barre du haut ---------- */
   .top{position:sticky;top:12px;z-index:10;margin:12px auto 0;max-width:1120px;padding:0 20px}
-  .top-in{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:999px;padding:8px 8px 8px 18px}
+  .top-in{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:999px;padding:6px 8px 6px 8px}
   .who{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.95rem;white-space:nowrap}
-  .dot{width:26px;height:26px;border-radius:50%;background:conic-gradient(from 210deg,#FF5A5F,#FFB703,#3DDC97,#4F6BFF,#B46BFF,#FF5A5F);animation:spin 14s linear infinite}
-  @keyframes spin{to{transform:rotate(1turn)}}
+  .avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--edge);box-shadow:0 6px 14px -6px rgba(30,40,110,.5);transition:transform .4s var(--ease)}
+  .who:hover .avatar{transform:scale(1.12)}
   .top nav{display:flex;gap:6px}
-  .top nav a{text-decoration:none;font-weight:600;font-size:.88rem;padding:8px 14px;border-radius:999px;transition:background .25s var(--ease)}
+  .top nav a{text-decoration:none;font-weight:600;font-size:.88rem;padding:11px 16px;border-radius:999px;transition:background .25s var(--ease)}
   .top nav a:hover{background:var(--glass-strong)}
 
   /* ---------- en-tête ---------- */
@@ -86,7 +87,7 @@
   h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.04;letter-spacing:-.035em;font-weight:800}
   h1 span{display:block;background:linear-gradient(100deg,#E5484D 0%,#F59E0B 28%,#12A594 55%,#3E63DD 78%,#8E4EC6 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 9s ease-in-out infinite alternate}
   @keyframes sheen{to{background-position:100% 0}}
-  .lead{margin-top:20px;font-size:1.1rem;color:var(--muted);max-width:34em}
+  .lead{margin-top:20px;font-size:1.05rem;color:var(--muted);max-width:34em}
   .facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;list-style:none}
   .facts li{font-size:.86rem;font-weight:600;padding:8px 14px;border-radius:999px}
 
@@ -101,8 +102,16 @@
   /* ---------- filtres ---------- */
   .filters{scroll-margin-top:84px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 22px}
   .filters h2{font-size:1.35rem;letter-spacing:-.02em;font-weight:800;margin-right:auto}
-  .chip{font:inherit;font-weight:700;font-size:.9rem;color:var(--ink);cursor:pointer;padding:9px 16px;border-radius:999px;background:var(--glass);border:1px solid var(--edge);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);transition:transform .25s var(--ease),background .25s,color .25s,box-shadow .25s}
-  .chip:hover{transform:translateY(-2px)}
+  .chip{font:inherit;font-weight:700;font-size:.9rem;color:var(--ink);cursor:pointer;min-height:44px;padding:9px 18px;border-radius:999px;background:var(--glass);border:1px solid var(--edge);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);transition:transform .25s var(--ease),background .25s,color .25s,box-shadow .25s}
+  @media (hover:hover){
+    .chip:hover{transform:translateY(-2px)}
+    .card:hover{--lift:-6px;box-shadow:0 34px 64px -28px color-mix(in srgb,var(--c) 65%,transparent), inset 0 1px 0 rgba(255,255,255,.55)}
+    .card:hover::before{opacity:1}
+    .card:hover::after{opacity:1;background-position:-40% 0;transition:background-position 1.1s var(--ease)}
+    .card:hover .shot img{transform:scale(1.05)}
+    .btn:hover{transform:translateY(-2px) scale(1.03);filter:brightness(1.08)}
+    .steps a:hover{transform:translateX(4px);background:color-mix(in srgb,var(--s) 20%,transparent)}
+  }
   .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:transparent;box-shadow:0 10px 24px -12px var(--ink)}
 
   /* ---------- tuiles ---------- */
@@ -122,15 +131,11 @@
   .card::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
     background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.42) 50%,transparent 58%) no-repeat;
     background-size:260% 100%;background-position:140% 0;opacity:0}
-  .card:hover{--lift:-6px;box-shadow:0 34px 64px -28px color-mix(in srgb,var(--c) 65%,transparent), inset 0 1px 0 rgba(255,255,255,.55)}
-  .card:hover::before{opacity:1}
-  .card:hover::after{opacity:1;background-position:-40% 0;transition:background-position 1.1s var(--ease)}
   .card.tilting{transition:transform .12s linear,box-shadow .5s var(--ease)}
   .card:active{--lift:0px;scale:.985}
   .card>*{position:relative;z-index:1}
   .shot{display:block;border-radius:var(--r-lg);overflow:hidden;aspect-ratio:16/10;background:color-mix(in srgb,var(--c) 18%,transparent);box-shadow:0 14px 30px -18px color-mix(in srgb,var(--c) 70%,transparent)}
   .shot img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
-  .card:hover .shot img{transform:scale(1.05)}
   .body{padding:18px 10px 0;display:flex;flex-direction:column;flex:1}
   .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;list-style:none}
   .tags li{font-size:.78rem;font-weight:700;padding:4px 11px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent);color:color-mix(in srgb,var(--c) 78%,var(--ink))}
@@ -145,12 +150,11 @@
   .js .card.open .more-wrap{grid-template-rows:1fr;opacity:1;margin-top:12px}
   .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center}
   .body>.actions{margin-top:auto;padding-top:18px}
-  .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;font-size:.95rem;padding:11px 20px;border-radius:999px;background:var(--c);color:#fff;box-shadow:0 12px 24px -12px var(--c);transition:transform .25s var(--ease),box-shadow .25s,filter .25s}
-  .btn:hover{transform:translateY(-2px) scale(1.03);filter:brightness(1.08)}
+  .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;text-decoration:none;font-weight:700;font-size:.95rem;padding:11px 20px;border-radius:999px;background:var(--c);color:#fff;box-shadow:0 12px 24px -12px var(--c);transition:transform .25s var(--ease),box-shadow .25s,filter .25s}
   .btn:active{transform:scale(.96)}
   .btn svg{width:16px;height:16px;fill:currentColor}
   .btn.soft{background:var(--glass-strong);color:var(--ink);box-shadow:none;border:1px solid var(--edge)}
-  .more{display:none;font:inherit;font-weight:700;font-size:.9rem;color:var(--ink);cursor:pointer;margin-left:auto;align-items:center;gap:8px;padding:10px 14px 10px 16px;border-radius:999px;background:transparent;border:1px solid var(--hair);transition:background .25s}
+  .more{display:none;font:inherit;font-weight:700;font-size:.9rem;color:var(--ink);cursor:pointer;margin-left:auto;align-items:center;gap:8px;min-height:44px;padding:10px 14px 10px 16px;border-radius:999px;background:transparent;border:1px solid var(--hair);transition:background .25s}
   .js .more{display:inline-flex}
   .more:hover{background:var(--glass-strong)}
   .more i{position:relative;width:12px;height:12px;transition:transform .5s var(--ease)}
@@ -166,7 +170,6 @@
   .card.wide .shot img{object-position:left top}
   .steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0 0;list-style:none}
   .steps a{--s:#4F6BFF;display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:.88rem;line-height:1.25;padding:8px 12px 8px 8px;border-radius:16px;background:color-mix(in srgb,var(--s) 11%,transparent);border:1px solid color-mix(in srgb,var(--s) 22%,transparent);transition:transform .25s var(--ease),background .25s}
-  .steps a:hover{transform:translateX(4px);background:color-mix(in srgb,var(--s) 20%,transparent)}
   .steps b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--s);color:#fff;font-weight:800}
 
   /* filtrage */
@@ -179,7 +182,8 @@
   .js .card.reveal.in.tilting{transition:transform .12s linear,box-shadow .5s var(--ease)}
   .js .card.reveal:not(.in){transform:translateY(26px) scale(.98)}
 
-  footer{margin:56px auto 36px}
+  footer{margin:56px auto 36px;scroll-margin-top:84px}
+  .foot .btn{overflow-wrap:anywhere}
   .foot{border-radius:var(--r-xl);padding:26px 28px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
   .foot p{color:var(--muted);font-size:.95rem;max-width:34em}
   .foot strong{color:var(--ink);display:block;font-size:1.1rem;margin-bottom:2px}
@@ -201,6 +205,8 @@
     .stack{height:230px}
     .steps{grid-template-columns:1fr}
     .filters h2{flex-basis:100%}
+    .filters{gap:6px}
+    .chip{padding:9px 13px;min-width:44px}
   }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
@@ -214,7 +220,7 @@
 
 <header class="top">
   <div class="top-in glass">
-    <span class="who"><i class="dot" aria-hidden="true"></i>Sébastien Bueno</span>
+    <span class="who"><img class="avatar" src="accueil/sebastien-bueno.jpg" alt="" width="240" height="240">Sébastien Bueno</span>
     <nav aria-label="Navigation">
       <a href="#projets">Projets</a>
       <a class="opt" href="#contact">Contact</a>
@@ -226,11 +232,13 @@
   <section class="hero">
     <div>
       <h1 class="reveal">Projets pédagogiques <span>pour apprendre l’espagnol en jouant</span></h1>
-      <p class="lead reveal" style="--d:.12s">Des jeux et des séquences interactives pour le collège, pensés pour la classe par Sébastien Bueno, professeur d’espagnol, et conçus avec l’aide de l’intelligence artificielle.</p>
+      <p class="lead reveal" style="--d:.12s">Des supports de ludo-éducation pour l’espagnol au collège : jeux et séquences interactives, où chaque activité vise un objectif de langue précis. Tous ont été testés en classe et se réutilisent à la maison, en autonomie. La différenciation est prévue dès la conception : versions par niveau, documents au choix, parcours avec aides. Supports conçus avec l’aide de l’intelligence artificielle.</p>
       <ul class="facts reveal" style="--d:.24s">
+        <li class="glass">Testés en classe</li>
+        <li class="glass">Réutilisables à la maison</li>
+        <li class="glass">Différenciation intégrée</li>
         <li class="glass">Accès libre, sans compte</li>
         <li class="glass">Tablette, téléphone, ordinateur</li>
-        <li class="glass">Du CM2 à la 3<sup>e</sup></li>
       </ul>
     </div>
     <div class="stack reveal" style="--d:.2s" aria-hidden="true">
@@ -255,10 +263,10 @@
       <a class="shot" href="copa-del-mundo-2026.html" tabindex="-1" aria-hidden="true"><img src="accueil/copa-del-mundo-2026.jpg" alt="" width="960" height="600" loading="lazy"></a>
       <div class="body">
         <ul class="tags"><li class="lv">5<sup>e</sup></li><li>LV2</li><li>Révision des notions de l’année</li></ul>
-        <h3>Copa del Mundo 2026</h3>
+        <h3 lang="es">Copa del Mundo 2026</h3>
         <p class="kind">Jeu de révision en ligne</p>
-        <div class="more-wrap"><div><p class="desc">L’élève crée son joueur ou sa joueuse et dispute les huit matchs de l’Espagne jusqu’à la finale. Chaque action de jeu repose sur une notion de grammaire (présent, <em>gustar</em>, <em>ser / estar / hay</em>, possessifs, verbes pronominaux, l’heure, <em>ir a</em> + infinitif…). Carte de joueur évolutive, trois sauvegardes, jouable sur tablette et téléphone.</p></div></div>
-        <div class="actions"><a class="btn" href="copa-del-mundo-2026.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Jouer</a><button class="more" type="button" aria-expanded="false"><span>Détails</span><i aria-hidden="true"></i></button></div>
+        <div class="more-wrap" id="details-1"><div><p class="desc">L’élève crée son joueur ou sa joueuse et dispute les huit matchs de l’Espagne jusqu’à la finale. Chaque action de jeu repose sur une notion de grammaire (présent, <em>gustar</em>, <em>ser / estar / hay</em>, possessifs, verbes pronominaux, l’heure, <em>ir a</em> + infinitif…). Carte de joueur évolutive, trois sauvegardes, jouable sur tablette et téléphone.</p></div></div>
+        <div class="actions"><a class="btn" href="copa-del-mundo-2026.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Jouer</a><button class="more" type="button" aria-expanded="false" aria-controls="details-1"><span>Détails</span><i aria-hidden="true"></i></button></div>
       </div>
     </article>
 
@@ -268,8 +276,8 @@
         <ul class="tags"><li class="lv">CM2</li><li>Français</li><li>Quatre temps de conjugaison</li></ul>
         <h3>Coupe du monde 2026</h3>
         <p class="kind">Jeu de conjugaison en français</p>
-        <div class="more-wrap"><div><p class="desc">Version française du jeu : l’élève crée son joueur ou sa joueuse et rejoue le parcours des Bleus au Mondial 2026, jusqu’à une finale contre l’Argentine. Chaque match travaille un temps de conjugaison (présent, imparfait, passé composé, passé simple) ; les erreurs se corrigent au vestiaire, leçon à l’appui. Carte de joueur évolutive, trois sauvegardes, jouable sur tablette et téléphone.</p></div></div>
-        <div class="actions"><a class="btn" href="coupe-du-monde-cm2.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Jouer</a><button class="more" type="button" aria-expanded="false"><span>Détails</span><i aria-hidden="true"></i></button></div>
+        <div class="more-wrap" id="details-2"><div><p class="desc">Version française du jeu : l’élève crée son joueur ou sa joueuse et rejoue le parcours des Bleus au Mondial 2026, jusqu’à une finale contre l’Argentine. Chaque match travaille un temps de conjugaison (présent, imparfait, passé composé, passé simple) ; les erreurs se corrigent au vestiaire, leçon à l’appui. Carte de joueur évolutive, trois sauvegardes, jouable sur tablette et téléphone.</p></div></div>
+        <div class="actions"><a class="btn" href="coupe-du-monde-cm2.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Jouer</a><button class="more" type="button" aria-expanded="false" aria-controls="details-2"><span>Détails</span><i aria-hidden="true"></i></button></div>
       </div>
     </article>
 
@@ -277,10 +285,10 @@
       <a class="shot" href="camino-de-cempasuchil.html" tabindex="-1" aria-hidden="true"><img src="accueil/camino-de-cempasuchil.jpg" alt="" width="960" height="600" loading="lazy"></a>
       <div class="body">
         <ul class="tags"><li class="lv">3<sup>e</sup></li><li class="lv">5<sup>e</sup></li><li>LV2</li><li>Jeu adaptable</li><li>45 min, casque</li></ul>
-        <h3>El camino de cempasúchil</h3>
-        <p class="kind">Jeu « Día de muertos », en deux versions</p>
-        <div class="more-wrap"><div><p class="desc">L’élève guide une <em>alma</em> jusqu’à l’<em>altar</em> de sa famille en quatre étapes : reportage vidéo, objets de l’<em>ofrenda</em>, double origine de la fête, <em>estar</em> + gérondif dans une fête qui prend couleur. Interface entièrement en espagnol, voix de synthèse, récapitulatif imprimable.</p><p class="desc">Le jeu est adaptable : il existe en version 3<sup>e</sup> et en version 5<sup>e</sup> (niveau A1), et les questions sur la vidéo se modifient pour l’ajuster à une autre classe ou à une autre progression.</p></div></div>
-        <div class="actions"><a class="btn" href="camino-de-cempasuchil.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg><span>Jouer en 3<sup>e</sup></span></a><a class="btn soft" href="camino-de-cempasuchil-5e.html"><span>Version 5<sup>e</sup></span></a><button class="more" type="button" aria-expanded="false"><span>Détails</span><i aria-hidden="true"></i></button></div>
+        <h3 lang="es">El camino de cempasúchil</h3>
+        <p class="kind">Jeu « Día de muertos », en deux versions</p>
+        <div class="more-wrap" id="details-3"><div><p class="desc">L’élève guide une <em>alma</em> jusqu’à l’<em>altar</em> de sa famille en quatre étapes : reportage vidéo, objets de l’<em>ofrenda</em>, double origine de la fête, <em>estar</em> + gérondif dans une fête qui prend couleur. Interface entièrement en espagnol, voix de synthèse, récapitulatif imprimable.</p><p class="desc">Le jeu est adaptable : il existe en version 3<sup>e</sup> et en version 5<sup>e</sup> (niveau A1), et les questions sur la vidéo se modifient pour l’ajuster à une autre classe ou à une autre progression.</p></div></div>
+        <div class="actions"><a class="btn" href="camino-de-cempasuchil.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg><span>Jouer en 3<sup>e</sup></span></a><a class="btn soft" href="camino-de-cempasuchil-5e.html"><span>Version 5<sup>e</sup></span></a><button class="more" type="button" aria-expanded="false" aria-controls="details-3"><span>Détails</span><i aria-hidden="true"></i></button></div>
       </div>
     </article>
 
@@ -288,18 +296,18 @@
       <a class="shot" href="la-plaza-de-navidad.html" tabindex="-1" aria-hidden="true"><img src="accueil/la-plaza-de-navidad.jpg" alt="" width="960" height="600" loading="lazy"></a>
       <div class="body">
         <ul class="tags"><li class="lv">3<sup>e</sup></li><li>LV2, A1+</li><li>Fin de séquence, 1 h, casque</li></ul>
-        <h3>La plaza de Navidad</h3>
-        <p class="kind">Jeu de révision en 3D « fiestas navideñas »</p>
-        <div class="more-wrap"><div><p class="desc">L’élève se promène sur une place espagnole décorée pour Noël et entre dans six lieux : la loterie du <em>Gordo</em>, le <em>belén</em> et les <em>villancicos</em>, la <em>cena de Nochebuena</em>, l’horloge des douze <em>uvas</em>, la <em>cabalgata de Reyes</em> et le café « España · Francia ». Chaque lieu vérifie un acquis de la séquence (<em>soler</em>, <em>gustar</em>, vocabulaire, comparaison) et allume une date du calendrier ; une fiche PDF prépare l’évaluation orale.</p></div></div>
-        <div class="actions"><a class="btn" href="la-plaza-de-navidad.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Jouer</a><button class="more" type="button" aria-expanded="false"><span>Détails</span><i aria-hidden="true"></i></button></div>
+        <h3 lang="es">La plaza de Navidad</h3>
+        <p class="kind">Jeu de révision en 3D « fiestas navideñas »</p>
+        <div class="more-wrap" id="details-4"><div><p class="desc">L’élève se promène sur une place espagnole décorée pour Noël et entre dans six lieux : la loterie du <em>Gordo</em>, le <em>belén</em> et les <em>villancicos</em>, la <em>cena de Nochebuena</em>, l’horloge des douze <em>uvas</em>, la <em>cabalgata de Reyes</em> et le café « España · Francia ». Chaque lieu vérifie un acquis de la séquence (<em>soler</em>, <em>gustar</em>, vocabulaire, comparaison) et allume une date du calendrier ; une fiche PDF prépare l’évaluation orale.</p></div></div>
+        <div class="actions"><a class="btn" href="la-plaza-de-navidad.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Jouer</a><button class="more" type="button" aria-expanded="false" aria-controls="details-4"><span>Détails</span><i aria-hidden="true"></i></button></div>
       </div>
     </article>
 
     <article class="card glass wide reveal" data-level="4e" style="--c:#4338CA">
       <a class="shot" href="humano-o-ia.html" tabindex="-1" aria-hidden="true"><img src="accueil/humano-o-ia.jpg" alt="" width="960" height="600" loading="lazy"></a>
       <div class="body">
-        <ul class="tags"><li class="lv">4<sup>e</sup></li><li>LV2</li><li>Axe « Inventer, innover, créer »</li><li>6 séances</li></ul>
-        <h3>¿Humano o IA?</h3>
+        <ul class="tags"><li class="lv">4<sup>e</sup></li><li>LV2</li><li>Axe « Inventer, innover, créer »</li><li>6 séances</li></ul>
+        <h3 lang="es">¿Humano o IA?</h3>
         <p class="kind">Séquence complète sur l’intelligence artificielle</p>
         <ol class="steps">
           <li><a href="sesion-1.html" style="--s:#7C3AED"><b>1</b>Aitana López</a></li>
@@ -309,8 +317,8 @@
           <li><a href="sesion-5.html" style="--s:#0F766E"><b>5</b>Entraînement</a></li>
           <li><a href="sesion-6.html" style="--s:#B91C1C"><b>6</b>Évaluation finale</a></li>
         </ol>
-        <div class="more-wrap"><div><p class="desc">Des documents authentiques sur l’IA dans le monde hispanique (influenceuse virtuelle, Nazca, Liga MX, présentatrice en quechua, Latam-GPT), le passé pour raconter, l’opinion pour réagir. Fiches élèves de chaque séance, deux applications sur tablette (plan de travail en autonomie, entraînement à l’examen) et l’évaluation finale avec ses 35 cartes-nouvelles.</p></div></div>
-        <div class="actions"><a class="btn" href="humano-o-ia.html">Voir la séquence</a><a class="btn soft" href="entrenamiento-examen.html">Entraînement</a><button class="more" type="button" aria-expanded="false"><span>Détails</span><i aria-hidden="true"></i></button></div>
+        <div class="more-wrap" id="details-5"><div><p class="desc">Des documents authentiques sur l’IA dans le monde hispanique (influenceuse virtuelle, Nazca, Liga MX, présentatrice en quechua, Latam-GPT), le passé pour raconter, l’opinion pour réagir. Fiches élèves de chaque séance, deux applications sur tablette (plan de travail en autonomie, entraînement à l’examen) et l’évaluation finale avec ses 35 cartes-nouvelles.</p></div></div>
+        <div class="actions"><a class="btn" href="humano-o-ia.html">Voir la séquence</a><a class="btn soft" href="entrenamiento-examen.html">Entraînement</a><button class="more" type="button" aria-expanded="false" aria-controls="details-5"><span>Détails</span><i aria-hidden="true"></i></button></div>
       </div>
     </article>
 
@@ -318,10 +326,10 @@
       <a class="shot" href="plan-de-trabajo-ia.html" tabindex="-1" aria-hidden="true"><img src="accueil/plan-de-trabajo-ia.jpg" alt="" width="960" height="600" loading="lazy"></a>
       <div class="body">
         <ul class="tags"><li class="lv">4<sup>e</sup></li><li>LV2</li><li>Différenciation</li><li>Deux vidéos au choix</li></ul>
-        <h3>Plan de trabajo · La IA en acción</h3>
+        <h3 lang="es">Plan de trabajo · La IA en acción</h3>
         <p class="kind">Séance en autonomie sur tablette</p>
-        <div class="more-wrap"><div><p class="desc">Chaque élève choisit sa vidéo : A, l’arbitrage assisté par l’IA en Liga MX, ou B, Illariy, la présentatrice virtuelle en quechua. Il avance seul, à son rythme, en quatre étapes, travaille le <em>pretérito indefinido</em> (<em>él / ella</em>), puis raconte sa vidéo à un ami : c’est la médiation.</p><p class="desc">La différenciation passe par le choix du document et par une version ★ avec aides : mêmes exercices et mêmes objectifs, seule la façon de répondre change. Réponses enregistrées automatiquement, clavier d’accents intégré, bonus débloqués à la fin.</p></div></div>
-        <div class="actions"><a class="btn" href="plan-de-trabajo-ia.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Ouvrir</a><a class="btn soft" href="plan-de-trabajo-ia-ayuda.html">Version ★ avec aides</a><button class="more" type="button" aria-expanded="false"><span>Détails</span><i aria-hidden="true"></i></button></div>
+        <div class="more-wrap" id="details-6"><div><p class="desc">Chaque élève choisit sa vidéo : A, l’arbitrage assisté par l’IA en Liga MX, ou B, Illariy, la présentatrice virtuelle en quechua. Il avance seul, à son rythme, en quatre étapes, travaille le <em>pretérito indefinido</em> (<em>él / ella</em>), puis raconte sa vidéo à un ami : c’est la médiation.</p><p class="desc">La différenciation passe par le choix du document et par une version ★ avec aides : mêmes exercices et mêmes objectifs, seule la façon de répondre change. Réponses enregistrées automatiquement, clavier d’accents intégré, bonus débloqués à la fin.</p></div></div>
+        <div class="actions"><a class="btn" href="plan-de-trabajo-ia.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Ouvrir</a><a class="btn soft" href="plan-de-trabajo-ia-ayuda.html">Version ★ avec aides</a><button class="more" type="button" aria-expanded="false" aria-controls="details-6"><span>Détails</span><i aria-hidden="true"></i></button></div>
       </div>
     </article>
 
@@ -329,10 +337,10 @@
       <a class="shot" href="estar-gerundio.html" tabindex="-1" aria-hidden="true"><img src="accueil/estar-gerundio.jpg" alt="" width="960" height="600" loading="lazy"></a>
       <div class="body">
         <ul class="tags"><li class="lv">4<sup>e</sup></li><li>LV2</li><li>Support de projection</li></ul>
-        <h3>¿Qué están haciendo?</h3>
+        <h3 lang="es">¿Qué están haciendo?</h3>
         <p class="kind">Scènes animées pour découvrir ESTAR + gérondif</p>
-        <div class="more-wrap"><div><p class="desc">Deux scènes en pixel art animé (une fête andalouse, une <em>verbena</em> nocturne) où des personnages accomplissent des actions. Les élèves décrivent ce qu’ils voient en espagnol et s’approprient la structure par l’usage ; la règle est formalisée ensuite. Support utilisé en séance d’inspection. Navigation au clavier (flèches ou espace), touche F pour le plein écran.</p></div></div>
-        <div class="actions"><a class="btn" href="estar-gerundio.html">Voir le support</a><button class="more" type="button" aria-expanded="false"><span>Détails</span><i aria-hidden="true"></i></button></div>
+        <div class="more-wrap" id="details-7"><div><p class="desc">Deux scènes en pixel art animé (une fête andalouse, une <em>verbena</em> nocturne) où des personnages accomplissent des actions. Les élèves décrivent ce qu’ils voient en espagnol et s’approprient la structure par l’usage ; la règle est formalisée ensuite. Support utilisé en séance d’inspection. Navigation au clavier (flèches ou espace), touche F pour le plein écran.</p></div></div>
+        <div class="actions"><a class="btn" href="estar-gerundio.html">Voir le support</a><button class="more" type="button" aria-expanded="false" aria-controls="details-7"><span>Détails</span><i aria-hidden="true"></i></button></div>
       </div>
     </article>
 
@@ -341,7 +349,7 @@
 
 <footer class="wrap" id="contact">
   <div class="foot glass reveal">
-    <p><strong>Une question, une idée de projet ?</strong>Ces supports sont en accès libre. Écrivez-moi pour un retour d’usage en classe ou une adaptation.</p>
+    <p><strong>Une question, une idée de projet ?</strong>Ces supports sont en accès libre. Écrivez-moi pour un retour d’usage en classe ou une adaptation.</p>
     <div class="actions">
       <a class="btn" href="mailto:sebastien.bueno@gmail.com">sebastien.bueno@gmail.com</a>
       <a class="btn soft" href="https://www.linkedin.com/in/sebastien-bueno-espagnol">LinkedIn</a>
