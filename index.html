@@ -14,13 +14,13 @@
     --bg:#EEF2FF;
     --ink:#141A33;
     --muted:#566087;
-    --glass:rgba(255,255,255,.58);
-    --glass-strong:rgba(255,255,255,.78);
-    --edge:rgba(255,255,255,.85);
+    --glass:linear-gradient(140deg,rgba(255,255,255,.62),rgba(255,255,255,.2) 55%,rgba(255,255,255,.34));
+    --glass-strong:rgba(255,255,255,.6);
+    --edge:rgba(255,255,255,.75);
     --hair:rgba(20,26,51,.08);
     --shadow:0 18px 50px -22px rgba(40,56,130,.35);
-    --orb1:#8FB4FF; --orb2:#C3A6FF; --orb3:#FFC2A1; --orb4:#8DE8D0;
-    --orb-op:.75;
+    --orb1:#7FA8FF; --orb2:#B994FF; --orb3:#FFB08A; --orb4:#6FE3C4;
+    --orb-op:.95;
     --r-xl:32px; --r-lg:22px;
     --ease:cubic-bezier(.2,.8,.2,1);
   }
@@ -29,13 +29,13 @@
       --bg:#0B1026;
       --ink:#EEF1FF;
       --muted:#A9B2D6;
-      --glass:rgba(30,38,78,.5);
-      --glass-strong:rgba(40,50,98,.72);
-      --edge:rgba(255,255,255,.14);
+      --glass:linear-gradient(140deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 55%,rgba(255,255,255,.08));
+      --glass-strong:rgba(255,255,255,.14);
+      --edge:rgba(255,255,255,.2);
       --hair:rgba(255,255,255,.1);
       --shadow:0 20px 60px -24px rgba(0,0,0,.7);
       --orb1:#2F5BD8; --orb2:#7A45E0; --orb3:#D4603A; --orb4:#12927A;
-      --orb-op:.5;
+      --orb-op:.6;
     }
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -63,10 +63,10 @@
   /* ---------- verre ---------- */
   .glass{
     background:var(--glass);
-    -webkit-backdrop-filter:blur(26px) saturate(170%);
-    backdrop-filter:blur(26px) saturate(170%);
+    -webkit-backdrop-filter:blur(30px) saturate(190%);
+    backdrop-filter:blur(30px) saturate(190%);
     border:1px solid var(--edge);
-    box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.35);
+    box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.12);
   }
 
   .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
@@ -105,43 +105,66 @@
   .chip:hover{transform:translateY(-2px)}
   .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:transparent;box-shadow:0 10px 24px -12px var(--ink)}
 
-  /* ---------- cartes ---------- */
-  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+  /* ---------- tuiles ---------- */
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;perspective:1600px;align-items:start}
   .card{
-    --c:#4F6BFF;--mx:50%;--my:0%;
-    position:relative;border-radius:var(--r-xl);padding:14px 14px 22px;overflow:hidden;
+    --c:#4F6BFF;--mx:50%;--my:0%;--rx:0deg;--ry:0deg;--lift:0px;
+    position:relative;border-radius:var(--r-xl);padding:12px 12px 20px;overflow:hidden;
     display:flex;flex-direction:column;
-    transition:transform .45s var(--ease),box-shadow .45s var(--ease),opacity .35s,scale .35s;
+    transform:rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift));
+    transition:transform .5s var(--ease),box-shadow .5s var(--ease);
   }
+  /* reflet coloré sous le pointeur */
   .card::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
-    background:radial-gradient(420px circle at var(--mx) var(--my),color-mix(in srgb,var(--c) 26%,transparent),transparent 65%);
-    opacity:.55;transition:opacity .4s}
-  .card:hover{transform:translateY(-6px);box-shadow:0 30px 60px -26px color-mix(in srgb,var(--c) 60%,transparent), inset 0 1px 0 rgba(255,255,255,.35)}
+    background:radial-gradient(460px circle at var(--mx) var(--my),color-mix(in srgb,var(--c) 30%,transparent),transparent 65%);
+    opacity:.45;transition:opacity .4s}
+  /* éclat qui traverse le verre */
+  .card::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+    background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.42) 50%,transparent 58%) no-repeat;
+    background-size:260% 100%;background-position:140% 0;opacity:0}
+  .card:hover{--lift:-6px;box-shadow:0 34px 64px -28px color-mix(in srgb,var(--c) 65%,transparent), inset 0 1px 0 rgba(255,255,255,.55)}
   .card:hover::before{opacity:1}
-  .card>*{position:relative}
-  .shot{display:block;border-radius:var(--r-lg);overflow:hidden;aspect-ratio:16/10;background:color-mix(in srgb,var(--c) 18%,transparent)}
-  .shot img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
-  .card:hover .shot img{transform:scale(1.045)}
+  .card:hover::after{opacity:1;background-position:-40% 0;transition:background-position 1.1s var(--ease)}
+  .card.tilting{transition:transform .12s linear,box-shadow .5s var(--ease)}
+  .card:active{--lift:0px;scale:.985}
+  .card>*{position:relative;z-index:1}
+  .shot{display:block;border-radius:var(--r-lg);overflow:hidden;aspect-ratio:16/10;background:color-mix(in srgb,var(--c) 18%,transparent);box-shadow:0 14px 30px -18px color-mix(in srgb,var(--c) 70%,transparent)}
+  .shot img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
+  .card:hover .shot img{transform:scale(1.05)}
   .body{padding:18px 10px 0;display:flex;flex-direction:column;flex:1}
   .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;list-style:none}
   .tags li{font-size:.78rem;font-weight:700;padding:4px 11px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent);color:color-mix(in srgb,var(--c) 78%,var(--ink))}
-  .tags li:first-child{background:var(--c);color:#fff}
-  .card h3{font-size:1.4rem;line-height:1.2;letter-spacing:-.02em;font-weight:800}
+  .tags li.lv{background:var(--c);color:#fff}
+  .card h3{font-size:1.45rem;line-height:1.2;letter-spacing:-.02em;font-weight:800}
   .kind{color:var(--muted);font-weight:600;font-size:.95rem;margin-top:2px}
-  .card p.desc{margin:12px 0 18px;font-size:.97rem;color:color-mix(in srgb,var(--ink) 82%,transparent)}
-  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+  .more-wrap{margin-top:12px}
+  .card p.desc{font-size:.96rem;color:color-mix(in srgb,var(--ink) 84%,transparent);padding-bottom:4px}
+  .card p.desc+p.desc{margin-top:8px}
+  .js .more-wrap{display:grid;grid-template-rows:0fr;margin-top:0;opacity:0;transition:grid-template-rows .55s var(--ease),opacity .45s,margin-top .55s var(--ease)}
+  .js .more-wrap>div{overflow:hidden;min-height:0}
+  .js .card.open .more-wrap{grid-template-rows:1fr;opacity:1;margin-top:12px}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center}
+  .body>.actions{margin-top:auto;padding-top:18px}
   .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;font-size:.95rem;padding:11px 20px;border-radius:999px;background:var(--c);color:#fff;box-shadow:0 12px 24px -12px var(--c);transition:transform .25s var(--ease),box-shadow .25s,filter .25s}
   .btn:hover{transform:translateY(-2px) scale(1.03);filter:brightness(1.08)}
-  .btn:active{transform:scale(.97)}
+  .btn:active{transform:scale(.96)}
   .btn svg{width:16px;height:16px;fill:currentColor}
   .btn.soft{background:var(--glass-strong);color:var(--ink);box-shadow:none;border:1px solid var(--edge)}
+  .more{display:none;font:inherit;font-weight:700;font-size:.9rem;color:var(--ink);cursor:pointer;margin-left:auto;align-items:center;gap:8px;padding:10px 14px 10px 16px;border-radius:999px;background:transparent;border:1px solid var(--hair);transition:background .25s}
+  .js .more{display:inline-flex}
+  .more:hover{background:var(--glass-strong)}
+  .more i{position:relative;width:12px;height:12px;transition:transform .5s var(--ease)}
+  .more i::before,.more i::after{content:"";position:absolute;left:0;top:5px;width:12px;height:2px;border-radius:2px;background:currentColor}
+  .more i::after{transform:rotate(90deg);transition:transform .5s var(--ease)}
+  .card.open .more i{transform:rotate(180deg)}
+  .card.open .more i::after{transform:rotate(0)}
 
-  /* carte large : la séquence */
-  .card.wide{grid-column:1/-1;display:grid;grid-template-columns:.9fr 1.1fr;gap:10px;padding:14px}
+  /* tuile large : la séquence */
+  .card.wide{grid-column:1/-1;display:grid;grid-template-columns:.9fr 1.1fr;gap:10px;padding:12px}
   .card.wide .body{padding:10px 12px 10px 16px}
   .card.wide .shot{aspect-ratio:auto;min-height:100%}
   .card.wide .shot img{object-position:left top}
-  .steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 18px;list-style:none}
+  .steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0 0;list-style:none}
   .steps a{--s:#4F6BFF;display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:.88rem;line-height:1.25;padding:8px 12px 8px 8px;border-radius:16px;background:color-mix(in srgb,var(--s) 11%,transparent);border:1px solid color-mix(in srgb,var(--s) 22%,transparent);transition:transform .25s var(--ease),background .25s}
   .steps a:hover{transform:translateX(4px);background:color-mix(in srgb,var(--s) 20%,transparent)}
   .steps b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--s);color:#fff;font-weight:800}
@@ -152,7 +175,9 @@
   /* apparition */
   .js .reveal{opacity:0;transform:translateY(26px) scale(.98)}
   .js .reveal.in{opacity:1;transform:none;transition:opacity .8s var(--ease) var(--d,0s),transform .8s var(--ease) var(--d,0s)}
-  .js .card.reveal.in{transition:opacity .8s var(--ease) var(--d,0s),transform .45s var(--ease),box-shadow .45s var(--ease)}
+  .js .card.reveal.in{transform:rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift));transition:opacity .8s var(--ease) var(--d,0s),transform .5s var(--ease),box-shadow .5s var(--ease)}
+  .js .card.reveal.in.tilting{transition:transform .12s linear,box-shadow .5s var(--ease)}
+  .js .card.reveal:not(.in){transform:translateY(26px) scale(.98)}
 
   footer{margin:56px auto 36px}
   .foot{border-radius:var(--r-xl);padding:26px 28px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
@@ -169,6 +194,7 @@
     .card.wide{display:flex}
     .card.wide .shot{aspect-ratio:16/10;min-height:0}
     .card.wide .body{padding:18px 10px 8px}
+    .card.wide .shot img{object-position:center}
   }
   @media (max-width:520px){
     .top nav a.opt{display:none}
@@ -228,54 +254,53 @@
     <article class="card glass reveal" data-level="5e" style="--c:#E11D48">
       <a class="shot" href="copa-del-mundo-2026.html" tabindex="-1" aria-hidden="true"><img src="accueil/copa-del-mundo-2026.jpg" alt="" width="960" height="600" loading="lazy"></a>
       <div class="body">
-        <ul class="tags"><li>5<sup>e</sup></li><li>LV2</li><li>Révision des notions de l’année</li></ul>
+        <ul class="tags"><li class="lv">5<sup>e</sup></li><li>LV2</li><li>Révision des notions de l’année</li></ul>
         <h3>Copa del Mundo 2026</h3>
         <p class="kind">Jeu de révision en ligne</p>
-        <p class="desc">L’élève crée son joueur ou sa joueuse et dispute les huit matchs de l’Espagne jusqu’à la finale. Chaque action de jeu repose sur une notion de grammaire (présent, <em>gustar</em>, <em>ser / estar / hay</em>, possessifs, verbes pronominaux, l’heure, <em>ir a</em> + infinitif…). Carte de joueur évolutive, trois sauvegardes, jouable sur tablette et téléphone.</p>
-        <div class="actions"><a class="btn" href="copa-del-mundo-2026.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Jouer</a></div>
+        <div class="more-wrap"><div><p class="desc">L’élève crée son joueur ou sa joueuse et dispute les huit matchs de l’Espagne jusqu’à la finale. Chaque action de jeu repose sur une notion de grammaire (présent, <em>gustar</em>, <em>ser / estar / hay</em>, possessifs, verbes pronominaux, l’heure, <em>ir a</em> + infinitif…). Carte de joueur évolutive, trois sauvegardes, jouable sur tablette et téléphone.</p></div></div>
+        <div class="actions"><a class="btn" href="copa-del-mundo-2026.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Jouer</a><button class="more" type="button" aria-expanded="false"><span>Détails</span><i aria-hidden="true"></i></button></div>
       </div>
     </article>
 
     <article class="card glass reveal" data-level="cm2" style="--c:#2563EB;--d:.08s">
       <a class="shot" href="coupe-du-monde-cm2.html" tabindex="-1" aria-hidden="true"><img src="accueil/coupe-du-monde-cm2.jpg" alt="" width="960" height="600" loading="lazy"></a>
       <div class="body">
-        <ul class="tags"><li>CM2</li><li>Français</li><li>Présent, imparfait, passé composé, passé simple</li></ul>
+        <ul class="tags"><li class="lv">CM2</li><li>Français</li><li>Quatre temps de conjugaison</li></ul>
         <h3>Coupe du monde 2026</h3>
         <p class="kind">Jeu de conjugaison en français</p>
-        <p class="desc">Version française du jeu : l’élève crée son joueur ou sa joueuse et rejoue le parcours des Bleus au Mondial 2026, jusqu’à une finale contre l’Argentine. Chaque match travaille un temps de conjugaison ; les erreurs se corrigent au vestiaire, leçon à l’appui. Carte de joueur évolutive, trois sauvegardes, jouable sur tablette et téléphone.</p>
-        <div class="actions"><a class="btn" href="coupe-du-monde-cm2.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Jouer</a></div>
+        <div class="more-wrap"><div><p class="desc">Version française du jeu : l’élève crée son joueur ou sa joueuse et rejoue le parcours des Bleus au Mondial 2026, jusqu’à une finale contre l’Argentine. Chaque match travaille un temps de conjugaison (présent, imparfait, passé composé, passé simple) ; les erreurs se corrigent au vestiaire, leçon à l’appui. Carte de joueur évolutive, trois sauvegardes, jouable sur tablette et téléphone.</p></div></div>
+        <div class="actions"><a class="btn" href="coupe-du-monde-cm2.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Jouer</a><button class="more" type="button" aria-expanded="false"><span>Détails</span><i aria-hidden="true"></i></button></div>
       </div>
     </article>
 
-    <article class="card glass reveal" data-level="3e" style="--c:#EA580C">
+    <article class="card glass reveal" data-level="3e 5e" style="--c:#EA580C">
       <a class="shot" href="camino-de-cempasuchil.html" tabindex="-1" aria-hidden="true"><img src="accueil/camino-de-cempasuchil.jpg" alt="" width="960" height="600" loading="lazy"></a>
       <div class="body">
-        <ul class="tags"><li>3<sup>e</sup></li><li>LV2</li><li>En autonomie, 45 min, casque</li></ul>
+        <ul class="tags"><li class="lv">3<sup>e</sup></li><li class="lv">5<sup>e</sup></li><li>LV2</li><li>Jeu adaptable</li><li>45 min, casque</li></ul>
         <h3>El camino de cempasúchil</h3>
-        <p class="kind">Jeu « Día de muertos »</p>
-        <p class="desc">L’élève guide une <em>alma</em> jusqu’à l’<em>altar</em> de sa famille en quatre étapes : reportage vidéo, objets de l’<em>ofrenda</em>, double origine de la fête, <em>estar</em> + gérondif dans une fête qui prend couleur. Interface entièrement en espagnol, voix de synthèse, récapitulatif imprimable.</p>
-        <div class="actions"><a class="btn" href="camino-de-cempasuchil.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Jouer</a></div>
+        <p class="kind">Jeu « Día de muertos », en deux versions</p>
+        <div class="more-wrap"><div><p class="desc">L’élève guide une <em>alma</em> jusqu’à l’<em>altar</em> de sa famille en quatre étapes : reportage vidéo, objets de l’<em>ofrenda</em>, double origine de la fête, <em>estar</em> + gérondif dans une fête qui prend couleur. Interface entièrement en espagnol, voix de synthèse, récapitulatif imprimable.</p><p class="desc">Le jeu est adaptable : il existe en version 3<sup>e</sup> et en version 5<sup>e</sup> (niveau A1), et les questions sur la vidéo se modifient pour l’ajuster à une autre classe ou à une autre progression.</p></div></div>
+        <div class="actions"><a class="btn" href="camino-de-cempasuchil.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg><span>Jouer en 3<sup>e</sup></span></a><a class="btn soft" href="camino-de-cempasuchil-5e.html"><span>Version 5<sup>e</sup></span></a><button class="more" type="button" aria-expanded="false"><span>Détails</span><i aria-hidden="true"></i></button></div>
       </div>
     </article>
 
     <article class="card glass reveal" data-level="3e" style="--c:#15803D;--d:.08s">
       <a class="shot" href="la-plaza-de-navidad.html" tabindex="-1" aria-hidden="true"><img src="accueil/la-plaza-de-navidad.jpg" alt="" width="960" height="600" loading="lazy"></a>
       <div class="body">
-        <ul class="tags"><li>3<sup>e</sup></li><li>LV2, A1+</li><li>Fin de séquence, 1 h, casque</li></ul>
+        <ul class="tags"><li class="lv">3<sup>e</sup></li><li>LV2, A1+</li><li>Fin de séquence, 1 h, casque</li></ul>
         <h3>La plaza de Navidad</h3>
         <p class="kind">Jeu de révision en 3D « fiestas navideñas »</p>
-        <p class="desc">L’élève se promène sur une place espagnole décorée pour Noël et entre dans six lieux : la loterie du <em>Gordo</em>, le <em>belén</em> et les <em>villancicos</em>, la <em>cena de Nochebuena</em>, l’horloge des douze <em>uvas</em>, la <em>cabalgata de Reyes</em> et le café « España · Francia ». Chaque lieu vérifie un acquis de la séquence (<em>soler</em>, <em>gustar</em>, vocabulaire, comparaison) et allume une date du calendrier ; une fiche PDF prépare l’évaluation orale.</p>
-        <div class="actions"><a class="btn" href="la-plaza-de-navidad.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Jouer</a></div>
+        <div class="more-wrap"><div><p class="desc">L’élève se promène sur une place espagnole décorée pour Noël et entre dans six lieux : la loterie du <em>Gordo</em>, le <em>belén</em> et les <em>villancicos</em>, la <em>cena de Nochebuena</em>, l’horloge des douze <em>uvas</em>, la <em>cabalgata de Reyes</em> et le café « España · Francia ». Chaque lieu vérifie un acquis de la séquence (<em>soler</em>, <em>gustar</em>, vocabulaire, comparaison) et allume une date du calendrier ; une fiche PDF prépare l’évaluation orale.</p></div></div>
+        <div class="actions"><a class="btn" href="la-plaza-de-navidad.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Jouer</a><button class="more" type="button" aria-expanded="false"><span>Détails</span><i aria-hidden="true"></i></button></div>
       </div>
     </article>
 
-    <article class="card glass wide reveal" data-level="4e" style="--c:#4F46E5">
-      <a class="shot" href="humano-o-ia.html" tabindex="-1" aria-hidden="true"><img src="accueil/plan-de-trabajo-ia.jpg" alt="" width="960" height="600" loading="lazy"></a>
+    <article class="card glass wide reveal" data-level="4e" style="--c:#4338CA">
+      <a class="shot" href="humano-o-ia.html" tabindex="-1" aria-hidden="true"><img src="accueil/humano-o-ia.jpg" alt="" width="960" height="600" loading="lazy"></a>
       <div class="body">
-        <ul class="tags"><li>4<sup>e</sup></li><li>LV2</li><li>Axe « Inventer, innover, créer »</li><li>6 séances</li></ul>
+        <ul class="tags"><li class="lv">4<sup>e</sup></li><li>LV2</li><li>Axe « Inventer, innover, créer »</li><li>6 séances</li></ul>
         <h3>¿Humano o IA?</h3>
         <p class="kind">Séquence complète sur l’intelligence artificielle</p>
-        <p class="desc">Des documents authentiques sur l’IA dans le monde hispanique (influenceuse virtuelle, Nazca, Liga MX, présentatrice en quechua, Latam-GPT), le passé pour raconter, l’opinion pour réagir. Fiches élèves de chaque séance, deux applications sur tablette (plan de travail en autonomie, entraînement à l’examen) et l’évaluation finale avec ses 35 cartes-nouvelles.</p>
         <ol class="steps">
           <li><a href="sesion-1.html" style="--s:#7C3AED"><b>1</b>Aitana López</a></li>
           <li><a href="sesion-2.html" style="--s:#DB2777"><b>2</b>¿Nos ayuda o nos engaña?</a></li>
@@ -284,22 +309,30 @@
           <li><a href="sesion-5.html" style="--s:#0F766E"><b>5</b>Entraînement</a></li>
           <li><a href="sesion-6.html" style="--s:#B91C1C"><b>6</b>Évaluation finale</a></li>
         </ol>
-        <div class="actions">
-          <a class="btn" href="humano-o-ia.html">Voir la séquence</a>
-          <a class="btn soft" href="plan-de-trabajo-ia.html">Plan de travail</a>
-          <a class="btn soft" href="entrenamiento-examen.html">Entraînement</a>
-        </div>
+        <div class="more-wrap"><div><p class="desc">Des documents authentiques sur l’IA dans le monde hispanique (influenceuse virtuelle, Nazca, Liga MX, présentatrice en quechua, Latam-GPT), le passé pour raconter, l’opinion pour réagir. Fiches élèves de chaque séance, deux applications sur tablette (plan de travail en autonomie, entraînement à l’examen) et l’évaluation finale avec ses 35 cartes-nouvelles.</p></div></div>
+        <div class="actions"><a class="btn" href="humano-o-ia.html">Voir la séquence</a><a class="btn soft" href="entrenamiento-examen.html">Entraînement</a><button class="more" type="button" aria-expanded="false"><span>Détails</span><i aria-hidden="true"></i></button></div>
       </div>
     </article>
 
-    <article class="card glass wide reveal" data-level="4e" style="--c:#C2410C">
+    <article class="card glass reveal" data-level="4e" style="--c:#9333EA">
+      <a class="shot" href="plan-de-trabajo-ia.html" tabindex="-1" aria-hidden="true"><img src="accueil/plan-de-trabajo-ia.jpg" alt="" width="960" height="600" loading="lazy"></a>
+      <div class="body">
+        <ul class="tags"><li class="lv">4<sup>e</sup></li><li>LV2</li><li>Différenciation</li><li>Deux vidéos au choix</li></ul>
+        <h3>Plan de trabajo · La IA en acción</h3>
+        <p class="kind">Séance en autonomie sur tablette</p>
+        <div class="more-wrap"><div><p class="desc">Chaque élève choisit sa vidéo : A, l’arbitrage assisté par l’IA en Liga MX, ou B, Illariy, la présentatrice virtuelle en quechua. Il avance seul, à son rythme, en quatre étapes, travaille le <em>pretérito indefinido</em> (<em>él / ella</em>), puis raconte sa vidéo à un ami : c’est la médiation.</p><p class="desc">La différenciation passe par le choix du document et par une version ★ avec aides : mêmes exercices et mêmes objectifs, seule la façon de répondre change. Réponses enregistrées automatiquement, clavier d’accents intégré, bonus débloqués à la fin.</p></div></div>
+        <div class="actions"><a class="btn" href="plan-de-trabajo-ia.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Ouvrir</a><a class="btn soft" href="plan-de-trabajo-ia-ayuda.html">Version ★ avec aides</a><button class="more" type="button" aria-expanded="false"><span>Détails</span><i aria-hidden="true"></i></button></div>
+      </div>
+    </article>
+
+    <article class="card glass reveal" data-level="4e" style="--c:#C2410C;--d:.08s">
       <a class="shot" href="estar-gerundio.html" tabindex="-1" aria-hidden="true"><img src="accueil/estar-gerundio.jpg" alt="" width="960" height="600" loading="lazy"></a>
       <div class="body">
-        <ul class="tags"><li>4<sup>e</sup></li><li>LV2</li><li>Support de projection</li></ul>
+        <ul class="tags"><li class="lv">4<sup>e</sup></li><li>LV2</li><li>Support de projection</li></ul>
         <h3>¿Qué están haciendo?</h3>
         <p class="kind">Scènes animées pour découvrir ESTAR + gérondif</p>
-        <p class="desc">Deux scènes en pixel art animé (une fête andalouse, une <em>verbena</em> nocturne) où des personnages accomplissent des actions. Les élèves décrivent ce qu’ils voient en espagnol et s’approprient la structure par l’usage ; la règle est formalisée ensuite. Support utilisé en séance d’inspection. Navigation au clavier (flèches ou espace), touche F pour le plein écran.</p>
-        <div class="actions"><a class="btn" href="estar-gerundio.html">Voir le support</a></div>
+        <div class="more-wrap"><div><p class="desc">Deux scènes en pixel art animé (une fête andalouse, une <em>verbena</em> nocturne) où des personnages accomplissent des actions. Les élèves décrivent ce qu’ils voient en espagnol et s’approprient la structure par l’usage ; la règle est formalisée ensuite. Support utilisé en séance d’inspection. Navigation au clavier (flèches ou espace), touche F pour le plein écran.</p></div></div>
+        <div class="actions"><a class="btn" href="estar-gerundio.html">Voir le support</a><button class="more" type="button" aria-expanded="false"><span>Détails</span><i aria-hidden="true"></i></button></div>
       </div>
     </article>
 
@@ -329,14 +362,29 @@
     items.forEach(function(e){io.observe(e)});
   }
 
-  // reflet coloré qui suit le pointeur sur chaque carte
+  // tuiles : reflet sous le pointeur, inclinaison à la souris, détails dépliables
   var cards=[].slice.call(document.querySelectorAll('.card'));
-  cards.forEach(function(c){
+  cards.forEach(function(c,i){
+    c.style.viewTransitionName='tuile-'+i;
     c.addEventListener('pointermove',function(ev){
-      var r=c.getBoundingClientRect();
-      c.style.setProperty('--mx',(ev.clientX-r.left)+'px');
-      c.style.setProperty('--my',(ev.clientY-r.top)+'px');
+      var r=c.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;
+      c.style.setProperty('--mx',x+'px');c.style.setProperty('--my',y+'px');
+      if(ev.pointerType==='mouse'&&!reduce){
+        var k=c.classList.contains('wide')?2:4;
+        c.classList.add('tilting');
+        c.style.setProperty('--ry',((x/r.width-.5)*2*k).toFixed(2)+'deg');
+        c.style.setProperty('--rx',((.5-y/r.height)*2*k).toFixed(2)+'deg');
+      }
     });
+    c.addEventListener('pointerleave',function(){
+      c.classList.remove('tilting');c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg');
+    });
+    var m=c.querySelector('.more');
+    if(m){m.addEventListener('click',function(){
+      var open=c.classList.toggle('open');
+      m.setAttribute('aria-expanded',String(open));
+      m.querySelector('span').textContent=open?'Réduire':'Détails';
+    });}
   });
 
   // filtres par niveau
@@ -344,7 +392,7 @@
   function apply(f){
     chips.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.f===f))});
     cards.forEach(function(c){
-      var show=f==='all'||c.dataset.level===f;
+      var show=f==='all'||c.dataset.level.split(' ').indexOf(f)>-1;
       c.classList.toggle('out',!show);
       if(show){c.classList.add('in');}
     });
