@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Reyes Magos — escena 1</title>
+<link rel="stylesheet" href="css/escena.css">
+<script type="importmap">{"imports":{"three":"../../socle-3d/vendor/three/build/three.module.min.js","three/addons/":"../../socle-3d/vendor/three/addons/"}}</script>
+</head>
+<body>
+<div id="cadre">
+  <div class="calendrier" id="calendrier"><div class="mois">ENERO</div><div class="jour">6</div></div>
+</div>
+<script type="module">
+// Scène 1 — « El 6 de enero es el día en que los Reyes Magos traen regalos… »
+// Plan A : les trois Rois et leurs chameaux passent sous l'étoile.
+// Plan B : dans la chambre, les cadeaux apparaissent près des souliers ; les enfants arrivent.
+import * as THREE from 'three';
+import { L, H, creerStudio, chargerCiel, directionCiel, creerEtoile, minutageEstime, SousTitres } from './js/base.js';
+import { chargerPersonnage, chargerChameau, lisse } from './js/personajes.js';
+import { creerCadeau, creerSouliers, creerGuirlande, creerEtincelles, creerTerrasse, rebond } from './js/objetos.js';
+
+const PHRASE = 'El 6 de enero es el día en que los Reyes Magos traen regalos a los niños y niñas que se han portado bien*.';
+const cadre = document.getElementById('cadre');
+const studio = creerStudio(cadre);
+
+// Minutage : horodatage réel de la voix s'il existe, sinon estimation.
+let mots;
+try { const r = await fetch('datos/frase-1.json'); mots = r.ok ? (await r.json()).mots : null; } catch { mots = null; }
+if (!mots) mots = minutageEstime(PHRASE);
+const st = new SousTitres(cadre, mots, { note: '* han sido buenos = ont été sages', source: 'Adaptado de: Historia de los Reyes Magos, Gobierno de La Rioja' });
+const T = { seis: st.debutDe('6'), reyes: st.debutDe('Reyes'), traen: st.debutDe('traen'), regalos: st.debutDe('regalos'), ninos: st.debutDe('niños'), ninas: st.debutDe('niñas'), bien: st.debutDe('bien') };
+const COUPE = T.traen - 0.35; // passage du plan A au plan B
+const DUREE = Math.max(8, Math.min(12, st.fin + 1.3));
+
+const [cielNuit, cielChambre, melchor, gaspar, baltasar, ch1, ch2, ch3, nino, nina] = await Promise.all([
+  chargerCiel('assets/cielos/noche-tejados.jpg'), chargerCiel('assets/cielos/habitacion.jpg'),
+  chargerPersonnage('assets/modelos/melchor.glb', 1.82), chargerPersonnage('assets/modelos/gaspar.glb', 1.75), chargerPersonnage('assets/modelos/baltasar.glb', 1.8),
+  chargerChameau('assets/modelos/camello.glb'), chargerChameau('assets/modelos/camello.glb'), chargerChameau('assets/modelos/camello.glb'),
+  chargerPersonnage('assets/modelos/nino.glb', 1.24), chargerPersonnage('assets/modelos/nina.glb', 1.2),
+]);
+
+// ───────────── Plan A : la nuit sur les toits ─────────────
+const A = new THREE.Scene();
+const camA = new THREE.PerspectiveCamera(42, L / H, 0.1, 400);
+A.background = cielNuit; A.environment = cielNuit; A.environmentIntensity = 1.4;
+// On tourne le décor pour amener son étoile en haut à gauche de l'image.
+const dirEtoile = directionCiel(295, 350);
+const lacet = Math.atan2(dirEtoile.x, -dirEtoile.z) + 0.2; // angle qui amène l'étoile vers -z, un peu à gauche
+A.backgroundRotation.y = lacet; A.environmentRotation.y = lacet;
+const etoileA = creerEtoile(13);
+etoileA.position.copy(dirEtoile).applyAxisAngle(new THREE.Vector3(0, 1, 0), -lacet).multiplyScalar(150);
+A.add(etoileA);
+
+const SOL_A = -0.45, Z_ROIS = -7.2;
+const terrasse = creerTerrasse(40, 6, 0.5);
+terrasse.position.set(0, SOL_A, Z_ROIS - 2.3);
+A.add(terrasse);
+const guirlandes = [];
+for (let i = -4; i < 4; i++) {
+  const g = creerGuirlande(new THREE.Vector3(i * 4.2, SOL_A + 1.0, Z_ROIS + 0.62), new THREE.Vector3((i + 1) * 4.2, SOL_A + 1.0, Z_ROIS + 0.62), 12, 0.3, 11 + i);
+  guirlandes.push(g); A.add(g);
+  const poteau = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.55, 8), new THREE.MeshStandardMaterial({ color: 0x2a1a10 }));
+  poteau.position.set(i * 4.2, SOL_A + 0.75, Z_ROIS + 0.62); A.add(poteau);
+}
+const cleA = new THREE.DirectionalLight(0xffd4a0, 3.6); cleA.position.set(-2.5, 2.6, 6); cleA.target.position.set(0, SOL_A + 1, Z_ROIS);
+cleA.castShadow = true; cleA.shadow.mapSize.set(2048, 2048); cleA.shadow.bias = -0.0005; cleA.shadow.normalBias = 0.03;
+Object.assign(cleA.shadow.camera, { left: -10, right: 10, top: 5, bottom: -4, near: 1, far: 30 });
+A.add(cleA, cleA.target);
+const contreA = new THREE.DirectionalLight(0x7f9bff, 2.0); contreA.position.set(-6, 6, -16); contreA.target.position.set(0, SOL_A + 1, Z_ROIS); A.add(contreA, contreA.target);
+// Lumière dorée de contour pour Baltasar, sombre sur fond de nuit.
+const contourB = new THREE.SpotLight(0xffc56e, 60, 14, 0.5, 0.6); A.add(contourB, contourB.target);
+
+// Le cortège avance vers la droite ; chaque Roi marche près de son chameau.
+const cortege = [{ roi: melchor, chameau: ch1, dx: 3.1, face: 0.5 }, { roi: gaspar, chameau: ch2, dx: 0, face: 0.85 }, { roi: baltasar, chameau: ch3, dx: -3.1, face: 0.85 }];
+gaspar.torsion = 1.2; baltasar.ampleurSalut = 0.35;
+const allure = () => 1;
+cortege.forEach((c, i) => {
+  c.roi.marche = allure; c.chameau.marche = allure;
+  c.roi.decalage = i * 1.7; c.chameau.decalage = i * 0.9 + 0.4;
+  c.roi.objet.rotation.y = c.face;
+  c.chameau.objet.rotation.y = Math.PI / 2 * (c.chameau.zPattes ? 1 : 1);
+  A.add(c.roi.objet, c.chameau.objet);
+});
+gaspar.gestes = [{ type: 'salut', debut: T.reyes - 0.5, fin: COUPE + 0.5 }];
+baltasar.gestes = [{ type: 'salut', debut: T.reyes + 0.1, fin: COUPE + 0.5 }];
+
+function planA(t) {
+  const x0 = -2.3 + 0.6 * t; // position du centre du cortège
+  for (const c of cortege) {
+    c.roi.objet.position.set(x0 + c.dx + 1.3, SOL_A, Z_ROIS);
+    c.chameau.objet.position.set(x0 + c.dx - 0.5, SOL_A, Z_ROIS - 1.2);
+    c.roi.poser(t); c.chameau.poser(t);
+  }
+  contourB.position.set(baltasar.objet.position.x - 2.5, SOL_A + 3.2, Z_ROIS - 2.5);
+  contourB.target.position.set(baltasar.objet.position.x, SOL_A + 1.2, Z_ROIS);
+  for (const g of guirlandes) g.userData.scintiller(t);
+  etoileA.userData.scintiller(t);
+  // La caméra suit doucement le cortège et se relève un peu vers l'étoile.
+  const k = lisse(t / COUPE);
+  camA.position.set(0, 0, 0);
+  camA.rotation.set(0, 0, 0);
+  camA.rotateY(-0.02 - 0.09 * k);
+  camA.rotateX(0.15 + 0.025 * k);
+  camA.fov = 42 - 2 * k; camA.updateProjectionMatrix();
+}
+
+// ───────────── Plan B : la chambre ─────────────
+const B = new THREE.Scene();
+const camB = new THREE.PerspectiveCamera(60, L / H, 0.05, 100);
+B.background = cielChambre; B.environment = cielChambre; B.environmentIntensity = 1.15;
+const dirFenetre = directionCiel(1365, 490);
+const lacetB = Math.atan2(dirFenetre.x, -dirFenetre.z);
+B.backgroundRotation.y = lacetB; B.environmentRotation.y = lacetB;
+const SOL_B = -1.5;
+const solB = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: 0.38 }));
+solB.rotation.x = -Math.PI / 2; solB.position.y = SOL_B; solB.receiveShadow = true; B.add(solB);
+const cleB = new THREE.DirectionalLight(0xffe2b8, 2.2); cleB.position.set(-1.6, 2.2, 1.2); cleB.target.position.set(0, SOL_B, -1.7);
+cleB.castShadow = true; cleB.shadow.mapSize.set(2048, 2048); cleB.shadow.bias = -0.0004; cleB.shadow.normalBias = 0.02;
+Object.assign(cleB.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 0.5, far: 10 });
+B.add(cleB, cleB.target);
+const lueur = new THREE.PointLight(0x9db4ff, 3, 4); lueur.position.set(0, -0.6, -2.0); B.add(lueur); // clarté de la fenêtre
+const etoileB = creerEtoile(1.05); etoileB.position.set(0.05, -0.2, -6); B.add(etoileB);
+
+const souliers = [creerSouliers(0x6b3f2a), creerSouliers(0x8a1c2b)];
+// Les souliers attendent sur le rebord de la fenêtre.
+souliers[0].position.set(-0.2, -0.79, -1.98); souliers[0].rotation.y = 0.25;
+souliers[1].position.set(0.16, -0.79, -1.98); souliers[1].rotation.y = -0.2; souliers[1].scale.setScalar(0.9);
+B.add(...souliers);
+const PLAN_CADEAUX = [
+  { l: 0.34, h: 0.26, p: 0.3, c: 0x8a1c2b, x: -0.08, z: -1.82, r: 0.2 },
+  { l: 0.26, h: 0.2, p: 0.24, c: 0x1f3c88, x: 0.3, z: -1.7, r: -0.35 },
+  { l: 0.22, h: 0.32, p: 0.22, c: 0x1d7a5f, x: -0.42, z: -1.72, r: 0.5 },
+  { l: 0.2, h: 0.14, p: 0.2, c: 0xf4d58d, x: 0.08, z: -1.58, r: -0.1, ruban: 0x8a1c2b },
+  { l: 0.18, h: 0.18, p: 0.18, c: 0xd9cfb8, x: -0.06, z: -1.82, r: 0.6, y: 0.26, ruban: 0x1f3c88 },
+];
+const cadeaux = PLAN_CADEAUX.map((d, i) => {
+  const g = creerCadeau(d.l, d.h, d.p, d.c, d.ruban);
+  g.position.set(d.x, SOL_B + (d.y || 0), d.z); g.rotation.y = d.r;
+  g.userData.instant = T.regalos - 0.15 + i * 0.24;
+  const e = creerEtincelles(new THREE.Vector3(d.x, SOL_B + (d.y || 0) + d.h, d.z), g.userData.instant, 22, 31 + i, 0.42);
+  B.add(g, e); g.userData.etincelles = e;
+  return g;
+});
+nino.objet.rotation.y = 0.55; nina.objet.rotation.y = -0.55;
+nino.decalage = 0.6; nina.decalage = 2.1;
+const entree = (debut) => (t) => 1 - lisse((t - debut) / 1.0);
+nino.marche = entree(T.ninos - 0.7); nina.marche = entree(T.ninas - 0.6);
+nino.gestes = [{ type: 'joie', debut: T.ninos + 0.25, fin: DUREE + 1 }];
+nina.gestes = [{ type: 'joie', debut: T.ninas + 0.35, fin: DUREE + 1 }];
+B.add(nino.objet, nina.objet);
+
+function planB(t) {
+  for (const g of cadeaux) {
+    const k = rebond(t, g.userData.instant, 0.5);
+    g.visible = k > 0; g.scale.setScalar(Math.max(k, 0.001));
+    g.userData.etincelles.userData.animer(t);
+  }
+  // Les enfants entrent par les côtés, puis lèvent les bras.
+  const kn = lisse((t - (T.ninos - 0.7)) / 1.0), ka = lisse((t - (T.ninas - 0.6)) / 1.0);
+  nino.objet.position.set(-2.7 + 1.82 * kn, SOL_B, -1.62);
+  nina.objet.position.set(2.7 - 1.84 * ka, SOL_B, -1.6);
+  const saut = (t0) => { const u = t - t0; return u > 0 ? 0.05 * Math.abs(Math.sin(u * 5.2)) * Math.exp(-u * 0.5) : 0; };
+  nino.objet.position.y += saut(T.ninos + 0.3); nina.objet.position.y += saut(T.ninas + 0.4);
+  nino.poser(t); nina.poser(t);
+  etoileB.userData.scintiller(t);
+  const k = lisse((t - COUPE) / (DUREE - COUPE));
+  camB.position.set(0, 0, 0);
+  camB.rotation.set(0, 0, 0);
+  camB.rotateY(0.03 - 0.04 * k);
+  camB.rotateX(-0.47 - 0.03 * k);
+  camB.fov = 63 - 3 * k; camB.updateProjectionMatrix();
+}
+
+// ───────────── Déroulé ─────────────
+const calendrier = document.getElementById('calendrier');
+function image(t) {
+  const versB = t >= COUPE;
+  const fondu = Math.max(0, 1 - Math.abs(t - COUPE) / 0.3, 1 - t / 0.5, (t - (DUREE - 0.4)) / 0.4);
+  if (versB) { planB(t); studio.halo.strength = 0.4; studio.rendre(B, camB, fondu); }
+  else { planA(t); studio.halo.strength = 0.6; studio.rendre(A, camA, fondu); }
+  st.afficher(t);
+  const kc = rebond(t, T.seis - 0.1, 0.45) * (1 - lisse((t - (COUPE - 0.4)) / 0.35));
+  calendrier.style.opacity = Math.min(1, kc * 1.5);
+  calendrier.style.transform = `scale(${Math.max(kc, 0.001)}) rotate(-4deg)`;
+}
+window.image = image; window.DUREE = DUREE; window.MOTS = mots; window.pret = true;
+
+if (!new URLSearchParams(location.search).has('rendu')) {
+  const t0 = performance.now();
+  const boucle = () => { image(((performance.now() - t0) / 1000) % DUREE); requestAnimationFrame(boucle); };
+  boucle();
+}
+</script>
+</body>
+</html>

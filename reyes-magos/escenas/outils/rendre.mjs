@@ -16,8 +16,8 @@ const IPS = Number(ips);
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.glb': 'model/gltf-binary', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ttf': 'font/ttf', '.json': 'application/json', '.css': 'text/css' };
 
 const nav = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const page = await nav.newPage({ viewport: { width: 1280, height: 720 } });
-page.on('console', (m) => { if (m.type() === 'error') console.error('Console :', m.text()); });
+const page = await nav.newPage({ viewport: { width: 1920, height: 1080 } });
+page.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) console.error('Console :', m.text()); });
 page.on('pageerror', (e) => console.error('Erreur page :', e.message));
 await page.route('http://depot/**', (r) => {
   const f = path.join(racine, decodeURIComponent(new URL(r.request().url()).pathname));
@@ -42,6 +42,9 @@ for (let i = 0; i < total; i++) {
   if (i % 60 === 0) console.log(`image ${i}/${total}`);
 }
 ff.stdin.end();
+// Image fixe de fin (avant le fondu), pour un document de secours.
+await page.evaluate((t) => window.image(t), duree - 0.7);
+await page.screenshot({ clip: taille, type: 'png', path: sortie.replace(/\.mp4$/, '-fin.png') });
 await new Promise((ok) => ff.on('close', ok));
 await nav.close();
 console.log('Vidéo écrite :', sortie);

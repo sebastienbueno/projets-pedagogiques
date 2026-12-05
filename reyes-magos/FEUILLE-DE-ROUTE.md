@@ -19,14 +19,14 @@ stylized 3D animated film look, soft rounded shapes, hand-painted textures, warm
 
 - [x] **Chameau** (`camello.glb`) — reçu — Dromedary camel standing, ornate garnet and gold saddle blanket with tassels, full body, side stance — *scène pilote*
 - [x] **Carroza** (`carroza.glb`) — reçue — Three Kings parade float, ornate wheeled platform with a golden throne, star decorations and light bulbs, garnet drapes, empty, no characters
-- [ ] **Buzón real** (`buzon-real.glb`) — Ornate royal mailbox on a stand, garnet red with gold trim, a crown on top, a letter slot, no text
-- [ ] **Bureau** (`escritorio.glb`) — Child's wooden desk with a chair and a small desk lamp, empty desktop
+- [x] **Buzón real** (`buzon-real.glb`) — reçu — Ornate royal mailbox on a stand, garnet red with gold trim, a crown on top, a letter slot, no text
+- [x] **Bureau** (`escritorio.glb`) — reçu — Child's wooden desk with a chair and a small desk lamp, empty desktop
 
 ## Skybox AI — décors (export équirectangulaire JPG, résolution maximale)
 
 - [x] **Nuit sur les toits** (`noche-tejados.jpg`) — reçu (style « M3 Digital Painting », 4096 × 2048) — Starry winter night over the rooftops of a small Spanish town, one very bright star in the sky, deep blue night, warm lit windows, stylized animated film look, no people, no text — *scène pilote*
 - [x] **Chambre d'enfant** (`habitacion.jpg`) — reçue (4096 × 2048) — Cozy child's bedroom at night in Spain, large window with a starry sky, warm lamp light, string lights, blue and white tile pattern detail on the wall, stylized animated film look, no people, no text — *scène pilote*
-- [ ] **Rue de la cabalgata** (`calle-cabalgata.jpg`) — Spanish old town street at night decorated with golden Christmas string lights and lanterns, balconies, wide empty cobblestone street, stylized animated film look, no people, no vehicles, no text
+- [x] **Rue de la cabalgata** (`calle-cabalgata.jpg`) — reçue (4096 × 2048) — Spanish old town street at night decorated with golden Christmas string lights and lanterns, balconies, wide empty cobblestone street, stylized animated film look, no people, no vehicles, no text
 
 ## Voix
 
@@ -38,8 +38,9 @@ stylized 3D animated film look, soft rounded shapes, hand-painted textures, warm
 
 - [x] Moteur de gestes (attente, salut, lancer) et outil de rendu MP4
 - [x] Vidéo de test des trois Rois
-- [ ] Réglages : lumière de contour et salut moins ample pour Baltasar, lancer moins haut
-- [ ] Scène pilote (phrase 1) : six images + MP4, à valider
+- [x] Réglages : lumière de contour et salut moins ample pour Baltasar, lancer moins haut
+- [x] Scène pilote (phrase 1), version muette à minutage estimé : six images + MP4
+- [ ] Scène pilote validée par le professeur, puis voix et calage réel des mots
 - [ ] Scènes 2 à 5
 - [ ] Contrôles finaux (piste audio, calage des mots, débordements, durées) et images fixes de fin
 
