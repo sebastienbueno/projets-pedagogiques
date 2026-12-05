@@ -18,7 +18,7 @@ stylized 3D animated film look, soft rounded shapes, hand-painted textures, warm
 ## Meshy — objets (générer, télécharger le GLB ; ni rig ni allègement obligatoire)
 
 - [x] **Chameau** (`camello.glb`) — reçu — Dromedary camel standing, ornate garnet and gold saddle blanket with tassels, full body, side stance — *scène pilote*
-- [ ] **Carroza** (`carroza.glb`) — Three Kings parade float, ornate wheeled platform with a golden throne, star decorations and light bulbs, garnet drapes, empty, no characters
+- [x] **Carroza** (`carroza.glb`) — reçue — Three Kings parade float, ornate wheeled platform with a golden throne, star decorations and light bulbs, garnet drapes, empty, no characters
 - [ ] **Buzón real** (`buzon-real.glb`) — Ornate royal mailbox on a stand, garnet red with gold trim, a crown on top, a letter slot, no text
 - [ ] **Bureau** (`escritorio.glb`) — Child's wooden desk with a chair and a small desk lamp, empty desktop
 
