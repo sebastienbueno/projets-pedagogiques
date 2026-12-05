@@ -24,7 +24,7 @@ stylized 3D animated film look, soft rounded shapes, hand-painted textures, warm
 
 ## Skybox AI — décors (export équirectangulaire JPG, résolution maximale)
 
-- [ ] **Nuit sur les toits** (`noche-tejados.jpg`) — Starry winter night over the rooftops of a small Spanish town, one very bright star in the sky, deep blue night, warm lit windows, stylized animated film look, no people, no text — *scène pilote*
+- [x] **Nuit sur les toits** (`noche-tejados.jpg`) — reçu (style « M3 Digital Painting », 4096 × 2048) — Starry winter night over the rooftops of a small Spanish town, one very bright star in the sky, deep blue night, warm lit windows, stylized animated film look, no people, no text — *scène pilote*
 - [ ] **Chambre d'enfant** (`habitacion.jpg`) — Cozy child's bedroom at night in Spain, large window with a starry sky, warm lamp light, string lights, blue and white tile pattern detail on the wall, stylized animated film look, no people, no text — *scène pilote*
 - [ ] **Rue de la cabalgata** (`calle-cabalgata.jpg`) — Spanish old town street at night decorated with golden Christmas string lights and lanterns, balconies, wide empty cobblestone street, stylized animated film look, no people, no vehicles, no text
 
