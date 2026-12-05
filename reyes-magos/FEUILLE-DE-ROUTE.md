@@ -41,7 +41,7 @@ stylized 3D animated film look, soft rounded shapes, hand-painted textures, warm
 - [x] Réglages : lumière de contour et salut moins ample pour Baltasar, lancer moins haut
 - [x] Scène pilote (phrase 1), version muette à minutage estimé : six images + MP4
 - [ ] Scène pilote validée par le professeur, puis voix et calage réel des mots
-- [ ] Scènes 2 à 5
+- [x] Scènes 2 à 5, version muette à minutage estimé (voix et calage réel des mots restent à faire)
 - [ ] Contrôles finaux (piste audio, calage des mots, débordements, durées) et images fixes de fin
 
 ## Les cinq phrases
