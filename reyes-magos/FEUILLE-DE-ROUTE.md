@@ -1,0 +1,52 @@
+# Los Reyes Magos — feuille de route des scènes animées
+
+Cinq scènes de 8 à 12 s (MP4, voix espagnole, sous-titres synchronisés).
+Dossier de travail : `reyes-magos/escenas/`.
+
+## Style commun (à coller à la fin de chaque texte Meshy)
+
+stylized 3D animated film look, soft rounded shapes, hand-painted textures, warm and friendly, deep night blue, gold and garnet red palette, no text, no logo
+
+## Meshy — personnages (générer, alléger à 100K, « Rig », télécharger le GLB ; aucune animation à choisir)
+
+- [x] **Melchor** — validé (lance transformée en bâton royal, sans rig)
+- [x] **Gaspar** — validé
+- [x] **Baltasar** — validé
+- [ ] **Niño** (`nino.glb`) — Spanish boy about 8 years old, winter coat and scarf, happy face, full body, A-pose, arms away from the body, empty open hands
+- [ ] **Niña** (`nina.glb`) — Spanish girl about 8 years old, winter coat and woolly hat, happy face, full body, A-pose, arms away from the body, empty open hands
+
+## Meshy — objets (générer, télécharger le GLB ; ni rig ni allègement obligatoire)
+
+- [ ] **Chameau** (`camello.glb`) — Dromedary camel standing, ornate garnet and gold saddle blanket with tassels, full body, side stance — *scène pilote*
+- [ ] **Carroza** (`carroza.glb`) — Three Kings parade float, ornate wheeled platform with a golden throne, star decorations and light bulbs, garnet drapes, empty, no characters
+- [ ] **Buzón real** (`buzon-real.glb`) — Ornate royal mailbox on a stand, garnet red with gold trim, a crown on top, a letter slot, no text
+- [ ] **Bureau** (`escritorio.glb`) — Child's wooden desk with a chair and a small desk lamp, empty desktop
+
+## Skybox AI — décors (export équirectangulaire JPG, résolution maximale)
+
+- [ ] **Nuit sur les toits** (`noche-tejados.jpg`) — Starry winter night over the rooftops of a small Spanish town, one very bright star in the sky, deep blue night, warm lit windows, stylized animated film look, no people, no text — *scène pilote*
+- [ ] **Chambre d'enfant** (`habitacion.jpg`) — Cozy child's bedroom at night in Spain, large window with a starry sky, warm lamp light, string lights, blue and white tile pattern detail on the wall, stylized animated film look, no people, no text — *scène pilote*
+- [ ] **Rue de la cabalgata** (`calle-cabalgata.jpg`) — Spanish old town street at night decorated with golden Christmas string lights and lanterns, balconies, wide empty cobblestone street, stylized animated film look, no people, no vehicles, no text
+
+## Voix
+
+- [ ] Choix : enregistrement du professeur (`frase-1.m4a` à `frase-5.m4a`, débit lent, sans musique) **ou** voix de synthèse (demande l'autorisation réseau de `speech.platform.bing.com`)
+- [ ] Phrase 1 fournie — *scène pilote*
+- [ ] Phrases 2 à 5
+
+## Production (Claude)
+
+- [x] Moteur de gestes (attente, salut, lancer) et outil de rendu MP4
+- [x] Vidéo de test des trois Rois
+- [ ] Réglages : lumière de contour et salut moins ample pour Baltasar, lancer moins haut
+- [ ] Scène pilote (phrase 1) : six images + MP4, à valider
+- [ ] Scènes 2 à 5
+- [ ] Contrôles finaux (piste audio, calage des mots, débordements, durées) et images fixes de fin
+
+## Les cinq phrases
+
+1. El 6 de enero es el día en que los Reyes Magos traen regalos a los niños y niñas que se han portado bien*.
+2. Los más pequeños escriben sus cartas a los Reyes Magos para pedirles regalos.
+3. La cabalgata de Reyes se celebra en todas las ciudades españolas la tarde del 5 de enero.
+4. Los tres Reyes Magos desfilan en carrozas por las calles lanzando caramelos a todos los niños.
+5. El día 6 de enero es festivo en toda España.
