@@ -12,7 +12,7 @@ stylized 3D animated film look, soft rounded shapes, hand-painted textures, warm
 - [x] **Melchor** — validé (lance transformée en bâton royal, sans rig)
 - [x] **Gaspar** — validé
 - [x] **Baltasar** — validé
-- [ ] **Niño** (`nino.glb`) — Spanish boy about 8 years old, winter coat and scarf, happy face, full body, A-pose, arms away from the body, empty open hands
+- [x] **Niño** (`nino.glb`) — reçu, rig vérifié — Spanish boy about 8 years old, winter coat and scarf, happy face, full body, A-pose, arms away from the body, empty open hands
 - [ ] **Niña** (`nina.glb`) — Spanish girl about 8 years old, winter coat and woolly hat, happy face, full body, A-pose, arms away from the body, empty open hands
 
 ## Meshy — objets (générer, télécharger le GLB ; ni rig ni allègement obligatoire)
