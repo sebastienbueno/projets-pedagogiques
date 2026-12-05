@@ -30,9 +30,9 @@ stylized 3D animated film look, soft rounded shapes, hand-painted textures, warm
 
 ## Voix
 
-- [ ] Choix : enregistrement du professeur (`frase-1.m4a` à `frase-5.m4a`, débit lent, sans musique) **ou** voix de synthèse (demande l'autorisation réseau de `speech.platform.bing.com`)
-- [ ] Phrase 1 fournie — *scène pilote*
-- [ ] Phrases 2 à 5
+- [ ] Choix de la voix par le professeur : synthèse A (femme) ou B (homme), échantillons dans `escenas/pruebas/voces/`, **ou** son propre enregistrement (`frase-1` à `frase-5` dans `escenas/audio/`)
+- [x] Phrase 1 fournie (voix de synthèse A, `escenas/outils/voz.py`) — *scène pilote*
+- [x] Phrases 2 à 5 (voix de synthèse A, mots horodatés dans `escenas/datos/`)
 
 ## Production (Claude)
 
@@ -40,9 +40,9 @@ stylized 3D animated film look, soft rounded shapes, hand-painted textures, warm
 - [x] Vidéo de test des trois Rois
 - [x] Réglages : lumière de contour et salut moins ample pour Baltasar, lancer moins haut
 - [x] Scène pilote (phrase 1), version muette à minutage estimé : six images + MP4
-- [ ] Scène pilote validée par le professeur, puis voix et calage réel des mots
+- [x] Scène pilote validée par le professeur, puis voix et calage réel des mots
 - [x] Scènes 2 à 5, version muette à minutage estimé (voix et calage réel des mots restent à faire)
-- [ ] Contrôles finaux (piste audio, calage des mots, débordements, durées) et images fixes de fin
+- [x] Contrôles (piste audio, durées, débordements sur images fixes) et images fixes de fin — reste à juger à l'écoute : la voix et le calage des mots
 
 ## Les cinq phrases
 
