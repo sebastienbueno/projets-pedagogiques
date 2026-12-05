@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Voix de synthèse et horodatage des mots pour les cinq phrases.
+
+Usage :  python3 outils/voz.py [voix] [numéros…]        (voix : ef_dora, em_alex ou em_santa)
+Écrit audio/frase-N.wav (voix, précédée de 0,7 s de silence) et datos/frase-N.json (début et
+durée de chaque mot). Modèle : Kokoro-82M (Apache 2.0), hors du dépôt ; son dossier est donné
+par la variable KOKORO (il contient kokoro-q8.onnx et voces.npz). Pour le reconstituer :
+  npm pack kokoro-q8-shards kokoro-js   → concaténer les six parts en kokoro-q8.onnx ;
+  voces.npz = np.savez des fichiers voices/e*.bin de kokoro-js, lus en float32 (-1, 1, 256).
+Dépendances : pip install kokoro-onnx librosa soundfile.
+L'horodatage est obtenu en alignant (DTW sur MFCC) la phrase sur ses mots prononcés un à un.
+"""
+import json, os, re, sys
+import numpy as np, soundfile as sf, librosa
+from kokoro_onnx import Kokoro
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+RACINE = os.path.dirname(ICI)
+MODELE = os.environ.get('KOKORO', os.path.join(RACINE, 'modelo-voz'))
+VITESSE, AVANT, APRES = 0.84, 0.7, 0.6
+
+def phrases():
+    js = open(os.path.join(RACINE, 'js', 'escena.js'), encoding='utf-8').read()
+    return re.findall(r"^  '(.+)',$", js, flags=re.M)
+
+def mfcc(a, sr):
+    m = librosa.feature.mfcc(y=a, sr=sr, n_mfcc=13, hop_length=240, n_fft=960)  # pas de 10 ms
+    return (m - m.mean(axis=1, keepdims=True)) / (m.std(axis=1, keepdims=True) + 1e-6)
+
+def coupe(a):
+    _, (i, j) = librosa.effects.trim(a, top_db=35)
+    return i, j
+
+def main():
+    args = sys.argv[1:]
+    voix = args.pop(0) if args and not args[0].isdigit() else 'ef_dora'
+    numeros = [int(x) for x in args] or [1, 2, 3, 4, 5]
+    k = Kokoro(os.path.join(MODELE, 'kokoro-q8.onnx'), os.path.join(MODELE, 'voces.npz'))
+    dire = lambda texte: k.create(texte, voice=voix, speed=VITESSE, lang='es')
+    for n in numeros:
+        phrase = phrases()[n - 1]
+        mots = phrase.split(' ')
+        a, sr = dire(phrase.replace('*', ''))
+        i0, i1 = coupe(a); a = a[i0:i1]
+        # Les mots un à un, mis bout à bout, avec la frontière de chacun.
+        morceaux, bornes, pos = [], [], 0
+        for m in mots:
+            w, _ = dire(re.sub(r'[*.,]', '', m)); j0, j1 = coupe(w); w = w[j0:j1]
+            morceaux.append(w); bornes.append(pos); pos += len(w)
+        ref = np.concatenate(morceaux)
+        _, chemin = librosa.sequence.dtw(X=mfcc(ref, sr), Y=mfcc(a, sr), metric='euclidean')
+        chemin = chemin[::-1]  # (trame de ref, trame de la phrase), croissant
+        debuts = []
+        for b in bornes:
+            tr = b / 240
+            debuts.append(float(chemin[np.searchsorted(chemin[:, 0], tr), 1]) * 240 / sr)
+        debuts[0] = 0.0
+        fin = len(a) / sr
+        liste = []
+        for i, m in enumerate(mots):
+            suivant = debuts[i + 1] if i + 1 < len(mots) else fin
+            liste.append({'texte': m, 't': round(AVANT + debuts[i], 3), 'd': round(max(0.08, suivant - debuts[i]), 3)})
+        son = np.concatenate([np.zeros(int(AVANT * sr), np.float32), a.astype(np.float32), np.zeros(int(APRES * sr), np.float32)])
+        son *= 0.89 / max(1e-6, float(np.abs(son).max()))
+        sf.write(os.path.join(RACINE, 'audio', f'frase-{n}.wav'), son, sr)
+        json.dump({'voix': voix, 'vitesse': VITESSE, 'mots': liste}, open(os.path.join(RACINE, 'datos', f'frase-{n}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        print(n, voix, f'{len(son) / sr:.2f} s', ' '.join(f"{x['texte']}@{x['t']:.2f}" for x in liste))
+
+main()
