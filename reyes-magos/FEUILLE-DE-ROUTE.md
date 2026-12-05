@@ -13,7 +13,7 @@ stylized 3D animated film look, soft rounded shapes, hand-painted textures, warm
 - [x] **Gaspar** — validé
 - [x] **Baltasar** — validé
 - [x] **Niño** (`nino.glb`) — reçu, rig vérifié — Spanish boy about 8 years old, winter coat and scarf, happy face, full body, A-pose, arms away from the body, empty open hands
-- [ ] **Niña** (`nina.glb`) — Spanish girl about 8 years old, winter coat and woolly hat, happy face, full body, A-pose, arms away from the body, empty open hands
+- [x] **Niña** (`nina.glb`) — reçue, rig vérifié — Spanish girl about 8 years old, winter coat and woolly hat, happy face, full body, A-pose, arms away from the body, empty open hands
 
 ## Meshy — objets (générer, télécharger le GLB ; ni rig ni allègement obligatoire)
 
@@ -25,7 +25,7 @@ stylized 3D animated film look, soft rounded shapes, hand-painted textures, warm
 ## Skybox AI — décors (export équirectangulaire JPG, résolution maximale)
 
 - [x] **Nuit sur les toits** (`noche-tejados.jpg`) — reçu (style « M3 Digital Painting », 4096 × 2048) — Starry winter night over the rooftops of a small Spanish town, one very bright star in the sky, deep blue night, warm lit windows, stylized animated film look, no people, no text — *scène pilote*
-- [ ] **Chambre d'enfant** (`habitacion.jpg`) — Cozy child's bedroom at night in Spain, large window with a starry sky, warm lamp light, string lights, blue and white tile pattern detail on the wall, stylized animated film look, no people, no text — *scène pilote*
+- [x] **Chambre d'enfant** (`habitacion.jpg`) — reçue (4096 × 2048) — Cozy child's bedroom at night in Spain, large window with a starry sky, warm lamp light, string lights, blue and white tile pattern detail on the wall, stylized animated film look, no people, no text — *scène pilote*
 - [ ] **Rue de la cabalgata** (`calle-cabalgata.jpg`) — Spanish old town street at night decorated with golden Christmas string lights and lanterns, balconies, wide empty cobblestone street, stylized animated film look, no people, no vehicles, no text
 
 ## Voix
