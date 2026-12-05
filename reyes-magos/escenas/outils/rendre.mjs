@@ -41,10 +41,11 @@ for (let i = 0; i < total; i++) {
   if (!ff.stdin.write(png)) await new Promise((ok) => ff.stdin.once('drain', ok));
   if (i % 60 === 0) console.log(`image ${i}/${total}`);
 }
+const ffFini = new Promise((ok) => ff.on('close', ok)); // à poser avant la fin : ffmpeg peut se fermer très vite
 ff.stdin.end();
 // Image fixe de fin (avant le fondu), pour un document de secours.
 await page.evaluate((t) => window.image(t), duree - 0.7);
 await page.screenshot({ clip: taille, type: 'png', path: sortie.replace(/\.mp4$/, '-fin.png') });
-await new Promise((ok) => ff.on('close', ok));
+await ffFini;
 await nav.close();
 console.log('Vidéo écrite :', sortie);
