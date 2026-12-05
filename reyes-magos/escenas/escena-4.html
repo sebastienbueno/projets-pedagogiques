@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Reyes Magos — escena 4</title>
+<link rel="stylesheet" href="css/escena.css">
+<script type="importmap">{"imports":{"three":"../../socle-3d/vendor/three/build/three.module.min.js","three/addons/":"../../socle-3d/vendor/three/addons/"}}</script>
+</head>
+<body>
+<div id="cadre"></div>
+<script type="module">
+// Scène 4 — « Los tres Reyes Magos desfilan en carrozas por las calles lanzando caramelos a todos los niños. »
+// Trois carrozas se suivent ; Gaspar et Baltasar lancent des caramelos vers les enfants.
+import * as THREE from 'three';
+import { L, H, chargerCiel } from './js/base.js';
+import { preparerScene, fondu, lancerScene } from './js/escena.js';
+import { chargerPersonnage, chargerObjet, lisse } from './js/personajes.js';
+import { SOL_RUE, installerRue, Char, Caramelos } from './js/cabalgata.js';
+
+const { studio, st, mots, duree: DUREE, t: mot } = await preparerScene(4);
+const T = { tres: mot('tres'), desfilan: mot('desfilan'), lanzando: mot('lanzando'), caramelos: mot('caramelos'), ninos: mot('niños') };
+
+const carrozaUrl = 'assets/modelos/carroza.glb';
+const [ciel, melchor, gaspar, baltasar, c1, c2, c3, n1, n2, n3, n4] = await Promise.all([
+  chargerCiel('assets/cielos/calle-cabalgata.jpg'),
+  chargerPersonnage('assets/modelos/melchor.glb', 1.82), chargerPersonnage('assets/modelos/gaspar.glb', 1.75), chargerPersonnage('assets/modelos/baltasar.glb', 1.8),
+  chargerObjet(carrozaUrl, 3.1), chargerObjet(carrozaUrl, 3.1), chargerObjet(carrozaUrl, 3.1),
+  chargerPersonnage('assets/modelos/nino.glb', 1.24), chargerPersonnage('assets/modelos/nina.glb', 1.2),
+  chargerPersonnage('assets/modelos/nino.glb', 1.3), chargerPersonnage('assets/modelos/nina.glb', 1.15),
+]);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, L / H, 0.05, 300);
+installerRue(scene, ciel);
+gaspar.torsion = 1.2; baltasar.ampleurSalut = 0.35;
+
+// Le défilé avance en biais, du fond à droite vers l'avant à gauche.
+const CAP = 0.53;
+const DIR = new THREE.Vector3(-Math.cos(CAP), 0, Math.sin(CAP));
+const chars = [melchor, gaspar, baltasar].map((roi, i) => {
+  const c = new Char([c1, c2, c3][i], roi, { face: -CAP + 0.1, avance: -1.1, plateau: 1.24 });
+  c.objet.rotation.y = CAP; c.decalage = i * 0.8; roi.decalage = i * 1.4;
+  scene.add(c.objet);
+  return c;
+});
+const enfants = [n1, n2, n3, n4];
+const PLACES = [[-2.6, -4.0], [-1.0, -3.7], [0.9, -3.8], [2.6, -4.1]];
+enfants.forEach((e, i) => {
+  e.objet.position.set(PLACES[i][0], SOL_RUE, PLACES[i][1]);
+  e.decalage = i * 1.3;
+  e.gestes = [{ type: 'joie', debut: T.caramelos - 0.2 + i * 0.25, fin: DUREE + 1 }];
+  scene.add(e.objet);
+});
+
+// Les lancers : le bras part sur le mot « lanzando », puis sur « caramelos ».
+const LANCERS = [
+  { roi: gaspar, debut: T.lanzando - 0.8, cible: 1 }, { roi: baltasar, debut: T.caramelos - 0.75, cible: 2 },
+  { roi: gaspar, debut: T.lanzando + 1.5, cible: 0 }, { roi: baltasar, debut: T.caramelos + 1.4, cible: 3 },
+];
+gaspar.gestes = LANCERS.filter((l) => l.roi === gaspar).map((l) => ({ type: 'lancer', debut: l.debut, fin: l.debut + 2.2 }));
+baltasar.gestes = LANCERS.filter((l) => l.roi === baltasar).map((l) => ({ type: 'lancer', debut: l.debut, fin: l.debut + 2.2 }));
+baltasar.gestes.unshift({ type: 'salut', debut: T.tres - 0.3, fin: T.caramelos - 1.0 });
+
+function poserTout(t) {
+  chars.forEach((c, i) => {
+    c.objet.position.set(2.2, SOL_RUE, -7.9).addScaledVector(DIR, 0.38 * t - 5.2 * i);
+    c.poser(t);
+  });
+}
+const caramelos = new Caramelos(scene, poserTout);
+LANCERS.forEach((l, i) => caramelos.poignee(l.roi, l.debut, new THREE.Vector3(PLACES[l.cible][0], SOL_RUE, PLACES[l.cible][1] - 0.5), 13, i + 1));
+
+function image(t) {
+  poserTout(t);
+  caramelos.animer(t);
+  enfants.forEach((e, i) => {
+    const cible = chars[1].objet.position;
+    e.objet.rotation.y = Math.atan2(cible.x - e.objet.position.x, cible.z - e.objet.position.z);
+    const u = t - (T.ninos - 0.2 + i * 0.2);
+    e.objet.position.y = SOL_RUE + (u > 0 ? 0.08 * Math.abs(Math.sin(u * 5 + i)) : 0);
+    e.poser(t);
+  });
+  const k = lisse(t / DUREE);
+  camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0);
+  camera.rotateY(-0.3 + 0.12 * k);
+  camera.rotateX(0.01);
+  camera.fov = 52 - 3 * k; camera.updateProjectionMatrix();
+  studio.halo.strength = 0.5;
+  studio.rendre(scene, camera, fondu(t, DUREE));
+  st.afficher(t);
+}
+lancerScene(image, DUREE, mots);
+</script>
+</body>
+</html>

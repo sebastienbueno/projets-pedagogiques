@@ -53,6 +53,8 @@ export class Personnage {
     this.ampleurSalut = 1; // 1 = bras haut ; plus bas pour les manches très larges
     this.marche = null; // (t) => intensité de 0 à 1 : rebond du corps et balancement des bras
     this.decalage = 0; // désynchronise la respiration d'un personnage à l'autre
+    this.assis = false; // jambes pliées, pour un personnage sur une chaise
+    this.tete = null; // (t) => inclinaison de la tête vers le bas, en radians
   }
 
   // Tourne un os autour d'un axe du monde.
@@ -95,6 +97,18 @@ export class Personnage {
         pose = melange(p, pose, retour);
         detente = 1 - elan * (1 - retour);
         penche = 0.12 * jet * (1 - retour) - 0.05 * elan * (1 - jet);
+      } else if (g.type === 'ecrire') {
+        // Les deux avant-bras posés devant soi ; la main droite trace de petits traits.
+        const poids = lisse(u / 0.5) * lisse(reste / 0.5);
+        const trait = c < 0 ? Math.sin(u * 9) : 0, plume = c < 0 ? Math.sin(u * 13.7) : 0;
+        pose = melange(pose, { bras: V(c * 0.38, -0.8, 0.46), avant: V(-c * 0.38 + 0.13 * trait, -0.2 + 0.03 * plume, 0.9) }, poids);
+        detente = Math.min(detente, 1 - poids);
+        penche = 0.2 * poids;
+      } else if (g.type === 'tendre' && c === -1) {
+        const poids = lisse(u / 0.6) * lisse(reste / 0.6);
+        pose = melange(pose, { bras: V(c * 0.22, -0.12, 0.95), avant: V(c * 0.08, 0.12, 0.99) }, poids);
+        detente = 1 - poids;
+        penche = 0.08 * poids;
       } else if (g.type === 'joie') {
         const poids = lisse(u / 0.45) * lisse(reste / 0.6);
         pose = melange(pose, POSES.joie(c, Math.sin(u * Math.PI * 2 * 1.6 + (c > 0 ? 0.6 : 0))), poids);
@@ -137,7 +151,13 @@ export class Personnage {
     this._tourner(o.Spine, ax(0, 0, 1), 0.012 * Math.sin(tt * 0.6));
     this._tourner(o.Spine1, ax(1, 0, 0), 0.012 * souffle + penche);
     this._tourner(o.Neck, ax(0, 1, 0), 0.1 * Math.sin(tt * 0.45));
-    this._tourner(o.Head, ax(1, 0, 0), 0.03 * Math.sin(tt * 0.7) - penche * 0.6);
+    this._tourner(o.Head, ax(1, 0, 0), 0.03 * Math.sin(tt * 0.7) - penche * 0.6 + (this.tete ? this.tete(t) : 0));
+    if (this.assis) {
+      for (const cote of ['Left', 'Right']) {
+        this._tourner(o[cote + 'UpLeg'], ax(1, 0, 0), -1.45);
+        this._tourner(o[cote + 'Leg'], ax(1, 0, 0), 1.45);
+      }
+    }
     g.pose.bras.x += 0.03 * souffle; g.pose.bras.normalize();
     this._viser(o.LeftArm, o.LeftForeArm, g.pose.bras, q);
     this._viser(o.LeftForeArm, o.LeftHand, g.pose.avant, q);
@@ -206,6 +226,13 @@ export class Chameau {
     }
     pos.needsUpdate = true;
   }
+}
+
+// Objet sans animation (carroza, buzón, bureau) : mis à la taille voulue, posé au sol.
+export function chargerObjet(url, taille) {
+  return new Promise((ok, ko) => chargeur.load(url, (g) => {
+    const groupe = new THREE.Group(); groupe.add(g.scene); normaliser(g.scene, taille); ok(groupe);
+  }, undefined, ko));
 }
 
 export function chargerChameau(url, taille = 2.35) {

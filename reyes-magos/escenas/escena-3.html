@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Reyes Magos — escena 3</title>
+<link rel="stylesheet" href="css/escena.css">
+<script type="importmap">{"imports":{"three":"../../socle-3d/vendor/three/build/three.module.min.js","three/addons/":"../../socle-3d/vendor/three/addons/"}}</script>
+</head>
+<body>
+<div id="cadre"></div>
+<script type="module">
+// Scène 3 — « La cabalgata de Reyes se celebra en todas las ciudades españolas la tarde del 5 de enero. »
+// Une rue illuminée : la carroza de Melchor avance, les enfants l'acclament ; le calendrier affiche le 5.
+import * as THREE from 'three';
+import { L, H, chargerCiel } from './js/base.js';
+import { preparerScene, fondu, lancerScene } from './js/escena.js';
+import { chargerPersonnage, chargerObjet, lisse } from './js/personajes.js';
+import { rebond } from './js/objetos.js';
+import { SOL_RUE, installerRue, Char, creerCalendrier } from './js/cabalgata.js';
+
+const { cadre, studio, st, mots, duree: DUREE, t: mot } = await preparerScene(3);
+const T = { cabalgata: mot('cabalgata'), celebra: mot('celebra'), ciudades: mot('ciudades'), tarde: mot('tarde'), cinco: mot('5') };
+
+const [ciel, melchor, carroza, n1, n2, n3, n4] = await Promise.all([
+  chargerCiel('assets/cielos/calle-cabalgata.jpg'),
+  chargerPersonnage('assets/modelos/melchor.glb', 1.82), chargerObjet('assets/modelos/carroza.glb', 3.1),
+  chargerPersonnage('assets/modelos/nino.glb', 1.24), chargerPersonnage('assets/modelos/nina.glb', 1.2),
+  chargerPersonnage('assets/modelos/nino.glb', 1.3), chargerPersonnage('assets/modelos/nina.glb', 1.15),
+]);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(46, L / H, 0.05, 300);
+installerRue(scene, ciel);
+const char = new Char(carroza, melchor, { face: 0.35, avance: -1.1, plateau: 1.24 });
+scene.add(char.objet);
+// Les enfants, au premier plan, regardent passer la carroza.
+const enfants = [n1, n2, n3, n4];
+const PLACES = [[-2.5, -3.9], [-0.9, -3.6], [1.1, -3.7], [2.7, -4.0]];
+enfants.forEach((e, i) => {
+  e.objet.position.set(PLACES[i][0], SOL_RUE, PLACES[i][1]);
+  e.decalage = i * 1.3;
+  e.gestes = [{ type: 'joie', debut: T.cabalgata - 0.3 + i * 0.35, fin: DUREE + 1 }];
+  scene.add(e.objet);
+});
+const calendrier = creerCalendrier(cadre, 5);
+
+function image(t) {
+  const x = 4.6 - 0.62 * t; // la carroza avance de la droite vers la gauche
+  char.objet.position.set(x, SOL_RUE, -7.4);
+  char.poser(t);
+  enfants.forEach((e, i) => {
+    // Chaque enfant suit la carroza du regard.
+    e.objet.rotation.y = Math.atan2(x - 1 - e.objet.position.x, -7.4 - e.objet.position.z);
+    const u = t - (T.cabalgata + i * 0.35);
+    e.objet.position.y = SOL_RUE + (u > 0 ? 0.06 * Math.abs(Math.sin(u * 4.6 + i)) : 0);
+    e.poser(t);
+  });
+  const k = lisse(t / DUREE);
+  camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0);
+  camera.rotateY(-0.16 + 0.2 * k);
+  camera.rotateX(0.02);
+  camera.fov = 47 - 3 * k; camera.updateProjectionMatrix();
+  studio.halo.strength = 0.5;
+  studio.rendre(scene, camera, fondu(t, DUREE));
+  st.afficher(t);
+  const kc = rebond(t, T.cinco - 0.1, 0.45);
+  calendrier.style.opacity = Math.min(1, kc * 1.5);
+  calendrier.style.transform = `scale(${Math.max(kc, 0.001)}) rotate(-4deg)`;
+}
+lancerScene(image, DUREE, mots);
+</script>
+</body>
+</html>
