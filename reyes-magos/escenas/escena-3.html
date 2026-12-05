@@ -10,7 +10,8 @@
 <div id="cadre"></div>
 <script type="module">
 // Scène 3 — « La cabalgata de Reyes se celebra en todas las ciudades españolas la tarde del 5 de enero. »
-// Une rue illuminée : la carroza de Melchor avance, les enfants l'acclament ; le calendrier affiche le 5.
+// Une rue illuminée : la carroza de Melchor arrive du fond de la rue et grandit en venant vers nous ;
+// les enfants l'acclament ; le calendrier affiche le 5.
 import * as THREE from 'three';
 import { L, H, chargerCiel } from './js/base.js';
 import { preparerScene, fondu, lancerScene } from './js/escena.js';
@@ -31,7 +32,11 @@ const [ciel, melchor, carroza, n1, n2, n3, n4] = await Promise.all([
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(46, L / H, 0.05, 300);
 installerRue(scene, ciel);
-const char = new Char(carroza, melchor, { face: 0.35, avance: -1.1, plateau: 1.24 });
+// La carroza descend la rue en biais, du fond à droite vers l'avant à gauche : elle grandit à l'image.
+const CAP = 0.53;
+const DEPART = new THREE.Vector3(13.6, SOL_RUE, -14.6), DIR = new THREE.Vector3(-Math.cos(CAP), 0, Math.sin(CAP));
+const char = new Char(carroza, melchor, { face: -CAP + 0.15, avance: -1.1, plateau: 1.24 });
+char.objet.rotation.y = CAP;
 scene.add(char.objet);
 // Les enfants, au premier plan, regardent passer la carroza.
 const enfants = [n1, n2, n3, n4];
@@ -45,19 +50,18 @@ enfants.forEach((e, i) => {
 const calendrier = creerCalendrier(cadre, 5);
 
 function image(t) {
-  const x = 4.6 - 0.62 * t; // la carroza avance de la droite vers la gauche
-  char.objet.position.set(x, SOL_RUE, -7.4);
+  const pos = char.objet.position.copy(DEPART).addScaledVector(DIR, 1.5 * t);
   char.poser(t);
   enfants.forEach((e, i) => {
     // Chaque enfant suit la carroza du regard.
-    e.objet.rotation.y = Math.atan2(x - 1 - e.objet.position.x, -7.4 - e.objet.position.z);
+    e.objet.rotation.y = Math.atan2(pos.x - e.objet.position.x, pos.z - e.objet.position.z);
     const u = t - (T.cabalgata + i * 0.35);
     e.objet.position.y = SOL_RUE + (u > 0 ? 0.06 * Math.abs(Math.sin(u * 4.6 + i)) : 0);
     e.poser(t);
   });
   const k = lisse(t / DUREE);
   camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0);
-  camera.rotateY(-0.16 + 0.2 * k);
+  camera.rotateY(-0.42 + 0.4 * k);
   camera.rotateX(0.02);
   camera.fov = 47 - 3 * k; camera.updateProjectionMatrix();
   studio.halo.strength = 0.5;
