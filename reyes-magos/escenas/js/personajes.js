@@ -4,6 +4,7 @@
 // pose, ce qui permet un rendu vidéo image par image.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as clonerSquelette } from 'three/addons/utils/SkeletonUtils.js';
 
 const chargeur = new GLTFLoader();
 const V = (x, y, z) => new THREE.Vector3(x, y, z).normalize();
@@ -170,6 +171,31 @@ export class Personnage {
 
 export function chargerPersonnage(url, taille = 1.75) {
   return new Promise((ok, ko) => chargeur.load(url, (g) => ok(new Personnage(g.scene, taille)), undefined, ko));
+}
+
+// Charge un modèle une seule fois et renvoie une fabrique de copies indépendantes (pour une foule).
+// teinte(couleur) recolore le manteau : `manteau` vaut 'rouge' (niña) ou 'bleu' (niño), la couleur
+// d'origine du manteau, repérée dans la texture ; le visage et le bonnet ne changent pas.
+export function chargerFabrique(url, manteau) {
+  return new Promise((ok, ko) => chargeur.load(url, (g) => ok((taille, couleur) => {
+    const copie = clonerSquelette(g.scene);
+    if (couleur !== undefined) copie.traverse((o) => {
+      if (!o.isMesh) return;
+      o.material = o.material.clone();
+      const teinte = { value: new THREE.Color(couleur) };
+      o.material.onBeforeCompile = (sh) => {
+        sh.uniforms.uTeinte = teinte;
+        sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+          { vec3 c = diffuseColor.rgb;
+            ${manteau === 'rouge'
+              ? 'float m = smoothstep(1.5, 2.1, c.r / max(c.g, 0.02)); float l = c.r * 1.5;'
+              : 'float m = smoothstep(1.1, 1.45, c.b / max(c.r, 0.02)); float l = c.b * 4.2;'}
+            diffuseColor.rgb = mix(c, uTeinte * l, m); }`).replace('void main() {', 'uniform vec3 uTeinte;\nvoid main() {');
+      };
+      o.material.customProgramCacheKey = () => 'teinte-' + manteau;
+    });
+    return new Personnage(copie, taille);
+  }), undefined, ko));
 }
 
 // Chameau : modèle sans squelette. Les pattes sont animées en déplaçant directement

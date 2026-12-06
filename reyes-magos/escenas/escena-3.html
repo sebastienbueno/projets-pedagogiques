@@ -17,7 +17,7 @@ import { L, H, chargerCiel } from './js/base.js';
 import { preparerScene, fondu, lancerScene } from './js/escena.js';
 import { chargerPersonnage, chargerObjet, lisse } from './js/personajes.js';
 import { rebond } from './js/objetos.js';
-import { SOL_RUE, installerRue, Char, creerCalendrier } from './js/cabalgata.js';
+import { SOL_RUE, installerRue, Char, creerCalendrier, creerFoule } from './js/cabalgata.js';
 
 const { cadre, studio, st, mots, duree: DUREE, t: mot } = await preparerScene(3);
 const T = { cabalgata: mot('cabalgata'), celebra: mot('celebra'), ciudades: mot('ciudades'), tarde: mot('tarde'), cinco: mot('5') };
@@ -47,6 +47,13 @@ enfants.forEach((e, i) => {
   e.gestes = [{ type: 'joie', debut: T.cabalgata - 0.3 + i * 0.35, fin: DUREE + 1 }];
   scene.add(e.objet);
 });
+// La foule borde la rue des deux côtés, jusqu'au fond.
+const RANGS = [];
+for (let z = -3.6, i = 0; z > -25; z -= 1.15, i++) {
+  const large = z > -12 ? 0 : 0.25; // la rue se resserre un peu au loin
+  RANGS.push([-1.75 - 0.5 * (i % 2) + large, z - 0.3 * (i % 3)], [1.45 + 0.5 * ((i + 1) % 2) - large, z - 0.55]);
+}
+const foule = await creerFoule(scene, RANGS.filter(([x, z]) => !PLACES.some(([a, b]) => Math.hypot(a - x, b - z) < 0.7)), 3);
 const calendrier = creerCalendrier(cadre, 5);
 
 function image(t) {
@@ -59,6 +66,7 @@ function image(t) {
     e.objet.position.y = SOL_RUE + (u > 0 ? 0.06 * Math.abs(Math.sin(u * 4.6 + i)) : 0);
     e.poser(t);
   });
+  foule.animer(t, pos, T.cabalgata - 0.3);
   const k = lisse(t / DUREE);
   camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0);
   camera.rotateY(0.02 + 0.05 * k);

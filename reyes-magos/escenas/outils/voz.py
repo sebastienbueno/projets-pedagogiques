@@ -20,6 +20,7 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.dirname(ICI)
 MODELE = os.environ.get('KOKORO', os.path.join(RACINE, 'modelo-voz'))
 VITESSE, AVANT, APRES = 0.8, 0.7, 0.6
+AMORCE = {3, 4, 5}  # phrases dites après une amorce coupée ensuite (premier mot avalé sinon)
 
 def phrases():
     js = open(os.path.join(RACINE, 'js', 'escena.js'), encoding='utf-8').read()
@@ -46,8 +47,26 @@ def main():
         # Phonèmes de la phrase ; le premier mot reçoit un accent pour ne pas être avalé.
         ph = tk.phonemize(phrase.replace('*', ''), 'es').replace('eɪ', 'ei')
         premier, _, reste = ph.partition(' ')
-        if 'ˈ' not in premier: premier = re.sub(r'([aeiou])', r'ˈ\1', premier, count=1)
-        a, sr = k.create(premier + ' ' + reste, voice=voix, speed=VITESSE, is_phonemes=True)
+        if n in AMORCE:
+            # Amorce : la voix avale l'article en tout début d'énoncé. On lui fait dire « Mira… » avant
+            # la phrase, puis on coupe l'amorce dans le silence qui la suit.
+            a, sr = k.create('mˈiɾa… ' + ph, voice=voix, speed=VITESSE, is_phonemes=True, trim=False)
+            pas = sr // 100
+            e = np.array([np.sqrt(np.mean(a[i * pas:(i + 1) * pas] ** 2)) for i in range(len(a) // pas)])
+            calme = e < 0.004
+            # le plus long silence entre 0,3 s et 1,8 s : c'est la pause après l'amorce
+            meilleur, debut_s = (0, 0), None
+            for i in range(30, 180):
+                if calme[i] and debut_s is None: debut_s = i
+                if not calme[i] and debut_s is not None:
+                    if i - debut_s > meilleur[1] - meilleur[0]: meilleur = (debut_s, i)
+                    debut_s = None
+            assert meilleur[1] - meilleur[0] >= 8, f'phrase {n} : pas de silence net après l\'amorce'
+            print(f'  amorce coupée à {meilleur[1] / 100:.2f} s (silence de {(meilleur[1] - meilleur[0]) * 10} ms)')
+            a = a[max(0, (meilleur[1] - 3) * pas):]
+        else:
+            if 'ˈ' not in premier: premier = re.sub(r'([aeiou])', r'ˈ\1', premier, count=1)
+            a, sr = k.create(premier + ' ' + reste, voice=voix, speed=VITESSE, is_phonemes=True)
         i0, i1 = coupe(a); a = a[i0:i1]
         # Les mots un à un, mis bout à bout, avec la frontière de chacun.
         morceaux, bornes, pos = [], [], 0

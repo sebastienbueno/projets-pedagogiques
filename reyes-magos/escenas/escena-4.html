@@ -15,7 +15,7 @@ import * as THREE from 'three';
 import { L, H, chargerCiel } from './js/base.js';
 import { preparerScene, fondu, lancerScene } from './js/escena.js';
 import { chargerPersonnage, chargerObjet, lisse } from './js/personajes.js';
-import { SOL_RUE, installerRue, Char, Caramelos } from './js/cabalgata.js';
+import { SOL_RUE, installerRue, Char, Caramelos, creerFoule } from './js/cabalgata.js';
 
 const { studio, st, mots, duree: DUREE, t: mot } = await preparerScene(4);
 const T = { tres: mot('tres'), desfilan: mot('desfilan'), lanzando: mot('lanzando'), caramelos: mot('caramelos'), ninos: mot('niños') };
@@ -54,6 +54,14 @@ enfants.forEach((e, i) => {
   scene.add(e.objet);
 });
 
+// La foule : un rang à droite du trajet sur toute la longueur, un autre à gauche là où la rue le permet.
+const RANGS = [[1.5, -3.4], [2.3, -4.2]];
+for (let z = -5.6, i = 0; z > -30; z -= 1.1, i++) {
+  RANGS.push([voie(z) + 2.3 + 0.55 * (i % 2), z - 0.3 * (i % 3)]);
+  if (z < -15) RANGS.push([voie(z) - 1.75 - 0.4 * (i % 2), z - 0.5]);
+}
+const foule = await creerFoule(scene, RANGS.filter(([x, z]) => !PLACES.some(([a, b]) => Math.hypot(a - x, b - z) < 0.7)), 4);
+
 // Les lancers : le bras part sur le mot « lanzando », puis sur « caramelos ».
 const LANCERS = [
   { roi: gaspar, debut: T.lanzando - 0.8, cible: 1 }, { roi: baltasar, debut: T.caramelos - 0.75, cible: 3 },
@@ -84,6 +92,7 @@ function image(t) {
     e.objet.position.y = SOL_RUE + (u > 0 ? 0.08 * Math.abs(Math.sin(u * 5 + i)) : 0);
     e.poser(t);
   });
+  foule.animer(t, chars[1].objet.position, T.tres);
   const k = lisse(t / DUREE);
   camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0);
   camera.rotateY(0.1 + 0.05 * k);

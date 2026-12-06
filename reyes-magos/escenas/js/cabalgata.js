@@ -1,7 +1,7 @@
 // Éléments communs aux scènes de la cabalgata : la rue, les carrozas, les caramelos.
 import * as THREE from 'three';
 import { directionCiel, alea } from './base.js';
-import { Personnage } from './personajes.js';
+import { Personnage, chargerFabrique } from './personajes.js';
 
 export const SOL_RUE = -1.6; // la caméra du décor est à hauteur d'adulte
 
@@ -84,4 +84,38 @@ export function creerCalendrier(cadre, jour) {
   c.innerHTML = `<div class="mois">ENERO</div><div class="jour">${jour}</div>`;
   cadre.append(c);
   return c;
+}
+
+// Une foule d'enfants le long du trajet : copies allégées du niño et de la niña, de tailles et de
+// manteaux variés. places : [[x, z], …]. Renvoie { membres, animer(t, cible, debutJoie) }.
+const MANTEAUX = [0x8a1c2b, 0x1f3c88, 0xd9a21b, 0x2a9d8f, 0x5b3a8c, 0xc65a1e, 0x2f6b3a, 0xb8456b, 0x4a5568, 0xe8dcc0];
+export async function creerFoule(scene, places, graine = 1) {
+  const [nino, nina] = await Promise.all([
+    chargerFabrique('assets/modelos/nino-foule.glb', 'bleu'), chargerFabrique('assets/modelos/nina-foule.glb', 'rouge'),
+  ]);
+  const hasard = alea(graine * 104729 + 7);
+  const membres = places.map(([x, z], i) => {
+    const fille = hasard() < 0.5;
+    const e = (fille ? nina : nino)(1.02 + 0.42 * hasard(), MANTEAUX[Math.floor(hasard() * MANTEAUX.length)]);
+    e.objet.position.set(x, SOL_RUE, z);
+    e.decalage = hasard() * 6;
+    e.phase = hasard() * 6; e.elan = 0.03 + 0.06 * hasard(); e.retard = hasard() * 1.6; e.salue = hasard() < 0.3;
+    if (z < -12) e.objet.traverse((o) => { if (o.isMesh) o.castShadow = false; }); // les lointains n'ont pas d'ombre portée
+    scene.add(e.objet);
+    return e;
+  });
+  return {
+    membres,
+    // Chacun regarde la cible (un Vector3), puis acclame à partir de debutJoie, à son rythme.
+    animer(t, cible, debutJoie) {
+      for (const e of membres) {
+        if (!e.gestes.length) e.gestes = [{ type: e.salue ? 'salut' : 'joie', debut: debutJoie + e.retard, fin: 1e9 }];
+        const p = e.objet.position;
+        e.objet.rotation.y = Math.atan2(cible.x - p.x, cible.z - p.z);
+        const u = t - (debutJoie + e.retard);
+        p.y = SOL_RUE + (u > 0 && !e.salue ? e.elan * Math.abs(Math.sin(u * 4.4 + e.phase)) : 0);
+        e.poser(t);
+      }
+    },
+  };
 }
