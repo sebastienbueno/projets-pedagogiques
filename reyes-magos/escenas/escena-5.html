@@ -5,18 +5,13 @@
 <title>Reyes Magos — escena 5</title>
 <link rel="stylesheet" href="css/escena.css">
 <style>
-  .mes { position: absolute; left: 50%; top: 30px; width: 800px; margin-left: -400px; border-radius: 22px; overflow: hidden;
-    background: #fbf6ea; box-shadow: 0 18px 50px rgba(0,0,0,0.55); transform-origin: 50% 20%; }
-  .mes .titre { background: #8a1c2b; color: #f4d58d; font-size: 54px; font-weight: 700; letter-spacing: 6px; text-align: center; padding: 14px 0 10px; }
-  .mes .drapeau { height: 16px; background: linear-gradient(to bottom, #c8102e 0 25%, #f4c430 25% 75%, #c8102e 75% 100%); transform-origin: 0 50%; }
-  .mes .grille { display: grid; grid-template-columns: repeat(7, 1fr); padding: 10px 26px 118px; }
-  .mes .grille div { height: 74px; line-height: 74px; text-align: center; font-size: 42px; font-weight: 700; color: #1a1f3d; }
-  .mes .grille .sem { height: 50px; line-height: 50px; font-size: 30px; color: #6b7088; }
-  .mes .grille .rouge { color: #b3202f; }
-  .mes .grille .six { position: relative; border-radius: 14px; }
-  .mes svg { position: absolute; left: -22px; top: -12px; width: calc(100% + 44px); height: calc(100% + 24px); overflow: visible; }
-  .mes .tampon { position: absolute; right: 250px; bottom: 14px; padding: 6px 22px; border: 6px solid #b3202f; border-radius: 12px;
-    color: #b3202f; font-size: 48px; font-weight: 700; letter-spacing: 4px; background: rgba(251,246,234,0.92); transform-origin: 50% 50%; }
+  .mapa { position: absolute; right: 70px; top: 64px; width: 600px; height: 428px; transform-origin: 70% 30%; }
+  .mapa .tierra { position: absolute; inset: 0; background: linear-gradient(160deg, #f8e2a4, #e0b354);
+    -webkit-mask: url(assets/imagenes/espana.png) center / 100% 100% no-repeat; mask: url(assets/imagenes/espana.png) center / 100% 100% no-repeat; }
+  .mapa .ombre { position: absolute; inset: 0; filter: drop-shadow(0 10px 22px rgba(0,0,0,0.7)); }
+  .mapa i { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%;
+    background: #c8102e; border: 3px solid #fff; box-shadow: 0 0 14px 5px rgba(255,236,170,0.95); }
+  .mapa .credit { position: absolute; right: 0; bottom: -30px; font-size: 15px; color: rgba(255,255,255,0.6); text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
 </style>
 <script type="importmap">{"imports":{"three":"../../socle-3d/vendor/three/build/three.module.min.js","three/addons/":"../../socle-3d/vendor/three/addons/"}}</script>
 </head>
@@ -24,80 +19,124 @@
 <div id="cadre"></div>
 <script type="module">
 // Scène 5 — « El día 6 de enero es festivo en toda España. »
-// Un calendrier espagnol de janvier : le 6 s'entoure en rouge, le tampon « FESTIVO » se pose.
+// Le colegio est fermé : le panneau « CERRADO » tombe sur sa porte au mot « festivo » et les enfants
+// jouent dans la rue avec leurs cadeaux ; sur « toda España », la carte s'illumine ville après ville.
 import * as THREE from 'three';
-import { L, H, chargerCiel, directionCiel } from './js/base.js';
+import { L, H, chargerCiel } from './js/base.js';
 import { preparerScene, fondu, lancerScene } from './js/escena.js';
-import { chargerPersonnage, lisse } from './js/personajes.js';
-import { rebond } from './js/objetos.js';
+import { chargerPersonnage, Personnage, lisse } from './js/personajes.js';
+import { creerCadeau, rebond } from './js/objetos.js';
+import { SOL_RUE, installerRue, creerCalendrier } from './js/cabalgata.js';
 
 const { cadre, studio, st, mots, duree: DUREE, t: mot } = await preparerScene(5);
-const T = { seis: mot('6'), festivo: mot('festivo'), espana: mot('España') };
+const T = { seis: mot('6'), festivo: mot('festivo'), toda: mot('toda'), espana: mot('España') };
 
 const [ciel, nino, nina] = await Promise.all([
-  chargerCiel('assets/cielos/habitacion.jpg'),
+  chargerCiel('assets/cielos/calle-cabalgata.jpg'),
   chargerPersonnage('assets/modelos/nino.glb', 1.24), chargerPersonnage('assets/modelos/nina.glb', 1.2),
 ]);
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(50, L / H, 0.05, 100);
-scene.background = ciel; scene.environment = ciel; scene.environmentIntensity = 1.2;
-const dirMur = directionCiel(715, 430);
-const lacet = Math.atan2(dirMur.x, -dirMur.z);
-scene.backgroundRotation.y = lacet; scene.environmentRotation.y = lacet;
-scene.backgroundBlurriness = 0.03;
-const SOL = -1.5;
-const sol = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: 0.35 }));
-sol.rotation.x = -Math.PI / 2; sol.position.y = SOL; sol.receiveShadow = true; scene.add(sol);
-const cle = new THREE.DirectionalLight(0xffe2b8, 2.3); cle.position.set(1.2, 2.5, 2.5); cle.target.position.set(0, SOL + 0.8, -2.6);
-cle.castShadow = true; cle.shadow.mapSize.set(2048, 2048); cle.shadow.bias = -0.0004; cle.shadow.normalBias = 0.02;
-Object.assign(cle.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 0.5, far: 10 });
-scene.add(cle, cle.target);
-nino.objet.position.set(-1.85, SOL, -2.6); nino.objet.rotation.y = 0.5;
-nina.objet.position.set(1.85, SOL, -2.6); nina.objet.rotation.y = -0.5;
-nina.decalage = 1.4;
-nino.gestes = [{ type: 'joie', debut: T.festivo + 0.1, fin: DUREE + 1 }];
-nina.gestes = [{ type: 'joie', debut: T.festivo + 0.3, fin: DUREE + 1 }];
-scene.add(nino.objet, nina.objet);
+const camera = new THREE.PerspectiveCamera(50, L / H, 0.05, 300);
+installerRue(scene, ciel, PX_PORTE(), 470);
+function PX_PORTE() { return 150; } // la grande porte rouge du panorama : c'est notre colegio
 
-// Le calendrier de janvier (le 1er tombe un vendredi ; semaine espagnole, du lunes au domingo).
-const mes = document.createElement('div'); mes.className = 'mes';
-let cases = ['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((j, i) => `<div class="sem${i === 6 ? ' rouge' : ''}">${j}</div>`).join('');
-cases += '<div></div>'.repeat(4);
-for (let j = 1; j <= 31; j++) {
-  const dimanche = (j + 4) % 7 === 0;
-  cases += j === 6
-    ? '<div class="six" id="six">6<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path id="cercle" d="M52 6 C 82 4, 97 24, 95 52 C 93 82, 70 96, 46 94 C 18 92, 4 72, 6 46 C 8 20, 30 5, 60 9" fill="none" stroke="#c8102e" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></div>'
-    : `<div class="${dimanche || j === 1 ? 'rouge' : ''}">${j}</div>`;
+// Panneaux peints sur une toile (texte net, dans la police des sous-titres).
+function panneau(texte, largeur, hauteur, fond, encre, bord) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = Math.round(1024 * hauteur / largeur);
+  const g = c.getContext('2d');
+  g.fillStyle = bord; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = fond; g.fillRect(22, 22, c.width - 44, c.height - 44);
+  g.fillStyle = encre; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `bold ${Math.round(c.height * 0.52)}px Atkinson, sans-serif`;
+  g.fillText(texte, c.width / 2, c.height / 2 + c.height * 0.03);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(largeur, hauteur), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, color: 0x8f8f8f }));
+  m.castShadow = true;
+  return m;
 }
-mes.innerHTML = `<div class="titre">ENERO</div><div class="drapeau" id="drapeau"></div><div class="grille">${cases}</div><div class="tampon" id="tampon">FESTIVO</div>`;
-cadre.append(mes);
-const cercle = mes.querySelector('#cercle'), six = mes.querySelector('#six'), tampon = mes.querySelector('#tampon'), drapeau = mes.querySelector('#drapeau');
-const longueur = cercle.getTotalLength();
-cercle.style.strokeDasharray = longueur;
+await document.fonts.load('bold 40px Atkinson');
+// La porte du colegio est sur le mur, à gauche ; le mur est à peu près face à nous.
+const MUR = { x: -1.55, z: -5.0, lacet: 0.3 };
+const facade = new THREE.Group(); facade.position.set(MUR.x, SOL_RUE, MUR.z); facade.rotation.y = MUR.lacet; scene.add(facade);
+const plaque = panneau('COLEGIO', 1.5, 0.42, '#1a2a6c', '#f4d58d', '#f4d58d');
+plaque.position.set(0, 3.0, 0.05); facade.add(plaque);
+const cerrado = new THREE.Group(); cerrado.position.set(0, 2.5, 0.07); facade.add(cerrado); // pivot : le clou
+const ecriteau = panneau('CERRADO', 1.25, 0.48, '#fbf6ea', '#8a1c2b', '#8a1c2b');
+ecriteau.position.y = -0.62; cerrado.add(ecriteau);
+for (const s of [-1, 1]) { // les deux cordelettes
+  const corde = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.52), new THREE.MeshStandardMaterial({ color: 0x3a2a1a }));
+  corde.position.set(s * 0.26, -0.2, 0); corde.rotation.z = s * 0.55; cerrado.add(corde);
+}
+
+// Les enfants jouent au ballon devant le colegio ; leurs cadeaux sont posés à côté.
+const X_NINO = -0.5, X_NINA = 1.75, Z_JEU = -3.7;
+nino.objet.position.set(X_NINO, SOL_RUE, Z_JEU); nino.objet.rotation.y = Math.PI / 2 - 0.25;
+nina.objet.position.set(X_NINA, SOL_RUE, Z_JEU); nina.objet.rotation.y = -Math.PI / 2 + 0.25;
+nina.decalage = 1.4;
+scene.add(nino.objet, nina.objet);
+const cadeaux = [[0.3, 0.22, 0.3, 0x1f3c88, -1.75, -3.7, -0.4], [0.34, 0.4, 0.3, 0x2a9d8f, 2.75, -4.3, 0.5]];
+for (const [l, h, p, couleur, x, z, tourne] of cadeaux) { const c = creerCadeau(l, h, p, couleur); c.position.set(x, SOL_RUE, z); c.rotation.y = tourne; scene.add(c); }
+const ballon = new THREE.Mesh(new THREE.SphereGeometry(0.15, 32, 20), new THREE.MeshStandardMaterial({ color: 0xf4d58d, roughness: 0.35 }));
+const bande = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.022, 8, 40), new THREE.MeshStandardMaterial({ color: 0xc8102e, roughness: 0.35 }));
+ballon.add(bande); ballon.castShadow = true; scene.add(ballon);
+// Les passes : le ballon part de la main de l'un, arrive dans celle de l'autre.
+const PASSES = []; const VOL = 0.85;
+for (let i = 0, debut = T.festivo - 0.75; debut < DUREE; i++, debut += 1.55) PASSES.push({ de: i % 2 ? nina : nino, vers: i % 2 ? nino : nina, debut, lacher: Personnage.instantLacher(debut) });
+nino.gestes = []; nina.gestes = [];
+for (const p of PASSES) {
+  p.de.gestes.push({ type: 'lancer', debut: p.debut, fin: p.debut + 1.5 });
+  p.vers.gestes.push({ type: 'tendre', debut: p.lacher + 0.1, fin: p.lacher + VOL + 0.55 });
+}
+for (const e of [nino, nina]) e.gestes.sort((a, b) => a.debut - b.debut);
+
+// Calendrier et carte (éléments HTML).
+const calendrier = creerCalendrier(cadre, 6);
+const VILLES = [[55, 36.5], [87, 25], [38.5, 64], [75, 46.7], [58, 6.5], [72, 23], [28, 6], [48, 75], [62.5, 14], [91.7, 43.8], [48, 22], [71, 61], [18.5, 96]];
+const mapa = document.createElement('div'); mapa.className = 'mapa';
+mapa.innerHTML = `<div class="ombre"><div class="tierra"></div></div>${VILLES.map(([x, y]) => `<i style="left:${x}%;top:${y}%"></i>`).join('')}<span class="credit">Mapa: Az88, Wikimedia Commons, CC BY-SA 3.0</span>`;
+cadre.append(mapa);
+const points = [...mapa.querySelectorAll('i')];
 
 function image(t) {
-  const saut = (t0) => { const u = t - t0; return u > 0 ? 0.06 * Math.abs(Math.sin(u * 5)) * Math.exp(-u * 0.3) : 0; };
-  nino.objet.position.y = SOL + saut(T.festivo + 0.2); nina.objet.position.y = SOL + saut(T.festivo + 0.4);
   nino.poser(t); nina.poser(t);
-  const k = lisse(t / DUREE);
+  scene.updateMatrixWorld(true);
+  // Le ballon : dans la main de celui qui va lancer, puis en cloche vers l'autre.
+  let passe = PASSES[0];
+  for (const p of PASSES) if (t >= p.debut - 0.6) passe = p;
+  const a = passe.de.mainDroite(), b = passe.vers.mainDroite();
+  const k = Math.min(1, Math.max(0, (t - passe.lacher) / VOL));
+  ballon.position.lerpVectors(a, b, k); ballon.position.y += 0.14 + 3.2 * VOL * VOL * k * (1 - k);
+  ballon.rotation.set(t * 3, t * 2, 0);
+  // « CERRADO » tombe sur la porte au mot « festivo », puis se balance.
+  const u = t - (T.festivo - 0.1);
+  const chute = rebond(t, T.festivo - 0.1, 0.45);
+  cerrado.position.y = 2.5 + 2.6 * (1 - Math.min(1, chute));
+  cerrado.visible = u > 0;
+  cerrado.rotation.z = u > 0.3 ? 0.16 * Math.sin((u - 0.3) * 5.5) * Math.exp(-(u - 0.3) * 1.1) : 0;
+
+  const kc = lisse(t / DUREE);
   camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0);
-  camera.rotateY(0.03 - 0.06 * k);
-  camera.rotateX(-0.1);
-  camera.fov = 52 - 3 * k; camera.updateProjectionMatrix();
-  studio.halo.strength = 0.3;
+  camera.rotateY(0.0 + 0.03 * kc);
+  camera.rotateX(-0.13);
+  camera.fov = 59 - 3 * kc; camera.updateProjectionMatrix();
+  studio.halo.strength = 0.45;
   studio.rendre(scene, camera, fondu(t, DUREE));
   st.afficher(t);
-  // Calendrier : il se pose, le 6 s'entoure, puis devient rouge ; le tampon et le drapeau arrivent.
-  const pose = rebond(t, 0.25, 0.5);
-  mes.style.opacity = Math.min(1, pose * 1.4) * (1 - lisse((t - (DUREE - 0.4)) / 0.4));
-  mes.style.transform = `scale(${0.6 + 0.4 * Math.max(pose, 0.001)})`;
-  cercle.style.strokeDashoffset = longueur * (1 - lisse((t - (T.seis - 0.05)) / 0.6));
-  const rouge = lisse((t - T.festivo) / 0.35);
-  six.style.background = `rgba(200,16,46,${rouge})`; six.style.color = rouge > 0.5 ? '#fff' : '#1a1f3d';
-  const kt = rebond(t, T.festivo + 0.15, 0.4);
-  tampon.style.opacity = Math.min(1, kt * 2); tampon.style.transform = `rotate(-9deg) scale(${2.2 - 1.2 * Math.min(kt, 1)})`;
-  drapeau.style.transform = `scaleX(${lisse((t - (T.espana - 0.2)) / 0.6)})`;
+
+  const fin = 1 - lisse((t - (DUREE - 0.4)) / 0.4);
+  const kcal = rebond(t, T.seis - 0.25, 0.45);
+  calendrier.style.opacity = Math.min(1, kcal * 1.5) * fin;
+  calendrier.style.transform = `scale(${Math.max(kcal, 0.001)}) rotate(-4deg)`;
+  // La carte arrive sur « toda », puis les villes s'allument une à une.
+  const km = rebond(t, T.toda - 0.25, 0.5);
+  mapa.style.opacity = Math.min(1, km * 1.5) * fin;
+  mapa.style.transform = `scale(${0.7 + 0.3 * Math.max(km, 0.001)})`;
+  points.forEach((p, i) => {
+    const kp = rebond(t, T.toda + 0.1 + i * 0.2, 0.35);
+    const pouls = 1 + 0.12 * Math.sin(t * 5 + i * 1.7);
+    p.style.transform = `scale(${Math.max(kp, 0.001) * pouls})`;
+  });
 }
 lancerScene(image, DUREE, mots);
 </script>

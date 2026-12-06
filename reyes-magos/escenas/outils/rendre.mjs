@@ -31,7 +31,7 @@ const duree = await page.evaluate('window.DUREE');
 const taille = await page.evaluate(() => { const c = document.getElementById('cadre').getBoundingClientRect(); return { x: 0, y: 0, width: c.width, height: c.height }; });
 
 const args = ['-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', String(IPS), '-c:v', 'png', '-i', '-'];
-if (audio) args.push('-i', audio, '-c:a', 'aac', '-b:a', '160k');
+if (audio) args.push('-i', audio, '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-ac', '2');
 args.push('-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-preset', 'medium', '-movflags', '+faststart', sortie);
 const ff = spawn('ffmpeg', args, { stdio: ['pipe', 'inherit', 'inherit'] });
 const total = Math.round(duree * IPS);

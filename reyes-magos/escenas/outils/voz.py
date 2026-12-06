@@ -8,16 +8,18 @@ par la variable KOKORO (il contient kokoro-q8.onnx et voces.npz). Pour le recons
   npm pack kokoro-q8-shards kokoro-js   → concaténer les six parts en kokoro-q8.onnx ;
   voces.npz = np.savez des fichiers voices/e*.bin de kokoro-js, lus en float32 (-1, 1, 256).
 Dépendances : pip install kokoro-onnx librosa soundfile.
-L'horodatage est obtenu en alignant (DTW sur MFCC) la phrase sur ses mots prononcés un à un.
+Le premier mot de chaque phrase (un article, que la voix avale) est accentué et son volume
+remonté au niveau du reste. L'horodatage est obtenu en alignant (DTW sur MFCC) la phrase sur ses mots prononcés un à un.
 """
 import json, os, re, sys
 import numpy as np, soundfile as sf, librosa
 from kokoro_onnx import Kokoro
+from kokoro_onnx.tokenizer import Tokenizer
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.dirname(ICI)
 MODELE = os.environ.get('KOKORO', os.path.join(RACINE, 'modelo-voz'))
-VITESSE, AVANT, APRES = 0.84, 0.7, 0.6
+VITESSE, AVANT, APRES = 0.8, 0.7, 0.6
 
 def phrases():
     js = open(os.path.join(RACINE, 'js', 'escena.js'), encoding='utf-8').read()
@@ -36,11 +38,16 @@ def main():
     voix = args.pop(0) if args and not args[0].isdigit() else 'ef_dora'
     numeros = [int(x) for x in args] or [1, 2, 3, 4, 5]
     k = Kokoro(os.path.join(MODELE, 'kokoro-q8.onnx'), os.path.join(MODELE, 'voces.npz'))
+    tk = Tokenizer()
     dire = lambda texte: k.create(texte, voice=voix, speed=VITESSE, lang='es')
     for n in numeros:
         phrase = phrases()[n - 1]
         mots = phrase.split(' ')
-        a, sr = dire(phrase.replace('*', ''))
+        # Phonèmes de la phrase ; le premier mot reçoit un accent pour ne pas être avalé.
+        ph = tk.phonemize(phrase.replace('*', ''), 'es').replace('eɪ', 'ei')
+        premier, _, reste = ph.partition(' ')
+        if 'ˈ' not in premier: premier = re.sub(r'([aeiou])', r'ˈ\1', premier, count=1)
+        a, sr = k.create(premier + ' ' + reste, voice=voix, speed=VITESSE, is_phonemes=True)
         i0, i1 = coupe(a); a = a[i0:i1]
         # Les mots un à un, mis bout à bout, avec la frontière de chacun.
         morceaux, bornes, pos = [], [], 0
@@ -55,6 +62,13 @@ def main():
             tr = b / 240
             debuts.append(float(chemin[np.searchsorted(chemin[:, 0], tr), 1]) * 240 / sr)
         debuts[0] = 0.0
+        # Volume du premier mot remonté au niveau moyen de la phrase (au plus +9 dB), en rampe douce.
+        n1 = int(max(0.12, debuts[1]) * sr)
+        eff = lambda x: float(np.sqrt(np.mean(x ** 2)) + 1e-9)
+        gain = min(2.8, max(1.0, eff(a[n1:n1 + 2 * sr]) / eff(a[:n1])))
+        rampe = np.ones(len(a), np.float32); rampe[:n1] = gain
+        m = int(0.05 * sr); rampe[n1:n1 + m] = np.linspace(gain, 1, m)
+        a = a * rampe
         fin = len(a) / sr
         liste = []
         for i, m in enumerate(mots):
@@ -64,6 +78,6 @@ def main():
         son *= 0.89 / max(1e-6, float(np.abs(son).max()))
         sf.write(os.path.join(RACINE, 'audio', f'frase-{n}.wav'), son, sr)
         json.dump({'voix': voix, 'vitesse': VITESSE, 'mots': liste}, open(os.path.join(RACINE, 'datos', f'frase-{n}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-        print(n, voix, f'{len(son) / sr:.2f} s', ' '.join(f"{x['texte']}@{x['t']:.2f}" for x in liste))
+        print(n, voix, f'gain 1er mot ×{gain:.1f}', f'{len(son) / sr:.2f} s', ' '.join(f"{x['texte']}@{x['t']:.2f}" for x in liste))
 
 main()

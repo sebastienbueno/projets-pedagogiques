@@ -6,16 +6,19 @@ import { Personnage } from './personajes.js';
 export const SOL_RUE = -1.6; // la caméra du décor est à hauteur d'adulte
 
 // Installe le décor de rue, tourné pour regarder vers le point (px, py) de l'image panoramique.
-export function installerRue(scene, ciel, px = 1330, py = 470) {
+// Par défaut, la longue rue droite du panorama, vue dans son axe : elle fuit vers le fond (−z).
+export function installerRue(scene, ciel, px = 572, py = 470) {
   scene.background = ciel; scene.environment = ciel; scene.environmentIntensity = 1.5;
   const d = directionCiel(px, py);
   const lacet = Math.atan2(d.x, -d.z);
   scene.backgroundRotation.y = lacet; scene.environmentRotation.y = lacet;
-  const sol = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.45 }));
+  // Brume de nuit : les carrozas lointaines se fondent dans la rue (perspective aérienne).
+  scene.fog = new THREE.Fog(0x2a2233, 14, 85);
+  const sol = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.ShadowMaterial({ opacity: 0.45 }));
   sol.rotation.x = -Math.PI / 2; sol.position.y = SOL_RUE; sol.receiveShadow = true; scene.add(sol);
-  const cle = new THREE.DirectionalLight(0xffcf8a, 3.0); cle.position.set(3, 7, 6); cle.target.position.set(0, SOL_RUE + 1, -7);
+  const cle = new THREE.DirectionalLight(0xffcf8a, 3.0); cle.position.set(4, 9, 6); cle.target.position.set(0, SOL_RUE + 1, -12);
   cle.castShadow = true; cle.shadow.mapSize.set(4096, 4096); cle.shadow.bias = -0.0004; cle.shadow.normalBias = 0.03;
-  Object.assign(cle.shadow.camera, { left: -14, right: 14, top: 10, bottom: -8, near: 0.5, far: 40 });
+  Object.assign(cle.shadow.camera, { left: -12, right: 12, top: 26, bottom: -10, near: 0.5, far: 70 });
   const face = new THREE.DirectionalLight(0xffe6c4, 1.3); face.position.set(-2, 2, 6);
   const contre = new THREE.DirectionalLight(0x7f9bff, 1.4); contre.position.set(-5, 5, -14);
   scene.add(cle, cle.target, face, contre);
