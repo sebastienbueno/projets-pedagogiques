@@ -15,7 +15,7 @@ import * as THREE from 'three';
 import { L, H, chargerCiel } from './js/base.js';
 import { preparerScene, fondu, lancerScene } from './js/escena.js';
 import { chargerPersonnage, chargerObjet, lisse } from './js/personajes.js';
-import { SOL_RUE, installerRue, Char, Caramelos, creerFoule } from './js/cabalgata.js';
+import { SOL_RUE, installerRue, Char, Caramelos, creerFoule, rangsTrottoirs, tendreGuirlandes, AXE_RUE } from './js/cabalgata.js';
 
 const { studio, st, mots, duree: DUREE, t: mot } = await preparerScene(4);
 const T = { tres: mot('tres'), desfilan: mot('desfilan'), lanzando: mot('lanzando'), caramelos: mot('caramelos'), ninos: mot('niños') };
@@ -34,19 +34,19 @@ const camera = new THREE.PerspectiveCamera(50, L / H, 0.05, 300);
 installerRue(scene, ciel);
 gaspar.torsion = 1.2; baltasar.ampleurSalut = 0.35;
 
-// Le défilé descend la rue vers nous et passe à notre gauche : les trois carrozas s'étagent en profondeur.
-const ECART = 7.2;
-// La voie : au centre de la rue au loin, elle s'écarte pour passer à notre gauche.
-const voie = (z) => -1.9 + 2.1 * lisse((-8 - z) / 14);
+// Le défilé descend la rue vers nous, sur la chaussée, en échelon : chaque carroza roule un peu
+// plus à droite que la précédente, si bien que les trois Rois se voient l'un derrière l'autre.
+const ECART = 7.4, VITESSE = 1.25, Z_DEPART = -19.5;
+const VOIES = [-1.15, -0.1, 0.95];
 const chars = [melchor, gaspar, baltasar].map((roi, i) => {
-  const c = new Char([c1, c2, c3][i], roi, { face: -Math.PI / 2 + 0.45, avance: -1.1, plateau: 1.24 });
+  const c = new Char([c1, c2, c3][i], roi, { face: -Math.PI / 2 + 0.15, avance: -1.1, plateau: 1.24 });
   c.objet.rotation.y = Math.PI / 2; c.decalage = i * 0.8; roi.decalage = i * 1.4;
   scene.add(c.objet);
   return c;
 });
 const enfants = [n1, n2, n3, n4];
-// Les enfants bordent le trajet, à droite, de plus en plus loin.
-const PLACES = [[0.5, -4.6], [0.4, -8.2], [1.0, -12.5], [1.6, -17.0]];
+// Quatre enfants au premier rang des trottoirs : c'est vers eux que partent les caramelos.
+const PLACES = [[1.9, -6.2], [1.85, -11.5], [-2.3, -14.5], [-2.25, -20.5]];
 enfants.forEach((e, i) => {
   e.objet.position.set(PLACES[i][0], SOL_RUE, PLACES[i][1]);
   e.decalage = i * 1.3;
@@ -54,13 +54,9 @@ enfants.forEach((e, i) => {
   scene.add(e.objet);
 });
 
-// La foule : un rang à droite du trajet sur toute la longueur, un autre à gauche là où la rue le permet.
-const RANGS = [[1.5, -3.4], [2.3, -4.2]];
-for (let z = -5.6, i = 0; z > -30; z -= 1.1, i++) {
-  RANGS.push([voie(z) + 2.3 + 0.55 * (i % 2), z - 0.3 * (i % 3)]);
-  if (z < -15) RANGS.push([voie(z) - 1.75 - 0.4 * (i % 2), z - 0.5]);
-}
-const foule = await creerFoule(scene, RANGS.filter(([x, z]) => !PLACES.some(([a, b]) => Math.hypot(a - x, b - z) < 0.7)), 4);
+// La foule se tient sur les trottoirs, des deux côtés, jusqu'au fond de la rue.
+const foule = await creerFoule(scene, rangsTrottoirs(-3.4, -34).filter(([x, z]) => !PLACES.some(([a, b]) => Math.hypot(a - x, b - z) < 0.7)), 4);
+const scintiller = tendreGuirlandes(scene);
 
 // Les lancers : le bras part sur le mot « lanzando », puis sur « caramelos ».
 const LANCERS = [
@@ -73,31 +69,30 @@ baltasar.gestes.unshift({ type: 'salut', debut: T.tres - 0.3, fin: T.caramelos -
 
 function poserTout(t) {
   chars.forEach((c, i) => {
-    const z = -14.5 + 1.05 * t - ECART * i;
-    c.objet.position.set(voie(z), SOL_RUE, z);
-    c.objet.rotation.y = Math.PI / 2 + Math.atan2(voie(z + 0.1) - voie(z), 0.1);
+    const z = Z_DEPART + VITESSE * t - ECART * i;
+    c.objet.position.set(VOIES[i], SOL_RUE, z);
     c.poser(t);
   });
 }
 const caramelos = new Caramelos(scene, poserTout);
-LANCERS.forEach((l, i) => caramelos.poignee(l.roi, l.debut, new THREE.Vector3(PLACES[l.cible][0], SOL_RUE, PLACES[l.cible][1] + 0.3), 13, i + 1));
+LANCERS.forEach((l, i) => caramelos.poignee(l.roi, l.debut, new THREE.Vector3(PLACES[l.cible][0], SOL_RUE, PLACES[l.cible][1] + 0.2), 13, i + 1));
 
 function image(t) {
   poserTout(t);
   caramelos.animer(t);
   enfants.forEach((e, i) => {
-    const cible = chars[Math.min(2, Math.floor(i * 0.8))].objet.position;
+    const cible = chars[i < 2 ? 1 : 2].objet.position;
     e.objet.rotation.y = Math.atan2(cible.x - e.objet.position.x, cible.z - e.objet.position.z);
     const u = t - (T.ninos - 0.2 + i * 0.2);
     e.objet.position.y = SOL_RUE + (u > 0 ? 0.08 * Math.abs(Math.sin(u * 5 + i)) : 0);
     e.poser(t);
   });
-  foule.animer(t, chars[1].objet.position, T.tres);
+  foule.animer(t, chars[0].objet.position, T.tres); scintiller(t);
   const k = lisse(t / DUREE);
   camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0);
-  camera.rotateY(0.1 + 0.05 * k);
+  camera.rotateY(0.02 + 0.03 * k);
   camera.rotateX(0.01);
-  camera.fov = 52 - 5 * k; camera.updateProjectionMatrix();
+  camera.fov = 50 - 6 * k; camera.updateProjectionMatrix();
   studio.halo.strength = 0.5;
   studio.rendre(scene, camera, fondu(t, DUREE));
   st.afficher(t);

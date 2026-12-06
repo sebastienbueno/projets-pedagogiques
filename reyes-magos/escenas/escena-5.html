@@ -19,12 +19,13 @@
 <div id="cadre"></div>
 <script type="module">
 // Scène 5 — « El día 6 de enero es festivo en toda España. »
-// Le colegio est fermé : le panneau « CERRADO » tombe sur sa porte au mot « festivo » et les enfants
-// jouent dans la rue avec leurs cadeaux ; sur « toda España », la carte s'illumine ville après ville.
+// Deux enfants arrivent devant le colegio ; le panneau « CERRADO » se pose sur la porte au mot
+// « festivo » : pas d'école, ils se tournent vers nous, ravis. Sur « toda España », la carte
+// s'illumine ville après ville. Peu de mouvements, lents et lisibles.
 import * as THREE from 'three';
 import { L, H, chargerCiel } from './js/base.js';
 import { preparerScene, fondu, lancerScene } from './js/escena.js';
-import { chargerPersonnage, Personnage, lisse } from './js/personajes.js';
+import { chargerPersonnage, lisse } from './js/personajes.js';
 import { creerCadeau, rebond } from './js/objetos.js';
 import { SOL_RUE, installerRue, creerCalendrier } from './js/cabalgata.js';
 
@@ -69,26 +70,17 @@ for (const s of [-1, 1]) { // les deux cordelettes
   corde.position.set(s * 0.26, -0.2, 0); corde.rotation.z = s * 0.55; cerrado.add(corde);
 }
 
-// Les enfants jouent au ballon devant le colegio ; leurs cadeaux sont posés à côté.
-const X_NINO = -0.5, X_NINA = 1.75, Z_JEU = -3.7;
-nino.objet.position.set(X_NINO, SOL_RUE, Z_JEU); nino.objet.rotation.y = Math.PI / 2 - 0.25;
-nina.objet.position.set(X_NINA, SOL_RUE, Z_JEU); nina.objet.rotation.y = -Math.PI / 2 + 0.25;
+// Les enfants arrivent par la droite, s'arrêtent devant le colegio, leurs cadeaux posés près d'eux.
+const Z_JEU = -3.7, ARRET = T.festivo - 0.35, FETE = T.festivo + 0.75;
+const ENFANTS = [{ e: nino, x: -0.35, retard: 0 }, { e: nina, x: 1.25, retard: 0.25 }];
 nina.decalage = 1.4;
-scene.add(nino.objet, nina.objet);
+for (const { e, retard } of ENFANTS) {
+  e.marche = (t) => 1 - lisse((t - (ARRET + retard - 0.7)) / 0.7);
+  e.gestes = [{ type: 'joie', debut: FETE + retard, fin: 1e9 }];
+  scene.add(e.objet);
+}
 const cadeaux = [[0.3, 0.22, 0.3, 0x1f3c88, -1.75, -3.7, -0.4], [0.34, 0.4, 0.3, 0x2a9d8f, 2.75, -4.3, 0.5]];
 for (const [l, h, p, couleur, x, z, tourne] of cadeaux) { const c = creerCadeau(l, h, p, couleur); c.position.set(x, SOL_RUE, z); c.rotation.y = tourne; scene.add(c); }
-const ballon = new THREE.Mesh(new THREE.SphereGeometry(0.15, 32, 20), new THREE.MeshStandardMaterial({ color: 0xf4d58d, roughness: 0.35 }));
-const bande = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.022, 8, 40), new THREE.MeshStandardMaterial({ color: 0xc8102e, roughness: 0.35 }));
-ballon.add(bande); ballon.castShadow = true; scene.add(ballon);
-// Les passes : le ballon part de la main de l'un, arrive dans celle de l'autre.
-const PASSES = []; const VOL = 0.85;
-for (let i = 0, debut = T.festivo - 0.75; debut < DUREE; i++, debut += 1.55) PASSES.push({ de: i % 2 ? nina : nino, vers: i % 2 ? nino : nina, debut, lacher: Personnage.instantLacher(debut) });
-nino.gestes = []; nina.gestes = [];
-for (const p of PASSES) {
-  p.de.gestes.push({ type: 'lancer', debut: p.debut, fin: p.debut + 1.5 });
-  p.vers.gestes.push({ type: 'tendre', debut: p.lacher + 0.1, fin: p.lacher + VOL + 0.55 });
-}
-for (const e of [nino, nina]) e.gestes.sort((a, b) => a.debut - b.debut);
 
 // Calendrier et carte (éléments HTML).
 const calendrier = creerCalendrier(cadre, 6);
@@ -99,21 +91,22 @@ cadre.append(mapa);
 const points = [...mapa.querySelectorAll('i')];
 
 function image(t) {
-  nino.poser(t); nina.poser(t);
-  scene.updateMatrixWorld(true);
-  // Le ballon : dans la main de celui qui va lancer, puis en cloche vers l'autre.
-  let passe = PASSES[0];
-  for (const p of PASSES) if (t >= p.debut - 0.6) passe = p;
-  const a = passe.de.mainDroite(), b = passe.vers.mainDroite();
-  const k = Math.min(1, Math.max(0, (t - passe.lacher) / VOL));
-  ballon.position.lerpVectors(a, b, k); ballon.position.y += 0.14 + 3.2 * VOL * VOL * k * (1 - k);
-  ballon.rotation.set(t * 3, t * 2, 0);
+  for (const { e, x, retard } of ENFANTS) {
+    // Marche depuis la droite, arrêt face à la porte, puis demi-tour vers nous.
+    const k = lisse((t - (ARRET + retard - 2.6)) / 2.6);
+    const face = lisse((t - (FETE + retard - 0.5)) / 0.7);
+    e.objet.position.set(x + 2.9 * (1 - k), SOL_RUE, Z_JEU);
+    e.objet.rotation.y = -Math.PI / 2 - 0.55 * k + (Math.PI / 2 + 0.55) * face;
+    const u = t - (FETE + retard + 0.3);
+    e.objet.position.y += u > 0 ? 0.045 * Math.abs(Math.sin(u * 3.6)) : 0;
+    e.poser(t);
+  }
   // « CERRADO » tombe sur la porte au mot « festivo », puis se balance.
   const u = t - (T.festivo - 0.1);
   const chute = rebond(t, T.festivo - 0.1, 0.45);
   cerrado.position.y = 2.5 + 2.6 * (1 - Math.min(1, chute));
   cerrado.visible = u > 0;
-  cerrado.rotation.z = u > 0.3 ? 0.16 * Math.sin((u - 0.3) * 5.5) * Math.exp(-(u - 0.3) * 1.1) : 0;
+  cerrado.rotation.z = u > 0.3 ? 0.07 * Math.sin((u - 0.3) * 4.5) * Math.exp(-(u - 0.3) * 1.6) : 0;
 
   const kc = lisse(t / DUREE);
   camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0);
@@ -133,9 +126,8 @@ function image(t) {
   mapa.style.opacity = Math.min(1, km * 1.5) * fin;
   mapa.style.transform = `scale(${0.7 + 0.3 * Math.max(km, 0.001)})`;
   points.forEach((p, i) => {
-    const kp = rebond(t, T.toda + 0.1 + i * 0.2, 0.35);
-    const pouls = 1 + 0.12 * Math.sin(t * 5 + i * 1.7);
-    p.style.transform = `scale(${Math.max(kp, 0.001) * pouls})`;
+    const kp = rebond(t, T.toda + 0.1 + i * 0.24, 0.35);
+    p.style.transform = `scale(${Math.max(kp, 0.001)})`;
   });
 }
 lancerScene(image, DUREE, mots);

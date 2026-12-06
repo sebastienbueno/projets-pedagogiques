@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { directionCiel, alea } from './base.js';
 import { Personnage, chargerFabrique } from './personajes.js';
+import { creerGuirlande } from './objetos.js';
 
 export const SOL_RUE = -1.6; // la caméra du décor est à hauteur d'adulte
 
@@ -118,4 +119,25 @@ export async function creerFoule(scene, places, graine = 1) {
       }
     },
   };
+}
+
+// La chaussée de la longue rue : son axe et sa demi-largeur. La cabalgata roule au centre,
+// la foule se tient sur les trottoirs, de part et d'autre.
+export const AXE_RUE = -0.2, DEMI_CHAUSSEE = 2.1;
+// Places de la foule : deux rangs serrés par trottoir, de zProche jusqu'au fond de la rue.
+export function rangsTrottoirs(zProche = -3.6, zFond = -30, pas = 1.05) {
+  const places = [];
+  for (let z = zProche, i = 0; z > zFond; z -= pas, i++) {
+    const recul = 0.42 * (i % 2);
+    places.push([AXE_RUE - DEMI_CHAUSSEE - recul, z - 0.3 * (i % 3)], [AXE_RUE + DEMI_CHAUSSEE + recul, z - 0.55]);
+  }
+  return places;
+}
+// Guirlandes tendues en travers de la rue, de plus en plus loin : elles creusent la perspective.
+export function tendreGuirlandes(scene, zs = [-7, -12, -17.5, -23.5, -30]) {
+  const liste = zs.map((z, i) => {
+    const g = creerGuirlande(new THREE.Vector3(AXE_RUE - 2.7, SOL_RUE + 5.0, z), new THREE.Vector3(AXE_RUE + 2.7, SOL_RUE + 5.0, z), 16, 0.5, 11 + i);
+    scene.add(g); return g;
+  });
+  return (t) => liste.forEach((g) => g.userData.scintiller(t));
 }
