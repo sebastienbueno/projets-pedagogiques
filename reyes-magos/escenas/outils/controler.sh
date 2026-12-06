@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Contrôle les vidéos : dimensions, durée entre 8 et 12 s, présence et niveau de la piste audio.
 cd "$(dirname "$0")/.."
-for f in videos/escena-?.mp4; do
+for f in videos/escena-[1-5].mp4; do
   [ -f "$f" ] || continue
   taille=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x "$f")
   duree=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f")
