@@ -34,6 +34,16 @@ def coupe(a):
     _, (i, j) = librosa.effects.trim(a, top_db=35)
     return i, j
 
+def avec_fond(son, sr, graine):
+    """Ajoute un très léger souffle (bruit brun, vers −50 dB) sur toute la durée. Beaucoup d'enceintes,
+    de tablettes et de sorties Bluetooth se mettent en veille sur un silence numérique et mangent le
+    début du premier son : avec ce fond, elles sont déjà réveillées quand la voix commence."""
+    bruit = np.cumsum(np.random.default_rng(graine).standard_normal(len(son))).astype(np.float64)
+    bruit -= np.convolve(bruit, np.ones(2001) / 2001, 'same')  # retire la dérive lente
+    bruit *= 0.003 / (np.sqrt(np.mean(bruit ** 2)) + 1e-9)
+    m = int(0.03 * sr); bruit[:m] *= np.linspace(0, 1, m); bruit[-m:] *= np.linspace(1, 0, m)
+    return (son + bruit).astype(np.float32)
+
 def main():
     args = sys.argv[1:]
     voix = args.pop(0) if args and not args[0].isdigit() else 'ef_dora'
@@ -95,6 +105,7 @@ def main():
             liste.append({'texte': m, 't': round(AVANT + debuts[i], 3), 'd': round(max(0.08, suivant - debuts[i]), 3)})
         son = np.concatenate([np.zeros(int(AVANT * sr), np.float32), a.astype(np.float32), np.zeros(int(APRES * sr), np.float32)])
         son *= 0.89 / max(1e-6, float(np.abs(son).max()))
+        son = avec_fond(son, sr, n)
         sf.write(os.path.join(RACINE, 'audio', f'frase-{n}.wav'), son, sr)
         json.dump({'voix': voix, 'vitesse': VITESSE, 'mots': liste}, open(os.path.join(RACINE, 'datos', f'frase-{n}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         print(n, voix, f'gain 1er mot ×{gain:.1f}', f'{len(son) / sr:.2f} s', ' '.join(f"{x['texte']}@{x['t']:.2f}" for x in liste))
