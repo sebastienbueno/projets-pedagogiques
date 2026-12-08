@@ -11,12 +11,17 @@ const VEL = 4.3, RADIO_MUNDO = 27, ALCANCE = 2.7;
 const HUECOS = [[-15, -7], [0, -19], [15, -7]];          // sitios de las tres jaimas
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
-function arena() {
-  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
-  g.fillStyle = '#c9a35c'; g.fillRect(0, 0, 256, 256);
-  for (let y = 0; y < 256; y += 2) { g.strokeStyle = `rgba(${y % 8 < 4 ? '255,236,180' : '120,86,40'},0.10)`; g.beginPath();
-    for (let x = 0; x <= 256; x += 8) g.lineTo(x, y + Math.sin((x + y * 3) / 256 * Math.PI * 4) * 5); g.stroke(); }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(26, 26); t.colorSpace = THREE.SRGBColorSpace; return t;
+// Suelo: arena sacada del propio cielo, con manchas suaves de luz para que no se vea repetida.
+function crearSuelo(tex) {
+  tex.wrapS = tex.wrapT = THREE.MirroredRepeatWrapping; tex.repeat.set(30, 30); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const g = new THREE.PlaneGeometry(340, 340, 56, 56), pos = g.attributes.position, col = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i);
+    const v = 1.06 + 0.10 * Math.sin(x * 0.045 + Math.sin(y * 0.03) * 2) + 0.07 * Math.sin(y * 0.07 + x * 0.02) + 0.05 * Math.sin((x - y) * 0.13);
+    col[i * 3] = v; col[i * 3 + 1] = v * 0.99; col[i * 3 + 2] = v * 0.96;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, vertexColors: true })); m.rotation.x = -Math.PI / 2; return m;
 }
 
 function texturaEstrella() {
@@ -31,19 +36,18 @@ function texturaEstrella() {
 
 export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(55, 1, 0.3, 400);
-  const [cielo, gJaima, gPalmera, gCamello, ...gReyes] = await Promise.all([
-    cargador.textura(A + 'cielos/cielo_desierto_noche_3072x1536.jpg'), cargador.glb(A + 'objetos/jaima.glb'),
+  const [cielo, texArena, gJaima, gPalmera, gCamello, ...gReyes] = await Promise.all([
+    cargador.textura(A + 'cielos/cielo_desierto_noche_3072x1536.jpg'), cargador.textura(A + 'cielos/arena.jpg'), cargador.glb(A + 'objetos/jaima.glb'),
     cargador.glb(A + 'objetos/palmera.glb'), cargador.glb(A + 'personajes/camello.glb'),
     ...IDS.map(id => cargador.glb(A + `personajes/${id}.glb`))]);
 
   // ---------- decorado ----------
   cielo.mapping = THREE.EquirectangularReflectionMapping; cielo.colorSpace = THREE.SRGBColorSpace;
   escena.background = cielo; escena.backgroundRotation.y = Math.PI * 0.55;
-  escena.fog = new THREE.Fog(0xb8955a, 45, 150);
+  escena.fog = new THREE.Fog(0x8a6c42, 38, 150);
   escena.add(new THREE.HemisphereLight(0xbfd0ff, 0x8a6a3a, 1.9));
   const luna = new THREE.DirectionalLight(0xfff0d0, 1.6); luna.position.set(-6, 12, 8); escena.add(luna);
-  const suelo = new THREE.Mesh(new THREE.CircleGeometry(170, 48), new THREE.MeshLambertMaterial({ map: arena() }));
-  suelo.rotation.x = -Math.PI / 2; escena.add(suelo);
+  escena.add(crearSuelo(texArena));
   const sombra = texturaHalo();
 
   const agua = new THREE.Mesh(new THREE.CircleGeometry(2.7, 32), new THREE.MeshBasicMaterial({ color: 0x2f6fb5 }));

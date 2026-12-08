@@ -45,11 +45,31 @@ export class Figura {
   }
 }
 
+// El clip Idle de los archivos esconde los brazos dentro de la túnica: se sustituyen sus pistas de brazo
+// por una pose fija, brazos bajados a lo largo del cuerpo y manos visibles.
+function idleConBrazos(modelo, clip, bajar) {
+  modelo.updateMatrixWorld(true);
+  const raiz = modelo.getWorldQuaternion(new THREE.Quaternion()).invert(), pistas = clip.tracks.filter(t => !/(Shoulder|Arm|Hand)/.test(t.name));
+  for (const [lado, signo] of [['Left', -1], ['Right', 1]]) {
+    const brazo = modelo.getObjectByName(`mixamorig${lado}Arm`), ante = modelo.getObjectByName(`mixamorig${lado}ForeArm`);
+    if (!brazo) return clip;
+    const padre = raiz.clone().multiply(brazo.parent.getWorldQuaternion(new THREE.Quaternion()));
+    const giro = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), signo * bajar);
+    const q = padre.clone().invert().multiply(giro).multiply(padre).multiply(brazo.quaternion);
+    pistas.push(new THREE.QuaternionKeyframeTrack(brazo.name + '.quaternion', [0], q.toArray()));
+    for (const o of [brazo.parent, ante]) pistas.push(new THREE.QuaternionKeyframeTrack(o.name + '.quaternion', [0], o.quaternion.toArray()));
+    ante.traverse(o => { if (o !== ante) pistas.push(new THREE.QuaternionKeyframeTrack(o.name + '.quaternion', [0], o.quaternion.toArray())); });
+  }
+  return new THREE.AnimationClip('Idle', clip.duration, pistas);
+}
+
 export function crearRey(gltf, id, texturaSombra) {
+  const idle = gltf.animations.findIndex(c => c.name === 'Idle');
+  if (idle >= 0 && !gltf.animations[idle].userData?.brazos) { gltf.animations[idle] = idleConBrazos(gltf.scene, gltf.animations[idle], id === 'gaspar' ? 0.85 : 0.55); gltf.animations[idle].userData = { brazos: true }; }
   const rey = new Figura(gltf.scene, gltf.animations, 1.8 / 1.7, 0.75, texturaSombra);
   rey.id = id;
   if (id === 'baltasar') gltf.scene.traverse(o => {   // modelo oscuro: se aclara con su propia textura
-    if (o.material && o.material.map) { o.material.emissive = new THREE.Color(0xffffff); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = 0.3; }
+    if (o.material && o.material.map) { o.material.emissive = new THREE.Color(0xffffff); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = 0.55; }
   });
   rey.jugar('Idle');
   return rey;
