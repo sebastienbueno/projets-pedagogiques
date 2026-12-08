@@ -5,10 +5,15 @@ let relojAviso = 0;
 
 export function mostrarPantalla(id) {
   for (const p of document.querySelectorAll('.pantalla')) p.hidden = p.id !== id;
-  hud.hidden = id !== null; hud.classList.remove('cine');
+  hud.hidden = id !== null; hud.classList.remove('cine'); if (id !== null) ponerGlosa(null);
 }
 export function ponerConsigna(t) { consigna.textContent = t; }
 export function ponerFrase(t, bien = false) { frase.hidden = !t; frase.textContent = t || ''; frase.classList.toggle('bien', bien); }
+// Vocabulario fuera de la secuencia: pares [palabra, traducción al francés].
+export function ponerGlosa(pares) {
+  const g = $('glosa'); g.textContent = ''; g.hidden = !pares || !pares.length;
+  (pares || []).forEach(([es, fr], i) => { const b = document.createElement('b'); b.textContent = es; g.append(i ? '   ·   ' : '', b, ' = ' + fr); });
+}
 export function decirNo() {
   aviso.textContent = NO; aviso.hidden = false; clearTimeout(relojAviso);
   relojAviso = setTimeout(() => { aviso.hidden = true; }, 1900); sonar('no');

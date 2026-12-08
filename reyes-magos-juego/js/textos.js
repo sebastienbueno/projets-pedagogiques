@@ -13,6 +13,9 @@ export const IDS = ['melchor', 'gaspar', 'baltasar'];
 export const NIVEL1 = {
   consignaA: 'LLEVO a cada Rey a su jaima.',
   consignaB: 'LLEVO el camello a su Rey.',
+  // palabras que no están en la secuencia, con su traducción
+  glosaA: [['la jaima', 'la tente'], ['cada', 'chaque']],
+  glosaB: [['el camello', 'le chameau'], ['verde', 'vert'], ['azul', 'bleu'], ['rojo', 'rouge']],
   camellos: [
     { frase: 'El camello verde es para el Rey con la barba blanca.', camello: 'melchor', rey: 'melchor' },
     { frase: 'El camello azul es para el Rey con el pelo negro.', camello: 'baltasar', rey: 'baltasar' },

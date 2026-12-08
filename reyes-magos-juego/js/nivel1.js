@@ -110,7 +110,30 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   let indice = 0, erroresFrase = 0, heroeColocado = false, primeras = 0, tiempo = 0, movido = false, terminado = false;
   const ayudas = [];
   let yawCamara = Math.PI;                                  // la cámara mira hacia -Z
-  ui.ponerConsigna(NIVEL1.consignaA); ui.ponerFrase(null); ui.pictograma(true);
+  ui.ponerConsigna(NIVEL1.consignaA); ui.ponerFrase(null); ui.ponerGlosa(NIVEL1.glosaA); ui.pictograma(true);
+
+  // Guía sin palabras: flechas que botan sobre lo que hay que ir a buscar, luego sobre los sitios adonde llevarlo,
+  // y la etiqueta « Acción » sobre el personaje cuando el botón sirve.
+  const matFlecha = new THREE.MeshBasicMaterial({ color: 0xffd34d, fog: false }), geoFlecha = new THREE.ConeGeometry(0.42, 0.95, 4);
+  const flechas = [0, 1, 2].map(() => { const f = new THREE.Mesh(geoFlecha, matFlecha); f.rotation.x = Math.PI; f.visible = false; escena.add(f); return f; });
+  const etiquetaAccion = cartel('Acción', { alto: 0.7, fondo: '#f4c65a', tinta: '#0a1738', borde: '#fdf8ea' }); etiquetaAccion.visible = false; escena.add(etiquetaAccion);
+  function guiar(tocable) {
+    let metas = [];
+    if (pausa <= 0) {
+      if (parte === 'A') {
+        const libres = IDS.filter(id => reyes[id].estado === 'espera');
+        if (seguidor) metas = IDS.map(id => [jaimas[id].zona.x, 2.3, jaimas[id].zona.z]);
+        else if (libres.length) metas = libres.map(id => [reyes[id].x, 3.3, reyes[id].z]);
+        else if (!heroeColocado) metas = IDS.map(id => [jaimas[id].zona.x, 2.3, jaimas[id].zona.z]);
+      } else if (parte === 'B') {
+        if (seguidor) metas = IDS.filter(id => id !== idHeroe).map(id => [reyes[id].x, 3.3, reyes[id].z]);
+        else metas = IDS.filter(id => camellos[id].estado === 'espera').map(id => [camellos[id].x, 3.9, camellos[id].z]);
+      }
+    }
+    flechas.forEach((f, i) => { f.visible = i < metas.length; if (f.visible) { f.position.set(metas[i][0], metas[i][1] + Math.abs(Math.sin(tiempo * 4)) * 0.45, metas[i][2]); f.rotation.y = tiempo * 2; } });
+    etiquetaAccion.visible = !!tocable;
+    if (tocable) { etiquetaAccion.position.set(tocable.x, parte === 'A' ? 2.75 : 3.3, tocable.z); for (const f of flechas) if (Math.hypot(f.position.x - tocable.x, f.position.z - tocable.z) < 0.5) f.visible = false; }
+  }
 
   function ayuda(figura, texto, alturaY = 2.75) {
     if (figura.ayuda) return;
@@ -126,7 +149,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     if (heroeColocado && IDS.every(id => id === idHeroe || reyes[id].estado === 'colocado' || reyes[id].estado === 'llega')) empezarB();
     else ui.ponerFrase(null);
   }
-  function empezarB() { parte = 'B'; indice = 0; erroresFrase = 0; seguidor = null; ui.ponerConsigna(NIVEL1.consignaB); ui.ponerFrase(NIVEL1.camellos[0].frase); }
+  function empezarB() { parte = 'B'; indice = 0; erroresFrase = 0; seguidor = null; ui.ponerConsigna(NIVEL1.consignaB); ui.ponerGlosa(NIVEL1.glosaB); ui.ponerFrase(NIVEL1.camellos[0].frase); }
   function siguienteFrase() {
     indice++; erroresFrase = 0;
     if (indice < NIVEL1.camellos.length) ui.ponerFrase(NIVEL1.camellos[indice].frase); else final();
@@ -178,7 +201,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   }
 
   async function final() {
-    parte = 'fin'; ui.ponerFrase(null); marca.visible = false; marcarAccionPosible(false);
+    parte = 'fin'; ui.ponerFrase(null); marca.visible = false; guiar(null); marcarAccionPosible(false);
     await ui.fundido(true);
     ayudas.forEach(quitarAyuda);
     IDS.forEach((id, i) => {
@@ -245,7 +268,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
       if (parte === 'A' ? (f.estado !== 'espera') : (f.estado !== 'espera')) continue;
       const d = dist(heroe, f); if (d < d0) { d0 = d; tocable = f; }
     }
-    marca.visible = !!tocable; marcarAccionPosible(!!tocable);
+    marca.visible = !!tocable; marcarAccionPosible(!!tocable); guiar(tocable);
     if (tocable) { marca.position.set(tocable.x, 0.06, tocable.z); marca.scale.setScalar((parte === 'A' ? 1 : 1.5) * (1 + Math.sin(tiempo * 6) * 0.06)); }
     for (const id of IDS) jaimas[id].aro.material.opacity = 0.55 + Math.sin(tiempo * 3) * 0.3;
 

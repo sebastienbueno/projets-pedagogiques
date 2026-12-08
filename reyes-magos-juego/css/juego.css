@@ -81,3 +81,5 @@ h2{font-size:clamp(32px,5.6vw,72px);color:var(--oro);margin:0}
 #velo.negro{opacity:1}
 @media (max-height:520px){#palanca{width:130px;height:130px}#accion{width:120px;height:120px;font-size:25px}}
 #hud.cine>*{display:none}
+#glosa{margin:8px 16px 0;font-size:clamp(18px,2.2vw,26px);color:var(--blanco);font-style:italic}
+#glosa b{font-style:normal;color:var(--oro)}
