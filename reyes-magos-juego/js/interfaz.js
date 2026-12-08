@@ -5,7 +5,7 @@ let relojAviso = 0;
 
 export function mostrarPantalla(id) {
   for (const p of document.querySelectorAll('.pantalla')) p.hidden = p.id !== id;
-  hud.hidden = id !== null; if (id !== null) { hud.classList.remove('cine', 'sin-accion'); ponerGlosa(null); mostrarRegla(false); }
+  hud.hidden = id !== null; if (id !== null) { hud.classList.remove('cine', 'sin-accion'); ponerGlosa(null); mostrarRegla(false); contador(null); }
 }
 export function ponerConsigna(t) { consigna.textContent = t; }
 export function ponerFrase(t, bien = false) { frase.hidden = !t; frase.textContent = t || ''; frase.classList.toggle('bien', bien); }
@@ -52,3 +52,6 @@ export function prepararRegla(texto, verbo, formas, alAbrir) {
   b.onclick = () => { t.hidden = false; alAbrir(true); }; t.onclick = () => { t.hidden = true; alAbrir(false); };
 }
 export function mostrarRegla(si) { $('regla').hidden = !si; if (!si) $('tabla').hidden = true; }
+
+// Contador de estrellas recogidas (sin palabras). null lo esconde.
+export function contador(n) { const c = $('contador'); c.hidden = n === null; if (n !== null) c.lastElementChild.textContent = n; }

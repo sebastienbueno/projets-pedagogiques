@@ -94,4 +94,7 @@ h2{font-size:clamp(32px,5.6vw,72px);color:var(--oro);margin:0}
 #pictograma.lados .teclas i:nth-child(2){animation:tecla 2.4s infinite}
 #pictograma.lados .mini-palanca b{animation-name:palanca-lados}
 @keyframes palanca-lados{0%,100%{transform:none}25%{transform:translateX(-22px)}70%{transform:translateX(22px)}}
-#pictograma.lados{left:auto;right:26px;transform:none;bottom:26px}
+#contador{position:absolute;left:26px;top:50%;margin:0;display:flex;align-items:center;gap:10px;font-weight:700;font-size:34px;color:var(--oro);
+  background:#0a1738cc;border:3px solid var(--oro);border-radius:14px;padding:6px 18px}
+#contador i{width:34px;height:34px;background:var(--oro);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+#hud.cine #contador{display:flex}
