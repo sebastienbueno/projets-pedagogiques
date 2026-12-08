@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { asentar, cartel, texturaHalo } from './motor.js';
 import { Figura, crearRey, crearCamello, tenir } from './personajes.js';
-import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js';
+import { leerMando, tomarAccion } from './controles.js';
 import * as ui from './interfaz.js';
 import { REYES, IDS, NIVEL1 } from './textos.js';
 
@@ -90,7 +90,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   const reyes = {};
   IDS.forEach((id, i) => { const r = crearRey(gReyes[i], id, sombra); r.estado = 'espera'; r.errores = 0; reyes[id] = r; escena.add(r.objeto); });
   const heroe = reyes[idHeroe]; heroe.estado = 'heroe'; heroe.objeto.position.set(0, 0, 9); heroe.objeto.rotation.y = Math.PI;
-  IDS.filter(id => id !== idHeroe).forEach((id, i) => reyes[id].objeto.position.set(i ? 2.6 : -2.6, 0, 3.4));
+  IDS.filter(id => id !== idHeroe).forEach((id, i) => reyes[id].objeto.position.set(i ? 3.4 : -3.4, 0, 6));
 
   const camellos = {};
   IDS.forEach((id, i) => {
@@ -100,40 +100,18 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   });
   [...IDS].sort(() => Math.random() - 0.5).forEach((id, i) => { camellos[id].objeto.position.x = [-6.5, 0, 6.5][i]; camellos[id].objeto.position.z = [-4.5, -8, -4.5][i]; });
 
-  const marca = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.2, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, fog: false }));
-  marca.rotation.x = -Math.PI / 2; marca.visible = false; escena.add(marca);
   const estrella = new THREE.Sprite(new THREE.SpriteMaterial({ map: texturaEstrella(), depthWrite: false, fog: false, transparent: true, opacity: 0 }));
   estrella.position.set(0, 26, -60); estrella.scale.setScalar(1); escena.add(estrella);
 
   // ---------- estado del juego ----------
-  let parte = 'A', seguidor = null, zonaActual = null, reyCerca = null, pausa = 0, alAcabarPausa = null;
-  let indice = 0, erroresFrase = 0, heroeColocado = false, primeras = 0, tiempo = 0, movido = false, terminado = false;
+  // Parte A: se maneja a cada Rey por turno (primero el elegido) hasta su jaima.
+  // Parte B: se maneja al Rey elegido; tocar un camello basta para que lo siga.
+  const orden = [idHeroe, ...IDS.filter(id => id !== idHeroe)];
+  let parte = 'A', turno = 0, activo = heroe, seguidor = null, zonaActual = null, reyCerca = null, camelloCerca = null;
+  let pausa = 0, alAcabarPausa = null, indice = 0, erroresFrase = 0, primeras = 0, tiempo = 0, movido = false, terminado = false, cambiando = false;
   const ayudas = [];
   let yawCamara = Math.PI;                                  // la cámara mira hacia -Z
-  ui.ponerConsigna(NIVEL1.consignaA); ui.ponerFrase(null); ui.ponerGlosa(NIVEL1.glosaA); ui.pictograma(true);
-
-  // Guía sin palabras: flechas que botan sobre lo que hay que ir a buscar, luego sobre los sitios adonde llevarlo,
-  // y la etiqueta « Acción » sobre el personaje cuando el botón sirve.
-  const matFlecha = new THREE.MeshBasicMaterial({ color: 0xffd34d, fog: false }), geoFlecha = new THREE.ConeGeometry(0.42, 0.95, 4);
-  const flechas = [0, 1, 2].map(() => { const f = new THREE.Mesh(geoFlecha, matFlecha); f.rotation.x = Math.PI; f.visible = false; escena.add(f); return f; });
-  const etiquetaAccion = cartel('Acción', { alto: 0.7, fondo: '#f4c65a', tinta: '#0a1738', borde: '#fdf8ea' }); etiquetaAccion.visible = false; escena.add(etiquetaAccion);
-  function guiar(tocable) {
-    let metas = [];
-    if (pausa <= 0) {
-      if (parte === 'A') {
-        const libres = IDS.filter(id => reyes[id].estado === 'espera');
-        if (seguidor) metas = IDS.map(id => [jaimas[id].zona.x, 2.3, jaimas[id].zona.z]);
-        else if (libres.length) metas = libres.map(id => [reyes[id].x, 3.3, reyes[id].z]);
-        else if (!heroeColocado) metas = IDS.map(id => [jaimas[id].zona.x, 2.3, jaimas[id].zona.z]);
-      } else if (parte === 'B') {
-        if (seguidor) metas = IDS.filter(id => id !== idHeroe).map(id => [reyes[id].x, 3.3, reyes[id].z]);
-        else metas = IDS.filter(id => camellos[id].estado === 'espera').map(id => [camellos[id].x, 3.9, camellos[id].z]);
-      }
-    }
-    flechas.forEach((f, i) => { f.visible = i < metas.length; if (f.visible) { f.position.set(metas[i][0], metas[i][1] + Math.abs(Math.sin(tiempo * 4)) * 0.45, metas[i][2]); f.rotation.y = tiempo * 2; } });
-    etiquetaAccion.visible = !!tocable;
-    if (tocable) { etiquetaAccion.position.set(tocable.x, parte === 'A' ? 2.75 : 3.3, tocable.z); for (const f of flechas) if (Math.hypot(f.position.x - tocable.x, f.position.z - tocable.z) < 0.5) f.visible = false; }
-  }
+  ui.ponerConsigna(NIVEL1.consignaA); ui.ponerFrase(null); ui.ponerGlosa(NIVEL1.glosaA); ui.pictograma(true); ui.sinAccion(true);
 
   function ayuda(figura, texto, alturaY = 2.75) {
     if (figura.ayuda) return;
@@ -145,11 +123,16 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     if (sinErrores) primeras++;
     ui.ponerFrase(frase, true); ui.sonar('bien'); pausa = 2; alAcabarPausa = despues;
   }
-  function comprobarFinA() {
-    if (heroeColocado && IDS.every(id => id === idHeroe || reyes[id].estado === 'colocado' || reyes[id].estado === 'llega')) empezarB();
-    else ui.ponerFrase(null);
+  async function siguienteTurno() {
+    cambiando = true; await ui.fundido(true);
+    turno++; ui.ponerFrase(null); zonaActual = null; yawCamara = Math.PI;
+    if (turno < orden.length) { activo = reyes[orden[turno]]; activo.estado = 'heroe'; activo.objeto.position.set(0, 0, 9); activo.objeto.rotation.y = Math.PI; }
+    else {
+      parte = 'B'; indice = 0; erroresFrase = 0; activo = heroe; heroe.estado = 'heroe'; heroe.objeto.position.set(0, 0, 9); heroe.objeto.rotation.y = Math.PI;
+      ui.ponerConsigna(NIVEL1.consignaB); ui.ponerGlosa(NIVEL1.glosaB); ui.ponerFrase(NIVEL1.camellos[0].frase);
+    }
+    colocarCamara(); await ui.fundido(false); cambiando = false;
   }
-  function empezarB() { parte = 'B'; indice = 0; erroresFrase = 0; seguidor = null; ui.ponerConsigna(NIVEL1.consignaB); ui.ponerGlosa(NIVEL1.glosaB); ui.ponerFrase(NIVEL1.camellos[0].frase); }
   function siguienteFrase() {
     indice++; erroresFrase = 0;
     if (indice < NIVEL1.camellos.length) ui.ponerFrase(NIVEL1.camellos[indice].frase); else final();
@@ -159,49 +142,36 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     if (erroresFrase >= 2) { const r = reyes[NIVEL1.camellos[indice].rey]; ayuda(r, REYES[r.id].nombre); }
   }
   function entregar(camello, rey) {
-    camello.estado = 'entregado'; camello.dueno = rey; seguidor = null; quitarAyuda(rey); heroe.jugar('Idle');
+    camello.estado = 'entregado'; camello.dueno = rey; seguidor = null; quitarAyuda(rey);
     exito(NIVEL1.camellos[indice].frase, erroresFrase === 0, siguienteFrase);
   }
 
-  function accion() {
-    if (pausa > 0 || parte === 'fin') return;
-    if (parte === 'A') {
-      let mejor = null, d0 = ALCANCE;
-      for (const id of IDS) { const r = reyes[id]; if (r.estado !== 'espera' && r.estado !== 'sigue') continue; const d = dist(heroe, r); if (d < d0) { d0 = d; mejor = r; } }
-      if (!mejor) return;
-      if (seguidor && seguidor !== mejor) seguidor.estado = 'espera';
-      if (mejor.estado === 'sigue') { mejor.estado = 'espera'; seguidor = null; } else { mejor.estado = 'sigue'; seguidor = mejor; }
-      ui.sonar('toque');
-    } else {
-      let mejor = null, d0 = ALCANCE + 0.6;
-      for (const id of IDS) { const c = camellos[id]; if (c.estado === 'entregado') continue; const d = dist(heroe, c); if (d < d0) { d0 = d; mejor = c; } }
-      if (!mejor) return;
-      const item = NIVEL1.camellos[indice];
-      if (mejor.estado === 'sigue') { mejor.estado = 'espera'; seguidor = null; ui.sonar('toque'); return; }
-      if (mejor.id !== item.camello) { errorB(); return; }
-      mejor.estado = 'sigue'; seguidor = mejor; ui.sonar('toque');
-      if (item.rey === idHeroe) entregar(mejor, heroe);
-    }
-  }
-
   function evaluarA() {
-    let z = null; for (const id of IDS) if (dist(heroe, jaimas[id].zona) < jaimas[id].zona.r) z = id;
+    let z = null; for (const id of IDS) if (dist(activo, jaimas[id].zona) < jaimas[id].zona.r) z = id;
     if (z === zonaActual) return; zonaActual = z; if (!z || pausa > 0) return;
-    if (seguidor) {
-      const r = seguidor;
-      if (r.id === z) { r.estado = 'llega'; seguidor = null; quitarAyuda(r); exito(REYES[z].frase, r.errores === 0, comprobarFinA); }
-      else { r.errores++; ui.decirNo(); if (r.errores >= 2) ayuda(r, REYES[r.id].frase); }
-    } else if (!heroeColocado && z === idHeroe) { heroeColocado = true; exito(REYES[z].frase, true, comprobarFinA); }
+    const r = activo;
+    if (r.id === z) { r.estado = 'llega'; quitarAyuda(r); exito(REYES[z].frase, r.errores === 0, siguienteTurno); }
+    else { r.errores++; ui.decirNo(); if (r.errores >= 2) ayuda(r, REYES[r.id].frase); }
   }
   function evaluarB() {
+    const item = NIVEL1.camellos[indice];
+    // tocar un camello: si es el de la frase, sigue al Rey; si no, « No »
+    let c = null; for (const id of IDS) if (camellos[id].estado === 'espera' && dist(heroe, camellos[id]) < 2.4) c = id;
+    if (c !== camelloCerca) {
+      camelloCerca = c;
+      if (c && pausa <= 0 && !seguidor) {
+        if (c !== item.camello) errorB();
+        else { seguidor = camellos[c]; seguidor.estado = 'sigue'; ui.sonar('toque'); if (item.rey === idHeroe) entregar(seguidor, heroe); }
+      }
+    }
     let cerca = null; for (const id of IDS) if (id !== idHeroe && dist(heroe, reyes[id]) < 3.6) cerca = id;
     if (cerca === reyCerca) return; reyCerca = cerca;
     if (!cerca || pausa > 0 || !seguidor) return;
-    if (cerca === NIVEL1.camellos[indice].rey) entregar(seguidor, reyes[cerca]); else errorB();
+    if (cerca === item.rey) entregar(seguidor, reyes[cerca]); else errorB();
   }
 
   async function final() {
-    parte = 'fin'; ui.ponerFrase(null); marca.visible = false; guiar(null); marcarAccionPosible(false);
+    parte = 'fin'; ui.ponerFrase(null);
     await ui.fundido(true);
     ayudas.forEach(quitarAyuda);
     IDS.forEach((id, i) => {
@@ -224,6 +194,10 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     if (dist(fig, lider) > distancia) { fig.irA(lider.x, lider.z, VEL * 1.08, dt, distancia - 0.2); empujar(fig.objeto.position, 0.5); fig.jugar(andar, { ritmo }); }
     else fig.jugar(quieto);
   }
+  function colocarCamara() {      // tercera persona, detrás del Rey que se maneja
+    const p = activo.objeto.position, fx = Math.sin(yawCamara), fz = Math.cos(yawCamara);
+    camara.position.set(p.x - fx * 6.6, 3.1, p.z - fz * 6.6); camara.lookAt(p.x + fx * 3, 2.1, p.z + fz * 3);
+  }
 
   function actualizar(dt) {
     tiempo += dt;
@@ -235,22 +209,21 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     }
     if (parte === 'fin') return;
     if (pausa > 0) { pausa -= dt; if (pausa <= 0) { const f = alAcabarPausa; alAcabarPausa = null; f?.(); } }
+    tomarAccion();                                         // el botón no se usa en este nivel
 
-    // héroe: la palanca se lee respecto a la cámara; izquierda y derecha hacen girar la vista
-    const mando = leerMando(), p = heroe.objeto.position;
-    if (mando.fuerza > 0.12) {
+    // la palanca se lee respecto a la cámara; izquierda y derecha hacen girar la vista
+    const mando = leerMando(), p = activo.objeto.position, libre = activo.estado === 'heroe' && !cambiando;
+    if (libre && mando.fuerza > 0.12) {
       if (!movido) { movido = true; ui.pictograma(false); ui.despertarAudio(); }
       yawCamara -= mando.x * 1.5 * dt;
-      const ang = yawCamara + Math.atan2(-mando.x, mando.y) , v = VEL * mando.fuerza;
+      const ang = yawCamara + Math.atan2(-mando.x, mando.y), v = VEL * mando.fuerza;
       p.x += Math.sin(ang) * v * dt; p.z += Math.cos(ang) * v * dt; empujar(p, 0.55);
-      heroe.mirarA(p.x + Math.sin(ang), p.z + Math.cos(ang), dt); heroe.jugar('Walking', { ritmo: 0.6 + mando.fuerza * 0.9 });
-    } else heroe.jugar('Idle');
-    if (tomarAccion()) accion();
+      activo.mirarA(p.x + Math.sin(ang), p.z + Math.cos(ang), dt); activo.jugar('Walking', { ritmo: 0.6 + mando.fuerza * 0.9 });
+    } else if (libre) activo.jugar('Idle');
 
     for (const id of IDS) {
       const r = reyes[id];
-      if (r.estado === 'sigue') seguir(r, heroe, 1.9, dt, 'Walking', 'Idle', 1.5);
-      else if (r.estado === 'llega') { const j = jaimas[id]; if (r.irA(j.puesto.x, j.puesto.z, VEL, dt)) { r.estado = 'colocado'; r.jugar('Saluer'); } else r.jugar('Walking', { ritmo: 1.5 }); }
+      if (r.estado === 'llega') { const j = jaimas[id]; if (r.irA(j.puesto.x, j.puesto.z, VEL, dt)) { r.estado = 'colocado'; r.jugar('Saluer'); } else r.jugar('Walking', { ritmo: 1.5 }); }
       else if (r.estado === 'colocado') r.mirarA(0, 0, dt, 4);
       else if (r.estado === 'espera') r.jugar('Idle');
       r.actualizar(dt);
@@ -259,33 +232,20 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
       else if (c.estado === 'entregado') seguir(c, c.dueno, c.dueno === heroe ? 3.0 : 2.4, dt, 'horse_Walk', 'horse_Idle1', 1.3);
       c.actualizar(dt);
     }
-    if (parte === 'A') evaluarA(); else if (parte === 'B') evaluarB();
-
-    // aro blanco bajo lo que se puede tocar con Acción
-    let tocable = null, d0 = parte === 'A' ? ALCANCE : ALCANCE + 0.6;
-    if (pausa <= 0) for (const id of IDS) {
-      const f = parte === 'A' ? reyes[id] : camellos[id];
-      if (parte === 'A' ? (f.estado !== 'espera') : (f.estado !== 'espera')) continue;
-      const d = dist(heroe, f); if (d < d0) { d0 = d; tocable = f; }
-    }
-    marca.visible = !!tocable; marcarAccionPosible(!!tocable); guiar(tocable);
-    if (tocable) { marca.position.set(tocable.x, 0.06, tocable.z); marca.scale.setScalar((parte === 'A' ? 1 : 1.5) * (1 + Math.sin(tiempo * 6) * 0.06)); }
+    if (!cambiando) { if (parte === 'A') evaluarA(); else if (parte === 'B') evaluarB(); }
     for (const id of IDS) jaimas[id].aro.material.opacity = 0.55 + Math.sin(tiempo * 3) * 0.3;
-
-    // cámara en tercera persona, detrás del héroe
-    const fx = Math.sin(yawCamara), fz = Math.cos(yawCamara);
-    camara.position.set(p.x - fx * 6.6, 3.1, p.z - fz * 6.6); camara.lookAt(p.x + fx * 3, 2.1, p.z + fz * 3);
+    if (!cambiando) colocarCamara();
   }
 
   return {
     escena, camara, actualizar,
     // Solo para las pruebas automáticas y el modo profesor.
     prueba: {
-      ir(x, z) { heroe.objeto.position.set(x, 0, z); }, accion,
-      estado: () => ({ parte, indice, pausa, primeras, heroeColocado, seguidor: seguidor?.id || null, terminado,
+      ir(x, z) { activo.objeto.position.set(x, 0, z); },
+      estado: () => ({ parte, turno, activo: activo.id, indice, pausa, primeras, cambiando, seguidor: seguidor?.id || null, terminado,
         reyes: Object.fromEntries(IDS.map(id => [id, { x: reyes[id].x, z: reyes[id].z, estado: reyes[id].estado, ayuda: !!reyes[id].ayuda }])),
         camellos: Object.fromEntries(IDS.map(id => [id, { x: camellos[id].x, z: camellos[id].z, estado: camellos[id].estado }])),
-        zonas: Object.fromEntries(IDS.map(id => [id, jaimas[id].zona])), heroe: { x: heroe.x, z: heroe.z } }),
+        zonas: Object.fromEntries(IDS.map(id => [id, jaimas[id].zona])), heroe: { x: activo.x, z: activo.z } }),
     },
   };
 }

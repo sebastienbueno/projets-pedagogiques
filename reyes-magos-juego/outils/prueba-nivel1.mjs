@@ -23,25 +23,21 @@ const pal=await page.locator('#palanca').boundingBox(); const cx=pal.x+pal.width
 await page.evaluate(([x,y])=>{const z=document.getElementById('palanca'); const ev=(t,x,y)=>z.dispatchEvent(new PointerEvent(t,{pointerId:7,pointerType:'touch',clientX:x,clientY:y,bubbles:true})); ev('pointerdown',x,y); ev('pointermove',x,y-50);},[cx,cy]);
 await dormir(1500); let e2=await E(); await page.evaluate(()=>document.getElementById('palanca').dispatchEvent(new PointerEvent('pointerup',{pointerId:7,pointerType:'touch',bubbles:true})));
 console.log('tactile: déplacement', Math.hypot(e2.heroe.x-e1.heroe.x,e2.heroe.z-e1.heroe.z).toFixed(2),'m'); await foto('05-marcha');
-// Partie A
+// Partie A : chaque Roi à son tour
 const hasta=async(f,ms=90000)=>{try{await page.waitForFunction(f,null,{timeout:ms,polling:150})}catch(x){console.log('BLOQUÉ sur',f,JSON.stringify(await E())); await foto('bloque'); throw x}};
-const libre=()=>hasta('window.__nivel.estado().pausa<=0');
-const otros=['melchor','gaspar','baltasar'].filter(r=>r!==heroe);
-let e=await E(); await ir(e.reyes[otros[0]].x, e.reyes[otros[0]].z+1.5); await dormir(800); await foto('06-rey-cerca');
-await page.tap('#accion'); await hasta(`window.__nivel.estado().seguidor==='${otros[0]}'`);
-for(let k=0;k<2;k++){ const z=e.zonas[otros[1]]; await ir(z.x,z.z); await page.waitForSelector('#aviso:not([hidden])'); if(k==0) await foto('07-error'); await ir(0,10); await dormir(2500);}
-e=await E(); console.log('aide affichée',e.reyes[otros[0]].ayuda); await foto('08-ayuda');
-let z=e.zonas[otros[0]]; await ir(z.x,z.z); await hasta('window.__nivel.estado().pausa>0'); await dormir(600); await foto('09-exito-A'); await libre();
-e=await E(); await ir(e.reyes[otros[1]].x, e.reyes[otros[1]].z+1.5); await dormir(600); await page.keyboard.press('Space'); await hasta(`window.__nivel.estado().seguidor==='${otros[1]}'`);
-z=e.zonas[otros[1]]; await ir(z.x,z.z); await hasta('window.__nivel.estado().pausa>0'); await libre();
-await ir(0,10); await dormir(600); z=e.zonas[heroe]; await ir(z.x,z.z); await hasta('window.__nivel.estado().pausa>0'); await dormir(500); await foto('10-heroe-jaima'); await hasta('window.__nivel.estado().parte==="B"');
-e=await E(); console.log('partie',e.parte,'primeras',e.primeras); await dormir(500); await foto('11-parteB');
+const IDS=['melchor','gaspar','baltasar']; let e=await E(); console.log('bouton Acción visible', await page.locator('#accion').isVisible());
+for(let t=0;t<3;t++){
+  await hasta(`window.__nivel.estado().turno===${t} && !window.__nivel.estado().cambiando && window.__nivel.estado().pausa<=0`); e=await E(); const rey=e.activo; await dormir(700); await foto('06-turno-'+t);
+  if(t===1){ const malo=IDS.find(i=>i!==rey); for(let k=0;k<2;k++){ await ir(e.zonas[malo].x,e.zonas[malo].z); await page.waitForSelector('#aviso:not([hidden])'); if(k==0) await foto('07-error'); await ir(0,9); await dormir(2600);} e=await E(); console.log('aide affichée',e.reyes[rey].ayuda); await foto('08-ayuda'); }
+  await ir(e.zonas[rey].x,e.zonas[rey].z); await hasta('window.__nivel.estado().pausa>0'); await dormir(700); await foto('09-exito-A-'+t);
+}
+await hasta('window.__nivel.estado().parte==="B" && !window.__nivel.estado().cambiando'); e=await E(); console.log('partie',e.parte,'primeras',e.primeras,'actif',e.activo); await dormir(700); await foto('11-parteB');
 const orden=['melchor','baltasar','gaspar'];
 for(const [i,c] of orden.entries()){
   e=await E();
-  if(i===0){ const malo=orden[1]; await ir(e.camellos[malo].x,e.camellos[malo].z+2.2); await dormir(800); await page.tap('#accion'); await page.waitForSelector('#aviso:not([hidden])'); await foto('12-error-camello'); await dormir(2500); }
-  await ir(e.camellos[c].x,e.camellos[c].z+2.2); await dormir(800); await foto('13-camello-'+i); await page.tap('#accion');
-  if(c!==heroe){ await hasta(`window.__nivel.estado().seguidor==='${c}'`); await ir(0,12); await dormir(500); e=await E(); await ir(e.reyes[c].x+1.5,e.reyes[c].z+1.5); }
+  if(i===0){ const malo=orden[1]; await ir(e.camellos[malo].x,e.camellos[malo].z+1.8); await page.waitForSelector('#aviso:not([hidden])'); await foto('12-error-camello'); await ir(0,9); await dormir(2600); }
+  await ir(e.camellos[c].x,e.camellos[c].z+1.8);
+  if(c!==heroe){ await hasta(`window.__nivel.estado().seguidor==='${c}'`); await dormir(600); await foto('13-camello-'+i); await ir(0,12); await dormir(600); e=await E(); await ir(e.reyes[c].x+1.5,e.reyes[c].z+1.5); }
   await hasta('window.__nivel.estado().pausa>0'); await dormir(700); await foto('14-exito-B-'+i); if(i<2) await hasta(`window.__nivel.estado().indice===${i+1}`);
 }
 await hasta('window.__nivel.estado().terminado'); await dormir(1500); await foto('15-final'); await dormir(5000); await foto('16-estrella'); e=await E(); console.log('fin',e.terminado,'primeras',e.primeras);

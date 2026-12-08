@@ -5,7 +5,7 @@ let relojAviso = 0;
 
 export function mostrarPantalla(id) {
   for (const p of document.querySelectorAll('.pantalla')) p.hidden = p.id !== id;
-  hud.hidden = id !== null; hud.classList.remove('cine'); if (id !== null) ponerGlosa(null);
+  hud.hidden = id !== null; if (id !== null) { hud.classList.remove('cine', 'sin-accion'); ponerGlosa(null); }
 }
 export function ponerConsigna(t) { consigna.textContent = t; }
 export function ponerFrase(t, bien = false) { frase.hidden = !t; frase.textContent = t || ''; frase.classList.toggle('bien', bien); }
@@ -18,6 +18,7 @@ export function decirNo() {
   aviso.textContent = NO; aviso.hidden = false; clearTimeout(relojAviso);
   relojAviso = setTimeout(() => { aviso.hidden = true; }, 1900); sonar('no');
 }
+export function sinAccion(si) { hud.classList.toggle('sin-accion', si); }
 export function modoCine(si) { hud.classList.toggle('cine', si); }
 export function pictograma(si) { $('pictograma').hidden = !si; }
 export function progreso(p) { $('barra').firstElementChild.style.width = Math.round(p * 100) + '%'; }

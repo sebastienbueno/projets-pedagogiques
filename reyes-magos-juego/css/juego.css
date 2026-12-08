@@ -83,3 +83,4 @@ h2{font-size:clamp(32px,5.6vw,72px);color:var(--oro);margin:0}
 #hud.cine>*{display:none}
 #glosa{margin:8px 16px 0;font-size:clamp(18px,2.2vw,26px);color:var(--blanco);font-style:italic}
 #glosa b{font-style:normal;color:var(--oro)}
+#hud.sin-accion #accion,#hud.sin-accion .mini-accion{display:none}
