@@ -1,0 +1,39 @@
+import { NO } from './textos.js';
+const $ = id => document.getElementById(id);
+const hud = $('hud'), consigna = $('consigna'), frase = $('frase'), aviso = $('aviso'), velo = $('velo');
+let relojAviso = 0;
+
+export function mostrarPantalla(id) {
+  for (const p of document.querySelectorAll('.pantalla')) p.hidden = p.id !== id;
+  hud.hidden = id !== null; hud.classList.remove('cine');
+}
+export function ponerConsigna(t) { consigna.textContent = t; }
+export function ponerFrase(t, bien = false) { frase.hidden = !t; frase.textContent = t || ''; frase.classList.toggle('bien', bien); }
+export function decirNo() {
+  aviso.textContent = NO; aviso.hidden = false; clearTimeout(relojAviso);
+  relojAviso = setTimeout(() => { aviso.hidden = true; }, 1900); sonar('no');
+}
+export function modoCine(si) { hud.classList.toggle('cine', si); }
+export function pictograma(si) { $('pictograma').hidden = !si; }
+export function progreso(p) { $('barra').firstElementChild.style.width = Math.round(p * 100) + '%'; }
+export function carton(numero, titulo) { $('carton-numero').textContent = numero; $('carton-titulo').textContent = titulo; progreso(0); mostrarPantalla('carton'); }
+export const esperar = ms => new Promise(r => setTimeout(r, ms));
+export async function fundido(negro) { velo.classList.toggle('negro', negro); await esperar(480); }
+
+// Sonidos cortos, sintetizados (ningún archivo).
+let audio = null;
+export function despertarAudio() { try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch { /* sin sonido */ } }
+function nota(frec, inicio, dur, tipo = 'sine', vol = 0.16) {
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + inicio;
+  o.type = tipo; o.frequency.value = frec; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + dur + 0.05);
+}
+export function sonar(cual) {
+  if (!audio) return;
+  try {
+    if (cual === 'bien') { nota(660, 0, 0.18, 'triangle'); nota(880, 0.12, 0.2, 'triangle'); nota(1320, 0.24, 0.35, 'triangle'); }
+    else if (cual === 'no') { nota(220, 0, 0.22, 'sine', 0.2); nota(175, 0.16, 0.3, 'sine', 0.2); }
+    else if (cual === 'toque') nota(520, 0, 0.08, 'triangle', 0.1);
+    else if (cual === 'estrella') [523, 659, 784, 1047, 1319].forEach((f, i) => nota(f, i * 0.16, 0.6, 'triangle', 0.13));
+  } catch { /* sin sonido */ }
+}

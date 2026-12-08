@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>El viaje de los Reyes Magos</title>
+<link rel="stylesheet" href="css/juego.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<canvas id="lienzo"></canvas>
+
+<div id="hud" hidden>
+  <div class="banda">
+    <div class="azulejos"></div>
+    <p id="consigna"></p>
+    <p id="frase" hidden></p>
+  </div>
+  <p id="aviso" hidden></p>
+  <div id="pictograma" hidden aria-hidden="true">
+    <div class="teclas"><i></i><i></i><i></i><i></i></div>
+    <div class="mini-palanca"><b></b></div>
+    <div class="mini-accion"></div>
+  </div>
+  <div id="palanca"><b></b></div>
+  <button id="accion" type="button">Acción</button>
+</div>
+
+<section id="titulo" class="pantalla">
+  <div class="azulejos"></div>
+  <h1>El viaje de los Reyes Magos</h1>
+  <button id="jugar" class="boton" type="button">Jugar</button>
+  <div class="azulejos"></div>
+</section>
+
+<section id="heroes" class="pantalla transparente" hidden>
+  <button type="button" data-rey="melchor"><span>Melchor</span></button>
+  <button type="button" data-rey="gaspar"><span>Gaspar</span></button>
+  <button type="button" data-rey="baltasar"><span>Baltasar</span></button>
+</section>
+
+<section id="menu" class="pantalla" hidden>
+  <div class="azulejos"></div>
+  <h1>El viaje de los Reyes Magos</h1>
+  <div id="niveles"></div>
+  <div class="azulejos"></div>
+</section>
+
+<section id="carton" class="pantalla" hidden>
+  <p id="carton-numero"></p>
+  <h2 id="carton-titulo"></h2>
+  <div id="barra"><b></b></div>
+</section>
+
+<div id="velo"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
