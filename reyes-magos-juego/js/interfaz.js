@@ -5,7 +5,7 @@ let relojAviso = 0;
 
 export function mostrarPantalla(id) {
   for (const p of document.querySelectorAll('.pantalla')) p.hidden = p.id !== id;
-  hud.hidden = id !== null; if (id !== null) { hud.classList.remove('cine', 'sin-accion'); ponerGlosa(null); }
+  hud.hidden = id !== null; if (id !== null) { hud.classList.remove('cine', 'sin-accion'); ponerGlosa(null); mostrarRegla(false); }
 }
 export function ponerConsigna(t) { consigna.textContent = t; }
 export function ponerFrase(t, bien = false) { frase.hidden = !t; frase.textContent = t || ''; frase.classList.toggle('bien', bien); }
@@ -20,7 +20,7 @@ export function decirNo() {
 }
 export function sinAccion(si) { hud.classList.toggle('sin-accion', si); }
 export function modoCine(si) { hud.classList.toggle('cine', si); }
-export function pictograma(si) { $('pictograma').hidden = !si; }
+export function pictograma(si, soloLados = false) { const p = $('pictograma'); p.hidden = !si; p.classList.toggle('lados', soloLados); }
 export function progreso(p) { $('barra').firstElementChild.style.width = Math.round(p * 100) + '%'; }
 export function carton(numero, titulo) { $('carton-numero').textContent = numero; $('carton-titulo').textContent = titulo; progreso(0); mostrarPantalla('carton'); }
 export const esperar = ms => new Promise(r => setTimeout(r, ms));
@@ -43,3 +43,12 @@ export function sonar(cual) {
     else if (cual === 'estrella') [523, 659, 784, 1047, 1319].forEach((f, i) => nota(f, i * 0.16, 0.6, 'triangle', 0.13));
   } catch { /* sin sonido */ }
 }
+
+// Botón de ayuda y tabla de conjugación (nivel 2). alAbrir(true/false) avisa al nivel para la pausa.
+export function prepararRegla(texto, verbo, formas, alAbrir) {
+  const b = $('regla'), t = $('tabla'); b.textContent = texto; b.hidden = true; t.hidden = true;
+  t.querySelector('h3').textContent = verbo; const ul = t.querySelector('ul'); ul.textContent = '';
+  for (const f of formas) { const li = document.createElement('li'); li.textContent = f; ul.append(li); }
+  b.onclick = () => { t.hidden = false; alAbrir(true); }; t.onclick = () => { t.hidden = true; alAbrir(false); };
+}
+export function mostrarRegla(si) { $('regla').hidden = !si; if (!si) $('tabla').hidden = true; }

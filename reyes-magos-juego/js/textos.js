@@ -22,3 +22,24 @@ export const NIVEL1 = {
     { frase: 'El camello rojo es para el Rey que no viene de Europa y no viene de África.', camello: 'gaspar', rey: 'gaspar' },
   ],
 };
+
+export const NIVEL2 = {
+  consigna: 'ELIJO el verbo correcto.',
+  glosa: [['de noche', 'la nuit'], ['la estrella', "l'étoile"]],
+  regla: 'La regla',
+  verbo: 'MIRAR',
+  formas: ['miro', 'miras', 'mira', 'miramos', 'miráis', 'miran'],
+  // [antes del hueco, infinitivo, después del hueco, forma correcta, otras dos formas]
+  frases: [
+    ['Los Reyes', 'viajar', 'de noche.', 'viajan', ['viaja', 'viajamos']],
+    ['Yo', 'mirar', 'la estrella.', 'miro', ['mira', 'miras']],
+    ['Melchor', 'llevar', 'un regalo.', 'lleva', ['llevan', 'llevo']],
+    ['Nosotros', 'buscar', 'a Jesús.', 'buscamos', ['buscan', 'buscáis']],
+    ['Tú', 'mirar', 'la estrella.', 'miras', ['miro', 'miran']],
+    ['Vosotros', 'llevar', 'regalos.', 'lleváis', ['llevamos', 'llevan']],
+    ['Gaspar y Baltasar', 'buscar', 'la estrella.', 'buscan', ['busca', 'buscamos']],
+    ['Yo', 'viajar', 'de noche.', 'viajo', ['viaja', 'viajas']],
+    ['Baltasar', 'mirar', 'la estrella.', 'mira', ['miran', 'miro']],
+    ['Nosotros', 'viajar', 'de noche.', 'viajamos', ['viajáis', 'viajan']],
+  ],
+};

@@ -59,8 +59,8 @@ h2{font-size:clamp(32px,5.6vw,72px);color:var(--oro);margin:0}
 #accion.posible{animation:latido .7s infinite alternate}
 @keyframes latido{to{box-shadow:0 6px 0 #0008,0 0 0 12px #f4c65a66}}
 
-#pictograma{position:absolute;left:50%;bottom:60px;transform:translateX(-50%);display:flex;gap:44px;align-items:center;
-  background:#0a1738e6;border:3px solid var(--oro);border-radius:20px;padding:22px 36px}
+#pictograma{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:36px;align-items:center;
+  background:#0a1738e6;border:3px solid var(--oro);border-radius:20px;padding:12px 26px}
 .teclas{display:grid;grid-template:repeat(2,44px)/repeat(3,44px);gap:6px}
 .teclas i{border:3px solid var(--blanco);border-radius:8px;position:relative}
 .teclas i::after{content:"";position:absolute;inset:0;margin:auto;width:0;height:0;border:9px solid transparent}
@@ -84,3 +84,14 @@ h2{font-size:clamp(32px,5.6vw,72px);color:var(--oro);margin:0}
 #glosa{margin:8px 16px 0;font-size:clamp(18px,2.2vw,26px);color:var(--blanco);font-style:italic}
 #glosa b{font-style:normal;color:var(--oro)}
 #hud.sin-accion #accion,#hud.sin-accion .mini-accion{display:none}
+#regla{position:absolute;right:26px;top:50%;pointer-events:auto;cursor:pointer;font:700 28px "Atkinson Hyperlegible",sans-serif;color:var(--noche);
+  background:var(--blanco);border:4px solid var(--oro);border-radius:16px;padding:14px 26px;min-height:68px;box-shadow:0 6px 0 #0008}
+#tabla{position:absolute;inset:0;pointer-events:auto;background:#0a1738e6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;cursor:pointer}
+#tabla h3{margin:0;font-size:clamp(40px,6vw,72px);color:var(--oro)}
+#tabla ul{list-style:none;margin:0;padding:26px 60px;display:grid;grid-template-columns:repeat(2,auto);grid-auto-flow:column;grid-template-rows:repeat(3,auto);gap:14px 90px;
+  background:var(--blanco);color:var(--noche);border:5px solid var(--oro);border-radius:20px;font-weight:700;font-size:clamp(32px,4.6vw,56px)}
+#pictograma.lados .teclas i:nth-child(1),#pictograma.lados .teclas i:nth-child(3){visibility:hidden}
+#pictograma.lados .teclas i:nth-child(2){animation:tecla 2.4s infinite}
+#pictograma.lados .mini-palanca b{animation-name:palanca-lados}
+@keyframes palanca-lados{0%,100%{transform:none}25%{transform:translateX(-22px)}70%{transform:translateX(22px)}}
+#pictograma.lados{left:auto;right:26px;transform:none;bottom:26px}

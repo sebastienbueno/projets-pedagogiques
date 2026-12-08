@@ -42,7 +42,7 @@ for(const [i,c] of orden.entries()){
 }
 await hasta('window.__nivel.estado().terminado'); await dormir(1500); await foto('15-final'); await dormir(5000); await foto('16-estrella'); e=await E(); console.log('fin',e.terminado,'primeras',e.primeras);
 console.log('fps',await page.evaluate('window.__juego.fps()'),JSON.stringify(await page.evaluate('window.__juego.info()')));
-await page.waitForSelector('#menu:not([hidden])',{timeout:120000}); await dormir(1200); await foto('17-menu');
+await page.waitForFunction('document.querySelector("#carton-numero").textContent==="2" && !document.querySelector("#carton").hidden',null,{timeout:120000}); await dormir(600); await foto('17-carton-nivel2'); console.log('enchaînement vers le niveau 2 : oui');
 console.log('sauvegarde',await page.evaluate('localStorage.getItem("reyes-magos-juego")'));
 console.log('erreurs console',erreurs,'requêtes externes',ext.length, ext.slice(0,3));
 console.log('poids (fichiers distincts)',JSON.stringify(poids));
