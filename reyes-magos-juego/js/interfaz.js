@@ -5,7 +5,7 @@ let relojAviso = 0;
 
 export function mostrarPantalla(id) {
   for (const p of document.querySelectorAll('.pantalla')) p.hidden = p.id !== id;
-  hud.hidden = id !== null; if (id !== null) { hud.classList.remove('cine', 'sin-accion'); ponerGlosa(null); mostrarRegla(false); contador(null); }
+  hud.hidden = id !== null; if (id !== null) { hud.classList.remove('cine', 'sin-accion', 'con-frase'); ponerGlosa(null); mostrarRegla(false); contador(null); }
 }
 export function ponerConsigna(t) { consigna.textContent = t; }
 export function ponerFrase(t, bien = false) { frase.hidden = !t; frase.textContent = t || ''; frase.classList.toggle('bien', bien); }

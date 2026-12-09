@@ -5,8 +5,8 @@ import * as ui from './interfaz.js';
 import { NIVELES, IDS } from './textos.js';
 
 const CLAVE = 'reyes-magos-juego';
-const NIVELES_LISTOS = 2;                 // niveles ya construidos
-const fabricas = [() => import('./nivel1.js'), () => import('./nivel2.js')];
+const NIVELES_LISTOS = 3;                 // niveles ya construidos
+const fabricas = [() => import('./nivel1.js'), () => import('./nivel2.js'), () => import('./nivel3.js')];
 const partida = { heroe: null, hechos: [false, false, false, false], primeras: [null, null, null, null] };
 try { Object.assign(partida, JSON.parse(localStorage.getItem(CLAVE)) || {}); } catch { /* sin almacenamiento: se juega igual */ }
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(partida)); } catch { /* nada */ } };

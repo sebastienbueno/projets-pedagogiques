@@ -51,3 +51,31 @@ export const NIVEL2 = {
     ['Nosotros', 'viajar', 'de noche.', 'viajamos', ['viajáis', 'viajan']],
   ],
 };
+
+export const NIVEL3 = {
+  consignaA: 'LLEVO a cada Rey a su lugar.',
+  consignaB: 'LLEVO el regalo al Rey.',
+  glosaA: [['su lugar', 'sa place']],
+  glosaB: [['el cofre', 'le coffre'], ['la copa', 'la coupe'], ['el frasco', 'le flacon']],
+  // izquierda y derecha se entienden desde la cámara
+  lugares: [
+    { frase: 'Melchor está a la izquierda.', rey: 'melchor', lado: 'izquierda' },
+    { frase: 'Baltasar está a la derecha.', rey: 'baltasar', lado: 'derecha' },
+    { frase: 'Gaspar está delante.', rey: 'gaspar', lado: 'delante' },
+  ],
+  lados: { izquierda: 'IZQUIERDA', derecha: 'DERECHA', delante: 'DELANTE' },
+  regalos: { cofre: 'EL COFRE', copa: 'LA COPA', frasco: 'EL FRASCO' },
+  entregas: [
+    { frase: 'Melchor lleva el cofre.', rey: 'melchor', regalo: 'cofre' },
+    { frase: 'Gaspar lleva la copa.', rey: 'gaspar', regalo: 'copa' },
+    { frase: 'Baltasar lleva el frasco.', rey: 'baltasar', regalo: 'frasco' },
+  ],
+  final: {
+    consigna: 'ELIJO el verbo correcto.',
+    hueco: 'Los Reyes ____ regalos para Jesús.',
+    formas: ['llevan', 'lleva', 'llevamos'], correcta: 'llevan',
+    completa: 'Los Reyes llevan regalos para Jesús.',
+    cierre: 'Los Reyes vienen de todo el mundo para adorar a Jesús.',
+    verbo: 'LLEVAR', tabla: ['llevo', 'llevas', 'lleva', 'llevamos', 'lleváis', 'llevan'],
+  },
+};

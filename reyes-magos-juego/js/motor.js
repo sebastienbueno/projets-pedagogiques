@@ -20,6 +20,7 @@ export function crearCargador(alProgresar = () => {}) {
 
 // Libera geometrías, materiales y texturas de un nivel entero.
 export function liberar(escena) {
+  escena.userData.soltar?.();          // lo que el nivel debe cerrar él mismo (el splat del nivel 3)
   const vistos = new Set();
   const soltar = x => { if (x && !vistos.has(x)) { vistos.add(x); x.dispose?.(); } };
   escena.traverse(o => {
