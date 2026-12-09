@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { asentar, texturaHalo } from './motor.js';
 import { crearRey, crearCamello } from './personajes.js';
-import { leerMando, tomarAccion } from './controles.js';
+import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js';
 import * as ui from './interfaz.js';
 import { REYES, NIVEL2 } from './textos.js';
 import { texturaEstrella } from './desierto.js';
@@ -138,7 +138,12 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   let modo = 'paseo', reloj = 0, errores = 0, primeras = 0, tiempo = 0, movido = false, enPausa = false, amanecer = 0;
   let z = 0, zAntes = 0, desvio = 0, vel = 7.5, salto = 0, vSalto = 0, tropiezo = 0, recogidas = 0, tramoPalmeras = NaN, yCam = 4;
   const colorNoche = new THREE.Color(0x8a6c42), colorAlba = new THREE.Color(0xe9a070);
-  ui.ponerConsigna(NIVEL2.consigna); ui.ponerGlosa(NIVEL2.glosa); ui.ponerFrase(null); ui.pictograma(true); ui.sinAccion(false); ui.contador(0);
+  // la consigna cambia con el momento: pista libre (saltar) o una de las tres pruebas
+  function anunciar(momento, frase) {
+    const m = NIVEL2.momentos[momento]; ui.ponerConsigna(m.consigna);
+    ui.ponerGlosa([...m.glosa, ...NIVEL2.glosaFrase.filter(([es]) => frase && frase.includes(es.replace(/^la /, '')))]);
+  }
+  anunciar('paseo'); ui.ponerFrase(null); ui.pictograma(true); ui.sinAccion(false); ui.contador(0);
   ui.prepararRegla(NIVEL2.regla, NIVEL2.verbo, NIVEL2.formas, abierta => { enPausa = abierta; });
 
   const conHueco = f => `${f[0]} ____ (${f[1]}) ${f[2]}`, completa = f => `${f[0]} ${f[3]} ${f[2]}`;
@@ -175,7 +180,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     opciones.forEach((o, i) => { o.forma = formas[i]; o.letrero.escribir(formas[i]); });
     if (tipo === 'caravana') { zReto = z - 40; vMens = 5.8; opciones.forEach(o => { o.grupo.visible = true; }); sembrar(z, z - 150, 5, 0); }
     else { colocarPuerta(z - LEJOS); sembrar(z, zReto, tipo === 'aros' ? 4 : 7, 0); }
-    ui.ponerFrase(conHueco(f)); modo = 'corre';
+    anunciar(tipo, conHueco(f)); ui.ponerFrase(conHueco(f)); modo = 'corre';
   }
   function resolver(elegido) {
     const f = NIVEL2.frases[actual], bueno = opciones.find(o => o.forma === f[3]);
@@ -206,8 +211,8 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   }
   function seguir() {
     grupos.caravana.forEach(o => { o.grupo.visible = false; }); marcas[2].visible = false;
-    if (cola.length) { modo = 'paseo'; zPaseo = z - PASEO; ui.ponerFrase(null); sembrar(z - 6, zPaseo, 9, 2); }
-    else { modo = 'alba'; ui.ponerFrase(null); ui.mostrarRegla(false); ui.modoCine(true); ui.sonar('estrella'); datosRoca.forEach(r => { r.z = 1e9; }); estrellas.forEach(e => { e.visible = false; }); troncos.forEach(t => { t.visible = false; t.userData.z = 1e9; }); marcas.forEach(m => { m.visible = false; }); }
+    if (cola.length) { modo = 'paseo'; zPaseo = z - PASEO; ui.ponerFrase(null); anunciar('paseo'); sembrar(z - 6, zPaseo, 9, 2); }
+    else { modo = 'alba'; ui.ponerFrase(null); marcarAccionPosible(false); ui.mostrarRegla(false); ui.modoCine(true); ui.sonar('estrella'); datosRoca.forEach(r => { r.z = 1e9; }); estrellas.forEach(e => { e.visible = false; }); troncos.forEach(t => { t.visible = false; t.userData.z = 1e9; }); marcas.forEach(m => { m.visible = false; }); }
   }
   sembrar(0, zPaseo, 3, 0);
 
@@ -244,6 +249,9 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
       o.letrero.rotation.y = Math.PI; o.figura.jugar(modo === 'corre' ? 'horse_Walk' : 'horse_Idle1', { ritmo: 1.3 }); o.figura.actualizar(dt);
     }
     for (const o of aros) if (o.grupo.visible) o.aro.rotation.z = tiempo * 0.6;
+    // el botón Acción late cuando es el momento de saltar: delante de un tronco o de los aros
+    marcarAccionPosible(salto <= 0 && modo !== 'mal' && (troncos.some(t => t.visible && z - t.userData.z > 0 && z - t.userData.z < 11)
+      || (modo === 'corre' && tipo === 'aros' && z - zReto > 0 && z - zReto < 9)));
 
     // rocas: chocar frena un momento y aparta la roca; saltando se pasa por encima
     datosRoca.forEach((r, i) => {

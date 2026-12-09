@@ -25,7 +25,15 @@ export const NIVEL1 = {
 
 export const NIVEL2 = {
   consigna: 'ELIJO el verbo correcto.',
-  glosa: [['de noche', 'la nuit'], ['la estrella', "l'étoile"]],
+  // Una consigna por momento del nivel, con la traducción de las palabras que no están en la secuencia.
+  // (Estas cuatro consignas no vienen del cuaderno: propuestas para explicar las pruebas, pendientes de validar por el profesor.)
+  momentos: {
+    paseo: { consigna: 'SALTO con Acción.', glosa: [['salto', 'je saute']] },
+    arcos: { consigna: 'PASO por el arco correcto.', glosa: [['paso por', 'je passe par'], ['el arco', "l'arche"]] },
+    aros: { consigna: 'SALTO por el aro correcto.', glosa: [['salto', 'je saute'], ['el aro', "l'anneau"]] },
+    caravana: { consigna: 'ALCANZO el camello correcto.', glosa: [['alcanzo', 'je rattrape'], ['el camello', 'le chameau']] },
+  },
+  glosaFrase: [['de noche', 'la nuit'], ['la estrella', "l'étoile"]],
   regla: 'La regla',
   verbo: 'MIRAR',
   formas: ['miro', 'miras', 'mira', 'miramos', 'miráis', 'miran'],

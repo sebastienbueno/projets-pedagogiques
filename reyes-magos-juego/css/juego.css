@@ -56,8 +56,8 @@ h2{font-size:clamp(32px,5.6vw,72px);color:var(--oro);margin:0}
 #accion{position:absolute;right:26px;bottom:34px;width:150px;height:150px;border-radius:50%;pointer-events:auto;cursor:pointer;
   font:700 30px "Atkinson Hyperlegible",sans-serif;color:var(--noche);background:var(--oro);border:5px solid var(--blanco);box-shadow:0 6px 0 #0008}
 #accion.pulsado,#accion:active{transform:translateY(4px);box-shadow:0 2px 0 #0008}
-#accion.posible{animation:latido .7s infinite alternate}
-@keyframes latido{to{box-shadow:0 6px 0 #0008,0 0 0 12px #f4c65a66}}
+#accion.posible{animation:latido .35s infinite alternate;background:var(--blanco)}
+@keyframes latido{to{box-shadow:0 6px 0 #0008,0 0 0 22px #f4c65a99;transform:scale(1.12)}}
 
 #pictograma{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:36px;align-items:center;
   background:#0a1738e6;border:3px solid var(--oro);border-radius:20px;padding:12px 26px}
