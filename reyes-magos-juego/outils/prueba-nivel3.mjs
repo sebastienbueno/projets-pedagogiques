@@ -34,10 +34,10 @@ await hasta(`window.__nivel.estado().parte==='B' && ${libre}`); await dormir(150
 const entregas=[['melchor','cofre'],['gaspar','copa'],['baltasar','frasco']];
 for(const [i,[rey,regalo]] of entregas.entries()){
   await hasta(`window.__nivel.estado().indice===${i} && ${libre}`); e=await E();
-  if(i===0){ const malo=e.regalos.copa; await ir(malo.x,malo.z+1.5); await dormir(900); await foto('08-cerca-piedra'); console.log('bouton pulse',await page.evaluate('document.getElementById("accion").classList.contains("posible")')); await page.keyboard.press('Space'); await page.waitForSelector('#aviso:not([hidden])'); await foto('09-error-B'); await dormir(2600); }
-  await ir(e.regalos[regalo].x,e.regalos[regalo].z+1.5); await dormir(900);
+  if(i===0){ const malo=e.regalos.copa; await ir(malo.x,malo.z+1.2); await dormir(900); await foto('08-cerca-piedra'); console.log('bouton pulse',await page.evaluate('document.getElementById("accion").classList.contains("posible")')); await page.keyboard.press('Space'); await hasta('window.__nivel.estado().errores===1'); await foto('09-error-B'); await dormir(2600); }
+  await ir(e.regalos[regalo].x,e.regalos[regalo].z+1.2); await dormir(900);
   if(i===1) await page.evaluate('window.__nivel.accion()'); else await page.keyboard.press('Space');
-  if(rey!==heroe){ await hasta(`window.__nivel.estado().llevado==='${regalo}'`); await ir(0,2.5); await dormir(900); await foto('10-llevado-'+i); await ir(e.reyes[rey].x,e.reyes[rey].z+1.2); }
+  if(rey!==heroe){ await hasta(`window.__nivel.estado().llevado==='${regalo}'`); await ir(2,4); await dormir(900); await foto('10-llevado-'+i); await ir(e.reyes[rey].x,e.reyes[rey].z+1.2); }
   await hasta('window.__nivel.estado().pausa>0'); await dormir(700); await foto('11-exito-B-'+i);
 }
 await hasta(`window.__nivel.estado().parte==='C' && ${libre}`); await dormir(1500); await foto('12-parteC'); e=await E();

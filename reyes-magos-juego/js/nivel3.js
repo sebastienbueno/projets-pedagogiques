@@ -11,7 +11,7 @@ import { texturaEstrella } from './desierto.js';
 const A = 'assets/';
 const VEL = 3.9, Z_DELANTE = 4.4, Z_FONDO = -2.9;
 const MARCAS = { izquierda: [-2.7, -0.9], derecha: [2.7, -0.9], delante: [0, 1.3] };      // vistas desde la cámara
-const PIEDRA = { x: -3.6, z: 3.5 };
+const PIEDRA = { x: 0, z: 2.6 }, PASO_REGALO = 1.3;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 function cieloAlba() {       // rellena los huecos del splat con los colores de su propio cielo
@@ -54,7 +54,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   const maria = asentar(gMaria.scene, 1.15); maria.position.set(-0.45, 0, frenteEstablo - 1.0); maria.rotation.y = 0.25; escena.add(maria);
 
   const obstaculos = plano['palmeras_del_splat_colision_cilindro_radio_0.35'].map(([x, z]) => ({ x, z, r: 0.35 })).filter(o => !sobra(o.x, 1, o.z, 0));
-  obstaculos.push({ x: PIEDRA.x, z: PIEDRA.z, r: 1.35 });
+  for (const i of [-1, 0, 1]) obstaculos.push({ x: PIEDRA.x + i * PASO_REGALO, z: PIEDRA.z, r: 0.7 });
   const zona = plano.zona_jugable_xz;
   function empujar(p, radio) {
     for (const o of obstaculos) { const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz), m = o.r + radio; if (d < m && d > 1e-4) { p.x = o.x + dx / d * m; p.z = o.z + dz / d * m; } }
@@ -69,20 +69,20 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   const marcas = {};
   for (const [lado, [x, z]] of Object.entries(MARCAS)) {
     const aro = new THREE.Mesh(new THREE.RingGeometry(0.8, 1.05, 40), new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.9, depthWrite: false }));
-    aro.rotation.x = -Math.PI / 2; aro.position.set(x, 0.06, z); escena.add(aro);
+    aro.rotation.x = -Math.PI / 2; aro.position.set(x, 0.3, z); aro.renderOrder = 5; escena.add(aro);
     const luz = new THREE.Mesh(new THREE.CircleGeometry(1.5, 24), new THREE.MeshBasicMaterial({ map: texturaHalo('255,224,138', 0.6), transparent: true, depthWrite: false }));
-    luz.rotation.x = -Math.PI / 2; luz.position.set(x, 0.05, z); escena.add(luz);
+    luz.rotation.x = -Math.PI / 2; luz.position.set(x, 0.28, z); luz.renderOrder = 4; escena.add(luz);
     marcas[lado] = { lado, x, z, aro, luz, rey: null, ayuda: null };
   }
 
   // la piedra y los tres regalos, cada uno con su etiqueta
-  const piedra = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ color: 0x9a8f86, flatShading: true }));
-  piedra.scale.set(1.5, 0.42, 0.85); piedra.position.set(PIEDRA.x, 0.2, PIEDRA.z); piedra.rotation.y = 0.5; escena.add(piedra);
+  const piedra = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ color: 0x8a7a6c, flatShading: true }));
+  piedra.scale.set(2.1, 0.42, 0.8); piedra.position.set(PIEDRA.x, 0.2, PIEDRA.z); escena.add(piedra);
   const regalos = {}, modelosRegalo = { cofre: [gCofre, 0.45], copa: [gCopa, 0.4], frasco: [gFrasco, 0.45] };
   Object.keys(modelosRegalo).sort(() => Math.random() - 0.5).forEach((id, i) => {
-    const [g, alto] = modelosRegalo[id], o = asentar(g.scene, alto), a = 0.5 + Math.PI, x = PIEDRA.x + Math.cos(0.5) * (i - 1) * 0.95, z = PIEDRA.z - Math.sin(0.5) * (i - 1) * 0.95;
-    o.position.set(x, 0.6, z); o.rotation.y = a; escena.add(o);
-    const letrero = cartel(NIVEL3.regalos[id], { alto: 0.42, fondo: '#fdf8ea', tinta: '#0a1738' }); letrero.position.set(x, 1.72 + (i % 2) * 0.5, z); letrero.visible = false; escena.add(letrero);
+    const [g, alto] = modelosRegalo[id], o = asentar(g.scene, alto), x = PIEDRA.x + (i - 1) * PASO_REGALO, z = PIEDRA.z;
+    o.position.set(x, 0.6, z); escena.add(o);
+    const letrero = cartel(NIVEL3.regalos[id], { alto: 0.36, fondo: '#fdf8ea', tinta: '#0a1738' }); letrero.position.set(x, 1.45 + (i % 2) * 0.48, z); letrero.visible = false; escena.add(letrero);
     regalos[id] = { id, objeto: o, letrero, x, z, casa: new THREE.Vector3(x, 0.6, z), estado: 'piedra' };
   });
   // hilo de humo sobre la copa
@@ -92,18 +92,18 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
 
   // carteles de la parte C
   const verbos = [...NIVEL3.final.formas].sort(() => Math.random() - 0.5).map((forma, i) => {
-    const x = (i - 1) * 3.4, z = 2.6, s = cartel(forma, { alto: 0.8 }); s.position.set(x, 2.9, z); s.visible = false; escena.add(s);
+    const x = (i - 1) * 3.4, z = 1.9, s = cartel(forma, { alto: 0.8 }); s.position.set(x, 2.9, z); s.visible = false; escena.add(s);
     const aro = new THREE.Mesh(new THREE.RingGeometry(0.8, 1.05, 40), new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.9, depthWrite: false }));
-    aro.rotation.x = -Math.PI / 2; aro.position.set(x, 0.06, z); aro.visible = false; escena.add(aro);
+    aro.rotation.x = -Math.PI / 2; aro.position.set(x, 0.3, z); aro.renderOrder = 5; aro.visible = false; escena.add(aro);
     return { forma, x, z, cartel: s, aro };
   });
 
   // ---------- personajes ----------
   const reyes = {};
-  IDS.forEach((id, i) => { const r = crearRey(gReyes[i], id, sombra); r.estado = 'espera'; r.objeto.position.set((i - 1) * 1.7, 0, 3.9); r.objeto.rotation.y = Math.PI; reyes[id] = r; escena.add(r.objeto); });
+  IDS.forEach((id, i) => { const r = crearRey(gReyes[i], id, sombra); r.estado = 'espera'; r.objeto.position.set((i - 1) * 1.7, 0, 4.3); r.objeto.rotation.y = Math.PI; reyes[id] = r; escena.add(r.objeto); });
   const heroe = reyes[idHeroe];
   const estrella = new THREE.Sprite(new THREE.SpriteMaterial({ map: texturaEstrella(), depthWrite: false, transparent: true, opacity: 0 }));
-  estrella.position.set(0, 6.3, hueco[1] - 1.5); escena.add(estrella);
+  estrella.position.set(0, 4.7, hueco[1] - 0.5); estrella.renderOrder = 6; estrella.material.depthTest = false; escena.add(estrella);
 
   // ---------- estado del juego ----------
   let parte = 'A', indice = 0, errores = 0, primeras = 0, pausa = 0, alAcabarPausa = null, tiempo = 0, movido = false, terminado = false, cambiando = false, enPausa = false;
@@ -133,7 +133,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   }
   async function empezarB() {
     cambiando = true; await ui.fundido(true);
-    parte = 'B'; indice = 0; activo = heroe; heroe.estado = 'heroe'; heroe.objeto.position.set(0, 0, 3.6); heroe.objeto.rotation.y = Math.PI;
+    parte = 'B'; indice = 0; activo = heroe; heroe.estado = 'heroe'; heroe.objeto.position.set(3, 0, 3.9); heroe.objeto.rotation.y = Math.PI;
     for (const k in marcas) { marcas[k].aro.visible = marcas[k].luz.visible = false; }
     for (const id in regalos) regalos[id].letrero.visible = true;
     ui.ponerConsigna(NIVEL3.consignaB); ui.ponerGlosa(NIVEL3.glosaB); ui.ponerFrase(NIVEL3.entregas[0].frase); ui.sinAccion(false); ui.pictograma(true); movido = false;
@@ -164,6 +164,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     cambiando = true; await ui.fundido(true);
     parte = 'C'; errores = 0; ayudas.forEach(quitarNombre); heroe.objeto.position.set(0, 0, 4.3); heroe.objeto.rotation.y = Math.PI; verboActual = null;
     for (const id in regalos) regalos[id].letrero.visible = false;
+    piedra.visible = false; obstaculos.splice(obstaculos.length - 3, 3);        // la piedra deja sitio a los carteles
     for (const v of verbos) v.cartel.visible = v.aro.visible = true;
     ui.ponerConsigna(NIVEL3.final.consigna); ui.ponerGlosa(null); ui.ponerFrase(NIVEL3.final.hueco); ui.sinAccion(true); marcarAccionPosible(false);
     colocarCamara(true); await ui.fundido(false); cambiando = false;
@@ -186,9 +187,9 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   // La cámara no gira nunca: sigue al Rey solo en traslación, siempre mirando hacia -Z.
   const objetivo = new THREE.Vector3();
   function colocarCamara(deGolpe = false) {
-    const p = activo.objeto.position; objetivo.set(THREE.MathUtils.clamp(p.x * 0.55, -3, 3), 3.2, THREE.MathUtils.clamp(p.z + 5.8, 5.4, 9.0));
+    const p = activo.objeto.position; objetivo.set(THREE.MathUtils.clamp(p.x * 0.55, -3, 3), 3.0, THREE.MathUtils.clamp(p.z + 5.8, 5.4, 9.0));
     if (deGolpe) camara.position.copy(objetivo); else camara.position.lerp(objetivo, 0.08);
-    camara.rotation.set(-0.24, 0, 0);
+    camara.rotation.set(-0.17, 0, 0);
   }
   colocarCamara(true);
 
@@ -241,6 +242,13 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     // Solo para las pruebas automáticas y el modo profesor.
     prueba: {
       ir(x, z) { activo.objeto.position.set(x, 0, z); },
+      avanzar(s) { tiempo += s; },
+      // salta directamente a la parte B o C, con los Reyes ya colocados
+      async saltar(a) {
+        for (const l of NIVEL3.lugares) { const r = reyes[l.rey], m = marcas[l.lado]; m.rey = r; r.marca = m; r.estado = 'colocado'; r.objeto.position.set(m.x, 0, m.z); }
+        if (a === 'C') for (const en of NIVEL3.entregas) { const g = regalos[en.regalo], m = reyes[en.rey].marca; g.estado = 'entregado'; g.objeto.position.set(m.x, 0, m.z - 0.9); }
+        pausa = 0; alAcabarPausa = null; errores = 0; llevado = null; await (a === 'C' ? empezarC() : empezarB());
+      },
       accion() { document.getElementById('accion').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); },
       estado: () => ({ parte, indice, errores, pausa, primeras, cambiando, terminado, activo: activo.id, llevado: llevado?.id || null, ratio, splats: splat.packedSplats.numSplats,
         heroe: { x: activo.x, z: activo.z }, marcas: Object.fromEntries(Object.entries(marcas).map(([k, m]) => [k, { x: m.x, z: m.z, rey: m.rey?.id || null, ayuda: !!m.ayuda }])),
