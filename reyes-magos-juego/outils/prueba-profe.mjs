@@ -1,4 +1,4 @@
-// node outils/prueba-profe.mjs <prefijo> — mode professeur : enchaîne les quatre niveaux avec le bouton « Saltar »
+// node outils/prueba-profe.mjs <prefijo> [niveau de départ] — mode professeur : enchaîne les quatre niveaux avec le bouton « Saltar »
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path';
 const require = createRequire(import.meta.url); const { chromium } = require('playwright');
 const racine=path.resolve(import.meta.dirname,'../..'); const out=process.argv[2];
@@ -9,7 +9,7 @@ let erreurs=0; page.on('console',m=>{if(m.type()==='error'){erreurs++;console.er
 await page.route('http://depot/**',r=>{const f=path.join(racine,decodeURIComponent(new URL(r.request().url()).pathname)); fs.existsSync(f)?r.fulfill({body:fs.readFileSync(f),contentType:MIME[path.extname(f)]||'application/octet-stream'}):r.fulfill({status:404,body:''})});
 await page.goto('http://depot/reyes-magos-juego/index.html#profe'); await page.waitForFunction('window.__listo===true');
 console.log('menu direct, niveaux ouverts',await page.locator('#niveles button:not([disabled])').count(),'/ 4'); await page.screenshot({path:out+'-menu.png'});
-await page.click('#niveles button:nth-child(1)'); await page.waitForSelector('#heroes:not([hidden])',{timeout:120000}); await page.click('#heroes button[data-rey=melchor]');
+await page.click(`#niveles button:nth-child(${process.argv[3]||1})`); await page.waitForSelector('#heroes:not([hidden])',{timeout:120000}); await page.click('#heroes button[data-rey=melchor]');
 const vues=new Set(); let n=0, t0=Date.now();
 while(!(await page.locator('#final').isVisible())){
   if(Date.now()-t0>50*60000) throw new Error('trop long');

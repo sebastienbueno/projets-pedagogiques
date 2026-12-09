@@ -19,7 +19,7 @@ const fps = { n: 0, t: 0, valor: 0 };
 const cajaProfe = document.getElementById('profe'), cajaRespuesta = document.getElementById('profe-respuesta'); let respuestaVista = null;
 document.getElementById('saltar').textContent = PROFE.saltar;
 document.getElementById('saltar').addEventListener('click', e => { e.currentTarget.blur(); actual?.profe?.saltar(); });
-function soltar() { cajaProfe.hidden = true; if (actual) { const a = actual; actual = null; liberar(a.escena); renderer.renderLists.dispose(); } }
+function soltar() { cajaProfe.hidden = true; window.__nivel = null; if (actual) { const a = actual; actual = null; liberar(a.escena); renderer.renderLists.dispose(); } }
 
 renderer.setAnimationLoop(() => {
   const real = reloj.getDelta(), dt = Math.min(real, 0.05);
