@@ -305,6 +305,10 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
 
   return {
     escena, camara, actualizar,
+    profe: {
+      respuesta: () => modo === 'corre' && actual !== null ? NIVEL2.frases[actual][3] : '',
+      saltar() { if (modo === 'corre') resolver(opciones.find(o => o.forma === NIVEL2.frases[actual][3])); else if (modo === 'paseo' && z - zPaseo > 3) { z = zPaseo + 3; troncos.forEach(t => { t.userData.z = 1e9; t.visible = false; }); } },
+    },
     prueba: {
       ir(d) { desvio = THREE.MathUtils.clamp(d, -ANCHO_PISTA, ANCHO_PISTA); },
       alba() { cola.length = 0; [...arcos, ...aros].forEach(o => { o.grupo.visible = false; }); seguir(); },

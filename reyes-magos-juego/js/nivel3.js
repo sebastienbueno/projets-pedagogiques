@@ -237,9 +237,13 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     if (!cambiando) colocarCamara();
   }
 
-  return {
+  const nivel = {
     escena, camara, actualizar,
-    // Solo para las pruebas automáticas y el modo profesor.
+    profe: {
+      respuesta: () => parte === 'A' && indice < 3 ? NIVEL3.lados[NIVEL3.lugares[indice].lado] : parte === 'B' && indice < 3 ? NIVEL3.regalos[NIVEL3.entregas[indice].regalo] + ' → ' + REYES[NIVEL3.entregas[indice].rey].nombre : parte === 'C' ? NIVEL3.final.correcta : '',
+      saltar() { if (cambiando || pausa > 0) return; if (parte === 'A') nivel.prueba.saltar('B'); else if (parte === 'B') nivel.prueba.saltar('C'); else if (parte === 'C') { const v = verbos.find(x => x.forma === NIVEL3.final.correcta); heroe.objeto.position.set(v.x, 0, v.z); } },
+    },
+    // Solo para las pruebas automáticas.
     prueba: {
       ir(x, z) { activo.objeto.position.set(x, 0, z); },
       avanzar(s) { tiempo += s; },
@@ -257,4 +261,5 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
         verbos: verbos.map(v => ({ forma: v.forma, x: v.x, z: v.z })), regla: !document.getElementById('regla').hidden }),
     },
   };
+  return nivel;
 }

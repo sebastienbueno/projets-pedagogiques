@@ -217,9 +217,18 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
 
   return {
     escena, camara, actualizar,
-    // Solo para las pruebas automáticas y el modo profesor.
+    profe: {
+      respuesta: () => parte === 'A' ? REYES[activo.id].viene : parte === 'B' && indice < NIVEL1.camellos.length ? REYES[NIVEL1.camellos[indice].camello].color + ' → ' + REYES[NIVEL1.camellos[indice].rey].nombre : '',
+      saltar() {
+        if (cambiando || pausa > 0) return;
+        if (parte === 'A') { const z = jaimas[activo.id].zona; activo.objeto.position.set(z.x, 0, z.z); }
+        else if (parte === 'B') { const it = NIVEL1.camellos[indice], o = seguidor ? reyes[it.rey] : camellos[it.camello]; heroe.objeto.position.set(o.x + 1.2, 0, o.z + 1.2); }
+      },
+    },
+    // Solo para las pruebas automáticas.
     prueba: {
       ir(x, z) { activo.objeto.position.set(x, 0, z); },
+      avanzar(t) { tiempo += t; },
       estado: () => ({ parte, turno, activo: activo.id, indice, pausa, primeras, cambiando, seguidor: seguidor?.id || null, terminado,
         reyes: Object.fromEntries(IDS.map(id => [id, { x: reyes[id].x, z: reyes[id].z, estado: reyes[id].estado, ayuda: !!reyes[id].ayuda }])),
         camellos: Object.fromEntries(IDS.map(id => [id, { x: camellos[id].x, z: camellos[id].z, estado: camellos[id].estado }])),

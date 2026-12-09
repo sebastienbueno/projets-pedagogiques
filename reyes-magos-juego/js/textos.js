@@ -79,3 +79,22 @@ export const NIVEL3 = {
     verbo: 'LLEVAR', tabla: ['llevo', 'llevas', 'lleva', 'llevamos', 'lleváis', 'llevan'],
   },
 };
+
+export const NIVEL4 = {
+  consignaA: 'LANZO caramelos a los niños.',
+  consignaB: '¿España o Francia? LANZO un caramelo.',
+  glosaA: [['lanzo', 'je lance']],
+  paises: { espana: 'ESPAÑA', francia: 'FRANCIA' },
+  frases: [
+    { frase: 'Los Reyes Magos traen los regalos.', pais: 'espana' },
+    { frase: 'Papá Noel trae los regalos.', pais: 'francia' },
+    { frase: 'Los regalos llegan el 6 de enero.', pais: 'espana' },
+    { frase: 'Los regalos llegan el 25 de diciembre.', pais: 'francia' },
+    { frase: 'Los niños escriben a los Reyes Magos.', pais: 'espana' },
+    { frase: 'Los niños escriben a Papá Noel.', pais: 'francia' },
+    { frase: 'El 5 de enero hay una cabalgata.', pais: 'espana' },
+    { frase: 'El 6 de enero comen la galette des Rois.', pais: 'francia' },
+  ],
+};
+export const FINAL = { titulo: '¡Felices Reyes!', otraVez: 'Jugar otra vez' };
+export const PROFE = { saltar: 'Saltar' };

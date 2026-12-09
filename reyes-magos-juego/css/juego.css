@@ -99,3 +99,10 @@ h2{font-size:clamp(32px,5.6vw,72px);color:var(--oro);margin:0}
   background:#0a1738cc;border:3px solid var(--oro);border-radius:14px;padding:6px 18px}
 #contador i{width:34px;height:34px;background:var(--oro);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
 #hud.cine #contador{display:flex}
+
+#resultados{list-style:none;margin:0;padding:0;display:grid;gap:14px;width:min(92vw,820px)}
+#resultados li{display:flex;align-items:center;gap:18px;font-weight:700;font-size:clamp(22px,2.8vw,34px);color:var(--blanco);background:var(--noche2);border:3px solid var(--oro);border-radius:18px;padding:12px 22px}
+#resultados li b{flex:none;width:52px;height:52px;border-radius:50%;background:var(--oro);color:var(--noche);display:grid;place-items:center}
+#resultados li span{flex:1;text-align:left}#resultados li i{font-style:normal;color:var(--oro)}
+#profe{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:12px;background:#0a1738d9;border:2px solid #8892ad;border-radius:12px;padding:6px 10px;font:700 18px "Atkinson Hyperlegible",sans-serif;color:var(--blanco)}
+#profe button{font:inherit;color:var(--noche);background:var(--blanco);border:0;border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}
