@@ -2,7 +2,7 @@
 
 Jeu d'espagnol en quatre niveaux, jouable dans un navigateur, clavier et tactile. Cahier des charges : `assets/PROMPT_JEU_REYES_MAGOS.md`.
 
-- **État** : écran titre, choix du héros, niveau 1 (« Los tres Reyes ») et niveau 2 (« El camino de la estrella ») ; niveaux 3 et 4 à venir.
+- **État** : écran titre, choix du héros, niveau 1 (« Los tres Reyes ») et niveau 2 (« El camino de la estrella » : chevauchée, trois épreuves — arches, anneaux, caravane) ; niveaux 3 et 4 à venir.
 - **Lancer** : servir le dépôt en HTTP et ouvrir `reyes-magos-juego/index.html`. Rien n'est chargé depuis Internet (Three.js et la police sont dans `vendor/`).
 - **Textes** : tous dans `js/textos.js`, repris mot pour mot du cahier des charges ; les traductions du vocabulaire hors séquence y sont aussi (`glosa…`).
 - **Essais automatiques** (Playwright) : `node outils/prueba-nivel1.mjs <préfixe des captures> [melchor|gaspar|baltasar]` et `node outils/prueba-nivel2.mjs <préfixe> [roi]` jouent chaque niveau de bout en bout.
