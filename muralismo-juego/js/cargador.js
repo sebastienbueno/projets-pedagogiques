@@ -4,10 +4,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as clonarEsqueleto } from 'three/addons/utils/SkeletonUtils.js';
 
 const A = 'assets/';
+// Version clé USB : les ressources sont incluses dans la page (aucune lecture de fichier, aucun réseau).
+const ruta = (u) => window.__INCLUIDO?.[u] || u;
 export const recursos = { modelos: {}, manifiesto: null, obras: null, plano: null, cielos: {}, patioBytes: null, imagenes: {} };
 
 async function bajar(url, alAvanzar) {
-  const r = await fetch(url);
+  const r = await fetch(ruta(url));
   if (!r.ok) throw new Error(url + ' ' + r.status);
   const total = +r.headers.get('content-length') || 0;
   if (!r.body || !total) { const b = await r.arrayBuffer(); alAvanzar(b.byteLength, b.byteLength); return b; }
@@ -16,10 +18,10 @@ async function bajar(url, alAvanzar) {
   const out = new Uint8Array(n); let o = 0; for (const t of trozos) { out.set(t, o); o += t.length; }
   return out.buffer;
 }
-const json = async (u) => (await fetch(u)).json();
+const json = async (u) => (await fetch(ruta(u))).json();
 
 function imagen(url) {
-  return new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = url; });
+  return new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = ruta(url); });
 }
 
 export async function cargarTodo(alAvanzar) {
@@ -45,7 +47,7 @@ export async function cargarTodo(alAvanzar) {
 
   const tex = new THREE.TextureLoader();
   for (const c of ['dia', 'tarde']) {
-    const t = await tex.loadAsync(`${A}cielos/cielo_${c}.jpg`);
+    const t = await tex.loadAsync(ruta(`${A}cielos/cielo_${c}.jpg`));
     t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
     recursos.cielos[c] = t;
   }

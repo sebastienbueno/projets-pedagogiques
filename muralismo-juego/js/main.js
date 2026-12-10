@@ -95,6 +95,12 @@ ui.ajustar();
   await montarPatio();
   ui.progresoCarga(1);
   arrancar(); ui.finCarga(); titulo();
+  // Mesure sur la tablette : ajouter #fps à l'adresse affiche le nombre d'images par seconde (un chiffre, aucun mot).
+  if (location.hash.includes('fps')) {
+    const c = Object.assign(document.createElement('div'), { className: 'rotulo' });
+    Object.assign(c.style, { left: '50%', top: '150px', zIndex: 9 }); document.getElementById('escenario').append(c);
+    setInterval(() => { c.textContent = Math.round(medidas.fps); }, 500);
+  }
   // Accès pour le test automatique
   window.__juego = { estado, medidas, ui, camara, ambiente, ir: { titulo, heroes, carton, nivel, final }, listo: true };
 })().catch((e) => { console.error(e); });

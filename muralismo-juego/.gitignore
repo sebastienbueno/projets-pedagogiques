@@ -7,3 +7,6 @@ assets/obras_rivera_solo_clase/
 # jamais versionnés, jamais chargés par le jeu.
 assets/secuencia_solo_clase/
 **/secuencia_solo_clase/
+
+# Version clé USB : un seul fichier, qui contient les fresques de Rivera si elles sont présentes.
+usb/
