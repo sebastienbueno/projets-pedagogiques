@@ -3,7 +3,7 @@
 <script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
 <script type="module">
 import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { crearRey } from '../js/personajes.js';
-const q=new URLSearchParams(location.search), id=q.get('rey')||'gaspar'; globalThis.__crudo=!!q.get('crudo'); globalThis.__sinBrazos=!!q.get('sinbrazos'); globalThis.__giro=+(q.get('giro')||0)*Math.PI/180;
+const q=new URLSearchParams(location.search), id=q.get('rey')||'gaspar'; globalThis.__crudo=!!q.get('crudo'); globalThis.__sinBrazos=!!q.get('sinbrazos'); globalThis.__giro=q.get('giro')?q.get('giro').split(',').map(Number):null;
 const r=new THREE.WebGLRenderer({antialias:true}); r.setSize(1800,800); document.body.append(r.domElement); r.setClearColor(0x8899aa);
 const s=new THREE.Scene(); s.add(new THREE.HemisphereLight(0xffffff,0x666666,2.6)); const l=new THREE.DirectionalLight(0xffffff,1.5); l.position.set(2,4,5); s.add(l);
 const g=await new GLTFLoader().loadAsync(`../assets/personajes/${id}.glb`); const rey=crearRey(g,id);
