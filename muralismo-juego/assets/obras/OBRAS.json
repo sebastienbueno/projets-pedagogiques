@@ -1,0 +1,85 @@
+{
+ "nota": "Les deux fichiers de obras_rivera_solo_clase/ ne doivent JAMAIS être versionnés ni publiés avant le 1er janvier 2028. S'ils sont absents, le jeu affiche à leur place un mur d'enduit nu avec le titre et l'auteur de l'œuvre.",
+ "obras": {
+  "orozco_la_trinchera": {
+   "archivo": "obras/orozco_la_trinchera.jpg",
+   "titulo": "La trinchera",
+   "autor": "José Clemente Orozco",
+   "fecha": "1926",
+   "lugar": "Antiguo Colegio de San Ildefonso, Ciudad de México",
+   "credito_foto": "Wikimedia Commons (LaTrincheraOrozcoSICDF.JPG), CC BY-SA 3.0",
+   "publicable": true,
+   "proporcion_ancho_alto": 1.038
+  },
+  "rivera_alfabetizacion": {
+   "archivo": "obras_rivera_solo_clase/rivera_alfabetizacion.jpg",
+   "titulo": "Alfabetización",
+   "autor": "Diego Rivera",
+   "fecha": "hacia 1928",
+   "lugar": "Secretaría de Educación Pública, Ciudad de México",
+   "credito_foto": "Luis Alvaz, Wikimedia Commons, CC BY-SA 4.0",
+   "publicable": false,
+   "publicable_desde": "2028-01-01",
+   "proporcion_ancho_alto": 0.621,
+   "nota": "Recadré sur la niche du mural. Le haut est en arc : les deux coins supérieurs montrent un peu de mur blanc."
+  },
+  "rivera_la_maestra_rural": {
+   "archivo": "obras_rivera_solo_clase/rivera_la_maestra_rural.jpg",
+   "titulo": "La maestra rural",
+   "autor": "Diego Rivera",
+   "fecha": "1923",
+   "lugar": "Secretaría de Educación Pública, Ciudad de México",
+   "credito_foto": "Kgv88, Wikimedia Commons, CC BY-SA 3.0",
+   "publicable": false,
+   "publicable_desde": "2028-01-01",
+   "proporcion_ancho_alto": 1.0,
+   "zonas": {
+    "comentario": "Rectangles en fractions de l'image [x0,y0,x1,y1], origine en haut à gauche. Chaque zone est recouverte d'une plaque d'enduit au début du niveau 2.",
+    "izquierda_soldado": [
+     [
+      0,
+      0,
+      0.4,
+      0.48
+     ]
+    ],
+    "fondo_campesinos": [
+     [
+      0.4,
+      0,
+      1,
+      0.24
+     ]
+    ],
+    "derecha_maestra": [
+     [
+      0.62,
+      0.24,
+      1,
+      0.62
+     ]
+    ],
+    "centro_alumnos": [
+     [
+      0,
+      0.48,
+      0.62,
+      1
+     ],
+     [
+      0.4,
+      0.24,
+      0.62,
+      0.48
+     ],
+     [
+      0.62,
+      0.62,
+      1,
+      1
+     ]
+    ]
+   }
+  }
+ }
+}

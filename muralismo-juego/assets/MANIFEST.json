@@ -1,0 +1,322 @@
+{
+ "nota": "Modelos Meshy optimizados (WebP, 1024 px). escala = altura_objetivo_m / altura_nativa. Verificar la orientación (frente) de cada modelo al cargar.",
+ "modelos": {
+  "aprendiz_chica.glb": {
+   "ko": 2969,
+   "triangulos": 30000,
+   "bbox_min": [
+    -0.52,
+    0,
+    -0.17
+   ],
+   "bbox_max": [
+    0.52,
+    1.9,
+    0.17
+   ],
+   "skin": true,
+   "animaciones": [
+    {
+     "nombre": "Running",
+     "duracion_s": 0.63
+    },
+    {
+     "nombre": "Walking",
+     "duracion_s": 1.03
+    },
+    {
+     "nombre": "Idle",
+     "duracion_s": 2.97
+    },
+    {
+     "nombre": "Saluer",
+     "duracion_s": 2.97
+    },
+    {
+     "nombre": "walk",
+     "duracion_s": 2.97
+    },
+    {
+     "nombre": "Kneeling",
+     "duracion_s": 2.97
+    },
+    {
+     "nombre": "Victoire",
+     "duracion_s": 2.97
+    },
+    {
+     "nombre": "Run_02",
+     "duracion_s": 0.7
+    }
+   ],
+   "altura_nativa": 1.9,
+   "altura_objetivo_m": 1.6,
+   "nota": "Heroína. Trenza, camisa blanca, peto vaquero. Clips útiles: Idle, Walking, Running, Kneeling, Saluer, Victoire. No usar 'walk' (desplaza la raíz) ni 'Run_02'."
+  },
+  "aprendiz_chico.glb": {
+   "ko": 2947,
+   "triangulos": 30000,
+   "bbox_min": [
+    -0.57,
+    0,
+    -0.2
+   ],
+   "bbox_max": [
+    0.57,
+    1.9,
+    0.2
+   ],
+   "skin": true,
+   "animaciones": [
+    {
+     "nombre": "Running",
+     "duracion_s": 0.63
+    },
+    {
+     "nombre": "Walking",
+     "duracion_s": 1.03
+    },
+    {
+     "nombre": "Idle",
+     "duracion_s": 2.97
+    },
+    {
+     "nombre": "Saluer",
+     "duracion_s": 2.97
+    },
+    {
+     "nombre": "walk",
+     "duracion_s": 2.97
+    },
+    {
+     "nombre": "Kneeling",
+     "duracion_s": 2.97
+    },
+    {
+     "nombre": "Victoire",
+     "duracion_s": 2.97
+    }
+   ],
+   "altura_nativa": 1.9,
+   "altura_objetivo_m": 1.6,
+   "nota": "Héroe. Gorra, camisa blanca, pantalón marrón con tirantes. Mismos clips que la chica. No usar 'walk'."
+  },
+  "maestra_muralista.glb": {
+   "ko": 1098,
+   "triangulos": 3000,
+   "bbox_min": [
+    -0.63,
+    0,
+    -0.27
+   ],
+   "bbox_max": [
+    0.63,
+    1.9,
+    0.27
+   ],
+   "skin": true,
+   "animaciones": [
+    {
+     "nombre": "Running",
+     "duracion_s": 0.63
+    },
+    {
+     "nombre": "Walking",
+     "duracion_s": 1.03
+    },
+    {
+     "nombre": "Idle",
+     "duracion_s": 2.97
+    },
+    {
+     "nombre": "Pointer",
+     "duracion_s": 2.97
+    },
+    {
+     "nombre": "Talk_Passionately",
+     "duracion_s": 10.27
+    }
+   ],
+   "altura_nativa": 1.9,
+   "altura_objetivo_m": 1.6,
+   "nota": "Maestra muralista, personaje inventado. Clips útiles: Idle, Pointer, Talk_Passionately."
+  },
+  "visitante.glb": {
+   "ko": 1613,
+   "triangulos": 10000,
+   "bbox_min": [
+    -0.61,
+    0,
+    -0.26
+   ],
+   "bbox_max": [
+    0.61,
+    1.9,
+    0.26
+   ],
+   "skin": true,
+   "animaciones": [
+    {
+     "nombre": "Running",
+     "duracion_s": 0.63
+    },
+    {
+     "nombre": "Walking",
+     "duracion_s": 1.03
+    },
+    {
+     "nombre": "Idle",
+     "duracion_s": 2.97
+    },
+    {
+     "nombre": "walk",
+     "duracion_s": 2.97
+    },
+    {
+     "nombre": "Applaudissements_debout",
+     "duracion_s": 2.97
+    }
+   ],
+   "altura_nativa": 1.9,
+   "altura_objetivo_m": 1.75,
+   "nota": "Visitante. Clips útiles: Idle, Walking, Applaudissements_debout. No usar 'walk'. Duplicar con la faja teñida (rojo, azul, verde, ocre)."
+  },
+  "andamio.glb": {
+   "ko": 2405,
+   "triangulos": 55930,
+   "bbox_min": [
+    -0.6,
+    -0.95,
+    -0.61
+   ],
+   "bbox_max": [
+    0.6,
+    0.95,
+    0.6
+   ],
+   "skin": false,
+   "animaciones": [],
+   "altura_nativa": 1.9,
+   "altura_objetivo_m": 3.0,
+   "nota": "Andamio de madera con escalera. No tiene tablones: añadir dos plataformas simples (cajas) en los dos niveles."
+  },
+  "banco.glb": {
+   "ko": 711,
+   "triangulos": 12408,
+   "bbox_min": [
+    -0.95,
+    -0.4,
+    -0.45
+   ],
+   "bbox_max": [
+    0.95,
+    0.4,
+    0.45
+   ],
+   "skin": false,
+   "animaciones": [],
+   "altura_nativa": 0.8,
+   "altura_objetivo_m": 0.5,
+   "nota": "Banco rústico. Ancho final unos 1,2 m."
+  },
+  "brocha.glb": {
+   "ko": 3126,
+   "triangulos": 56250,
+   "bbox_min": [
+    -0.4,
+    -0.08,
+    -0.94
+   ],
+   "bbox_max": [
+    0.41,
+    0.07,
+    0.95
+   ],
+   "skin": false,
+   "animaciones": [],
+   "altura_nativa": 0.15,
+   "altura_objetivo_m": 0.07,
+   "nota": "Brocha tumbada, larga 1,9 nativo -> unos 0,45 m de largo (la altura objetivo es el grosor). 56 000 triángulos: un solo ejemplar en escena."
+  },
+  "cartel.glb": {
+   "ko": 280,
+   "triangulos": 6970,
+   "bbox_min": [
+    -0.35,
+    -0.95,
+    -0.23
+   ],
+   "bbox_max": [
+    0.35,
+    0.95,
+    0.23
+   ],
+   "skin": false,
+   "animaciones": [],
+   "altura_nativa": 1.9,
+   "altura_objetivo_m": 1.2,
+   "nota": "Atril de museo con placa clara vacía: escribir el texto con una textura de canvas sobre un plano pegado a la placa."
+  },
+  "cubo_pintura.glb": {
+   "ko": 653,
+   "triangulos": 16226,
+   "bbox_min": [
+    -0.95,
+    -0.9,
+    -0.87
+   ],
+   "bbox_max": [
+    0.95,
+    0.91,
+    0.87
+   ],
+   "skin": false,
+   "animaciones": [],
+   "altura_nativa": 1.81,
+   "altura_objetivo_m": 0.35,
+   "nota": "Cubo metálico muy oscuro: bajar metalness a 0.2 y aclarar el color base. Pintura ocre."
+  },
+  "escalera.glb": {
+   "ko": 822,
+   "triangulos": 15824,
+   "bbox_min": [
+    -0.39,
+    -0.95,
+    -0.63
+   ],
+   "bbox_max": [
+    0.39,
+    0.95,
+    0.63
+   ],
+   "skin": false,
+   "animaciones": [],
+   "altura_nativa": 1.9,
+   "altura_objetivo_m": 2.0,
+   "nota": "Escalera de tijera con manchas de pintura."
+  },
+  "pigmentos.glb": {
+   "ko": 1154,
+   "triangulos": 27848,
+   "bbox_min": [
+    -0.95,
+    -0.27,
+    -0.69
+   ],
+   "bbox_max": [
+    0.95,
+    0.27,
+    0.69
+   ],
+   "skin": false,
+   "animaciones": [],
+   "altura_nativa": 0.54,
+   "altura_objetivo_m": 0.17,
+   "nota": "Bandeja con tres cuencos: rojo, amarillo, azul. Ancho final unos 0,6 m."
+  }
+ },
+ "cielos": {
+  "cielo_dia.jpg": "2576x1288, equirectangular, niveles 1, 2 y 4. Solo la mitad superior es visible.",
+  "cielo_tarde.jpg": "2576x1288, equirectangular, nivel 3 (Orozco): rojo oscuro y negro."
+ }
+}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="liston " width="760" height="118" viewBox="0 0 760 118"><defs><path id="lp760" d="M70 74 C 228.0 34, 471.2 104, 690 58"/></defs>
+<path d="M14 96 L62 58 L26 34 L74 44 L70 104 Z" fill="#7C3423" stroke="#261D18" stroke-width="5" stroke-linejoin="round"/>
+<path d="M746 80 L698 42 L734 18 L686 28 L690 88 Z" fill="#7C3423" stroke="#261D18" stroke-width="5" stroke-linejoin="round"/>
+<path d="M60 44 C 228.0 4, 471.2 74, 700 28 L700 88 C 471.2 134, 228.0 64, 60 104 Z" fill="#B5402A" stroke="#261D18" stroke-width="6" stroke-linejoin="round"/>
+<text font-family="Liston" font-size="50" fill="#FFF3D6"><textPath href="#lp760" startOffset="50%" text-anchor="middle" dominant-baseline="middle">Los muros hablan</textPath></text></svg>
