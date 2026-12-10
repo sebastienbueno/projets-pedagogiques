@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#888">
+<!-- Comparación de brazos y manos: ?rey=gaspar&clip=Walking&t=0.5&crudo=1 (sin correcciones) &pose=1 (pose de reposo del archivo) -->
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { crearRey } from '../js/personajes.js';
+const q=new URLSearchParams(location.search), id=q.get('rey')||'gaspar'; globalThis.__crudo=!!q.get('crudo'); globalThis.__sinBrazos=!!q.get('sinbrazos'); globalThis.__giro=+(q.get('giro')||0)*Math.PI/180;
+const r=new THREE.WebGLRenderer({antialias:true}); r.setSize(1800,800); document.body.append(r.domElement); r.setClearColor(0x8899aa);
+const s=new THREE.Scene(); s.add(new THREE.HemisphereLight(0xffffff,0x666666,2.6)); const l=new THREE.DirectionalLight(0xffffff,1.5); l.position.set(2,4,5); s.add(l);
+const g=await new GLTFLoader().loadAsync(`../assets/personajes/${id}.glb`); const rey=crearRey(g,id);
+if(q.get('pose')){ rey.mixer.stopAllAction(); g.scene.traverse(o=>{ if(o.isSkinnedMesh) o.skeleton.pose(); }); } else { if(q.get('clip')) rey.jugar(q.get('clip')); rey.actualizar(0.3); rey.actualizar(+(q.get('t')||0.4)); }
+s.add(rey.objeto); const cam=new THREE.PerspectiveCamera(24,450/800,0.01,50); r.setScissorTest(true);
+[0,0.8,1.57,3.14].forEach((a,i)=>{ cam.position.set(Math.sin(a)*4.6,1.15,Math.cos(a)*4.6); cam.lookAt(0,1.0,0); r.setViewport(i*450,0,450,800); r.setScissor(i*450,0,450,800); r.render(s,cam); });
+window.pret=true;
+</script>

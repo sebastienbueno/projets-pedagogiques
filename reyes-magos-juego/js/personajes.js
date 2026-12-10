@@ -90,51 +90,31 @@ function arreglarBrazos(modelo, clips) {
 // queda con la palma hacia arriba. Se detecta comparando la mano con el antebrazo (brazo caído: la mano debe seguir
 // al antebrazo, con el pulgar hacia delante). Corrección: la muñeca vuelve a su pose de reposo (malla sin deformar)
 // y el giro que falta se da al antebrazo, alrededor de su eje, donde lo esconde la manga. Vale para Idle y Walking.
-function arreglarManos(modelo, clips) {
-  const quieto = clips.find(c => c.name === 'Idle'); if (!quieto || quieto.userData?.manos) return; quieto.userData = { manos: true };
-  const H = n => modelo.getObjectByName(n), Q = o => o.getWorldQuaternion(new THREE.Quaternion()), P = o => o.getWorldPosition(new THREE.Vector3());
-  const reposo = Object.fromEntries(['Left', 'Right'].map(l => [l, H(`mixamorig${l}Hand`)?.quaternion.clone()]));
-  const dedos = []; modelo.traverse(o => { if (/mixamorig(Left|Right)Hand(Thumb|Index|Middle|Ring|Pinky)/.test(o.name)) dedos.push([o.name, o.quaternion.clone()]); });
-  const mezcla = new THREE.AnimationMixer(modelo); mezcla.clipAction(quieto).play(); mezcla.update(0); modelo.updateMatrixWorld(true);
-  const delante = new THREE.Vector3(0, 0, 1).applyQuaternion(Q(modelo));
-  const base = (x, t) => { const z = new THREE.Vector3().crossVectors(x, t).normalize(), y = new THREE.Vector3().crossVectors(z, x); return new THREE.Matrix4().makeBasis(x, y, z); };
+// Manos de los Reyes. Las animaciones suponen un modelo con las palmas hacia abajo en la pose de reposo. Gaspar
+// está modelado con las palmas hacia arriba: sin corregir, sus manos y antebrazos salen «al revés» en todos los
+// clips. Se gira el brazo sobre su propio eje, la mitad en el antebrazo y la mitad en la mano, en todas las animaciones.
+const GIRO_PALMA = { gaspar: 1.75 };                 // radianes; los otros Reyes no lo necesitan
+function arreglarManos(modelo, clips, angulo) {
+  if (!angulo || !clips.length || clips[0].userData?.manos) return; clips[0].userData = { ...clips[0].userData, manos: true };
+  const malla = modelo.getObjectByProperty('isSkinnedMesh', true); malla?.skeleton.pose(); modelo.updateMatrixWorld(true);
+  const P = o => o.getWorldPosition(new THREE.Vector3());
   for (const lado of ['Left', 'Right']) {
-    const mano = H(`mixamorig${lado}Hand`), ante = H(`mixamorig${lado}ForeArm`), dedo = H(`mixamorig${lado}HandMiddle1`), pulgar = H(`mixamorig${lado}HandThumb1`);
-    if (!mano || !ante || !dedo || !pulgar) continue;
-    const eje = P(mano).sub(P(ante)).normalize();
-    const torcida = new THREE.Quaternion().setFromRotationMatrix(base(eje, delante).multiply(base(P(dedo).sub(P(mano)).normalize(), P(pulgar).sub(P(mano)).normalize()).invert()));
-    if (2 * Math.acos(Math.min(1, Math.abs(torcida.w))) < 0.6) continue;                    // ya está bien orientada
-    // 1) muñeca en reposo  2) giro del antebrazo sobre su eje para que el pulgar mire hacia delante
-    mano.quaternion.copy(reposo[lado]); for (const [nombre, q0] of dedos) if (nombre.includes(lado)) H(nombre).quaternion.copy(q0);
-    modelo.updateMatrixWorld(true);
-    // la mano de reposo puede venir algo doblada respecto al antebrazo: se endereza con el giro más corto (sin torsión)
-    const recta = new THREE.Quaternion().setFromUnitVectors(P(dedo).sub(P(mano)).normalize(), eje);
-    mano.quaternion.copy(Q(mano.parent).invert().multiply(recta).multiply(Q(mano))); const manoFija = mano.quaternion.clone(); modelo.updateMatrixWorld(true);
-    const plano = v => v.clone().addScaledVector(eje, -v.dot(eje)).normalize(), a = plano(P(pulgar).sub(P(mano))), b = plano(delante);
-    const angulo = Math.atan2(new THREE.Vector3().crossVectors(a, b).dot(eje), a.dot(b)) + (lado === 'Left' ? -0.9 : 0.9);   // mano relajada: el pulgar hacia delante y algo hacia el cuerpo
-    const antes = ante.quaternion.clone(), despues = Q(ante.parent).invert().multiply(new THREE.Quaternion().setFromAxisAngle(eje, angulo)).multiply(Q(ante));
-    const delta = despues.clone().multiply(antes.clone().invert()), nMano = `mixamorig${lado}Hand.quaternion`, nAnte = `mixamorig${lado}ForeArm.quaternion`, x = new THREE.Quaternion();
-    for (const c of clips) {
-      const i = c.tracks.findIndex(t => t.name === nMano), fija = new THREE.QuaternionKeyframeTrack(nMano, [0], manoFija.toArray());
-      if (i >= 0) c.tracks[i] = fija; else c.tracks.push(fija);                  // muñeca recta en todos los clips
-      if (c.name === 'Idle' || c.name === 'Walking') {     // en los gestos (saludar, lanzar, arrodillarse) se conserva el antebrazo del clip
-      const t = c.tracks.find(t => t.name === nAnte);
-      if (t) for (let k = 0; k < t.values.length; k += 4) x.fromArray(t.values, k).premultiply(delta).toArray(t.values, k);
-      else c.tracks.push(new THREE.QuaternionKeyframeTrack(nAnte, [0], despues.toArray()));
-      }
-      // los dedos, en su pose de reposo (las animaciones los cierran en un bloque)
-      for (const [nombre, q0] of dedos) if (nombre.includes(lado)) {
-        const n = nombre + '.quaternion', k = c.tracks.findIndex(t => t.name === n), pista = new THREE.QuaternionKeyframeTrack(n, [0], q0.toArray());
-        if (k >= 0) c.tracks[k] = pista; else c.tracks.push(pista);
+    const mano = modelo.getObjectByName(`mixamorig${lado}Hand`), ante = modelo.getObjectByName(`mixamorig${lado}ForeArm`); if (!mano || !ante) continue;
+    const eje = P(mano).sub(P(ante)).normalize(), a = (lado === 'Left' ? -angulo : angulo) / 2;
+    for (const hueso of [ante, mano]) {
+      const local = eje.clone().applyQuaternion(hueso.getWorldQuaternion(new THREE.Quaternion()).invert()).normalize();
+      const giro = new THREE.Quaternion().setFromAxisAngle(local, a), nombre = hueso.name + '.quaternion', q = new THREE.Quaternion();
+      for (const c of clips) {
+        const pista = c.tracks.find(t => t.name === nombre);
+        if (pista) for (let k = 0; k < pista.values.length; k += 4) q.fromArray(pista.values, k).multiply(giro).toArray(pista.values, k);
+        else c.tracks.push(new THREE.QuaternionKeyframeTrack(nombre, [0], hueso.quaternion.clone().multiply(giro).toArray()));
       }
     }
   }
-  mezcla.stopAllAction(); mezcla.uncacheRoot(modelo);
 }
 
 export function crearRey(gltf, id, texturaSombra) {
-  arreglarBrazos(gltf.scene, gltf.animations);
-  arreglarManos(gltf.scene, gltf.animations);
+  if (!globalThis.__crudo) { arreglarManos(gltf.scene, gltf.animations, globalThis.__giro || GIRO_PALMA[id]); if (!globalThis.__sinBrazos) arreglarBrazos(gltf.scene, gltf.animations); }   // __crudo: solo para comparar en outils/
   const rey = new Figura(gltf.scene, gltf.animations, 1.8 / 1.7, 0.75, texturaSombra);
   rey.id = id;
   if (id === 'baltasar') gltf.scene.traverse(o => {   // modelo oscuro: se aclara con su propia textura
