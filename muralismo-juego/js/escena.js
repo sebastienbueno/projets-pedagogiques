@@ -8,7 +8,9 @@ import { medida, ZOC, cuandoAjuste } from './interfaz.js';
 
 const lienzo = document.getElementById('lienzo');
 export const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: false, alpha: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+// Réglages d'essai sur la tablette, par l'adresse : #fps,pr=1 (densité de rendu), #fps,lod (niveaux de détail du patio)
+const ensayo = (k) => (location.hash.match(new RegExp(k + '=([\\d.]+)')) || [])[1];
+renderer.setPixelRatio(Math.min(devicePixelRatio, +ensayo('pr') || 1.25));
 renderer.setClearColor(0x000000, 0);
 
 const SOLAPE = 8; // le canvas passe sous le trait du soubassement
@@ -28,9 +30,9 @@ patio.luces.sol.position.set(-4, 9, 6);
 patio.escena.add(patio.luces.ambiente, patio.luces.sol);
 
 export async function montarPatio() {
-  patio.spark = new SparkRenderer({ renderer });
+  patio.spark = new SparkRenderer({ renderer, maxStdDev: +ensayo('sd') || 2.3, ...(/lod/.test(location.hash) ? { lodSplatCount: 500000 } : {}) });
   patio.escena.add(patio.spark);
-  patio.splat = new SplatMesh({ fileBytes: recursos.patioBytes, fileName: 'patio_recortado.spz' });
+  patio.splat = new SplatMesh({ fileBytes: recursos.patioBytes, fileName: 'patio_recortado.spz', lod: /lod/.test(location.hash) });
   await patio.splat.initialized;
   recursos.patioBytes = null;
   patio.escena.add(patio.splat);
