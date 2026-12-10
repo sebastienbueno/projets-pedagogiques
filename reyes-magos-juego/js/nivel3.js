@@ -1,12 +1,11 @@
-// Nivel 3 — « Belén » (alba). El decorado es un Gaussian splat (Spark); solo existe visto de frente.
+// Nivel 3 — « Belén » (alba). El decorado sale de un Gaussian splat, precalculado en imágenes; solo existe visto de frente.
 import * as THREE from 'three';
-import { SparkRenderer, SplatMesh } from 'spark';
-import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=5';
-import { crearRey } from './personajes.js?v=5';
-import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=5';
-import * as ui from './interfaz.js?v=5';
-import { REYES, IDS, NIVEL2, NIVEL3 } from './textos.js?v=5';
-import { texturaEstrella } from './desierto.js?v=5';
+import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=6';
+import { crearRey } from './personajes.js?v=6';
+import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=6';
+import * as ui from './interfaz.js?v=6';
+import { REYES, IDS, NIVEL2, NIVEL3 } from './textos.js?v=6';
+import { texturaEstrella } from './desierto.js?v=6';
 
 const A = 'assets/';
 const VEL = 3.9, Z_DELANTE = 4.4, Z_FONDO = -2.9;
@@ -23,26 +22,41 @@ function cieloAlba() {       // rellena los huecos del splat con los colores de 
 
 export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(55, 1, 0.3, 300);
-  const pedir = async url => new Uint8Array(await (await fetch(url)).arrayBuffer());
-  const [plano, bytes, gEstablo, gPesebre, gMaria, gCofre, gCopa, gFrasco, ...gReyes] = await Promise.all([
-    fetch(A + 'belen/belen_plano.json').then(r => r.json()), pedir(A + 'belen/belen_ligero_870k.spz'),
+  const [plano, relieve, texBorde, texVista, gEstablo, gPesebre, gMaria, gCofre, gCopa, gFrasco, ...gReyes] = await Promise.all([
+    fetch(A + 'belen/belen_plano.json').then(r => r.json()), fetch(A + 'belen/belen_relieve.json').then(r => r.json()),
+    cargador.textura(A + 'belen/belen_borde.webp'), cargador.textura(A + 'belen/belen_vista.webp'),
     ...['objetos/establo', 'objetos/pesebre', 'personajes/maria_con_el_nino', 'objetos/cofre_oro', 'objetos/copa_incienso', 'objetos/frasco_mirra', ...IDS.map(id => 'personajes/' + id)]
       .map(n => cargador.glb(A + n + '.glb'))]);
 
   // ---------- decorado ----------
-  // El splat pesa en la tableta: este nivel se dibuja con menos píxeles, y aún menos si el ritmo baja.
-  const ratioAntes = renderer.getPixelRatio(); let ratio = Math.min(devicePixelRatio, 1.25); renderer.setPixelRatio(ratio);
-  const spark = new SparkRenderer({ renderer, preBlurAmount: 1.5 }); escena.add(spark);
-  const splat = new SplatMesh({ fileBytes: bytes, fileType: 'spz' }); escena.add(splat); await splat.initialized;
-  // El splat trae manchas sueltas en el aire del patio y un anillo de restos delante (hacia +Z) que tapan la cámara: se apagan.
+  // El splat de World Labs era demasiado pesado para la tableta (5 imágenes por segundo). Se usa precalculado
+  // (outils/belen-horneado.mjs): la imagen de referencia del decorado, proyectada sobre el relieve del splat, y por
+  // debajo una imagen más ancha y borrosa del propio splat, que rellena los bordes.
   const sobra = (x, y, z, e) => (z > 4.9 && y > 0.3) || (z > -2.4 && z <= 4.9 && Math.abs(x) < 4.6 && y > 0.35 && y < 5) || (z > 2 && y >= 4) || (z > 0.5 && y > 0.3 && e > 0.06);
-  splat.packedSplats.forEachSplat((i, c, e, giro, opacidad, color) => { if (opacidad > 0 && sobra(c.x, c.y, c.z, Math.max(e.x, e.y, e.z))) splat.packedSplats.setSplat(i, c, e, giro, 0, color); });
-  splat.packedSplats.needsUpdate = true;
+  const decorado = [];
+  // soloLejos: sin el relieve del patio (suelo plano y lo demás a distancia fija). corte: no se dibujan los triángulos
+  // que unirían un muro con lo lejano; por ese hueco se ve la capa « soloLejos » de debajo, en vez de una imagen estirada.
+  function capa(tex, { gx, gy, camara: c, prof }, orden, { soloLejos = false, corte = false } = {}) {
+    const LEJOS = 30, cr = Math.cos(c.rotX), sr = Math.sin(c.rotX), pos = new Float32Array(gx * gy * 3), uv = new Float32Array(gx * gy * 2), dd = new Float32Array(gx * gy), ind = [];
+    for (let j = 0; j < gy; j++) for (let i = 0; i < gx; i++) {
+      const k = j * gx + i, u = (i + 0.5) / gx, v = (j + 0.5) / gy, nx = (2 * u - 1) * c.tanH, ny = (1 - 2 * v) * c.tanV, baja = ny * cr + sr;
+      let d = prof[k]; if (soloLejos) { d = LEJOS / Math.hypot(nx, ny, 1); if (baja < -1e-3) d = Math.min(d, c.pos[1] / -baja); }
+      dd[k] = d; const x = nx * d, y = ny * d;
+      pos.set([c.pos[0] + x, c.pos[1] + y * cr + d * sr, c.pos[2] + y * sr - d * cr], k * 3); uv.set([u, 1 - v], k * 2);
+      if (i && j) { const a = [dd[k - gx - 1], dd[k - 1], dd[k - gx], d]; if (!corte || Math.max(...a) < Math.min(...a) * 1.5) ind.push(k - gx - 1, k - 1, k - gx, k - gx, k - 1, k); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(ind);
+    tex.colorSpace = THREE.SRGBColorSpace; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
+    // se dibuja antes que todo lo demás y sin profundidad: es un fondo, los personajes y objetos van siempre encima
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, fog: false, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor }));
+    m.renderOrder = orden; m.frustumCulled = false; escena.add(m); decorado.push(m);
+  }
+  capa(texBorde, relieve.borde, -20); capa(texVista, relieve.vista, -15, { soloLejos: true }); capa(texVista, relieve.vista, -10, { corte: true });
   escena.background = cieloAlba();
-  escena.userData.soltar = () => { splat.dispose(); spark.dispose?.(); renderer.setPixelRatio(ratioAntes); marcarAccionPosible(false); };
+  escena.userData.soltar = () => { marcarAccionPosible(false); };
 
-  const tierra = new THREE.Mesh(new THREE.CircleGeometry(60, 40), new THREE.MeshBasicMaterial({ color: 0x82603a }));
-  tierra.rotation.x = -Math.PI / 2; tierra.position.y = -0.06; escena.add(tierra);
+  const tierra = new THREE.Mesh(new THREE.CircleGeometry(60, 40), new THREE.MeshBasicMaterial({ color: 0x8a5f3c }));
+  tierra.rotation.x = -Math.PI / 2; tierra.position.y = -0.06; tierra.renderOrder = -30; tierra.material.depthWrite = false; escena.add(tierra);
   escena.add(new THREE.HemisphereLight(0xcfdcff, 0x9a6a48, 2.1));
   const sol = new THREE.DirectionalLight(0xffd9b0, 1.9); sol.position.set(-3, 5, 7); escena.add(sol);
   const sombra = texturaHalo();
@@ -187,20 +201,13 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   // La cámara no gira nunca: sigue al Rey solo en traslación, siempre mirando hacia -Z.
   const objetivo = new THREE.Vector3();
   function colocarCamara(deGolpe = false) {
-    const p = activo.objeto.position; objetivo.set(THREE.MathUtils.clamp(p.x * 0.55, -3, 3), 3.0, THREE.MathUtils.clamp(p.z + 5.8, 5.4, 9.0));
+    const p = activo.objeto.position; objetivo.set(THREE.MathUtils.clamp(p.x * 0.45, -2.5, 2.5), 3.0, THREE.MathUtils.clamp(p.z + 5.8, 5.4, 9.0));
     if (deGolpe) camara.position.copy(objetivo); else camara.position.lerp(objetivo, 0.08);
     camara.rotation.set(-0.17, 0, 0);
   }
   colocarCamara(true);
 
-  let cuadros = 0, relojFps = performance.now();
-  function vigilarRitmo() {          // por debajo de 25 imágenes por segundo se dibujan menos píxeles
-    if (++cuadros < 90) return; const ahora = performance.now(), fps = cuadros * 1000 / (ahora - relojFps); cuadros = 0; relojFps = ahora;
-    if (fps < 25 && ratio > 0.75 && !window.__sinAjuste) { ratio = Math.max(0.75, ratio - 0.25); renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight, false); }
-  }
-
   function actualizar(dt) {
-    vigilarRitmo();
     if (enPausa) return;
     tiempo += dt;
     humo.forEach(s => { const k = (tiempo * 0.35 + s.userData.fase) % 1, c = regalos.copa.objeto.position; s.position.set(c.x + Math.sin(k * 7 + s.userData.fase * 9) * 0.07 * k, c.y + 0.42 + k * 0.9, c.z); s.scale.setScalar(0.12 + k * 0.3); s.material.opacity = 0.5 * (1 - k); });
@@ -254,7 +261,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
         pausa = 0; alAcabarPausa = null; errores = 0; llevado = null; await (a === 'C' ? empezarC() : empezarB());
       },
       accion() { document.getElementById('accion').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); },
-      estado: () => ({ parte, indice, errores, pausa, primeras, cambiando, terminado, activo: activo.id, llevado: llevado?.id || null, ratio, splats: splat.packedSplats?.numSplats ?? 0,
+      estado: () => ({ parte, indice, errores, pausa, primeras, cambiando, terminado, activo: activo.id, llevado: llevado?.id || null, capas: decorado.length,
         heroe: { x: activo.x, z: activo.z }, marcas: Object.fromEntries(Object.entries(marcas).map(([k, m]) => [k, { x: m.x, z: m.z, rey: m.rey?.id || null, ayuda: !!m.ayuda }])),
         reyes: Object.fromEntries(IDS.map(id => [id, { x: reyes[id].x, z: reyes[id].z, estado: reyes[id].estado, ayuda: !!reyes[id].ayuda, anim: reyes[id].nombre }])),
         regalos: Object.fromEntries(Object.values(regalos).map(r => [r.id, { x: r.x, z: r.z, estado: r.estado }])),

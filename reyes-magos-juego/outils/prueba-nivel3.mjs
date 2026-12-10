@@ -18,7 +18,7 @@ await page.goto('http://depot/reyes-magos-juego/index.html'); await page.waitFor
 const avant=new Set(vus.keys()); const t0=Date.now();
 await page.click('#niveles button:nth-child(3)'); await dormir(500); await foto('01-carton');
 await page.waitForFunction('!!window.__nivel && document.querySelector("#carton").hidden',null,{timeout:300000}); console.log('chargement',Date.now()-t0,'ms'); await dormir(4000); await foto('02-inicio');
-let e=await E(); console.log('splats',e.splats,'ratio',e.ratio);
+let e=await E(); console.log("capas",e.capas);
 // clavier : le Roi avance vers le fond
 let e0=await E(); await page.keyboard.down('ArrowUp'); await dormir(2500); await page.keyboard.up('ArrowUp'); let e1=await E(); console.log('clavier: déplacement',(e0.heroe.z-e1.heroe.z).toFixed(2),'m vers le fond'); await foto('03-marcha');
 // collisions : on pousse le Roi contre chaque bord
@@ -48,7 +48,7 @@ await ir(bueno.x,bueno.z); await hasta('window.__nivel.estado().pausa>0'); await
 await hasta('window.__nivel.estado().terminado'); await dormir(2500); await foto('15-final'); e=await E(); console.log('fin',e.terminado,'primeras',e.primeras,'/7', JSON.stringify(Object.fromEntries(Object.entries(e.reyes).map(([k,v])=>[k,v.anim]))));
 await dormir(5000); await foto('16-estrella');
 console.log('fps (logiciel, non significatif)',await page.evaluate('window.__juego.fps()'),JSON.stringify(await page.evaluate('window.__juego.info()')));
-await page.waitForSelector('#menu:not([hidden])',{timeout:240000}); await dormir(800); await foto('17-menu');
+await page.waitForSelector('#menu:not([hidden]), #carton:not([hidden])',{timeout:240000}); await dormir(800); await foto('17-menu');
 console.log('sauvegarde',await page.evaluate('localStorage.getItem("reyes-magos-juego")'));
 console.log('erreurs console',erreurs,'requêtes externes',ext.length, ext.slice(0,3));
 let poids=0; for(const [f,n] of vus) if(!avant.has(f)) poids+=n; console.log('poids des fichiers propres au niveau 3',(poids/1e6).toFixed(1),'Mo');
