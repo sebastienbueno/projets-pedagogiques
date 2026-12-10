@@ -1,11 +1,11 @@
 // Introducción: la estrella brilla sobre el desierto, los tres Reyes llegan en camello, se presentan uno a uno
 // y parten juntos hacia la estrella. Se salta con un toque o una tecla.
 import * as THREE from 'three';
-import { texturaHalo } from './motor.js?v=5';
-import { crearRey, crearCamello } from './personajes.js?v=5';
-import * as ui from './interfaz.js?v=5';
-import { REYES, IDS, TITULO } from './textos.js?v=5';
-import { crearSuelo, texturaEstrella } from './desierto.js?v=5';
+import { texturaHalo } from './motor.js?v=6';
+import { crearRey, crearCamello } from './personajes.js?v=6';
+import * as ui from './interfaz.js?v=6';
+import { REYES, IDS, TITULO } from './textos.js?v=6';
+import { crearSuelo, texturaEstrella } from './desierto.js?v=6';
 
 const A = 'assets/', PASO = 1.5;                  // metros por segundo
 // Planos: [duración en segundos, tipo, Rey]
