@@ -1,0 +1,59 @@
+// Joue le niveau 1 en entier (présentation, parties A et B, erreurs et aides, fin) et prend les captures.
+// Usage : node pruebas/nivel1.cjs [dossier] [con-rivera]   (« con-rivera » : contrôle privé, jamais dans le dépôt)
+const path = require('path');
+const { abrir } = require('./navegador.cjs');
+const SALIDA = process.argv[2] || path.join(__dirname, 'capturas', 'etapa4'), conRivera = process.argv[3] === 'con-rivera';
+(async () => {
+  const { p, cerrar } = await abrir({ conRivera });
+  const foto = async (n, ms = 1200) => { await p.waitForTimeout(ms); await p.screenshot({ path: path.join(SALIDA, n + '.jpg'), quality: 88 }); console.log('capture', n); };
+  const ver = () => p.evaluate(() => window.__juego.nivel.ver());
+  const a = (x, z) => p.evaluate(([x, z]) => { const h = window.__juego.nivel.heroe; h.position.set(x, z < -2.75 ? 0.21 : 0.09, z); }, [x, z]);
+  const accion = () => p.evaluate(() => { window.__juego.nivel.accion(); });
+  const libre = (f = '!v.pausa') => p.waitForFunction(new Function(`const v = window.__juego.nivel.ver(); return ${f};`), null, { timeout: 240000 });
+
+  await foto('1_portada', 9000);
+  await p.evaluate(() => window.__juego.ir.nivel(0));
+  await foto('2_presentacion_camara', 2500);
+  await foto('3_presentacion_la_maestra_muestra', 9000);
+  await p.evaluate(() => window.__juego.nivel.saltar()); await libre("v.parte === 'a' && !v.pausa");
+  await foto('4_parte_a_inicio', 2500);
+
+  for (let i = 0; i < 6; i++) {
+    let v = await ver();
+    const coger = async () => { v = await ver(); await a(v.cubos[0].x + 0.6, v.cubos[0].z + 0.5); await p.waitForTimeout(600); await accion(); };
+    await coger();
+    if (i === 0) await foto('5_parte_a_llevo_el_cubo', 2000);
+    if (i === 1) {   // deux erreurs : la phrase d'erreur, puis l'aide
+      await a(v.malo.x, v.malo.z + 0.4); await p.waitForTimeout(500); await accion(); await foto('6_parte_a_error', 500); await libre();
+      await coger(); await a(v.malo.x, v.malo.z + 0.4); await p.waitForTimeout(500); await accion(); await libre(); await foto('7_parte_a_ayuda', 800);
+      await coger();
+    }
+    await a(v.bueno.x, v.bueno.z + 0.4); await p.waitForTimeout(600);
+    if (i === 0) await foto('8_parte_a_ante_el_cartel', 1500);
+    await accion();
+    if (i === 0) await foto('9_parte_a_acierto_la_placa_cae', 2600);
+    await libre(`(v.parte === 'a' && v.n === ${i + 1} || v.parte === 'b') && !v.pausa`);
+  }
+  await foto('10_parte_b_el_banco', 2500);
+  for (let i = 0; i < 4; i++) {
+    let v = await ver();
+    const coger = async (buena) => { v = await ver(); const k = v.cubos.find((q) => q.buena === buena); await a(k.x, k.z + 0.9); await p.waitForTimeout(600); const lejos = v.cubos.filter((q) => q !== k); await p.evaluate(() => 0); await accion(); return k; };
+    // pour prendre exactement le pot voulu, le héros se place de son côté
+    const cogerExacto = async (buena) => { v = await ver(); const k = v.cubos.find((q) => q.buena === buena); await a(k.x + (k.x - 0) * 2.2, k.z + 0.75); await p.waitForTimeout(600); await accion(); };
+    if (i === 1) {
+      for (let e = 0; e < 2; e++) { await cogerExacto(false); await a(0, -4.9); await p.waitForTimeout(500); await accion(); if (e === 0) await foto('11_parte_b_error', 2300); await libre(); }
+      await foto('12_parte_b_boton_la_regla', 600);
+      await p.click('#zocalo .boton'); await foto('13_parte_b_la_regla', 800);
+    }
+    await cogerExacto(true);
+    if (i === 0) await foto('14_parte_b_llevo_la_palabra', 1500);
+    await a(0, -4.9); await p.waitForTimeout(600); await accion();
+    if (i === 0) { await foto('15_parte_b_de_rodillas', 900); await foto('16_parte_b_acierto', 2400); }
+    await libre(`v.parte === 'fin' || (v.n === ${i + 1} && !v.pausa)`);
+  }
+  await foto('17_fin_del_nivel', 5000);
+  await p.waitForFunction(() => window.__juego.estado.pantalla === 'carton', null, { timeout: 240000 });
+  console.log('niveau terminé, réussites du premier coup :', await p.evaluate(() => window.__juego.estado.cuentas[0]), '/ 10');
+  await foto('18_carton_nivel_2', 900);
+  process.exit(await cerrar() ? 1 : 0);
+})().catch((e) => { console.error(String(e)); process.exit(1); });

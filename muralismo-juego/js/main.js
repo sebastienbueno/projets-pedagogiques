@@ -7,7 +7,7 @@ import { Personaje } from './personaje.js';
 import { crear } from './cargador.js';
 import { desconectar } from './controles.js';
 import { nivel1 } from './niveles/nivel1.js';
-import { paseo } from './decorado.js';
+import { paseo, portada } from './decorado.js';
 import * as camara from './camara.js';
 import { ambiente } from './escena.js';
 
@@ -34,20 +34,16 @@ function cambiar(pantalla) {
   salirDeNivel?.(); salirDeNivel = null; desconectar();
   figuras.forEach((f) => retablo.escena.remove(f.g)); figuras = [];
   ui.limpiar(); ui.lluvia(false);
-  document.body.classList.toggle('en-patio', pantalla === 'nivel');
-  usar(pantalla === 'nivel' ? patio : retablo);
+  const enPatio = pantalla === 'nivel' || pantalla === 'titulo';
+  document.body.classList.toggle('en-patio', enPatio);
+  usar(enPatio ? patio : retablo);
   estado.pantalla = pantalla;
 }
 const pie = (extra = {}) => ui.zocalo({ cuentas: estado.cuentas, abiertos: estado.abiertos, actual: estado.nivel, ...extra });
 
 function titulo() {
   cambiar('titulo'); estado.nivel = -1; pie();
-  figura('andamio', 215, 540, { giro: 0.3, z: -200 });
-  figura('aprendiz_chica', 430, 400, { clip: 'Idle', giro: 0.35 });
-  figura('cubo_pintura', 90, 120, { giro: 0.4, z: 200 });
-  figura('aprendiz_chico', -360, 400, { clip: 'Idle', giro: -0.35 });
-  figura('pigmentos', -560, 62, { giro: -0.3, z: 200 });
-  colocarFiguras();
+  salirDeNivel = portada();
   ui.pantallaTitulo({ jugar: heroes, niveles: () => {}, creditos: () => {} });
 }
 
@@ -74,7 +70,7 @@ function carton(n) {
 
 function nivel(n) {
   cambiar('nivel'); estado.nivel = n; pie();
-  salirDeNivel = (n === 0 ? nivel1 : paseo.bind(null, n))({ estado, pie, guardar, terminar: final });
+  salirDeNivel = (n === 0 ? nivel1 : paseo.bind(null, n))({ estado, pie, guardar, terminar: () => (n < 3 ? carton(n + 1) : final()) });
 }
 
 function final() {

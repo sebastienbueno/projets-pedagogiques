@@ -35,12 +35,12 @@ const P = () => $('#pantalla');
 export function limpiar() { P().innerHTML = ''; $('#consigna').innerHTML = ''; $('#mandos').innerHTML = ''; $('#etiquetas').innerHTML = ''; rotulos.length = 0; quitarRegla(); }
 
 export function pantallaTitulo({ jugar, niveles, creditos }) {
-  P().innerHTML = `<div class="centro" style="padding-top:44px;gap:20px">
-    ${liston(TXT.sesion, 620)}
-    <div class="titulo grande in" style="--d:.1">${TXT.titulo[0]}<br><b>${TXT.titulo[1]}</b></div>
-    <div class="brocha in" style="--d:.15;width:700px"></div>
-    <span class="boton lleno in" style="--d:.35;margin-top:26px" data-a="jugar">${TXT.jugar}</span>
-    <div class="fila in" style="--d:.5;margin-top:8px"><span class="boton menor" data-a="niveles">${TXT.niveles}</span><span class="boton menor" data-a="creditos">${TXT.creditos}</span></div>
+  P().innerHTML = `<div class="tablero in">
+    ${liston(TXT.sesion, 520)}
+    <div class="titulo portada in" style="--d:.15">${TXT.titulo[0]}<br><b>${TXT.titulo[1]}</b></div>
+    <div class="brocha in" style="--d:.25;width:520px"></div>
+    <span class="boton lleno late in" style="--d:.45;margin-top:22px" data-a="jugar">${TXT.jugar}</span>
+    <div class="fila in" style="--d:.6;margin-top:6px"><span class="boton menor" data-a="niveles">${TXT.niveles}</span><span class="boton menor" data-a="creditos">${TXT.creditos}</span></div>
   </div>`;
   P().onclick = (e) => { const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'jugar') jugar(); if (a === 'niveles') niveles(); if (a === 'creditos') creditos(); };
 }
@@ -96,6 +96,15 @@ export function quitarRotulo(r) { r.el.remove(); const i = rotulos.indexOf(r); i
 export function colocarRotulo(r, x, y, visible) {
   r.el.style.display = visible ? '' : 'none';
   if (visible) r.el.style.transform = `translate(${(x / medida.s).toFixed(2)}px,${(y / medida.s).toFixed(2)}px)`;   // au sous-pixel, sans recalcul de mise en page
+}
+
+// Trait fin qui relie une étiquette à son objet (x, y en pixels d'écran)
+export function tallo() { const t = document.createElement('i'); t.className = 'tallo'; $('#etiquetas').prepend(t); return t; }
+export function colocarTallo(t, x0, y0, x1, y1, visible) {
+  t.style.display = visible ? '' : 'none'; if (!visible) return;
+  const s = medida.s, dx = (x1 - x0) / s, dy = (y1 - y0) / s, l = Math.hypot(dx, dy);
+  t.style.height = Math.max(0, l).toFixed(1) + 'px';
+  t.style.transform = `translate(${(x0 / s).toFixed(2)}px,${(y0 / s).toFixed(2)}px) rotate(${(Math.atan2(-dx, dy)).toFixed(4)}rad)`;
 }
 
 // --- Gouttes de peinture ------------------------------------------------------

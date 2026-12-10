@@ -30,24 +30,12 @@ const servidor = http.createServer((q, r) => {
   await p.evaluate(() => window.__juego.ir.heroes()); await p.waitForTimeout(1200); await foto('1b_heroes');
   await p.evaluate(() => window.__juego.ir.carton(0)); await p.waitForTimeout(1200); await foto('2_carton');
   await p.waitForFunction(() => window.__juego.estado.pantalla === 'nivel'); if (process.argv[4] === 'fondo') await p.evaluate(() => { document.body.style.background = '#ff00ff'; }); // diagnostic : le fond de page ne doit pas transparaître
-  await p.waitForTimeout(9000); await foto('3_juego');
+  // Le niveau joué en entier, avec ses captures, est dans pruebas/nivel1.cjs : ici, l'écran de jeu seul
+  await p.evaluate(() => window.__juego.nivel.saltar());
+  await p.waitForFunction(() => window.__juego.nivel.ver().parte === 'a', null, { timeout: 240000 });
+  await p.waitForTimeout(2500); await foto('3_juego');
   console.log('images par seconde dans le patio (rendu logiciel, sans valeur pour la tablette)', await p.evaluate(() => window.__juego.medidas.fps.toFixed(1)));
-  // jouer : le héros va au pot, le prend, puis le porte à un cartel (positions données par le test)
-  const ir = (x, z) => p.evaluate(([x, z]) => window.__juego.nivel.heroe.position.set(x, 0, z), [x, z]);
-  const alCartel = async (bueno) => {
-    await ir(0.5, 4.2); await p.waitForTimeout(300); await p.keyboard.press('Space'); await p.waitForTimeout(300);
-    const c = await p.evaluate((bueno) => { const n = window.__juego.nivel, i = bueno ? n.correcto() : 1 - n.correcto(), q = n.carteles[i].position; return [q.x * 0.8, q.z + 0.9]; }, bueno);
-    await ir(c[0], c[1]); await p.evaluate((d) => { window.__juego.nivel.heroe.rotation.y = d; }, c[0] > 0 ? 2.2 : -2.2);
-    await p.waitForTimeout(900);
-  };
-  await alCartel(false); await foto('4_juego_llevando');
-  await p.keyboard.press('Space'); await p.waitForTimeout(250); await foto('5_juego_error');
-  if (process.argv[4] === 'fondo') { await p.waitForTimeout(1000); await foto('5b_un_segundo_despues'); }
-  await alCartel(false); await p.keyboard.press('Space'); await p.waitForTimeout(700);
-  await p.evaluate(() => { const j = window.__juego; j.ui.zocalo({ cuentas: j.estado.cuentas, actual: 0, regla: () => {} }); j.ui.mostrarRegla([['SER:', '¿qué es? ¿cómo es?'], ['ESTAR:', '¿dónde?']]); });
-  await p.waitForTimeout(800); await foto('6_juego_ayuda_y_regla');
-  await p.evaluate(() => window.__juego.ui.quitarRegla());
-  await alCartel(true); await p.keyboard.press('Space'); await p.waitForTimeout(450); await foto('7_juego_acierto');
+  if (process.argv[4] === 'fondo') { await p.evaluate(() => window.__juego.nivel.accion()); await p.waitForTimeout(1500); await foto('5b_un_segundo_despues'); }
   await p.evaluate(() => window.__juego.ir.final()); await p.waitForTimeout(3500); await foto('8_final');
   console.log(errores.length ? 'ERREURS DE CONSOLE\n' + errores.join('\n') : 'console : aucune erreur');
   await nav.close(); servidor.close();

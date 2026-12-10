@@ -83,3 +83,13 @@ html,body{position:fixed;inset:0;overflow:hidden;touch-action:none;-webkit-user-
 #carga .barra{width:900px;height:56px;border:7px solid var(--humo);background:var(--crema);box-shadow:12px 12px 0 var(--ocre)}
 #carga .barra i{display:block;height:100%;width:0;background:var(--rojo);border-right:6px solid var(--humo)}
 .oculto{display:none!important}
+
+/* Écran d'accueil : un grand cartel à gauche, le patio vivant à droite */
+.tablero{position:absolute;left:70px;top:40px;width:760px;display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 30px 30px;background:var(--crema);border:8px solid var(--humo);box-shadow:18px 18px 0 var(--ocre)}
+.titulo.portada{font-size:112px;text-align:center}
+.boton.late{animation:in .55s cubic-bezier(.2,.9,.25,1) both,late 1.4s steps(2) 1.2s infinite;animation-delay:calc(var(--d,0)*1s),1.2s}
+@keyframes late{50%{box-shadow:16px 16px 0 var(--rojo)}}
+/* L'étiquette du pot que le héros peut prendre */
+.rotulo.cerca>span{background:var(--ocre)}
+#accion{animation:none}
+.tallo{position:absolute;left:-2px;top:0;width:4px;background:var(--humo);transform-origin:2px 0}

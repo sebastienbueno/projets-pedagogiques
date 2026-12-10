@@ -123,9 +123,14 @@ export function arrancar() {
 
 // Position à l'écran (pixels) d'un point du patio
 const v = new THREE.Vector3();
-export function aPantalla(p) {
+// borde : l'étiquette d'un objet hors champ reste collée au bord de l'écran, du côté de l'objet
+export function aPantalla(p, { borde = false } = {}) {
   v.copy(p).project(patio.camara);
-  return { x: (v.x * .5 + .5) * vista.w, y: (-v.y * .5 + .5) * vista.h, visible: v.z < 1 && Math.abs(v.x) < 1.2 };
+  let x = v.x, y = v.y; const detras = v.z > 1;
+  if (detras) { x = -x; y = -1; }
+  const fuera = detras || Math.abs(x) > 1 || Math.abs(y) > 1;
+  if (borde) { x = Math.max(-0.68, Math.min(0.68, x)); y = Math.max(-0.64, Math.min(0.6, y)); }
+  return { x: (x * .5 + .5) * vista.w, y: (-y * .5 + .5) * vista.h, visible: borde || (!detras && Math.abs(v.x) < 1.2), fuera };
 }
 
 // Ombre de contact : disque doux, de la teinte des ombres du patio

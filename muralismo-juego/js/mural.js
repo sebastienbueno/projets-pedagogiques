@@ -121,6 +121,18 @@ export class Mural {
     lineas(this.obra.autor, `700 ${Math.round(W * 0.055)}px AH`, y + W * 0.01, W * 0.07);
   }
 
+  // La plaque se fissure un instant, sans tomber (pendant la présentation)
+  amagar(nombre, dur = 1.6) {
+    let t = 0;
+    return new Promise((fin) => {
+      const quitar = enCuadro((dt) => {
+        t += dt; const k = t < 0.4 ? t / 0.4 : t < dur - 0.4 ? 1 : Math.max(0, (dur - t) / 0.4);
+        this.grietas[nombre] = k; this.pintar();
+        if (t >= dur) { delete this.grietas[nombre]; this.pintar(); quitar(); fin(); }
+      });
+    });
+  }
+
   // Une plaque se fissure puis tombe en poussière (0,8 s). Renvoie une promesse.
   descubrir(nombre) {
     if (!this.cubiertas.has(nombre)) return Promise.resolve();

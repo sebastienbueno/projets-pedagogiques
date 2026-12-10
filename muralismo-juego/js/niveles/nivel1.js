@@ -1,5 +1,7 @@
-// Niveau 1 « El patio », partie A : porter le pot de peinture au bon cartel. Chaque bonne réponse découvre une plaque.
-// (La partie B et la fin du niveau viennent à l'étape 4.)
+// Niveau 1 « El patio ». Présentation : la caméra descend vers le mur, la maîtresse montre le geste avec un pot sans étiquette.
+// Partie A : porter chaque pot au bon cartel, les deux cartels étant aux deux bouts de la cour.
+// Partie B : choisir un pot sur le banc, le porter au pied du mur et s'agenouiller pour peindre.
+// Chaque bonne réponse fait tomber une plaque d'enduit ; la caméra va la montrer.
 import * as THREE from 'three';
 import * as ui from '../interfaz.js';
 import { TXT, NIVELES } from '../datos.js';
@@ -8,98 +10,242 @@ import { patio, enCuadro, aPantalla, sombra, anillo } from '../escena.js';
 import { Personaje } from '../personaje.js';
 import { Jugador } from '../jugador.js';
 import { conectar, direccion } from '../controles.js';
-import { alturaSuelo, ponerObstaculo } from '../patio.js';
+import { alturaSuelo, ponerObstaculo, PATIO } from '../patio.js';
 import { seguir, soltar } from '../camara.js';
 import { montarMurales } from '../decorado.js';
+import { cine, punteado, sonido } from '../cine.js';
 
 const ANIL = '#2C5C8A', ROJO = '#B5402A', ALCANCE = 1.5;
+const CARTEL = { x: 5.6, z: -0.7 };                    // devant les arcs latéraux
+const SITIOS = [[0, 3.6], [-3.2, 6.6], [3.2, 6.6], [0, 7.6], [-4.6, 3.2], [4.6, 3.2]];   // où apparaissent les pots de la partie A
+const BANCO = { x: 0, z: 4.4 }, PIE = { x: 0, z: -5.0 };   // partie B : le banc, et le pied du mur
+const VISTA_MURO = { pos: [0, 2.75, -2.1], mira: [0, 2.75, -6.7], fov: 50 };   // la fresque entière, juste devant l'arcade
 
-export function nivel1({ estado, pie }) {
-  const D = NIVELES[0].a, Y = alturaSuelo(3);
+export function nivel1({ estado, pie, guardar, terminar }) {
+  const N = NIVELES[0], A = N.a, B = N.b, Y = alturaSuelo(3), c = cine();
   const mundo = new THREE.Group(); patio.escena.add(mundo);
-  const [mural] = montarMurales(0), libres = [];
-  const plaquesRestantes = Object.keys(mural.piezas).reverse();   // de bas en haut
+  const [mural] = montarMurales(0), libres = [], rotulos = [];
+  const placas = Object.keys(mural.piezas).reverse();   // de bas en haut
+  const v = new THREE.Vector3();
+  let parte = 'intro', n = 0, errores = 0, pausa = true, primero = true, guia = null, reglaVista = false;
 
-  const heroe = new Jugador(estado.heroe, -1.1, 5.0); mundo.add(heroe.g);
+  const heroe = new Jugador(estado.heroe, -1.4, 6.4); mundo.add(heroe.g); heroe.quieto = true;
+  const maestra = new Personaje('maestra_muralista'); maestra.g.add(sombra(0.55)); mundo.add(maestra.g);
+  const CASA = { x: 2.75, z: -1.4 };
+  maestra.g.position.set(1.1, Y, 3.9); maestra.g.rotation.y = -0.6;
+  let estorbo = null, porta = null;   // porta : le pot que la maîtresse tient pendant la démonstration
 
-  // Maîtresse muraliste, près du mur
-  const maestra = new Personaje('maestra_muralista');
-  maestra.g.position.set(2.75, alturaSuelo(-1.4), -1.4); maestra.g.rotation.y = -0.5; maestra.g.add(sombra(0.55)); mundo.add(maestra.g);
-  maestra.poner('Talk_Passionately'); libres.push(ponerObstaculo({ x: 2.75, z: -1.4, r: 0.6 }));
-
-  // Les deux cartels et leur bandeau
-  const carteles = D.carteles.map((texto, i) => {
-    const g = crear('cartel'); g.position.set(i ? 3.3 : -3.3, Y, 2.2); g.rotation.y = i ? -0.35 : 0.35;
-    g.add(sombra(0.5)); mundo.add(g); libres.push(ponerObstaculo({ x: g.position.x, z: 2.2, r: 0.45 }));
-    const a = anillo(1.15); a.position.set(g.position.x, Y + 0.03, 2.45); mundo.add(a);
-    return { g, rotulo: ui.rotulo(texto, { banda: i ? ROJO : ANIL }), alto: 1.55 };
+  // Les deux cartels, aux deux bouts de la cour
+  const carteles = A.carteles.map((texto, i) => {
+    const g = crear('cartel'), x = i ? CARTEL.x : -CARTEL.x; g.position.set(x, Y, CARTEL.z); g.rotation.y = i ? -0.5 : 0.5;
+    g.add(sombra(0.5)); mundo.add(g); libres.push(ponerObstaculo({ x, z: CARTEL.z, r: 0.45 }));
+    const a = anillo(1.2), zona = { x: x * 0.93, z: CARTEL.z + 0.95 }; a.position.set(zona.x, Y + 0.03, zona.z); mundo.add(a);
+    const r = ui.rotulo(texto, { banda: i ? ROJO : ANIL }); rotulos.push({ r, p: () => v.copy(g.position).setY(Y + 1.55) });
+    return { g, r, a, zona };
   });
 
-  // Le pot de peinture et son étiquette
-  const cubo = crear('cubo_pintura'); const sombraCubo = sombra(0.3); mundo.add(cubo, sombraCubo);
-  const rotuloCubo = ui.rotulo('');
-  const orden = D.items.map((_, i) => i).sort(() => Math.random() - 0.5);
-  let n = 0, errores = 0, pausa = false, primerIntento = true;
-  const origen = new THREE.Vector3(0, Y, 3.6);
-  const marca = anillo(0.55); marca.position.copy(origen).setY(Y + 0.03); mundo.add(marca);
+  // Pots de peinture : un seul en partie A, trois sur le banc en partie B
+  const nuevoCubo = () => { const g = crear('cubo_pintura'); g.userData.alto = 0.35; g.userData.sombra = sombra(0.3); g.userData.casa = new THREE.Vector3(); mundo.add(g, g.userData.sombra); return g; };
+  const cubos = [nuevoCubo()];
+  const etiquetas = [];   // { r, cubo, dx, dy } : étiquette attachée à un pot
+  const etiquetar = (cubo, texto, dx = 0, dy = 0) => { const r = ui.rotulo(texto); etiquetas.push({ r, cubo, dx, dy }); return r; };
+  const soltarCubo = (cubo) => { if (heroe.carga === cubo) heroe.carga = null; cubo.position.copy(cubo.userData.casa); };
+  const marca = anillo(0.55); mundo.add(marca);
+  let banco = null;
 
-  function siguiente() {
-    if (n >= orden.length) return;
-    heroe.carga = null; errores = 0; primerIntento = true; pausa = false;
-    cubo.position.copy(origen);
-    rotuloCubo.el.firstChild.textContent = D.items[orden[n]][0];
-    carteles.forEach((c) => c.rotulo.el.classList.remove('parpadea'));
-    ui.consigna(D.consigna);
+  const mandos = ui.mandos({ guia: true }); document.getElementById('mandos').style.visibility = 'hidden';
+  conectar(mandos, { accion, mover: ui.quitarGuia });
+  const ordenA = A.items.map((_, i) => i).sort(() => Math.random() - 0.5);
+  const sitios = SITIOS.slice(1).sort(() => Math.random() - 0.5); sitios.unshift(SITIOS[0]);
+
+  // --- Présentation ---------------------------------------------------------------
+  async function presentar() {
+    const cubo = cubos[0]; cubo.userData.casa.set(SITIOS[0][0], Y, SITIOS[0][1]); cubo.position.copy(cubo.userData.casa);
+    marca.position.set(SITIOS[0][0], Y + 0.03, SITIOS[0][1]);
+    const tocar = () => c.saltar(); addEventListener('pointerdown', tocar); addEventListener('keydown', tocar);
+    c.plano({ pos: [0, 7.5, 10.2], mira: [0, 3.2, -6.7], fov: 55 });
+    maestra.poner('Talk_Passionately'); heroe.poner('Saluer');
+    await c.travelling({ pos: [0, 2.6, 4.5], mira: [0, 2.6, -6.7], fov: 50 }, 3.6);
+    maestra.poner('Pointer');
+    await c.travelling(VISTA_MURO, 1.4);
+    await mural.amagar(placas[0]);
+    maestra.poner('Talk_Passionately');
+    // La maîtresse montre le geste : elle prend le pot, le porte à un cartel, le pose
+    ui.consigna(A.consigna);
+    await c.travelling({ pos: [-0.5, 3.4, 10.2], mira: [1.6, 0.8, 0], fov: 50 }, 1.4);
+    await c.ir(maestra, SITIOS[0][0] + 0.45, SITIOS[0][1] + 0.1, 2.2);
+    porta = cubo; await c.espera(0.35);
+    await c.ir(maestra, carteles[1].zona.x, carteles[1].zona.z, 3.0);
+    porta = null; cubo.position.set(carteles[1].zona.x - 0.5, Y, carteles[1].zona.z + 0.2);
+    maestra.poner('Pointer'); await c.girar(maestra, 0.6); await c.espera(0.6);
+    // … et le mur répond : la caméra va voir une plaque se fissurer
+    await c.travelling(VISTA_MURO, 1.0); await mural.amagar(placas[0], 1.2);
+    c.travelling({ pos: [0, 2.9, 10.2], mira: [0, 1.2, 0], fov: 50 }, 1.0);
+    await c.ir(maestra, CASA.x, CASA.z, 3.0); await c.girar(maestra, -0.5, 0.3);
+    estorbo = ponerObstaculo({ x: CASA.x, z: CASA.z, r: 0.6 }); libres.push(estorbo);
+    removeEventListener('pointerdown', tocar); removeEventListener('keydown', tocar); c.saltar(false);
+    cubo.position.copy(cubo.userData.casa);
+    c.cortar(); soltar();
+    document.getElementById('mandos').style.visibility = '';
+    heroe.quieto = false; heroe.poner('Idle'); parte = 'a'; etiquetar(cubo, ''); itemA();
   }
 
-  function accion() {
-    if (pausa) return;
-    const p = heroe.g.position;
-    if (!heroe.carga) { if (Math.hypot(p.x - cubo.position.x, p.z - cubo.position.z) < ALCANCE) heroe.carga = cubo; return; }
-    const i = carteles.findIndex((c) => Math.hypot(p.x - c.g.position.x, p.z - c.g.position.z) < ALCANCE + 0.4);
-    if (i < 0) return;
-    if (i === D.items[orden[n]][1]) {
-      pausa = true; sonido();
-      if (primerIntento) estado.cuentas[0]++;
-      pie(); ui.gotas(); ui.frase(TXT.bien); maestra.poner('Pointer');
-      mural.descubrir(plaquesRestantes.shift());
-      setTimeout(() => { n++; maestra.poner('Talk_Passionately'); siguiente(); }, 2000);
-    } else {
-      primerIntento = false; errores++; heroe.carga = null; cubo.position.copy(origen);
-      ui.frase(TXT.no, { tiembla: true });
-      if (errores >= 2) carteles[D.items[orden[n]][1]].rotulo.el.classList.add('parpadea');
+  // --- Partie A --------------------------------------------------------------------
+  function itemA() {
+    const cubo = cubos[0], [x, z] = sitios[n % sitios.length];
+    errores = 0; primero = true; pausa = false; heroe.carga = null;
+    cubo.userData.casa.set(x, Y, z); cubo.position.copy(cubo.userData.casa); marca.position.set(x, Y + 0.03, z);
+    etiquetas[0].r.el.firstChild.textContent = A.items[ordenA[n]][0];
+    carteles.forEach((k) => k.r.el.classList.remove('parpadea'));
+    maestra.poner('Talk_Passionately'); ui.consigna(A.consigna);
+  }
+  // Au premier pot porté : un pointillé mène aux deux cartels (il montre le chemin, pas la réponse)
+  function mostrarGuia(desde, hacia) {
+    quitarGuiaSuelo(); guia = new THREE.Group();
+    for (const h of hacia) guia.add(punteado(desde, h, Y)); mundo.add(guia);
+  }
+  function quitarGuiaSuelo() { if (guia) { mundo.remove(guia); guia = null; } }
+
+  // --- Partie B --------------------------------------------------------------------
+  function prepararB() {
+    parte = 'b'; n = 0; marca.visible = false; quitarGuiaSuelo();
+    carteles.forEach((k) => { k.a.visible = false; ui.quitarRotulo(k.r); }); rotulos.length = 0;
+    etiquetas.splice(0).forEach((e) => ui.quitarRotulo(e.r));
+    banco = crear('banco'); banco.position.set(BANCO.x, Y, BANCO.z); banco.add(sombra(0.75)); mundo.add(banco);
+    libres.push(ponerObstaculo({ x: BANCO.x, z: BANCO.z, r: 0.7 }));
+    while (cubos.length < 3) cubos.push(nuevoCubo());
+    cubos.forEach((k, i) => { k.userData.casa.set(BANCO.x + (i - 1) * 0.4, Y + 0.5, BANCO.z); k.position.copy(k.userData.casa); k.userData.sombra.visible = false; });
+    const a = anillo(1.25); a.position.set(PIE.x, alturaSuelo(PIE.z) + 0.03, PIE.z); mundo.add(a);
+    itemB();
+  }
+  function itemB() {
+    const [frase, buena, otras] = B.items[n];
+    errores = 0; primero = true; pausa = false; heroe.carga = null; reglaVista = false; ui.quitarRegla(); pie();
+    etiquetas.splice(0).forEach((e) => { ui.quitarRotulo(e.r); e.r.tallo?.remove(); });
+    const palabras = [buena, ...otras].sort(() => Math.random() - 0.5);
+    cubos.forEach((k, i) => { k.position.copy(k.userData.casa); k.userData.palabra = palabras[i]; const r = etiquetar(k, palabras[i]); r.ancho = r.el.firstChild.offsetWidth; r.tallo = ui.tallo(); });
+    maestra.poner('Talk_Passionately'); ui.frase(frase);
+    if (n === 0) mostrarGuia(BANCO, [PIE]);
+  }
+
+  // --- Ce que ferait Acción ici (sert aussi à n'afficher le bouton que lorsqu'il sert) ---
+  function posible() {
+    if (pausa) return null;
+    const p = heroe.g.position, cerca = (o, r = ALCANCE) => Math.hypot(p.x - o.x, p.z - o.z) < r;
+    if (!heroe.carga) { const k = cubos.filter((q) => cerca(q.position)).sort((a, b) => p.distanceTo(a.position) - p.distanceTo(b.position))[0]; return k ? { coger: k } : null; }
+    if (parte === 'a') { const i = carteles.findIndex((k) => cerca(k.zona, 1.5)); return i < 0 ? null : { cartel: i }; }
+    return cerca(PIE, 1.6) ? { pintar: true } : null;
+  }
+
+  async function accion() {
+    const q = posible(); if (!q) return;
+    if (q.coger) {
+      heroe.carga = q.coger; ui.quitarGuia();
+      if (parte === 'a' && n === 0 && errores === 0) mostrarGuia(heroe.g.position, carteles.map((k) => k.zona));
+      return;
     }
+    const cubo = heroe.carga; let bien;
+    pausa = true;
+    if (q.pintar) {   // partie B : le héros s'agenouille au pied du mur
+      heroe.quieto = true; heroe.g.rotation.y = Math.PI; heroe.poner('Kneeling');
+      heroe.carga = null; cubo.position.set(heroe.g.position.x + 0.45, heroe.g.position.y, heroe.g.position.z - 0.25);
+      await c.espera(1.3);
+      bien = cubo.userData.palabra === B.items[n][1];
+    } else bien = q.cartel === A.items[ordenA[n]][1];
+
+    if (!bien) {
+      primero = false; errores++; soltarCubo(cubo); cubo.userData.sombra.visible = parte === 'a';
+      ui.frase(TXT.no, { tiembla: true }); heroe.quieto = false; if (parte === 'b') heroe.poner('Idle');
+      if (errores >= 2 && parte === 'a') carteles[A.items[ordenA[n]][1]].r.el.classList.add('parpadea');
+      if (errores >= 2 && parte === 'b' && B.items[n][3]) pie({ regla: () => { reglaVista = !reglaVista; reglaVista ? ui.mostrarRegla(B.regla) : ui.quitarRegla(); } });
+      await c.espera(1.6);
+      parte === 'a' ? ui.consigna(A.consigna) : ui.frase(B.items[n][0]);
+      pausa = false; return;
+    }
+    // Réussite : son, phrase, la caméra va montrer la plaque qui tombe
+    sonido(); quitarGuiaSuelo(); ui.quitarRegla();
+    if (primero) estado.cuentas[0]++;
+    pie(); ui.gotas(); maestra.poner('Pointer');
+    ui.frase(parte === 'a' ? TXT.bien : B.items[n][0].replace('____', `<b>${B.items[n][1]}</b>`));
+    if (parte === 'a') { heroe.carga = null; cubo.position.set(carteles[q.cartel].zona.x, Y, carteles[q.cartel].zona.z); }
+    c.desdeJuego(); await c.travelling(VISTA_MURO, 0.7);
+    await mural.descubrir(placas.shift());
+    await c.espera(1.1);
+    c.cortar(); soltar(); heroe.quieto = false; heroe.poner('Idle');
+    cubos.forEach((k) => k.position.copy(k.userData.casa));
+    n++;
+    if (parte === 'a') { n < ordenA.length ? itemA() : await pasarAB(); }
+    else if (n < B.items.length) itemB(); else acabar();
   }
 
-  cubo.userData.alto = 0.35;
-  conectar(ui.mandos({ guia: true }), { accion, mover: ui.quitarGuia });
-  siguiente();
-  seguir(0, heroe.g.position, { inmediato: true });
-  if (window.__juego) window.__juego.nivel = { heroe: heroe.g, cubo, mural, murales: [mural], carteles: carteles.map((c) => c.g), correcto: () => D.items[orden[n]][1] };
+  async function pasarAB() {
+    cubos[0].userData.sombra.visible = false; prepararB();
+    // Plan sur le banc et ses trois pots, puis sur le mur où il faut les porter
+    pausa = true; heroe.quieto = true; ui.consigna(B.consigna);
+    c.desdeJuego(); await c.travelling({ pos: [0, 2.4, 8.6], mira: [0, 0.7, 3.2], fov: 50 }, 1.3);
+    await c.espera(1.2);
+    await c.travelling({ pos: [0, 2.6, 1.0], mira: [0, 1.6, -6.7], fov: 50 }, 1.3);
+    await c.espera(0.6);
+    c.cortar(); soltar(); heroe.quieto = false;
+    ui.frase(B.items[0][0]); pausa = false;
+  }
 
-  const v = new THREE.Vector3();
+  async function acabar() {
+    parte = 'fin'; pausa = true; heroe.quieto = true;
+    etiquetas.splice(0).forEach((e) => { ui.quitarRotulo(e.r); e.r.tallo?.remove(); });
+    document.getElementById('mandos').style.visibility = 'hidden';
+    estado.abiertos = Math.max(estado.abiertos, 1); guardar(); pie();
+    ui.frase(N.fin); heroe.g.rotation.y = 0; heroe.poner('Victoire'); maestra.poner('Pointer'); ui.lluvia(true);
+    c.desdeJuego(); await c.travelling({ pos: [0, 2.2, 0.2], mira: [0, 2.75, -6.7], fov: 52 }, 1.6);
+    await c.espera(6.5);
+    terminar();
+  }
+
+  // --- Chaque image ------------------------------------------------------------------
   const quitar = enCuadro((dt) => {
     heroe.mover(dt, pausa ? null : direccion());
     maestra.avanzar(dt);
-    sombraCubo.visible = !heroe.carga; sombraCubo.position.set(cubo.position.x, cubo.position.y + 0.035, cubo.position.z);
+    if (porta && maestra.mano) { maestra.mano.getWorldPosition(v); porta.position.set(v.x, Math.max(Y, v.y - 0.42), v.z); }
     seguir(dt, heroe.g.position);
-    const pc = aPantalla(v.copy(cubo.position).setY(cubo.position.y + 0.62));
-    ui.colocarRotulo(rotuloCubo, pc.x, pc.y, pc.visible && n < orden.length);
-    for (const c of carteles) { const q = aPantalla(v.copy(c.g.position).setY(Y + c.alto)); ui.colocarRotulo(c.rotulo, q.x, q.y, q.visible); }
+    const t = performance.now() / 1000, q = posible();
+    for (const k of cubos) {
+      const libre = heroe.carga !== k && porta !== k, s = k.userData.sombra;
+      s.position.set(k.position.x, k.position.y + 0.035, k.position.z); if (parte !== 'b') s.visible = libre;
+      k.rotation.y = libre && !pausa && !heroe.carga ? Math.sin(t * 3 + k.position.x) * 0.25 : 0;   // le pot à prendre se balance
+    }
+    marca.visible = parte === 'a' && !heroe.carga;
+    mandos.accion.style.visibility = q ? '' : 'hidden';
+    const enBanco = [];
+    for (const e of etiquetas) {
+      const p = aPantalla(v.copy(e.cubo.position).setY(e.cubo.position.y + 0.62), { borde: parte === 'a' });
+      if (parte === 'b' && heroe.carga !== e.cubo) { enBanco.push({ e, p }); continue; }
+      e.r.tallo && ui.colocarTallo(e.r.tallo, 0, 0, 0, 0, false);
+      ui.colocarRotulo(e.r, p.x, p.y, p.visible && parte !== 'intro');
+      e.r.el.classList.toggle('cerca', !!q?.coger && q.coger === e.cubo);
+    }
+    if (enBanco.length) {   // en ligne, dans l'ordre des pots, au-dessus du banc
+      enBanco.sort((a, b) => a.p.x - b.p.x);
+      const s = ui.medida.s, hueco = 26 * s, total = enBanco.reduce((t, b) => t + b.e.r.ancho * s, 0) + hueco * (enBanco.length - 1);
+      const base = aPantalla(v.set(BANCO.x, Y + 1.25, BANCO.z));
+      let x = base.x - total / 2;
+      for (const { e, p } of enBanco) {
+        const w = e.r.ancho * s, cx = x + w / 2; x += w + hueco;
+        ui.colocarRotulo(e.r, cx, base.y, base.visible);
+        ui.colocarTallo(e.r.tallo, cx, base.y, p.x, p.y + 30 * s, base.visible);
+        e.r.el.classList.toggle('cerca', !!q?.coger && q.coger === e.cubo);
+      }
+    }
+    for (const r of rotulos) { const p = aPantalla(r.p(), { borde: parte === 'a' }); ui.colocarRotulo(r.r, p.x, p.y, p.visible); }
   });
 
-  return () => { quitar(); soltar(); libres.forEach((f) => f()); mural.quitar(); patio.escena.remove(mundo); };
-}
+  seguir(0, heroe.g.position, { inmediato: true });
+  presentar();
+  if (window.__juego) window.__juego.nivel = {
+    heroe: heroe.g, mural, murales: [mural], accion, saltar: () => c.saltar(),
+    ver: () => ({ parte, n, pausa, carga: !!heroe.carga, placas: placas.length,
+      bueno: parte === 'a' ? carteles[A.items[ordenA[n]]?.[1]]?.zona : null, malo: parte === 'a' ? carteles[1 - A.items[ordenA[n]]?.[1]]?.zona : null,
+      cubos: cubos.map((k) => ({ x: k.position.x, z: k.position.z, buena: parte === 'b' && k.userData.palabra === B.items[n]?.[1] })), pie: PIE }),
+  };
 
-// Son court de réussite, synthétisé
-let audio = null;
-function sonido() {
-  try {
-    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-    [660, 880].forEach((f, i) => {
-      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.11;
-      o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.24);
-    });
-  } catch (e) { /* sans son */ }
+  return () => { quitar(); c.cortar(); soltar(); ui.lluvia(false); libres.forEach((f) => f()); mural.quitar(); patio.escena.remove(mundo); };
 }
