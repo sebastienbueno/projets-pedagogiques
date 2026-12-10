@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import { renderer, ajustar, crearCargador, liberar, texturaHalo } from './motor.js?v=3';
-import { crearRey } from './personajes.js?v=3';
-import * as ui from './interfaz.js?v=3';
-import { NIVELES, IDS, FINAL, PROFE, NO_CARGA } from './textos.js?v=3';
+import { renderer, ajustar, crearCargador, liberar, texturaHalo } from './motor.js?v=4';
+import { crearRey } from './personajes.js?v=4';
+import * as ui from './interfaz.js?v=4';
+import { NIVELES, IDS, FINAL, PROFE, NO_CARGA } from './textos.js?v=4';
 
 const CLAVE = 'reyes-magos-juego';
 const NIVELES_LISTOS = 4;                 // niveles ya construidos
-const fabricas = [() => import('./nivel1.js?v=3'), () => import('./nivel2.js?v=3'), () => import('./nivel3.js?v=3'), () => import('./nivel4.js?v=3')];
+const fabricas = [() => import('./nivel1.js?v=4'), () => import('./nivel2.js?v=4'), () => import('./nivel3.js?v=4'), () => import('./nivel4.js?v=4')];
 const partida = { heroe: null, hechos: [false, false, false, false], primeras: [null, null, null, null], totales: [null, null, null, null] };
 const MODO_PROFE = location.hash === '#profe' || new URLSearchParams(location.search).has('profe');         // todos los niveles abiertos, botón « Saltar » y respuesta esperada
 try { Object.assign(partida, JSON.parse(localStorage.getItem(CLAVE)) || {}); } catch { /* sin almacenamiento: se juega igual */ }
@@ -51,7 +51,7 @@ document.getElementById('jugar').addEventListener('click', () => { ui.despertarA
 // ---------- introducción (se salta con un toque o una tecla) ----------
 async function intro() {
   const numero = document.getElementById('carton-numero'); ui.carton('', ''); numero.hidden = true;
-  const { crear } = await import('./intro.js?v=3');
+  const { crear } = await import('./intro.js?v=4');
   let fin = false;
   const terminar = async () => {
     if (fin) return; fin = true; removeEventListener('pointerdown', terminar); removeEventListener('keydown', terminar);
