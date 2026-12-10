@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#667}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { crearRey } from '../js/personajes.js';
+const q=new URLSearchParams(location.search); const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(1600,800); document.body.append(r.domElement);
+const s=new THREE.Scene(); s.add(new THREE.HemisphereLight(0xffffff,0x888888,2.2)); const d=new THREE.DirectionalLight(0xffffff,1.5); d.position.set(2,4,5); s.add(d);
+const g=await new GLTFLoader().loadAsync(q.get('m')); s.add(g.scene); const b=new THREE.Box3().setFromObject(g.scene); const c=b.getCenter(new THREE.Vector3()), t=b.getSize(new THREE.Vector3()); const R=Math.max(t.x,t.y,t.z);
+s.add(new THREE.AxesHelper(R)); // x rojo, y verde, z azul
+let mix=null; if(q.get('rey')){ const rr=crearRey(g,q.get('rey')); if(q.get('clip')) rr.jugar(q.get('clip')); rr.actualizar(0.3); rr.actualizar(+(q.get('t')||0.5)); s.add(rr.objeto); } else if(q.get('a')){mix=new THREE.AnimationMixer(g.scene); const cl=g.animations.find(a=>a.name===q.get('a')); mix.clipAction(cl).play(); mix.setTime(+(q.get('t')||0)*cl.duration);}
+if(q.get('sn')) g.scene.traverse(o=>{if(o.material){o.material.normalMap=null;o.material.needsUpdate=true}});
+if(q.get('cara')){ r.setScissorTest(false); r.setViewport(0,0,1600,800); const cam=new THREE.PerspectiveCamera(20,2,0.01,100); const y=b.max.y-t.y*0.13; [[-0.5,0],[0.5,0.5]].forEach(([dx,a],i)=>{cam.position.set(Math.sin(a)*1.6,y,Math.cos(a)*1.6); cam.lookAt(0,y,0); r.setViewport(i*800,0,800,800); r.setScissor(i*800,0,800,800); r.setScissorTest(true); cam.aspect=1; cam.updateProjectionMatrix(); r.render(s,cam);}); window.pret=true; throw 0; }
+const vistas=[[0,0.15,1],[1,0.15,0],[-0.7,0.5,-0.7],[0.6,0.4,0.8]]; r.setScissorTest(true);
+vistas.forEach((v,i)=>{const cam=new THREE.PerspectiveCamera(35,1,0.01,100); cam.position.copy(c).add(new THREE.Vector3(...v).normalize().multiplyScalar(R*2.1)); cam.lookAt(c); r.setViewport(i*400,200,400,400); r.setScissor(i*400,200,400,400); r.render(s,cam);});
+window.pret=true; window.info={noms:[],mats:[]}; g.scene.traverse(o=>{window.info.noms.push(o.type+':'+o.name); if(o.material)window.info.mats.push(o.material.name)});
+</script>
