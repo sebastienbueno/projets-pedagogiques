@@ -61,7 +61,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     const aro = new THREE.Mesh(new THREE.RingGeometry(1.9, 2.3, 40), new THREE.MeshBasicMaterial({ color: 0xf4c65a, transparent: true, opacity: 0.85, fog: false }));
     aro.rotation.x = -Math.PI / 2; aro.position.set(zona.x, 0.05, zona.z); escena.add(aro);
     obstaculos.push({ x, z, r: 2.4 });
-    jaimas[id] = { x, z, dx, dz, zona, aro, puesto: { x: x + dx * 3.1 - dz * 2.5, z: z + dz * 3.1 + dx * 2.5 } };
+    jaimas[id] = { x, z, dx, dz, zona, aro, letrero, puesto: { x: x + dx * 3.1 - dz * 2.5, z: z + dz * 3.1 + dx * 2.5 } };
   });
 
   // ---------- personajes ----------
@@ -152,7 +152,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
       c.objeto.position.set(x, 0, 12); c.objeto.rotation.y = (1 - i) * 0.22; c.jugar('horse_Idle1');
       r.objeto.position.set(x, 1.32, 12 - 0.25); r.objeto.rotation.y = c.objeto.rotation.y; r.sombra.visible = false; r.jugar('Saluer');
     });
-    for (const id of IDS) jaimas[id].aro.visible = false;
+    for (const id of IDS) { jaimas[id].aro.visible = false; jaimas[id].letrero.position.y = 8.6; }      // los carteles suben: no tapan a los Reyes montados
     camara.position.set(0, 2.2, 21.5); camara.lookAt(0, 4.3, 12);
     estrella.position.set(0, 17, -22); ui.modoCine(true);
     await ui.fundido(false);

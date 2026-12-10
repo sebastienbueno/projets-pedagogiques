@@ -32,7 +32,21 @@ addEventListener('resize', () => actual && ajustar(actual.camara));
 
 // ---------- pantalla de título ----------
 function titulo() { soltar(); ui.mostrarPantalla('titulo'); }
-document.getElementById('jugar').addEventListener('click', () => { ui.despertarAudio(); elegirHeroe(); });
+document.getElementById('jugar').addEventListener('click', () => { ui.despertarAudio(); window.__sinIntro ? elegirHeroe() : intro(); });
+
+// ---------- introducción (se salta con un toque o una tecla) ----------
+async function intro() {
+  const numero = document.getElementById('carton-numero'); ui.carton('', ''); numero.hidden = true;
+  const { crear } = await import('./intro.js');
+  let fin = false;
+  const terminar = async () => {
+    if (fin) return; fin = true; removeEventListener('pointerdown', terminar); removeEventListener('keydown', terminar);
+    await ui.fundido(true); soltar(); await elegirHeroe(); await ui.fundido(false);
+  };
+  const it = await crear({ cargador: crearCargador(ui.progreso), alTerminar: terminar });
+  numero.hidden = false; ajustar(it.camara); it.actualizar(0); actual = it; window.__nivel = it.prueba; ui.mostrarPantalla(null); it.empezar();
+  setTimeout(() => { addEventListener('pointerdown', terminar); addEventListener('keydown', terminar); }, 700);
+}
 
 // ---------- elección del héroe ----------
 async function elegirHeroe() {

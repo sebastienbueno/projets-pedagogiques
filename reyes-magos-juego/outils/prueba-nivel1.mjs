@@ -11,7 +11,7 @@ page.on('request',r=>{ if(!r.url().startsWith('http://depot/')&&!r.url().startsW
 await page.route('http://depot/**',r=>{const f=path.join(racine,decodeURIComponent(new URL(r.request().url()).pathname)); if(fs.existsSync(f)){const b=fs.readFileSync(f); octets+=b.length; if(!vus.has(f)){vus.add(f); poids[fase]+=b.length;} r.fulfill({body:b,contentType:MIME[path.extname(f)]||'application/octet-stream'})} else {console.error('404',f); r.fulfill({status:404,body:''})}});
 const foto=n=>page.screenshot({path:`${out}-${n}.png`}); const E=()=>page.evaluate('window.__nivel.estado()'); const dormir=ms=>page.waitForTimeout(ms);
 const ir=(x,z)=>page.evaluate(([x,z])=>window.__nivel.ir(x,z),[x,z]);
-await page.goto('http://depot/reyes-magos-juego/index.html'); await page.waitForFunction('window.__listo===true'); await foto('01-titulo');
+await page.addInitScript(()=>{window.__sinIntro=true}); await page.goto('http://depot/reyes-magos-juego/index.html'); await page.waitForFunction('window.__listo===true'); await foto('01-titulo');
 await page.click('#jugar'); await page.waitForSelector('#heroes:not([hidden])',{timeout:120000}); await dormir(1500); await foto('02-heroes'); console.log('octets titre+héros',octets);
 fase='nivel1'; await page.click(`#heroes button[data-rey=${heroe}]`); await dormir(600); await foto('03-carton');
 await page.waitForFunction('!!window.__nivel && document.querySelector("#carton").hidden',null,{timeout:180000}); await dormir(1200); await foto('04-inicio'); console.log('octets total après niveau 1',octets);

@@ -60,8 +60,9 @@ export function mostrarRegla(si) { $('regla').hidden = !si; if (!si) $('tabla').
 // Contador de estrellas recogidas (sin palabras). null lo esconde.
 export function contador(n) { const c = $('contador'); c.hidden = n === null; if (n !== null) c.lastElementChild.textContent = n; }
 
-// Demostración animada de un gesto (saltar un tronco, elegir un arco, saltar por un aro, alcanzar un camello). null la quita.
+// Demostración de un gesto, la primera vez que hace falta: una sola señal grande (flechas a los lados o arco de salto)
+// y el mando de verdad que hay que usar, que late. tipo: 'tronco', 'arcos', 'aros', 'caravana' o null.
 export function demo(tipo) {
-  const d = $('demo'), p = $('pictograma'); d.hidden = !tipo; d.className = tipo || '';
-  p.hidden = !tipo; p.classList.remove('lados'); p.classList.toggle('solo-accion', tipo === 'tronco'); p.classList.toggle('sin-salto', tipo === 'arcos' || tipo === 'caravana');
+  const d = $('demo'); d.hidden = !tipo; d.className = tipo || '';
+  hud.classList.toggle('demo-palanca', !!tipo && tipo !== 'tronco'); hud.classList.toggle('demo-accion', tipo === 'tronco' || tipo === 'aros');
 }

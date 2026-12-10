@@ -148,7 +148,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     ui.ponerGlosa([...m.glosa, ...NIVEL2.glosaFrase.filter(([es]) => frase && frase.includes(es.replace(/^la /, '')))]);
   }
   // La primera vez que hace falta un gesto, el juego se detiene un momento y lo enseña con un dibujo animado.
-  function demo(cual) { if (vistas.has(cual) || window.__sinDemo) return; vistas.add(cual); ui.demo(cual); finDemo = performance.now() + 3600; }
+  function demo(cual) { if (vistas.has(cual) || window.__sinDemo) return; vistas.add(cual); ui.demo(cual); finDemo = performance.now() + 3000; }
   anunciar('paseo'); ui.ponerFrase(null); ui.pictograma(true); ui.sinAccion(false);
   ui.prepararRegla(NIVEL2.regla, NIVEL2.verbo, NIVEL2.formas, abierta => { enPausa = abierta; });
 
@@ -189,7 +189,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   }
   // Error: no se da la respuesta. El camello rebota hacia atrás, la opción queda en rojo y se vuelve a elegir.
   function fallar(o) {
-    rebote = 0.55; vel = 0;
+    rebote = 1.1; vel = 0;
     if (o.fallado) { ui.sonar('no'); return; }
     o.fallado = true; o.letrero.escribir(o.forma, '#e9b3a6', '#7a1c1c'); fallo = true; errores++; ui.decirNo();
     if (errores >= 2) ui.mostrarRegla(true);
@@ -223,11 +223,11 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     if (mando.fuerza > 0.12 || quiereSaltar) { if (!movido) { movido = true; ui.pictograma(false); ui.despertarAudio(); } }
     zAntes = z;
     if (modo === 'alba') { vel += (7.5 - vel) * Math.min(1, dt * 2); z -= vel * dt; }                 // escena final: el camello sigue solo hacia el alba
-    else if (rebote > 0) { rebote -= dt; z += 9 * dt; }
+    else if (rebote > 0) { rebote -= dt; z += 12 * Math.min(1, rebote * 2.5 + 0.15) * dt; }       // retrocede unos 11 m: sitio para elegir otra opción
     else {                                         // el camello solo avanza si se le empuja: arriba, adelante; abajo, atrás
       desvio = THREE.MathUtils.clamp(desvio + mando.x * 8.5 * dt, -ANCHO_PISTA, ANCHO_PISTA);
       // delante de los arcos y los aros, el camello se centra solo en el más cercano para no chocar con un pilar
-      if (modo === 'corre' && tipo !== 'caravana' && z - zReto < 9 && z > zReto) { const c = masCercano().desvio; desvio += (c - desvio) * Math.min(1, dt * 6); }
+      if (modo === 'corre' && tipo !== 'caravana' && z - zReto < 5 && z > zReto && Math.abs(mando.x) < 0.25) { const c = masCercano().desvio; desvio += (c - desvio) * Math.min(1, dt * 6); }
       const meta = mando.y > 0.15 ? 3.5 + mando.y * 6 : mando.y < -0.3 ? -3 : 0;
       vel += (meta - vel) * Math.min(1, dt * 5);
       if (quiereSaltar && salto <= 0) { vSalto = V_SALTO; salto = 0.001; ui.sonar('toque'); }

@@ -86,8 +86,34 @@ function arreglarBrazos(modelo, clips) {
   andar.userData = { brazos: true };
 }
 
+// Manos. En algún modelo (Gaspar) la muñeca queda doblada y girada: la mano apunta hacia delante con la palma arriba.
+// Con el brazo caído, la mano debe seguir al antebrazo y el pulgar mirar hacia delante. Si no es así, se corrige
+// la orientación de la mano (fija respecto al antebrazo) en Idle y en Walking.
+function arreglarManos(modelo, clips) {
+  const quieto = clips.find(c => c.name === 'Idle'); if (!quieto || quieto.userData?.manos) return; quieto.userData = { manos: true };
+  const mezcla = new THREE.AnimationMixer(modelo); mezcla.clipAction(quieto).play(); mezcla.update(0); modelo.updateMatrixWorld(true);
+  const P = n => modelo.getObjectByName(n)?.getWorldPosition(new THREE.Vector3());
+  const delante = new THREE.Vector3(0, 0, 1).applyQuaternion(modelo.getWorldQuaternion(new THREE.Quaternion()));
+  const base = (x, t) => { const z = new THREE.Vector3().crossVectors(x, t).normalize(), y = new THREE.Vector3().crossVectors(z, x); return new THREE.Matrix4().makeBasis(x, y, z); };
+  for (const lado of ['Left', 'Right']) {
+    const mano = modelo.getObjectByName(`mixamorig${lado}Hand`), pm = P(`mixamorig${lado}Hand`), pa = P(`mixamorig${lado}ForeArm`), pd = P(`mixamorig${lado}HandMiddle1`), pp = P(`mixamorig${lado}HandThumb1`);
+    if (!mano || !pa || !pd || !pp) continue;
+    const dedos = pd.sub(pm).normalize(), pulgar = pp.sub(pm).normalize(), antebrazo = pm.clone().sub(pa).normalize();
+    const giro = new THREE.Quaternion().setFromRotationMatrix(base(antebrazo, delante).multiply(base(dedos, pulgar).invert()));
+    if (2 * Math.acos(Math.min(1, Math.abs(giro.w))) < 0.6) continue;                       // ya está bien orientada
+    const local = mano.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(giro).multiply(mano.getWorldQuaternion(new THREE.Quaternion()));
+    const nombre = `mixamorig${lado}Hand.quaternion`;
+    for (const c of clips) if (c.name === 'Idle' || c.name === 'Walking') {
+      const i = c.tracks.findIndex(t => t.name === nombre), pista = new THREE.QuaternionKeyframeTrack(nombre, [0], local.toArray());
+      if (i >= 0) c.tracks[i] = pista; else c.tracks.push(pista);
+    }
+  }
+  mezcla.stopAllAction(); mezcla.uncacheRoot(modelo);
+}
+
 export function crearRey(gltf, id, texturaSombra) {
   arreglarBrazos(gltf.scene, gltf.animations);
+  arreglarManos(gltf.scene, gltf.animations);
   const rey = new Figura(gltf.scene, gltf.animations, 1.8 / 1.7, 0.75, texturaSombra);
   rey.id = id;
   if (id === 'baltasar') gltf.scene.traverse(o => {   // modelo oscuro: se aclara con su propia textura
