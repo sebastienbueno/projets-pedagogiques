@@ -80,7 +80,7 @@ export function ambiente(cual, { calida = true } = {}) {
 let mundo = retablo; const cadaCuadro = new Set(); const reloj = new THREE.Clock();
 export const usar = (m) => { mundo = m; };
 export const enCuadro = (f) => { cadaCuadro.add(f); return () => cadaCuadro.delete(f); };
-export const medidas = { fps: 0, peor: 0 };   // peor : image la plus longue (ms) depuis la dernière lecture
+export const medidas = { fps: 0, peor: 0, hz: 0, paso: 1 };   // peor : image la plus longue (ms) depuis la dernière lecture
 let cuenta = 0, antes = 0, lentos = 0;
 
 function tam() {
@@ -92,13 +92,23 @@ function tam() {
 cuandoAjuste(tam);
 
 export function arrancar() {
-  let ultimo = 0, suave = 1 / 60;
+  // Cadence : on mesure d'abord le rythme de l'écran (60, 90, 120, 144 Hz…), puis on dessine une image tous les
+  // « paso » rafraîchissements, toujours le même nombre, et le temps avance d'un multiple exact de ce rythme.
+  // Une cadence irrégulière (par exemple 100 images sur un écran à 144 Hz) se voit comme des saccades, même rapide.
+  let ultimo = 0, previo = 0, salto = 0, fallos = 0, vistos = 0; const muestras = [];
   renderer.setAnimationLoop((t) => {
-    // Le pas de temps vient de l'horloge de l'écran (régulière), lissé : un déplacement sans à-coups
-    const bruto = Math.min((t - ultimo) / 1000 || 1 / 60, 0.1); ultimo = t;
+    const delta = t - previo; previo = t;
+    if (muestras.length < 90) { if (delta > 2 && delta < 50) muestras.push(delta); if (muestras.length === 90) { medidas.hz = 1000 / [...muestras].sort((a, b) => a - b)[30]; } }
+    const T = 1 / (medidas.hz || 60);
+    if (++salto < medidas.paso) return; salto = 0;
+    const bruto = Math.min((t - ultimo) / 1000 || T, 0.1); ultimo = t;
     medidas.peor = Math.max(medidas.peor, bruto * 1000);
-    suave += (bruto - suave) * (Math.abs(bruto - suave) > 0.03 ? 1 : 0.2);
-    const dt = suave;
+    const dt = Math.min(0.1, Math.max(1, Math.round(bruto / T)) * T);
+    // Images manquées dans le patio : si plus d'une sur dix, on passe à une cadence plus lente mais tenue
+    if (mundo === patio && medidas.hz) {
+      vistos++; if (bruto > T * (medidas.paso + 0.5)) fallos++;
+      if (vistos >= 120) { if (fallos > 12 && medidas.hz / (medidas.paso + 1) >= 30) medidas.paso++; vistos = 0; fallos = 0; }
+    }
     cadaCuadro.forEach((f) => f(dt));
     renderer.render(mundo.escena, mundo.camara);
     if (++cuenta === 30) {
