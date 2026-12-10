@@ -19,7 +19,7 @@ exports.abrir = async ({ ancho = 1600, alto = 900, conRivera = false } = {}) => 
   const errores = [];
   p.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) errores.push(m.text()); });
   p.on('pageerror', (e) => errores.push(String(e)));
-  await p.goto(`http://localhost:${servidor.address().port}/`);
+  await p.goto(`http://localhost:${servidor.address().port}/#q=0`);
   await p.waitForFunction(() => window.__juego?.listo, null, { timeout: 180000 });
   const cerrar = async () => { await nav.close(); servidor.close(); console.log(errores.length ? 'ERREURS DE CONSOLE\n' + errores.join('\n') : 'console : aucune erreur'); return errores.length; };
   return { p, errores, cerrar };

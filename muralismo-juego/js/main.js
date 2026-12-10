@@ -2,7 +2,7 @@
 import * as ui from './interfaz.js';
 import { TXT, NIVELES } from './datos.js';
 import { cargarTodo } from './cargador.js';
-import { retablo, patio, usar, arrancar, enCuadro, montarPatio, medidas } from './escena.js';
+import { retablo, patio, usar, arrancar, enCuadro, montarPatio, medidas, calidad } from './escena.js';
 import { Personaje } from './personaje.js';
 import { crear } from './cargador.js';
 import { desconectar } from './controles.js';
@@ -100,8 +100,8 @@ ui.ajustar();
     const c = Object.assign(document.createElement('div'), { className: 'rotulo' });
     const s = c.appendChild(document.createElement('span'));
     Object.assign(c.style, { left: '130px', top: '110px', zIndex: 9 }); document.getElementById('escenario').append(c);
-    setInterval(() => { s.textContent = Math.round(medidas.fps); }, 500);
+    setInterval(() => { s.textContent = Math.round(medidas.fps) + ' · ' + calidad.palier; }, 500);
   }
   // Accès pour le test automatique
-  window.__juego = { estado, medidas, ui, camara, ambiente, ir: { titulo, heroes, carton, nivel, final }, listo: true };
+  window.__patio = patio; window.__juego = { estado, medidas, ui, camara, ambiente, ir: { titulo, heroes, carton, nivel, final }, listo: true };
 })().catch((e) => { console.error(e); });

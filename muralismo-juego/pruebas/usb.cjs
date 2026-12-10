@@ -9,7 +9,7 @@ const { chromium } = require('playwright'); const path = require('path');
   p.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
   p.on('pageerror', (e) => errores.push(String(e)));
   p.on('request', (q) => { if (/^https?:/.test(q.url())) red++; });
-  await p.goto('file://' + f + '#fps');
+  await p.goto('file://' + f + '#fps,q=0');
   await p.waitForFunction(() => window.__juego?.listo, null, { timeout: 300000 });
   await p.evaluate(() => window.__juego.ir.nivel(0)); await p.waitForTimeout(6000);
   if (process.argv[3]) await p.screenshot({ path: process.argv[3], quality: 85 });

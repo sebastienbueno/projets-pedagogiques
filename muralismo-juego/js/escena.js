@@ -8,9 +8,20 @@ import { medida, ZOC, cuandoAjuste } from './interfaz.js';
 
 const lienzo = document.getElementById('lienzo');
 export const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: false, alpha: true, powerPreference: 'high-performance' });
-// Réglages d'essai sur la tablette, par l'adresse : #fps,pr=1 (densité de rendu), #fps,lod (niveaux de détail du patio)
+// Qualité du rendu du patio : six paliers (nombre de splats affichés, densité de rendu). Le jeu descend d'un palier
+// tant qu'il n'atteint pas 30 images par seconde, et retient le palier pour la fois suivante. #q=3 force un palier.
 const ensayo = (k) => (location.hash.match(new RegExp(k + '=([\\d.]+)')) || [])[1];
-renderer.setPixelRatio(Math.min(devicePixelRatio, +ensayo('pr') || 1.25));
+const PALIERS = [[900000, 1.25], [900000, 1], [600000, 1], [600000, 0.8], [400000, 0.8], [300000, 0.7]];
+const leer = () => { try { return +localStorage.getItem('muralismo-calidad') || 0; } catch { return 0; } };
+export const calidad = { palier: Math.min(PALIERS.length - 1, ensayo('q') !== undefined ? +ensayo('q') : leer()), fijo: ensayo('q') !== undefined };
+function aplicarCalidad() {
+  const [splats, densidad] = PALIERS[calidad.palier];
+  renderer.setPixelRatio(Math.min(devicePixelRatio, densidad));
+  if (patio.spark) patio.spark.lodSplatCount = splats;
+  if (vista.w) renderer.setSize(vista.w, vista.h);
+  if (!calidad.fijo) try { localStorage.setItem('muralismo-calidad', calidad.palier); } catch { /* sans stockage, on remesure à chaque fois */ }
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, PALIERS[calidad.palier][1]));
 renderer.setClearColor(0x000000, 0);
 
 const SOLAPE = 8; // le canvas passe sous le trait du soubassement
@@ -30,9 +41,9 @@ patio.luces.sol.position.set(-4, 9, 6);
 patio.escena.add(patio.luces.ambiente, patio.luces.sol);
 
 export async function montarPatio() {
-  patio.spark = new SparkRenderer({ renderer, maxStdDev: +ensayo('sd') || 2.3, ...(/lod/.test(location.hash) ? { lodSplatCount: 500000 } : {}) });
+  patio.spark = new SparkRenderer({ renderer, maxStdDev: 2.3, lodSplatCount: PALIERS[calidad.palier][0] });
   patio.escena.add(patio.spark);
-  patio.splat = new SplatMesh({ fileBytes: recursos.patioBytes, fileName: 'patio_recortado.spz', lod: /lod/.test(location.hash) });
+  patio.splat = new SplatMesh({ fileBytes: recursos.patioBytes, fileName: 'patio_recortado.spz', lod: true });
   await patio.splat.initialized;
   recursos.patioBytes = null;
   patio.escena.add(patio.splat);
@@ -70,7 +81,7 @@ let mundo = retablo; const cadaCuadro = new Set(); const reloj = new THREE.Clock
 export const usar = (m) => { mundo = m; };
 export const enCuadro = (f) => { cadaCuadro.add(f); return () => cadaCuadro.delete(f); };
 export const medidas = { fps: 0 };
-let cuenta = 0, acumulado = 0;
+let cuenta = 0, antes = 0, lentos = 0;
 
 function tam() {
   vista.w = innerWidth; vista.h = Math.round(innerHeight - (ZOC - SOLAPE) * medida.s);
@@ -85,7 +96,12 @@ export function arrancar() {
     const dt = Math.min(reloj.getDelta(), 0.1);
     cadaCuadro.forEach((f) => f(dt));
     renderer.render(mundo.escena, mundo.camara);
-    acumulado += dt; if (++cuenta === 30) { medidas.fps = 30 / acumulado; cuenta = 0; acumulado = 0; }
+    if (++cuenta === 30) {
+      const ahora = performance.now(); medidas.fps = 30000 / (ahora - antes); antes = ahora; cuenta = 0;
+      // Trois mesures lentes de suite dans le patio : on descend d'un palier
+      lentos = mundo === patio && medidas.fps < 29 ? lentos + 1 : 0;
+      if (lentos >= 3 && !calidad.fijo && calidad.palier < PALIERS.length - 1) { calidad.palier++; lentos = -2; aplicarCalidad(); }
+    }
   });
 }
 
