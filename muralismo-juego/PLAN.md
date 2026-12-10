@@ -1,75 +1,113 @@
-# « Los muros hablan » — plan de l'étape 1 (à valider)
+# « Los muros hablan » — plan de l'étape 1, cahier des charges version 2 (à valider)
 
-Rien n'est codé à ce stade. Cette branche contient seulement le `.gitignore`, les ressources de l'archive (sans les deux images de Rivera) et ce plan.
+Rien n'est codé. Cette branche contient le `.gitignore`, les ressources de l'archive (sans les deux images de Rivera), le monde 3D du patio et ce plan.
 
-## 1. Ce que je retiens de la direction artistique
+## 1. Écarts entre l'existant (étape 1, version 1) et la version 2
 
-1. Tout est posé sur un mur d'enduit de chaux et cerné d'un trait brun-noir épais ; les couleurs sont cinq pigments en aplat, les ombres sont des aplats décalés, sans aucun flou.
-2. La hiérarchie est toujours la même : ruban rouge manuscrit, titre en capitales Slab avec un mot rouge et un coup de pinceau ocre, cartel crème à angles droits pour ce qui se lit (Atkinson gras).
-3. Le soubassement terre de Sienne à greca porte l'interface permanente (niches de score, boutons ronds crème), et les personnages 3D sont posés dessus comme des figurines devant le mur.
+Aucun code de jeu n'existait : les écarts portent sur le `.gitignore`, les ressources et le plan.
 
-## 2. Droits (section 3 du cahier des charges)
+| Sujet | Version 1 | Version 2 | État |
+|---|---|---|---|
+| `.gitignore` | ignorait seulement `obras_rivera_solo_clase/` | ignore aussi `secuencia_solo_clase/` | corrigé |
+| Références | 9 captures | 10 captures (`sesion_3_ejercicio_y_regla.jpg` ajoutée, `sesion_1_tabla.jpg` et `sesion_3_friso.jpg` remplacées) | corrigé |
+| Patio | prévu à l'étape 6, « décor provisoire » dans `escena.js` | fourni (`patio/`, `.spz`), intégré à l'étape 3, **aucun décor de remplacement** | plan refait |
+| Mur des fresques | mur 3D fabriqué, habillé de `yeso.svg` | le mur réel de la galerie du fond ; aucun mur construit | plan refait |
+| Sol | non précisé | celui du monde 3D ; plan de collision invisible | plan refait |
+| Plaques d'enduit | découpées dans `yeso.svg` | teinte et grain du mur réel (gris chaud, à l'ombre) | plan refait |
+| Plateaux de l'échafaudage | boîtes | matériau bois du modèle lui-même | plan refait |
+| Ordre des étapes | 3 écrans de DA non prévus | étape 2 = validation de la DA sur trois écrans | plan refait |
 
-- `muralismo-juego/.gitignore` ignore `assets/obras_rivera_solo_clase/`. Il a été créé et indexé **avant** la copie des ressources.
-- `git status` : aucune ligne ne contient « rivera » ; `git check-ignore` confirme que les deux fichiers sont ignorés.
-- Les neuf captures de référence ne montrent aucune œuvre de Rivera (la seule fresque visible est « La trinchera », d'Orozco).
+`MANIFEST.json`, `OBRAS.json`, `da_kit.css` et `da_kit.js` sont identiques à la version 1.
 
-## 3. Architecture
+## 2. Ce que je retiens (références, kit, vues du patio)
 
-Modules ES, sans build. Three.js r187, GLTFLoader et SkeletonUtils copiés depuis `socle-3d/vendor/three/` du dépôt (aucun téléchargement).
+1. Tout est posé sur l'enduit de chaux et cerné du trait brun-noir ; cinq pigments en aplat, ombres décalées sans flou, angles droits.
+2. La hiérarchie ne change jamais : ruban rouge manuscrit, titre en capitales Slab avec un mot rouge et un coup de pinceau ocre, cartel crème pour ce qui se lit (Atkinson gras), étiquette de couleur pleine pour nommer (« MANGA 3 », « UN MURAL »).
+3. Le soubassement à greca porte toute l'interface permanente (niches, boutons ronds crème) ; les personnages 3D sont posés dessus comme des figurines devant le mur.
+4. Le patio est gris et froid, sous un ciel blanc ; les murs d'enduit sont dans l'ombre des galeries (gris chaud moyen, pas blanc). Une fresque ou une plaque trop claire s'y verrait tout de suite : elles devront recevoir la lumière de la galerie.
+5. Le patio ne tient que vu de la cour vers le fond : caméra tournée vers −Z, jamais vers l'avant, et les fresques se regardent à travers les arcs.
+
+**Non fait : `secuencia_solo_clase/` n'est pas dans l'archive** (voir 6.1). Je n'ai donc vu ni les transitions ni les animations des supports.
+
+## 3. Droits
+
+- `muralismo-juego/.gitignore` ignore `obras_rivera_solo_clase/` et `secuencia_solo_clase/`, à toute profondeur. Il a été validé dans git **avant** la copie des ressources.
+- `git status` après copie : seules apparaissent les trois captures de référence et `assets/patio/`. Aucune ligne ne contient « rivera » ni « secuencia » ; `git check-ignore` confirme que les deux images sont ignorées.
+- Les dix captures de référence ne montrent aucune œuvre de Rivera.
+
+## 4. Le monde 3D reçu (`assets/patio/patio_recortado.spz`)
+
+Mesuré directement dans le fichier : 1 683 659 splats, sans harmoniques sphériques, 27 Mo. Étendue : x de −13,5 à 13,5 m, y de −1 à 12 m, z de −8 à 14 m. Hauteur du sol : environ 0,05 à 0,10 m dans la cour, 0,15 à 0,20 m dans la galerie du fond. Ces valeurs confirment `patio_plano.json` (axes, sol à 0,08 et 0,20 m). Le reste (arcs, piliers, mur à z = −6,69) sera vérifié dans le moteur à l'étape 3.
+
+Lecture : bibliothèque **Spark 2.4.0** (World Labs, licence MIT), un fichier de 2,9 Mo à copier dans `vendor/`. Elle demande Three.js r180 ou plus : le dépôt a la r187.
+
+## 5. Architecture
+
+Modules ES, sans build. Three.js r187, GLTFLoader et SkeletonUtils repris de `socle-3d/vendor/three/`.
 
 ```
 muralismo-juego/
   index.html              une page, un <canvas>, les calques d'interface
   .gitignore
-  assets/                 l'archive décompressée, inchangée
+  assets/                 l'archive décompressée, inchangée, + patio/patio_recortado.spz
   vendor/three/           three.module.min.js, GLTFLoader.js, SkeletonUtils.js
-  css/juego.css           importe da_kit.css tel quel + mise en page (tailles en unités d'écran)
+  vendor/spark/           spark.module.min.js
+  css/juego.css           importe da_kit.css tel quel + mise en page
   js/
     main.js               démarrage, machine à états (titre, héros, carton, niveau, final, crédits)
     datos.js              tous les textes de la section 8, mot pour mot, et rien d'autre
-    cargador.js           chargement avec barre, manifeste, échelle, recentrage au sol, orientation
-    escena.js             rendu, lumière jour / fin de journée, brume chaux, ciel, décor provisoire
-    camara.js             suivi en translation, rotation limitée à 55°
+    cargador.js           chargement avec barre, manifeste, échelle, pose au sol, orientation
+    patio.js              chargement du .spz, sol et obstacles invisibles (patio_plano.json), limites
+    escena.js             rendu, lumière jour / fin de journée, teinte chaude, brume chaux, ciel
+    camara.js             suivi du héros, toujours tournée vers le fond, limites
     controles.js          clavier + joystick + bouton Acción, actifs en même temps
     personaje.js          héros, maîtresse, visiteurs : clips, fondus de 0,25 s, ombre ronde
-    objetos.js            pots, bols, banc, cartels, échafaudage et ses deux plateaux, anneau ocre
-    mural.js              fresque sur un plan à 2 cm du mur, repli « mur nu + titre + auteur », plaques
+    objetos.js            pots, bols, banc, cartels, échafaudage et ses plateaux, anneau ocre
+    mural.js              fresque à 2 cm du mur réel, repli « mur nu + titre + auteur », plaques
     interfaz.js           cartel de consigne, étiquettes face caméra, soubassement, niches, gouttes, liston
-    mecanicas.js          les quatre mécaniques communes : porter à une cible, choisir un pot, aller à un lieu, courir à un mur
+    mecanicas.js          porter à une cible, choisir un pot, aller à un lieu, courir à un mur
     niveles/nivel1.js … nivel4.js
     progreso.js           localStorage dans un try/catch
     profe.js              chargé seulement avec #profe
     sonido.js             son court de réussite, synthétisé (aucun fichier)
   pruebas/
     prueba.mjs            navigateur sans interface : avec et sans Rivera, console sans erreur, niveau joué de bout en bout
-    capturas/             captures sans Rivera, comparées aux références
+    capturas/             captures sans Rivera, comparées aux références et aux vues du patio
 ```
 
-Choix techniques à noter :
+Choix à noter :
 
-- **Enduit** : `yeso.svg` repose sur des filtres de bruit, coûteux à recalculer sur tablette. Il est dessiné une seule fois dans un canvas au chargement, puis réutilisé comme image pour l'interface, le mur 3D et les plaques. Le fichier n'est pas modifié.
-- **Étiquettes et cartels dans la scène** : éléments HTML positionnés par projection, donc toujours face à la caméra et dans les vraies polices du kit.
-- **Plaques** : plans découpés dans la même image d'enduit que le mur, bords irréguliers ; fissure puis chute en poussière en 0,8 s (petits éclats en aplat couleur chaux).
-- **Test automatique** : le jeu expose un état lisible (position du héros, cibles, item en cours) pour que le script joue réellement les niveaux au clavier.
+- **Aucune surface de décor fabriquée.** Sol, murs, arcades : uniquement le monde 3D. Le sol de collision, les piliers et les pots de fleurs sont des volumes invisibles.
+- **Fresques** : un plan à 2 cm du mur réel, éclairé comme la galerie (assombri et réchauffé par la lumière, sans toucher au fichier image).
+- **Plaques** : teinte prise sur le mur réel à l'endroit de la fresque, grain et fissures fins, bords irréguliers ; chute en poussière en 0,8 s.
+- **Étiquettes et cartels** : éléments HTML projetés, donc face à la caméra et dans les polices du kit ; masqués quand l'objet passe derrière un pilier.
+- **Ombres de contact** : disque sombre doux posé sur le sol réel, de la teinte des ombres du patio.
+- **Enduit de l'interface** : `yeso.svg` dessiné une fois dans un canvas au chargement (ses filtres sont coûteux sur tablette).
 
-## 4. Incohérences et points à trancher
+## 6. Incohérences et points à trancher
 
-1. **Les deux archives jointes sont identiques** (même empreinte). Une seule est utilisée.
-2. **Hors connexion depuis une clé USB** : Chrome refuse les modules ES et le chargement des modèles quand la page est ouverte par double-clic (`file://`). Il faut soit un petit serveur local, soit une version « clé USB » empaquetée. À trancher selon la façon dont les tablettes ouvriront le jeu.
-3. **Fusionner une pull request dans `main` publie le dossier sur GitHub Pages**, même sans lien depuis l'accueil. Pour respecter « pas de publication avant le 1er janvier 2028 », les pull requests doivent rester ouvertes, ou viser une branche longue `muralismo-juego` qui ne sera fusionnée qu'en 2028.
-4. **Niveau 3** : les huit cartes de la partie A font tomber les huit plaques (quatre par mur). Il n'en reste aucune pour les quatre verbes de la partie B, alors qu'une réussite doit faire tomber une plaque.
-5. **Niveau 2 partie B et niveau 4** : pas de plaque non plus (fresque déjà découverte). Et la niche du soubassement doit afficher « le nombre de plaques tombées » : au niveau 2 il y a 4 plaques pour 7 items, au niveau 4 aucune.
-6. **Deux bols au lieu de trois** : « El mural cuenta ____ » n'a qu'une autre étiquette (« la guerra »), aux niveaux 2 et 4. Je n'invente pas de troisième mot : ces deux items auront deux bols.
-7. **Échafaudage du niveau 2** : placé au centre contre le mur, il se trouve devant la zone des élèves et sur le tiers central où le héros doit aller.
-8. **Visiteurs** : un `InstancedMesh` ne peut pas jouer d'animation de squelette. Les huit visiteurs seront huit copies partageant géométrie et texture. Les pots, eux, sont bien instanciés.
-9. **Ceintures teintées** : la couleur de la ceinture est dans la texture du modèle. Je la reteinte à l'écran en repérant les pixels rouges ; le résultat sera à vérifier ensemble.
-10. **Textes manquants** : rien n'est prévu pour l'écran de chargement (une barre seule, sans mot) ni pour le choix du héros (aucun texte, on touche un personnage). « Saltar » n'est pas dans la liste des textes autorisés mais figure dans la section 9 : je le garde pour le mode professeur seulement.
-11. **Marche ou course** : `Walking` aux niveaux 1, 2 et 4, `Running` au niveau 3 (consigne « CORRO »).
-12. **Polices** : la licence OFL demande que son texte accompagne les fichiers. Il n'est pas dans l'archive ; je l'ajoute dans `fuentes/`.
-13. **Référence `quiz_3`** : la barre du chronomètre y est en dégradé. Le jeu n'a ni chronomètre ni dégradé : je suis la règle du jeu.
-14. **Décor World Labs (étape 6)** : un fichier `.spz` demande une bibliothèque de lecture supplémentaire, à copier en local le moment venu.
+### Bloquants ou à risque
 
-## 5. Poids
+1. **`secuencia_solo_clase/` manque.** Les deux archives jointes sont identiques et ne contiennent pas ce dossier. Sans lui, l'étape 2 se fera seulement d'après les dix captures.
+2. **Niveau 3 : les piliers coupent les fresques.** Avec la caméra centrée (x = 0, z = 10) et les fresques centrées dans les arcs latéraux (x = ±5,9), le pilier intérieur cache environ 0,8 m sur 3,3 m de chaque fresque (calcul d'après `patio_plano.json`). Deux solutions à comparer sur captures à l'étape 3 : décaler les fresques vers l'extérieur (centre vers x = ±6,8, elles paraissent alors centrées dans l'arc vu du milieu), ou faire glisser la caméra vers l'axe de l'arc quand le héros s'en approche.
+3. **Niveau 3 : le pied des murs latéraux n'est pas accessible** (pots de fleurs devant les deux arcs, entrée de la galerie seulement par l'arc central). « CORRO al muro correcto » et « porte le pot au pied du mur du peintre » se joueraient devant l'arc, côté cour, sur un anneau ocre.
+4. **Performance : 1,68 million de splats** sur la tablette. Je ne peux pas le mesurer ici (pas de carte graphique dans mon environnement) : il faudra un essai sur une Xiaomi Pad 7 dès l'étape 3, avec une page de mesure. Si c'est trop lent, les leviers sont la résolution de rendu et le nombre de splats affichés.
+5. **Clé USB.** Le fichier du patio ajoute 27 Mo et la bibliothèque de lecture utilise du WebAssembly et des tâches de fond, que Chrome bloque souvent en `file://`. La version empaquetée doit être essayée sur tablette dès l'étape 3, pas à l'étape 7.
+6. **Ciel.** Si le ciel blanc fait partie du fichier (des splats), le remplacer demande de masquer ces splats à l'affichage, sans modifier le fichier. À vérifier à l'étape 3.
 
-Archive : 14,3 Mo. Triangles par niveau (estimation d'après le manifeste) : niveau 1 ≈ 70 000, niveau 2 ≈ 190 000 (échafaudage et pinceau à 56 000 chacun), niveau 3 ≈ 80 000, niveau 4 ≈ 160 000 dont 80 000 animés. Mesures réelles à chaque étape.
+### À confirmer
+
+7. **Taille des fresques à l'écran.** Depuis la caméra de référence (16,7 m du mur), une fresque de 3,4 m occupe environ un cinquième de la hauteur d'écran. La caméra suivra donc le héros et s'approchera avec lui ; les questions sur l'image se liront de près.
+8. **Fresque sur un mur à l'ombre** : elle sera plus sombre que le fichier. C'est la condition pour qu'elle ne dénote pas.
+9. **Échafaudage** : le manifeste dit « plataformas simples (cajas) » ; je suis le cahier des charges (bois du modèle).
+10. **Visiteurs** : un `InstancedMesh` ne joue pas d'animation de squelette. Huit copies partageant géométrie et texture ; les pots sont instanciés.
+11. **Ceintures teintées** : la couleur est dans la texture ; reteinte à l'affichage, résultat à vérifier ensemble.
+12. **Deux bols au lieu de trois** pour « El mural cuenta ____ » (niveaux 2 et 4) : je n'invente pas de troisième mot.
+13. **Textes** : « Saltar » réservé au mode professeur. Crédits : seulement les champs d'`OBRAS.json` ; s'il faut créditer aussi les polices, les modèles et le patio, il me faut les mots.
+14. **Kit** : le texte du ruban est en `#FFF3D6`, hors de la palette annoncée ; je reprends le kit tel quel. La barre en dégradé de `quiz_3` n'est pas reprise (ni chronomètre ni dégradé dans le jeu).
+15. **Polices** : j'ajoute le texte de la licence OFL dans `fuentes/`.
+16. **Branches** : les pull requests visent `muralismo-juego`, jamais `main`.
+
+## 7. Poids
+
+Archive : 14,3 Mo de modèles et d'images. Patio : 27 Mo, chargé à tous les niveaux. Bibliothèques : environ 4 Mo. Triangles par niveau (d'après le manifeste) : niveau 1 ≈ 70 000, niveau 2 ≈ 190 000, niveau 3 ≈ 80 000, niveau 4 ≈ 160 000 dont 80 000 animés, plus le patio. Mesures réelles à chaque étape.
