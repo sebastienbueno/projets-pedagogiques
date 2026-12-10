@@ -7,6 +7,9 @@ import { Personaje } from './personaje.js';
 import { crear } from './cargador.js';
 import { desconectar } from './controles.js';
 import { nivel1 } from './niveles/nivel1.js';
+import { paseo } from './decorado.js';
+import * as camara from './camara.js';
+import { ambiente } from './escena.js';
 
 const CLAVE = 'muralismo-juego';
 const estado = { pantalla: 'carga', heroe: 'aprendiz_chica', cuentas: [0, 0, 0, 0], abiertos: 0, nivel: -1 };
@@ -71,7 +74,7 @@ function carton(n) {
 
 function nivel(n) {
   cambiar('nivel'); estado.nivel = n; pie();
-  salirDeNivel = nivel1({ estado, pie, guardar, terminar: final });
+  salirDeNivel = (n === 0 ? nivel1 : paseo.bind(null, n))({ estado, pie, guardar, terminar: final });
 }
 
 function final() {
@@ -93,5 +96,5 @@ ui.ajustar();
   ui.progresoCarga(1);
   arrancar(); ui.finCarga(); titulo();
   // Accès pour le test automatique
-  window.__juego = { estado, medidas, ui, ir: { titulo, heroes, carton, nivel, final }, listo: true };
+  window.__juego = { estado, medidas, ui, camara, ambiente, ir: { titulo, heroes, carton, nivel, final }, listo: true };
 })().catch((e) => { console.error(e); });

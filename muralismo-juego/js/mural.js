@@ -1,0 +1,170 @@
+// Une fresque plaquée sur le mur d'enduit réel de la galerie.
+// Les « plaques d'enduit » ne sont pas dessinées : là où la fresque est encore cachée, elle n'est simplement pas affichée,
+// et c'est le mur du monde 3D qui se voit. Seules de fines fissures sont peintes par-dessus. L'image n'est jamais modifiée.
+import * as THREE from 'three';
+import { recursos } from './cargador.js';
+import { patio, luz, enCuadro } from './escena.js';
+import { PATIO } from './patio.js';
+
+const RES = 768;
+// Générateur pseudo-aléatoire à graine : les bords d'une plaque sont toujours les mêmes
+const azar = (s) => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+
+export class Mural {
+  // piezas : { nom de la plaque : [[x0, y0, x1, y1], …] } en fractions de l'image, origine en haut à gauche
+  constructor({ id, x, abajo = 1.05, alto = 3.4, piezas = {} }) {
+    const obra = recursos.obras.obras[id], img = recursos.imagenes[id];
+    this.obra = obra; this.alto = alto; this.ancho = alto * obra.proporcion_ancho_alto;
+    this.x = x; this.abajo = abajo; this.piezas = piezas; this.cubiertas = new Set(Object.keys(piezas));
+    this.trozos = {};      // éclats restants de chaque plaque
+    this.grupo = new THREE.Group();
+    this.grupo.position.set(x, abajo + alto / 2, PATIO.muroFondo + 0.09);
+    const geo = new THREE.PlaneGeometry(this.ancho, alto);
+
+    const lienzo = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+    this.cw = RES; this.ch = Math.round(RES / obra.proporcion_ancho_alto);
+    if (img) {
+      const mapa = new THREE.Texture(img); mapa.colorSpace = THREE.SRGBColorSpace; mapa.needsUpdate = true; mapa.anisotropy = 4;
+      this.mascara = lienzo(this.cw, this.ch); this.texMascara = new THREE.CanvasTexture(this.mascara);
+      this.fresco = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: mapa, alphaMap: this.texMascara, alphaTest: 0.5 }));
+      this.grupo.add(this.fresco);
+    }
+    // Par-dessus : fissures fines ; et, si l'image est absente, le titre et l'auteur peints sur le mur nu
+    this.trazos = lienzo(this.cw * 2, this.ch * 2); this.texTrazos = new THREE.CanvasTexture(this.trazos);
+    this.texTrazos.colorSpace = THREE.SRGBColorSpace; this.texTrazos.anisotropy = 4;
+    this.capa = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: this.texTrazos, transparent: true, depthWrite: false }));
+    this.capa.position.z = 0.006; this.capa.renderOrder = 2; this.grupo.add(this.capa);
+
+    for (const [n, rects] of Object.entries(piezas)) this.trozos[n] = this.partir(n, rects);
+    this.grietas = {};   // fissures supplémentaires pendant la chute : { nom : progression 0..1 }
+    this.luz(); this.pintar();
+    patio.escena.add(this.grupo);
+  }
+
+  // La fresque reçoit la lumière de la galerie : à l'ombre, réchauffée comme le décor.
+  luz() {
+    if (!this.fresco) return;
+    const c = luz.tarde ? [0.70, 0.52, 0.45] : luz.calida ? [0.80, 0.75, 0.66] : [0.78, 0.76, 0.74];
+    this.fresco.material.color.setRGB(...c, THREE.SRGBColorSpace);
+  }
+
+  // Découpe une plaque en éclats irréguliers (quadrilatères aux sommets décalés)
+  partir(nombre, rects) {
+    const r = azar(nombre.length * 7919 + nombre.charCodeAt(0) * 104729), out = [];
+    for (const [x0, y0, x1, y1] of rects) {
+      const nx = Math.max(1, Math.round((x1 - x0) / 0.16)), ny = Math.max(1, Math.round((y1 - y0) / 0.16));
+      const P = [];
+      for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+        // les sommets intérieurs sont décalés ; ceux du bord glissent seulement le long du bord
+        P.push([x0 + (x1 - x0) * (i + (i > 0 && i < nx ? (r() - .5) * .5 : 0)) / nx, y0 + (y1 - y0) * (j + (j > 0 && j < ny ? (r() - .5) * .5 : 0)) / ny]);
+      }
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+        const a = j * (nx + 1) + i;
+        out.push({ p: [P[a], P[a + 1], P[a + nx + 2], P[a + nx + 1]], borde: [j === 0, i === nx - 1, j === ny - 1, i === 0], s: Math.floor(r() * 1e6) });
+      }
+    }
+    return out;
+  }
+
+  // Trace un éclat ; ses côtés extérieurs sont irréguliers (dents de quelques millimètres)
+  camino(c, t, k, crece = 0) {
+    const r = azar(t.s), W = this.cw * k, H = this.ch * k;
+    c.beginPath();
+    t.p.forEach((a, i) => {
+      const b = t.p[(i + 1) % 4], n = t.borde[i] ? 7 : 1;
+      for (let m = 0; m < n; m++) {
+        const u = m / n, d = t.borde[i] && m ? (r() - .35) * 0.012 : 0;
+        const px = a[0] + (b[0] - a[0]) * u, py = a[1] + (b[1] - a[1]) * u;
+        const nx = -(b[1] - a[1]), ny = b[0] - a[0], l = Math.hypot(nx, ny) || 1;
+        const x = (px - nx / l * (d + crece)) * W, y = (py - ny / l * (d + crece)) * H;
+        if (!i && !m) c.moveTo(x, y); else c.lineTo(x, y);
+      }
+    });
+    c.closePath();
+  }
+
+  pintar() {
+    if (this.mascara) {
+      const c = this.mascara.getContext('2d');
+      c.fillStyle = '#fff'; c.fillRect(0, 0, this.cw, this.ch); c.fillStyle = '#000';
+      for (const n of Object.keys(this.trozos)) for (const t of this.trozos[n]) { this.camino(c, t, 1, 0.004); c.fill(); }
+      this.texMascara.needsUpdate = true;
+    }
+    const c = this.trazos.getContext('2d'), W = this.trazos.width, H = this.trazos.height;
+    c.clearRect(0, 0, W, H); c.lineJoin = 'round';
+    if (!this.fresco) this.rotular(c, W, H);
+    // Fissures fines : le contour des plaques encore en place, plus quelques cheveux à l'intérieur
+    c.strokeStyle = luz.tarde ? 'rgba(40,18,14,.5)' : 'rgba(38,29,24,.42)';
+    for (const n of Object.keys(this.trozos)) {
+      const abierta = this.grietas[n] || 0;
+      for (const t of this.trozos[n]) {
+        const r = azar(t.s + 5);
+        c.lineWidth = 1.6; c.beginPath();
+        t.p.forEach((a, i) => { const b = t.p[(i + 1) % 4]; if (t.borde[i] || r() < 0.22 + abierta * 0.9) { c.moveTo(a[0] * W, a[1] * H); this.cabello(c, a, b, W, H, r); } });
+        c.stroke();
+      }
+    }
+    this.texTrazos.needsUpdate = true;
+  }
+  cabello(c, a, b, W, H, r) {
+    for (let m = 1; m <= 5; m++) { const u = m / 5, d = m < 5 ? (r() - .5) * 0.006 : 0; c.lineTo((a[0] + (b[0] - a[0]) * u + d) * W, (a[1] + (b[1] - a[1]) * u + d) * H); }
+  }
+
+  // Sans l'image : le mur d'enduit nu, avec seulement le titre et l'auteur
+  rotular(c, W, H) {
+    c.strokeStyle = 'rgba(38,29,24,.5)'; c.lineWidth = 5; c.strokeRect(6, 6, W - 12, H - 12);
+    c.fillStyle = 'rgba(38,29,24,.82)'; c.textAlign = 'center';
+    const lineas = (txt, fuente, y, paso) => { c.font = fuente; const pal = txt.split(' '); let l = '', n = 0;
+      for (const p of pal) { if (l && c.measureText(l + ' ' + p).width > W * 0.84) { c.fillText(l, W / 2, y + n++ * paso); l = p; } else l = l ? l + ' ' + p : p; }
+      c.fillText(l, W / 2, y + n * paso); return y + (n + 1) * paso; };
+    const y = lineas(this.obra.titulo.toUpperCase(), `${Math.round(W * 0.085)}px Slab`, H * 0.44, W * 0.1);
+    lineas(this.obra.autor, `700 ${Math.round(W * 0.055)}px AH`, y + W * 0.01, W * 0.07);
+  }
+
+  // Une plaque se fissure puis tombe en poussière (0,8 s). Renvoie une promesse.
+  descubrir(nombre) {
+    if (!this.cubiertas.has(nombre)) return Promise.resolve();
+    this.cubiertas.delete(nombre);
+    const orden = this.trozos[nombre].slice().sort((a, b) => (b.p[0][1] - a.p[0][1]) + (azar(a.s)() - .5) * .3);
+    const total = orden.length; let t = 0, caidos = 0;
+    return new Promise((fin) => {
+      const quitar = enCuadro((dt) => {
+        t += dt;
+        const antes = this.grietas[nombre] || 0; this.grietas[nombre] = Math.min(1, t / 0.3);
+        const deben = t < 0.3 ? 0 : Math.min(total, Math.ceil((t - 0.3) / 0.5 * total));
+        if (deben > caidos) {
+          for (let i = caidos; i < deben; i++) { const tr = orden[i]; this.trozos[nombre].splice(this.trozos[nombre].indexOf(tr), 1); this.polvo(tr); }
+          caidos = deben;
+        }
+        if (deben > 0 || this.grietas[nombre] - antes > 0.2 || t >= 0.3) this.pintar();
+        if (t >= 0.8) { delete this.grietas[nombre]; this.pintar(); quitar(); fin(); }
+      });
+    });
+  }
+
+  // Éclats d'enduit qui tombent : de la teinte du mur réel
+  polvo(tr) {
+    const cx = (tr.p[0][0] + tr.p[2][0]) / 2, cy = (tr.p[0][1] + tr.p[2][1]) / 2, r = azar(tr.s + 11);
+    const tinte = luz.tarde ? [0.44, 0.31, 0.27] : luz.calida ? [0.47, 0.41, 0.36] : [0.46, 0.41, 0.38];
+    for (let i = 0; i < 5; i++) {
+      const s = 0.05 + r() * 0.1, m = new THREE.Mesh(new THREE.PlaneGeometry(s, s * (0.6 + r() * 0.6)), new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(...tinte.map((v) => v * (0.9 + r() * 0.25)), THREE.SRGBColorSpace) }));
+      m.position.set((cx - .5) * this.ancho + (r() - .5) * 0.3, (.5 - cy) * this.alto + (r() - .5) * 0.3, 0.02 + r() * 0.05);
+      m.rotation.z = r() * 6; this.grupo.add(m);
+      const v = { x: (r() - .5) * 0.8, y: r() * 0.6, g: r() * 4 - 2 }; let t = 0;
+      const quitar = enCuadro((dt) => {
+        t += dt; v.y -= 9.8 * dt; m.position.x += v.x * dt; m.position.y += v.y * dt; m.rotation.z += v.g * dt;
+        m.scale.setScalar(Math.max(0.01, 1 - t / 0.9));
+        if (t > 0.9 || m.position.y < -this.alto / 2 - this.abajo + 0.25) { this.grupo.remove(m); m.geometry.dispose(); m.material.dispose(); quitar(); }
+      });
+    }
+  }
+
+  quitar() { patio.escena.remove(this.grupo); }
+}
+
+// Grille régulière de plaques (niveau 1 : 2 colonnes sur 5 rangées)
+export function rejilla(col, fil) {
+  const p = {};
+  for (let j = 0; j < fil; j++) for (let i = 0; i < col; i++) p[`p${j * col + i}`] = [[i / col, j / fil, (i + 1) / col, (j + 1) / fil]];
+  return p;
+}

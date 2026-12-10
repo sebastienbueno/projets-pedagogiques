@@ -2,7 +2,7 @@
 //  - « retablo » : les figurines posées sur le soubassement des écrans peints (titre, héros, final) ;
 //  - « patio »   : le monde 3D fourni (Gaussian splat) et tout ce qui s'y joue.
 import * as THREE from 'three';
-import { SparkRenderer, SplatMesh } from 'spark';
+import { SparkRenderer, SplatMesh, dyno } from 'spark';
 import { recursos } from './cargador.js';
 import { medida, ZOC, cuandoAjuste } from './interfaz.js';
 
@@ -34,16 +34,33 @@ export async function montarPatio() {
   await patio.splat.initialized;
   recursos.patioBytes = null;
   patio.escena.add(patio.splat);
+  // Brume légère couleur chaux vers le fond du patio (z négatif) : elle teinte les splats, sans rien ajouter au décor.
+  const f = (n) => dyno.dynoConst('float', n);
+  patio.splat.worldModifier = dyno.dynoBlock({ gsplat: dyno.Gsplat }, { gsplat: dyno.Gsplat }, ({ gsplat }) => {
+    const { center, rgb } = dyno.splitGsplat(gsplat).outputs;
+    const z = dyno.swizzle(center, 'z'), y = dyno.swizzle(center, 'y');
+    const fondo = dyno.clamp(dyno.mul(dyno.sub(f(3), z), f(0.09)), f(0), f(1));
+    const alto = dyno.clamp(dyno.mul(dyno.sub(y, f(4.5)), f(0.12)), f(0), f(0.6));
+    return { gsplat: dyno.combineGsplat({ gsplat, rgb: dyno.mix(rgb, bruma.color, dyno.mul(dyno.add(fondo, alto), bruma.fuerza)) }) };
+  });
+  patio.splat.updateGenerator();
   ambiente('dia');
 }
+const bruma = { color: dyno.dynoVec3(new THREE.Vector3(0.937, 0.902, 0.816)), fuerza: dyno.dynoFloat(0.2) };
+export const luz = { calida: true, tarde: false };
 
 // Lumière et ciel : jour (niveaux 1, 2 et 4) ou fin de journée (niveau 3)
-export function ambiente(cual) {
+// « calida: false » rend le patio tel qu'il a été fourni (pour la comparaison avant / après).
+export function ambiente(cual, { calida = true } = {}) {
   const tarde = cual === 'tarde';
+  Object.assign(luz, { calida, tarde });
   patio.escena.background = recursos.cielos[cual];
-  patio.splat.recolor.set(tarde ? 0xF2B8A0 : 0xFFF4E0);   // la pierre tire vers l'ocre, ou vers le rouge oxyde
-  patio.luces.ambiente.color.set(tarde ? 0xE9B79A : 0xFBF6E6);
-  patio.luces.sol.color.set(tarde ? 0xE0704A : 0xFFDCA0);
+  patio.splat.recolor.set(!calida ? 0xFFFFFF : tarde ? 0xFFDDBF : 0xFFF2DC);   // la pierre tire vers l'ocre, ou vers le rouge oxyde
+  bruma.fuerza.value = !calida ? 0 : tarde ? 0.14 : 0.2;
+  bruma.color.value.set(...(tarde ? [0.90, 0.72, 0.58] : [0.937, 0.902, 0.816]));
+  patio.splat.updateVersion();
+  patio.luces.ambiente.color.set(tarde ? 0xF3D2B8 : 0xFBF6E6);
+  patio.luces.sol.color.set(tarde ? 0xF0935C : 0xFFDCA0);
 }
 
 // --- Boucle --------------------------------------------------------------------

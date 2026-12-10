@@ -35,8 +35,9 @@ const P = () => $('#pantalla');
 export function limpiar() { P().innerHTML = ''; $('#consigna').innerHTML = ''; $('#mandos').innerHTML = ''; $('#etiquetas').innerHTML = ''; rotulos.length = 0; quitarRegla(); }
 
 export function pantallaTitulo({ jugar, niveles, creditos }) {
-  P().innerHTML = `<div class="centro" style="padding-top:110px">
-    <div class="titulo grande in">${TXT.titulo[0]}<br><b>${TXT.titulo[1]}</b></div>
+  P().innerHTML = `<div class="centro" style="padding-top:44px;gap:20px">
+    ${liston(TXT.sesion, 620)}
+    <div class="titulo grande in" style="--d:.1">${TXT.titulo[0]}<br><b>${TXT.titulo[1]}</b></div>
     <div class="brocha in" style="--d:.15;width:700px"></div>
     <span class="boton lleno in" style="--d:.35;margin-top:26px" data-a="jugar">${TXT.jugar}</span>
     <div class="fila in" style="--d:.5;margin-top:8px"><span class="boton menor" data-a="niveles">${TXT.niveles}</span><span class="boton menor" data-a="creditos">${TXT.creditos}</span></div>

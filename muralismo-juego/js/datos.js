@@ -1,7 +1,7 @@
 // Tous les textes du jeu, repris mot pour mot du cahier des charges (sections 7 et 8). Rien d'autre.
 
 export const TXT = {
-  titulo: ['Los muros', 'hablan'],
+  titulo: ['Los muros', 'hablan'], sesion: 'Sesión 4 · El juego',
   jugar: 'Jugar', niveles: 'Niveles', creditos: 'Créditos', accion: 'Acción',
   otraVez: 'Otra vez', regla: 'La regla', no: 'No. Leo otra vez.', bien: '¡Muy bien!',
   terminado: ['¡Mural', 'terminado!'], nivel: 'Nivel', saltar: 'Saltar',
