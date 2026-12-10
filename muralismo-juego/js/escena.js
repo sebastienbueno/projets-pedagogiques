@@ -99,7 +99,8 @@ export function arrancar() {
     if (++cuenta === 30) {
       const ahora = performance.now(); medidas.fps = 30000 / (ahora - antes); antes = ahora; cuenta = 0;
       // Trois mesures lentes de suite dans le patio : on descend d'un palier
-      lentos = mundo === patio && medidas.fps < 29 ? lentos + 1 : 0;
+      // (sous 45 i/s jusqu'au palier 3, qui reste net ; au-delà seulement sous 29 i/s)
+      lentos = mundo === patio && medidas.fps < (calidad.palier < 3 ? 45 : 29) ? lentos + 1 : 0;
       if (lentos >= 3 && !calidad.fijo && calidad.palier < PALIERS.length - 1) { calidad.palier++; lentos = -2; aplicarCalidad(); }
     }
   });

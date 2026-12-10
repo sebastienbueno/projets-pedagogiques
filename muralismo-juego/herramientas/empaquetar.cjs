@@ -4,7 +4,7 @@
 // il est ignoré par git et ne doit jamais être publié avant le 1er janvier 2028.
 const fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '..'), A = path.join(R, 'assets');
-const sinRivera = process.argv[2] === 'sin-rivera';
+const sinRivera = process.argv.includes('sin-rivera'), ensayo = process.argv.includes('ensayo');   // « ensayo » : compteur de mesure toujours affiché
 const MIME = { json: 'application/json', glb: 'model/gltf-binary', spz: 'application/octet-stream', jpg: 'image/jpeg', svg: 'image/svg+xml', woff2: 'font/woff2', ttf: 'font/ttf' };
 const dato = (f) => `data:${MIME[f.split('.').pop()]};base64,${fs.readFileSync(f).toString('base64')}`;
 
@@ -29,7 +29,7 @@ require('esbuild').build({
   let html = fs.readFileSync(path.join(R, 'index.html'), 'utf8');
   html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, h) => `<style>${css(path.join(R, h))}</style>`)
     .replace(/<script type="importmap">[\s\S]*?<\/script>\n/, '')
-    .replace(/<script src="([^"]+)"><\/script>/, (_, s) => `<script>${cerrar(fs.readFileSync(path.join(R, s), 'utf8'))}</script>\n<script>window.__INCLUIDO=${JSON.stringify(incluido)}</script>`)
+    .replace(/<script src="([^"]+)"><\/script>/, (_, s) => `<script>${cerrar(fs.readFileSync(path.join(R, s), 'utf8'))}</script>\n<script>window.__ENSAYO=${ensayo};window.__INCLUIDO=${JSON.stringify(incluido)}</script>`)
     .replace(/<script type="module" src="[^"]+"><\/script>/, () => `<script type="module">${cerrar(r.outputFiles[0].text)}</script>`);
   fs.mkdirSync(path.join(R, 'usb'), { recursive: true });
   const salida = path.join(R, 'usb', sinRivera ? 'los_muros_hablan_sin_rivera.html' : 'los_muros_hablan.html');

@@ -96,11 +96,11 @@ ui.ajustar();
   ui.progresoCarga(1);
   arrancar(); ui.finCarga(); titulo();
   // Mesure sur la tablette : ajouter #fps à l'adresse affiche le nombre d'images par seconde (un chiffre, aucun mot).
-  if (location.hash.includes('fps')) {
-    const c = Object.assign(document.createElement('div'), { className: 'rotulo' });
+  if (location.hash.includes('fps') || window.__ENSAYO) {
+    const c = Object.assign(document.createElement('div'), { className: 'rotulo' }), lienzo = document.getElementById('lienzo');
     const s = c.appendChild(document.createElement('span'));
-    Object.assign(c.style, { left: '130px', top: '110px', zIndex: 9 }); document.getElementById('escenario').append(c);
-    setInterval(() => { s.textContent = Math.round(medidas.fps) + ' · ' + calidad.palier; }, 500);
+    Object.assign(c.style, { left: '300px', top: '200px', zIndex: 9 }); document.getElementById('escenario').append(c);
+    setInterval(() => { s.textContent = Math.round(medidas.fps) + ' · ' + calidad.palier + ' · ' + lienzo.width + '×' + lienzo.height + ' · ' + devicePixelRatio.toFixed(2); }, 500);
   }
   // Accès pour le test automatique
   window.__patio = patio; window.__juego = { estado, medidas, ui, camara, ambiente, ir: { titulo, heroes, carton, nivel, final }, listo: true };
