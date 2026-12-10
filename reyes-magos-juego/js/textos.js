@@ -58,7 +58,7 @@ export const NIVEL2 = {
 
 export const NIVEL3 = {
   consignaA: 'LLEVO a cada Rey a su lugar.',
-  consignaB: 'LLEVO el regalo al Rey.',
+  consignaB: 'LLEVO el regalo.',
   glosaA: [['su lugar', 'sa place']],
   glosaB: [['el cofre', 'le coffre'], ['la copa', 'la coupe'], ['el frasco', 'le flacon']],
   // izquierda y derecha se entienden desde la cámara
