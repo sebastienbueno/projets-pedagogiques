@@ -52,7 +52,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   const jaimas = {};
   IDS.forEach((id, i) => {
     const [x, z] = huecos[i], modelo = gJaima.scene.clone();
-    modelo.traverse(o => { if (o.isMesh) o.material = tenir(o.material, REYES[id].tinte, 'jaima'); });
+    modelo.traverse(o => { if (o.isMesh) o.material = tenir(o.material, 0xc9892e, 'jaima'); });   // las tres jaimas del mismo color: hay que leer el cartel
     const j = asentar(modelo, 4.4); j.position.set(x, 0, z);
     const l = Math.hypot(x, z), dx = -x / l, dz = -z / l;           // la puerta mira al oasis
     j.rotation.y = Math.atan2(dx, dz); escena.add(j);
@@ -70,9 +70,12 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   const heroe = reyes[idHeroe]; heroe.estado = 'heroe'; heroe.objeto.position.set(0, 0, 9); heroe.objeto.rotation.y = Math.PI;
   IDS.filter(id => id !== idHeroe).forEach((id, i) => reyes[id].objeto.position.set(i ? 3.4 : -3.4, 0, 6));
 
+  // El color del camello nunca es el de la ropa de su Rey: hay que leer la frase, no seguir los colores.
+  const giro = 1 + Math.floor(Math.random() * 2), colorDe = Object.fromEntries(IDS.map((id, i) => [id, REYES[IDS[(i + giro) % 3]]]));
+  const fraseDe = item => item.frase.replace(/verde|azul|rojo/, colorDe[item.camello].color);
   const camellos = {};
   IDS.forEach((id, i) => {
-    const c = crearCamello(gCamello, REYES[id].tinte, sombra); c.id = id; c.estado = 'espera'; c.esCamello = true;
+    const c = crearCamello(gCamello, colorDe[id].tinte, sombra); c.id = id; c.estado = 'espera'; c.esCamello = true;
     c.objeto.position.set([-6.5, 0, 6.5][i], 0, [-4.5, -8, -4.5][i]); c.objeto.rotation.y = [0.9, 0, -0.9][i];
     camellos[id] = c; escena.add(c.objeto);
   });
@@ -104,7 +107,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   function tomarCamello() {
     const c = camellos[NIVEL1.camellos[indice].camello];
     activo = c; c.estado = 'heroe'; c.objeto.position.set(0, 0, 9); c.objeto.rotation.y = Math.PI; erroresFrase = 0; zonaActual = null; yawCamara = Math.PI;
-    ui.ponerFrase(NIVEL1.camellos[indice].frase);
+    ui.ponerFrase(fraseDe(NIVEL1.camellos[indice]));
   }
   async function siguienteTurno() {
     cambiando = true; await ui.fundido(true);
@@ -213,7 +216,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   return {
     escena, camara, actualizar,
     profe: {
-      respuesta: () => parte === 'A' ? REYES[activo.id].viene : parte === 'B' && indice < NIVEL1.camellos.length ? REYES[NIVEL1.camellos[indice].camello].color + ' → ' + REYES[NIVEL1.camellos[indice].rey].nombre : '',
+      respuesta: () => parte === 'A' ? REYES[activo.id].viene : parte === 'B' && indice < NIVEL1.camellos.length ? colorDe[NIVEL1.camellos[indice].camello].color + ' → ' + REYES[NIVEL1.camellos[indice].rey].nombre : '',
       saltar() {
         if (cambiando || pausa > 0) return;
         if (parte === 'A') { const z = jaimas[activo.id].zona; activo.objeto.position.set(z.x, 0, z.z); }
@@ -226,6 +229,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
       avanzar(t) { tiempo += t; },
       estado: () => ({ parte, turno, activo: activo.id, indice, pausa, primeras, cambiando,  terminado,
         reyes: Object.fromEntries(IDS.map(id => [id, { x: reyes[id].x, z: reyes[id].z, estado: reyes[id].estado, ayuda: !!reyes[id].ayuda }])),
+        colores: Object.fromEntries(IDS.map(id => [id, colorDe[id].color])),
         camellos: Object.fromEntries(IDS.map(id => [id, { x: camellos[id].x, z: camellos[id].z, estado: camellos[id].estado }])),
         zonas: Object.fromEntries(IDS.map(id => [id, jaimas[id].zona])), heroe: { x: activo.x, z: activo.z } }),
     },
