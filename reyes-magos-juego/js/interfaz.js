@@ -1,4 +1,4 @@
-import { NO } from './textos.js';
+import { NO } from './textos.js?v=3';
 const $ = id => document.getElementById(id);
 const hud = $('hud'), consigna = $('consigna'), frase = $('frase'), aviso = $('aviso'), velo = $('velo');
 let relojAviso = 0;

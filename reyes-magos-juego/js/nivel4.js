@@ -1,11 +1,11 @@
 // Nivel 4 — « La cabalgata » (ciudad española, noche del 5 de enero).
 import * as THREE from 'three';
 import { clone as clonarEsqueleto } from 'three/addons/utils/SkeletonUtils.js';
-import { renderer, asentar, cartel, texturaHalo } from './motor.js';
-import { crearRey } from './personajes.js';
-import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js';
-import * as ui from './interfaz.js';
-import { NIVEL4 } from './textos.js';
+import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=3';
+import { crearRey } from './personajes.js?v=3';
+import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=3';
+import * as ui from './interfaz.js?v=3';
+import { NIVEL4 } from './textos.js?v=3';
 
 const A = 'assets/';
 const VEL = 1.5, ANCHO = 4.2, Z_PLAZA = -86, COLORES = [0xe63946, 0xf4c65a, 0x2a9d8f, 0xfdf8ea, 0xf28482, 0x4f7cff];
