@@ -1,12 +1,12 @@
 // Nivel 3 — « Belén » (alba). El decorado es un Gaussian splat (Spark); solo existe visto de frente.
 import * as THREE from 'three';
 import { SparkRenderer, SplatMesh } from 'spark';
-import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=4';
-import { crearRey } from './personajes.js?v=4';
-import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=4';
-import * as ui from './interfaz.js?v=4';
-import { REYES, IDS, NIVEL2, NIVEL3 } from './textos.js?v=4';
-import { texturaEstrella } from './desierto.js?v=4';
+import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=5';
+import { crearRey } from './personajes.js?v=5';
+import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=5';
+import * as ui from './interfaz.js?v=5';
+import { REYES, IDS, NIVEL2, NIVEL3 } from './textos.js?v=5';
+import { texturaEstrella } from './desierto.js?v=5';
 
 const A = 'assets/';
 const VEL = 3.9, Z_DELANTE = 4.4, Z_FONDO = -2.9;

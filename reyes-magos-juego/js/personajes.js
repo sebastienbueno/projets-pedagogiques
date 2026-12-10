@@ -50,7 +50,7 @@ export class Figura {
 // largo del cuerpo (manos bien orientadas), se separa un poco del cuerpo, y con ella:
 //  - Idle: brazos fijos en esa pose;  - Walking: mismo balanceo, pero más corto y más abierto.
 const ES_BRAZO = /(Shoulder|Arm|Hand)/;
-function arreglarBrazos(modelo, clips, cerrar = 0) {      // cerrar: radianes que se acercan los brazos al cuerpo (Gaspar los lleva muy abiertos)
+function arreglarBrazos(modelo, clips, cerrar = 0, andarLibre = false) {   // andarLibre: se deja el balanceo de Walking tal cual      // cerrar: radianes que se acercan los brazos al cuerpo (Gaspar los lleva muy abiertos)
   const andar = clips.find(c => c.name === 'Walking'), quieto = clips.findIndex(c => c.name === 'Idle');
   if (!andar || andar.userData?.brazos) return;
   const pistas = andar.tracks.filter(t => ES_BRAZO.test(t.name) && t.name.endsWith('.quaternion'));
@@ -78,7 +78,7 @@ function arreglarBrazos(modelo, clips, cerrar = 0) {      // cerrar: radianes qu
     clips[quieto] = new THREE.AnimationClip('Idle', clips[quieto].duration, fijas);
   }
   // Walking: balanceo acortado hacia la pose neutra, brazo algo más abierto
-  for (const t of pistas) {
+  if (!andarLibre) for (const t of pistas) {
     const m = /mixamorig(Left|Right)(Arm|ForeArm)\.quaternion/.exec(t.name); if (!m) continue;
     const meta = m[2] === 'Arm' ? abrir(m[1], neutro(t), 0.17 - cerrar) : neutro(t), peso = m[2] === 'Arm' ? 0.6 : 0.45;
     for (let i = 0; i < t.times.length; i++) q(t, i, x).slerp(meta, peso).toArray(t.values, i * 4);
@@ -93,8 +93,8 @@ function arreglarBrazos(modelo, clips, cerrar = 0) {      // cerrar: radianes qu
 // Manos de los Reyes. Las animaciones suponen un modelo con las palmas hacia abajo en la pose de reposo. Gaspar
 // está modelado con las palmas hacia arriba: sin corregir, sus manos y antebrazos salen «al revés» en todos los
 // clips. Se gira el brazo sobre su propio eje, la mitad en el antebrazo y la mitad en la mano, en todas las animaciones.
-const CERRAR_BRAZOS = { gaspar: 0.3 };
-const GIRO_PALMA = { gaspar: [2.2, 0.95] };          // radianes en [antebrazo, mano]: media vuelta en total; los otros Reyes no lo necesitan
+const CERRAR_BRAZOS = { gaspar: 0.2 }, ANDAR_LIBRE = { gaspar: true };   // Gaspar: su balanceo original es bueno; acortarlo le daba andares de pingüino
+const GIRO_PALMA = { gaspar: [1.8, 0.7] };           // radianes en [antebrazo, mano]: la palma queda hacia el muslo, pulgar delante; los otros Reyes no lo necesitan
 function arreglarManos(modelo, clips, angulo) {
   if (!angulo || !clips.length || clips[0].userData?.manos) return; clips[0].userData = { ...clips[0].userData, manos: true };
   const malla = modelo.getObjectByProperty('isSkinnedMesh', true); malla?.skeleton.pose(); modelo.updateMatrixWorld(true);
@@ -119,7 +119,7 @@ function arreglarManos(modelo, clips, angulo) {
 }
 
 export function crearRey(gltf, id, texturaSombra) {
-  if (!globalThis.__crudo) { arreglarManos(gltf.scene, gltf.animations, globalThis.__giro || GIRO_PALMA[id]); if (!globalThis.__sinBrazos) arreglarBrazos(gltf.scene, gltf.animations, globalThis.__cerrar ?? CERRAR_BRAZOS[id] ?? 0); }   // __crudo: solo para comparar en outils/
+  if (!globalThis.__crudo) { arreglarManos(gltf.scene, gltf.animations, globalThis.__giro || GIRO_PALMA[id]); if (!globalThis.__sinBrazos) arreglarBrazos(gltf.scene, gltf.animations, globalThis.__cerrar ?? CERRAR_BRAZOS[id] ?? 0, !!ANDAR_LIBRE[id]); }   // __crudo: solo para comparar en outils/
   const rey = new Figura(gltf.scene, gltf.animations, 1.8 / 1.7, 0.75, texturaSombra);
   rey.id = id;
   if (id === 'baltasar') gltf.scene.traverse(o => {   // modelo oscuro: se aclara con su propia textura
