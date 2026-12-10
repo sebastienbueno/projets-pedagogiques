@@ -1,0 +1,386 @@
+{
+ "nota": "Todos los GLB: texturas WebP 1024 (EXT_texture_webp), Y arriba. Los modelos Meshy vienen normalizados (~1,9 m): aplicar escala = altura_objetivo_m / altura_nativa. Comprobar la orientación (frente) de cada modelo al cargarlo.",
+ "modelos": {
+  "baltasar.glb": {
+   "ko": 5549,
+   "triangulos": 40385,
+   "bbox_min": [
+    -0.57,
+    0,
+    -0.23
+   ],
+   "bbox_max": [
+    0.57,
+    1.7,
+    0.23
+   ],
+   "skin": true,
+   "animaciones": [
+    {
+     "nombre": "Running",
+     "duracion_s": 0.63
+    },
+    {
+     "nombre": "Walking",
+     "duracion_s": 1.03
+    },
+    {
+     "nombre": "Idle",
+     "duracion_s": 2.97
+    },
+    {
+     "nombre": "Saluer",
+     "duracion_s": 2.97
+    },
+    {
+     "nombre": "Lancer",
+     "duracion_s": 2.97
+    },
+    {
+     "nombre": "walk",
+     "duracion_s": 2.97
+    },
+    {
+     "nombre": "Kneeling",
+     "duracion_s": 2.97
+    }
+   ],
+   "altura_nativa": 1.7,
+   "altura_objetivo_m": 1.8,
+   "nota": "Rey. Pelo negro, barba negra, tunica azul oscuro. Viene de África. Modelo oscuro: aclarar (emissive suave o luz de relleno)."
+  },
+  "camello.glb": {
+   "ko": 2665,
+   "triangulos": 19998,
+   "bbox_min": [
+    -0.15,
+    0,
+    -0.48
+   ],
+   "bbox_max": [
+    0.15,
+    0.75,
+    0.47
+   ],
+   "skin": true,
+   "animaciones": [
+    {
+     "nombre": "horse_Idle1",
+     "duracion_s": 4.17
+    },
+    {
+     "nombre": "horse_Walk",
+     "duracion_s": 1.2
+    }
+   ],
+   "altura_nativa": 0.75,
+   "altura_objetivo_m": 2.3,
+   "nota": "Dromedario con silla. Duplicar x3 y teñir la silla (verde, rojo, azul). horse_Walk: la cola se levanta, aceptable."
+  },
+  "gaspar.glb": {
+   "ko": 2841,
+   "triangulos": 22000,
+   "bbox_min": [
+    -0.68,
+    0,
+    -0.48
+   ],
+   "bbox_max": [
+    0.68,
+    1.7,
+    0.48
+   ],
+   "skin": true,
+   "animaciones": [
+    {
+     "nombre": "Running",
+     "duracion_s": 0.63
+    },
+    {
+     "nombre": "Walking",
+     "duracion_s": 1.03
+    },
+    {
+     "nombre": "Idle",
+     "duracion_s": 2.97
+    },
+    {
+     "nombre": "Saluer",
+     "duracion_s": 2.97
+    },
+    {
+     "nombre": "Lancer",
+     "duracion_s": 2.97
+    },
+    {
+     "nombre": "walk",
+     "duracion_s": 2.97
+    },
+    {
+     "nombre": "Kneeling",
+     "duracion_s": 2.97
+    }
+   ],
+   "altura_nativa": 1.7,
+   "altura_objetivo_m": 1.8,
+   "nota": "Rey. Pelo castaño, barba castaña, tunica roja con capa larga. Viene de Asia. Kneeling: reproducir solo el primer 40 % (la capa se levanta despues)."
+  },
+  "maria_con_el_nino.glb": {
+   "ko": 864,
+   "triangulos": 20094,
+   "bbox_min": [
+    -0.39,
+    -0.95,
+    -0.54
+   ],
+   "bbox_max": [
+    0.39,
+    0.95,
+    0.54
+   ],
+   "skin": false,
+   "animaciones": [],
+   "altura_nativa": 1.9,
+   "altura_objetivo_m": 1.15,
+   "nota": "María sentada con el Niño. Estática."
+  },
+  "melchor.glb": {
+   "ko": 2722,
+   "triangulos": 22000,
+   "bbox_min": [
+    -0.65,
+    0,
+    -0.25
+   ],
+   "bbox_max": [
+    0.65,
+    1.7,
+    0.25
+   ],
+   "skin": true,
+   "animaciones": [
+    {
+     "nombre": "Running",
+     "duracion_s": 0.63
+    },
+    {
+     "nombre": "Walking",
+     "duracion_s": 1.03
+    },
+    {
+     "nombre": "Idle",
+     "duracion_s": 2.97
+    },
+    {
+     "nombre": "Saluer",
+     "duracion_s": 2.97
+    },
+    {
+     "nombre": "Lancer",
+     "duracion_s": 2.97
+    },
+    {
+     "nombre": "walk",
+     "duracion_s": 2.97
+    },
+    {
+     "nombre": "Kneeling",
+     "duracion_s": 2.97
+    }
+   ],
+   "altura_nativa": 1.7,
+   "altura_objetivo_m": 1.8,
+   "nota": "Rey. Pelo blanco, barba blanca, tunica verde. Viene de Europa."
+  },
+  "arco_piedra.glb": {
+   "ko": 189,
+   "triangulos": 4096,
+   "bbox_min": [
+    -0.79,
+    -0.95,
+    -0.32
+   ],
+   "bbox_max": [
+    0.79,
+    0.95,
+    0.32
+   ],
+   "skin": false,
+   "animaciones": [],
+   "altura_nativa": 1.9,
+   "altura_objetivo_m": 4.2,
+   "nota": "Panel plano arriba: escribir ahí la forma verbal (textura canvas). Ensanchar para que pase el camello."
+  },
+  "caramelo.glb": {
+   "ko": 396,
+   "triangulos": 11998,
+   "bbox_min": [
+    -0.79,
+    -0.95,
+    -0.32
+   ],
+   "bbox_max": [
+    0.8,
+    0.95,
+    0.32
+   ],
+   "skin": false,
+   "animaciones": [],
+   "altura_nativa": 1.9,
+   "altura_objetivo_m": 0.18,
+   "nota": "Proyectil. Teñir en varios colores. Usar InstancedMesh."
+  },
+  "cofre_oro.glb": {
+   "ko": 680,
+   "triangulos": 9006,
+   "bbox_min": [
+    -0.86,
+    -0.95,
+    -0.69
+   ],
+   "bbox_max": [
+    0.86,
+    0.95,
+    0.7
+   ],
+   "skin": false,
+   "animaciones": [],
+   "altura_nativa": 1.9,
+   "altura_objetivo_m": 0.45,
+   "nota": "Regalo de Melchor."
+  },
+  "copa_incienso.glb": {
+   "ko": 449,
+   "triangulos": 8424,
+   "bbox_min": [
+    -0.94,
+    -0.95,
+    -0.74
+   ],
+   "bbox_max": [
+    0.94,
+    0.95,
+    0.74
+   ],
+   "skin": false,
+   "animaciones": [],
+   "altura_nativa": 1.9,
+   "altura_objetivo_m": 0.4,
+   "nota": "Regalo de Gaspar. Añadir un hilo de humo por código."
+  },
+  "establo.glb": {
+   "ko": 4631,
+   "triangulos": 40200,
+   "bbox_min": [
+    -0.94,
+    -0.66,
+    -0.86
+   ],
+   "bbox_max": [
+    0.95,
+    0.66,
+    0.86
+   ],
+   "skin": false,
+   "animaciones": [],
+   "altura_nativa": 1.32,
+   "altura_objetivo_m": 3.1,
+   "nota": "Fachada abierta. Normales recalculadas. Escalar a ~4,4 m de ancho."
+  },
+  "farola.glb": {
+   "ko": 763,
+   "triangulos": 12000,
+   "bbox_min": [
+    -0.44,
+    -0.95,
+    -0.2
+   ],
+   "bbox_max": [
+    0.44,
+    0.95,
+    0.21
+   ],
+   "skin": false,
+   "animaciones": [],
+   "altura_nativa": 1.9,
+   "altura_objetivo_m": 3.6,
+   "nota": "Añadir luz cálida en el farol."
+  },
+  "frasco_mirra.glb": {
+   "ko": 177,
+   "triangulos": 3498,
+   "bbox_min": [
+    -0.27,
+    -0.95,
+    -0.27
+   ],
+   "bbox_max": [
+    0.27,
+    0.95,
+    0.27
+   ],
+   "skin": false,
+   "animaciones": [],
+   "altura_nativa": 1.9,
+   "altura_objetivo_m": 0.45,
+   "nota": "Regalo de Baltasar."
+  },
+  "jaima.glb": {
+   "ko": 1319,
+   "triangulos": 30204,
+   "bbox_min": [
+    -0.88,
+    -0.95,
+    -0.84
+   ],
+   "bbox_max": [
+    0.87,
+    0.95,
+    0.84
+   ],
+   "skin": false,
+   "animaciones": [],
+   "altura_nativa": 1.9,
+   "altura_objetivo_m": 3.2,
+   "nota": "Sin interior: no se entra. Duplicar x3 y teñir (verde, rojo, azul)."
+  },
+  "palmera.glb": {
+   "ko": 696,
+   "triangulos": 12000,
+   "bbox_min": [
+    -0.69,
+    -0.95,
+    -0.68
+   ],
+   "bbox_max": [
+    0.68,
+    0.95,
+    0.7
+   ],
+   "skin": false,
+   "animaciones": [],
+   "altura_nativa": 1.9,
+   "altura_objetivo_m": 5.5,
+   "nota": "Duplicar a varios tamaños."
+  },
+  "pesebre.glb": {
+   "ko": 1325,
+   "triangulos": 20390,
+   "bbox_min": [
+    -0.95,
+    -0.59,
+    -0.73
+   ],
+   "bbox_max": [
+    0.94,
+    0.59,
+    0.73
+   ],
+   "skin": false,
+   "animaciones": [],
+   "altura_nativa": 1.18,
+   "altura_objetivo_m": 0.6,
+   "nota": "Dentro del establo."
+  }
+ }
+}

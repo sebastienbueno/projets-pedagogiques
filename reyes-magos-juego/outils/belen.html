@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>Belén — orientación del splat</title><style>body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.min.js","three/addons/":"../vendor/three/addons/","spark":"../vendor/spark/spark.module.min.js"}}</script>
+<script type="module">
+// Vista de control: el splat desde la cámara de referencia de belen_plano.json. Parámetros: rx (giro en X, grados), plano=1 (muros), pos, mira, pre, foco, fondo.
+import * as THREE from 'three'; import { SparkRenderer, SplatMesh } from 'spark';
+const P = new URLSearchParams(location.search), plano = await (await fetch('../assets/belen/belen_plano.json')).json();
+const r = new THREE.WebGLRenderer({ antialias: false }); r.setSize(innerWidth, innerHeight); document.body.append(r.domElement);
+const escena = new THREE.Scene(), c = plano.camara_de_referencia, camara = new THREE.PerspectiveCamera(c.fov, innerWidth / innerHeight, 0.1, 500);
+camara.position.fromArray(P.get('pos')?.split(',').map(Number) || c.posicion); camara.lookAt(...(P.get('mira')?.split(',').map(Number) || c.mira_a));
+escena.add(new SparkRenderer({ renderer: r, preBlurAmount: +P.get('pre') || 0, focalAdjustment: +P.get('foco') || 1 })); if (P.get('fondo')) escena.background = new THREE.Color('#' + P.get('fondo'));
+const splat = new SplatMesh({ url: '../assets/belen/belen_ligero_870k.spz' }); splat.rotation.x = (+P.get('rx') || 0) * Math.PI / 180; escena.add(splat);
+if (P.get('plano')) { for (const m of plano.muros_colision) { const g = new THREE.BufferGeometry().setFromPoints(m.puntos_xz.map(([x, z]) => new THREE.Vector3(x, m.altura, z))); escena.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0xff0000 }))); } escena.add(new THREE.GridHelper(20, 20, 0x00ff00, 0x00ff00)); }
+await splat.initialized;
+if (P.get('corte')) { const f = new Function('x', 'y', 'z', 'e', 'return ' + P.get('corte')); let k = 0; const ps = splat.packedSplats;
+  ps.forEachSplat((i, c, e, q, a, col) => { if (f(c.x, c.y, c.z, Math.max(e.x, e.y, e.z))) { ps.setSplat(i, c, e, q, 0, col); k++; } }); ps.needsUpdate = true; console.log('apagados', k, 'de', ps.numSplats); }
+if (P.get('rot')) camara.rotation.set(+P.get('rot'), 0, 0);
+let n = 0; r.setAnimationLoop(() => { r.render(escena, camara); if (++n > 30) window.__listo = true; });
+</script>
