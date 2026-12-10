@@ -93,23 +93,27 @@ function arreglarBrazos(modelo, clips) {
 // Manos de los Reyes. Las animaciones suponen un modelo con las palmas hacia abajo en la pose de reposo. Gaspar
 // está modelado con las palmas hacia arriba: sin corregir, sus manos y antebrazos salen «al revés» en todos los
 // clips. Se gira el brazo sobre su propio eje, la mitad en el antebrazo y la mitad en la mano, en todas las animaciones.
-const GIRO_PALMA = { gaspar: 1.75 };                 // radianes; los otros Reyes no lo necesitan
+const GIRO_PALMA = { gaspar: [2.2, 0.95] };          // radianes en [antebrazo, mano]: media vuelta en total; los otros Reyes no lo necesitan
 function arreglarManos(modelo, clips, angulo) {
   if (!angulo || !clips.length || clips[0].userData?.manos) return; clips[0].userData = { ...clips[0].userData, manos: true };
   const malla = modelo.getObjectByProperty('isSkinnedMesh', true); malla?.skeleton.pose(); modelo.updateMatrixWorld(true);
   const P = o => o.getWorldPosition(new THREE.Vector3());
   for (const lado of ['Left', 'Right']) {
     const mano = modelo.getObjectByName(`mixamorig${lado}Hand`), ante = modelo.getObjectByName(`mixamorig${lado}ForeArm`); if (!mano || !ante) continue;
-    const eje = P(mano).sub(P(ante)).normalize(), a = (lado === 'Left' ? -angulo : angulo) / 2;
-    for (const hueso of [ante, mano]) {
+    const eje = P(mano).sub(P(ante)).normalize(), signo = lado === 'Left' ? -1 : 1;
+    for (const [hueso, a] of [[ante, angulo[0] * signo], [mano, angulo[1] * signo]]) {
       const local = eje.clone().applyQuaternion(hueso.getWorldQuaternion(new THREE.Quaternion()).invert()).normalize();
       const giro = new THREE.Quaternion().setFromAxisAngle(local, a), nombre = hueso.name + '.quaternion', q = new THREE.Quaternion();
       for (const c of clips) {
-        const pista = c.tracks.find(t => t.name === nombre);
-        if (pista) for (let k = 0; k < pista.values.length; k += 4) q.fromArray(pista.values, k).multiply(giro).toArray(pista.values, k);
-        else c.tracks.push(new THREE.QuaternionKeyframeTrack(nombre, [0], hueso.quaternion.clone().multiply(giro).toArray()));
+        const i = c.tracks.findIndex(t => t.name === nombre), pista = c.tracks[i], fija = new THREE.QuaternionKeyframeTrack(nombre, [0], hueso.quaternion.clone().multiply(giro).toArray());
+        // antebrazo: se conserva su animación, girada. Mano: muñeca recta, tal como está modelada (las muñecas animadas la doblan mal).
+        if (pista && hueso === ante) for (let k = 0; k < pista.values.length; k += 4) q.fromArray(pista.values, k).multiply(giro).toArray(pista.values, k);
+        else if (pista) c.tracks[i] = fija; else c.tracks.push(fija);
       }
     }
+    // dedos: en la pose en que están modelados (las animaciones los cierran en un bloque deforme)
+    mano.traverse(d => { if (d === mano || !d.isBone) return; const nombre = d.name + '.quaternion', fija = new THREE.QuaternionKeyframeTrack(nombre, [0], d.quaternion.toArray());
+      for (const c of clips) { const i = c.tracks.findIndex(t => t.name === nombre); if (i >= 0) c.tracks[i] = fija; else c.tracks.push(fija); } });
   }
 }
 
