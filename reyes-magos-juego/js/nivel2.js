@@ -4,12 +4,12 @@
 // arcos, aros (saltando) o camellos mensajeros; primero dos opciones, luego tres, y al final se elige el sujeto.
 // Un error no da la respuesta: el camello rebota, la opción se marca en rojo y se vuelve a elegir.
 import * as THREE from 'three';
-import { asentar, texturaHalo } from './motor.js?v=5';
-import { crearRey, crearCamello, tenir } from './personajes.js?v=5';
-import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=5';
-import * as ui from './interfaz.js?v=5';
-import { REYES, NIVEL2 } from './textos.js?v=5';
-import { texturaEstrella } from './desierto.js?v=5';
+import { asentar, texturaHalo } from './motor.js?v=6';
+import { crearRey, crearCamello, tenir } from './personajes.js?v=6';
+import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=6';
+import * as ui from './interfaz.js?v=6';
+import { REYES, NIVEL2 } from './textos.js?v=6';
+import { texturaEstrella } from './desierto.js?v=6';
 
 const A = 'assets/';
 const CARRIL = 5.7, ANCHO_PISTA = 8.6, LEJOS = 50, PASO = 3, LADO = 76;      // malla del terreno: LADO × LADO casillas de PASO metros

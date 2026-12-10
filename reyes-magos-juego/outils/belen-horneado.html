@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><title>Belén — horneado del splat</title><body style="margin:0;background:#333">
+<!-- Convierte el decorado de Belén (Gaussian splat) en imágenes con relieve, para no dibujar el splat en la tableta.
+     ?capa=vista : relieve para la imagen de referencia (referencia_vista_frontal.jpg, cámara de belen_plano.json).
+     ?capa=borde : imagen del splat, más ancha y borrosa, que rellena lo que la imagen de referencia no cubre.
+     Las dos se miran desde el mismo punto y usan el mismo relieve: suelo plano, muros y objetos del patio, y lo lejano
+     a distancia fija. Lo lanza outils/belen-horneado.mjs. -->
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.min.js","three/addons/":"../vendor/three/addons/","spark":"../vendor/spark/spark.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { SparkRenderer, SplatMesh } from 'spark';
+const Q = new URLSearchParams(location.search), VISTA = Q.get('capa') !== 'borde', LEJOS = 30;
+const W = VISTA ? 1600 : 2048, H = VISTA ? 900 : 1024, GX = VISTA ? 160 : 128, GY = VISTA ? 90 : 64;
+const CAM = { pos: [0, 2.2, 9.2], rotX: VISTA ? Math.atan2(-0.6, 13.7) : -0.3, tanV: Math.tan((VISTA ? 27.5 : 47.5) * Math.PI / 180) }; CAM.tanH = CAM.tanV * W / H;
+const r = new THREE.WebGLRenderer({ antialias: false, alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: true }); r.setPixelRatio(1); r.setSize(W, H, false); r.setClearColor(0x000000, 0);
+r.domElement.style.width = '100%'; document.body.append(r.domElement);
+const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(95, W / H, 0.2, 500); camara.position.fromArray(CAM.pos); camara.rotation.set(CAM.rotX, 0, 0); camara.updateMatrixWorld(true);
+camara.projectionMatrix.makePerspective(-0.2 * CAM.tanH, 0.2 * CAM.tanH, 0.2 * CAM.tanV, -0.2 * CAM.tanV, 0.2, 500); camara.projectionMatrixInverse.copy(camara.projectionMatrix).invert();
+escena.add(new SparkRenderer({ renderer: r, preBlurAmount: +Q.get('pre') || 4 }));
+const splat = new SplatMesh({ url: '../assets/belen/belen_ligero_870k.spz' }); escena.add(splat); await splat.initialized;
+// mismas manchas apagadas que tenía el nivel
+const sobra = (x, y, z, e) => (z > 4.9 && y > 0.3) || (z > -2.4 && z <= 4.9 && Math.abs(x) < 4.6 && y > 0.35 && y < 5) || (z > 2 && y >= 4) || (z > 0.5 && y > 0.3 && e > 0.06);
+const cerca = (x, y, z) => y < 1.9 && Math.abs(x) < 8.6 && z > -4.7 && z < 9.6;
+const ps = splat.packedSplats, inv = camara.matrixWorldInverse.clone(), v = new THREE.Vector3(), celdas = Array.from({ length: GX * GY }, () => []);
+ps.forEachSplat((i, c, e, q, a, col) => {
+  if (sobra(c.x, c.y, c.z, Math.max(e.x, e.y, e.z))) { ps.setSplat(i, c, e, q, 0, col); return; }
+  if (a < 0.25 || !cerca(c.x, c.y, c.z)) return; v.copy(c).applyMatrix4(inv); const d = -v.z; if (d < 0.3) return;
+  const u = (v.x / d / CAM.tanH + 1) / 2, w = (1 - v.y / d / CAM.tanV) / 2; if (u < 0 || u >= 1 || w < 0 || w >= 1) return; celdas[Math.floor(w * GY) * GX + Math.floor(u * GX)].push(d); });
+ps.needsUpdate = true;
+// relieve: profundidad (a lo largo del eje de la cámara) de cada celda
+const cr = Math.cos(CAM.rotX), sr = Math.sin(CAM.rotX); let g = new Float32Array(GX * GY);
+for (let y = 0; y < GY; y++) for (let x = 0; x < GX; x++) {
+  const k = y * GX + x, nx = (2 * (x + 0.5) / GX - 1) * CAM.tanH, ny = (1 - 2 * (y + 0.5) / GY) * CAM.tanV, dy = ny * cr + sr, largo = Math.hypot(nx, ny, 1);
+  let d = LEJOS / largo; if (dy < -1e-3) d = Math.min(d, CAM.pos[1] / -dy);                // lejos: esfera de radio fijo; nada por debajo del suelo
+  const c = celdas[k]; if (c.length >= 6) { c.sort((a, b) => a - b); d = Math.min(d, c[Math.floor(c.length * 0.2)]); }   // muros, vasijas, hierbas
+  g[k] = d; }
+const mediana = () => { const h = g.slice(), t = []; for (let y = 1; y < GY - 1; y++) for (let x = 1; x < GX - 1; x++) { t.length = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) t.push(g[(y + b) * GX + x + a]); t.sort((a, b) => a - b); h[y * GX + x] = t[4]; } g = h; };
+mediana(); mediana();
+const salida = { camara: CAM, gx: GX, gy: GY, prof: Array.from(g, d => Math.round(d * 100) / 100) };
+if (!VISTA) { await new Promise(f => { let c = 0; r.setAnimationLoop(() => { r.render(escena, camara); if (++c > 40) { r.setAnimationLoop(null); f(); } }); }); salida.imagen = r.domElement.toDataURL('image/webp', 0.88); }
+window.__horneado = salida; window.__listo = true;
+</script>
