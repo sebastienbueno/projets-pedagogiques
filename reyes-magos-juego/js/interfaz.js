@@ -7,12 +7,16 @@ export function mostrarPantalla(id) {
   for (const p of document.querySelectorAll('.pantalla')) p.hidden = p.id !== id;
   hud.hidden = id !== null; if (id !== null) { hud.classList.remove('cine', 'sin-accion', 'con-frase'); ponerGlosa(null); mostrarRegla(false); contador(null); }
 }
-export function ponerConsigna(t) { consigna.textContent = t; }
+// El verbo de la consigna va en mayúsculas en el cuaderno: aquí se destaca en blanco.
+export function ponerConsigna(t) {
+  consigna.textContent = '';
+  for (const trozo of t.split(/(\p{Lu}{2,})/u)) { if (/^\p{Lu}{2,}$/u.test(trozo)) { const b = document.createElement('b'); b.textContent = trozo; consigna.append(b); } else consigna.append(trozo); }
+}
 export function ponerFrase(t, bien = false) { frase.hidden = !t; frase.textContent = t || ''; frase.classList.toggle('bien', bien); }
 // Vocabulario fuera de la secuencia: pares [palabra, traducción al francés].
 export function ponerGlosa(pares) {
   const g = $('glosa'); g.textContent = ''; g.hidden = !pares || !pares.length;
-  (pares || []).forEach(([es, fr], i) => { const b = document.createElement('b'); b.textContent = es; g.append(i ? '   ·   ' : '', b, ' = ' + fr); });
+  (pares || []).forEach(([es, fr]) => { const c = document.createElement('span'), b = document.createElement('b'); b.textContent = es; c.append(b, ' = ' + fr); g.append(c); });
 }
 export function decirNo() {
   aviso.textContent = NO; aviso.hidden = false; clearTimeout(relojAviso);

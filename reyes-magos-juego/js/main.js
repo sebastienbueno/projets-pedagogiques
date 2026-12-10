@@ -38,10 +38,13 @@ document.getElementById('jugar').addEventListener('click', () => { ui.despertarA
 async function elegirHeroe() {
   ui.carton('', ''); document.getElementById('carton-numero').hidden = true;
   const cargador = crearCargador(ui.progreso);
-  const glbs = await Promise.all(IDS.map(id => cargador.glb(`assets/personajes/${id}.glb`)));
+  const [cielo, arena, ...glbs] = await Promise.all([cargador.textura('assets/cielos/cielo_desierto_noche_3072x1536.jpg'), cargador.textura('assets/cielos/arena.jpg'),
+    ...IDS.map(id => cargador.glb(`assets/personajes/${id}.glb`))]);
   document.getElementById('carton-numero').hidden = false;
   const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
-  escena.background = new THREE.Color(0x0a1738);
+  cielo.mapping = THREE.EquirectangularReflectionMapping; cielo.colorSpace = THREE.SRGBColorSpace; escena.background = cielo; escena.backgroundRotation.y = Math.PI * 0.55;
+  arena.colorSpace = THREE.SRGBColorSpace; arena.wrapS = arena.wrapT = THREE.RepeatWrapping; arena.repeat.set(10, 10);
+  const suelo = new THREE.Mesh(new THREE.CircleGeometry(60, 40), new THREE.MeshLambertMaterial({ map: arena })); suelo.rotation.x = -Math.PI / 2; escena.add(suelo);
   escena.add(new THREE.HemisphereLight(0xdfe6ff, 0x554433, 2.4));
   const luz = new THREE.DirectionalLight(0xfff0d0, 1.8); luz.position.set(2, 5, 6); escena.add(luz);
   const sombra = texturaHalo('244,198,90', 0.5);
@@ -83,22 +86,25 @@ function final() {
   soltar();
   const p = document.getElementById('final'), lista = document.getElementById('resultados'); lista.textContent = '';
   p.querySelector('h1').textContent = FINAL.titulo; document.getElementById('otra-vez').textContent = FINAL.otraVez;
-  NIVELES.forEach((t, i) => {
-    const li = document.createElement('li'), num = document.createElement('b'), nombre = document.createElement('span'), nota = document.createElement('i');
-    num.textContent = i + 1; nombre.textContent = t; nota.textContent = partida.primeras[i] === null ? '' : `${partida.primeras[i]} / ${partida.totales[i] ?? ''}`;
-    li.append(num, nombre, nota); lista.append(li);
-  });
+  NIVELES.forEach((t, i) => { const li = document.createElement('li'); li.append(tarjeta(i, 'div')); lista.append(li); });
   ui.mostrarPantalla('final');
 }
 document.getElementById('otra-vez').addEventListener('click', () => { ui.despertarAudio(); pendiente = null; elegirHeroe(); });
 
 // ---------- menú de niveles ----------
+// Tarjeta de un nivel: imagen, número, título y, si está hecho, las respuestas correctas a la primera.
+function tarjeta(i, etiqueta) {
+  const t = document.createElement(etiqueta), foto = document.createElement('img'), num = document.createElement('b'), nombre = document.createElement('span'), nota = document.createElement('i');
+  t.className = 'tarjeta'; foto.src = `assets/interfaz/nivel${i + 1}.jpg`; foto.alt = ''; foto.draggable = false; num.textContent = i + 1; nombre.textContent = NIVELES[i];
+  if (partida.hechos[i] && partida.primeras[i] != null) { t.classList.add('hecho'); nota.textContent = `${partida.primeras[i]} / ${partida.totales[i] ?? ''}`; }
+  t.append(foto, num, nombre, nota); return t;
+}
 function menu() {
   soltar();
   const caja = document.getElementById('niveles'); caja.textContent = '';
   NIVELES.forEach((t, i) => {
-    const b = document.createElement('button'), num = document.createElement('b'); b.type = 'button'; num.textContent = i + 1;
-    b.append(num, t); b.disabled = i >= NIVELES_LISTOS || !(MODO_PROFE || i === 0 || partida.hechos[i - 1] || partida.hechos[i]);
+    const b = tarjeta(i, 'button'); b.type = 'button';
+    b.disabled = i >= NIVELES_LISTOS || !(MODO_PROFE || i === 0 || partida.hechos[i - 1] || partida.hechos[i]);
     b.addEventListener('click', () => { ui.despertarAudio(); pendiente = i; partida.heroe ? empezar(i) : elegirHeroe(); });
     caja.append(b);
   });

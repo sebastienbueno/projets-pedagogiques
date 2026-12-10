@@ -32,13 +32,12 @@ for(let t=0;t<3;t++){
   await ir(e.zonas[rey].x,e.zonas[rey].z); await hasta('window.__nivel.estado().pausa>0'); await dormir(700); await foto('09-exito-A-'+t);
 }
 await hasta('window.__nivel.estado().parte==="B" && !window.__nivel.estado().cambiando'); e=await E(); console.log('partie',e.parte,'primeras',e.primeras,'actif',e.activo); await dormir(700); await foto('11-parteB');
-const orden=['melchor','baltasar','gaspar'];
+const orden=['melchor','baltasar','gaspar'];   // un camello cada vez: se maneja hasta la jaima de su Rey
 for(const [i,c] of orden.entries()){
-  e=await E();
-  if(i===0){ const malo=orden[1]; await ir(e.camellos[malo].x,e.camellos[malo].z+1.8); await page.waitForSelector('#aviso:not([hidden])'); await foto('12-error-camello'); await ir(0,9); await dormir(2600); }
-  await ir(e.camellos[c].x,e.camellos[c].z+1.8);
-  if(c!==heroe){ await hasta(`window.__nivel.estado().seguidor==='${c}'`); await dormir(600); await foto('13-camello-'+i); await ir(0,12); await dormir(600); e=await E(); await ir(e.reyes[c].x+1.5,e.reyes[c].z+1.5); }
-  await hasta('window.__nivel.estado().pausa>0'); await dormir(700); await foto('14-exito-B-'+i); if(i<2) await hasta(`window.__nivel.estado().indice===${i+1}`);
+  await hasta(`window.__nivel.estado().indice===${i} && !window.__nivel.estado().cambiando && window.__nivel.estado().pausa<=0`); e=await E(); console.log('chameau dirigé',e.activo); await dormir(700); await foto('12-camello-'+i);
+  if(i===0){ let a=await E(); await page.keyboard.down('ArrowUp'); await dormir(2500); await foto('13-camello-marcha'); await dormir(1500); await page.keyboard.up('ArrowUp'); let b=await E(); console.log('chameau au clavier', Math.hypot(b.heroe.x-a.heroe.x,b.heroe.z-a.heroe.z).toFixed(2),'m');
+    const malo=orden[1]; for(let k=0;k<2;k++){ await ir(e.zonas[malo].x,e.zonas[malo].z); await page.waitForSelector('#aviso:not([hidden])'); if(k==0) await foto('13-error-camello'); await ir(0,9); await dormir(2600);} await foto('13-ayuda-camello'); }
+  await ir(e.zonas[c].x,e.zonas[c].z); await hasta('window.__nivel.estado().pausa>0'); await dormir(700); await foto('14-exito-B-'+i);
 }
 await hasta('window.__nivel.estado().terminado'); await dormir(1500); await foto('15-final'); await dormir(5000); await foto('16-estrella'); e=await E(); console.log('fin',e.terminado,'primeras',e.primeras);
 console.log('fps',await page.evaluate('window.__juego.fps()'),JSON.stringify(await page.evaluate('window.__juego.info()')));

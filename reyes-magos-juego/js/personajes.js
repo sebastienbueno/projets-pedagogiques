@@ -45,27 +45,49 @@ export class Figura {
   }
 }
 
-// El clip Idle de los archivos esconde los brazos dentro de la túnica: se sustituyen sus pistas de brazo
-// por una pose fija, brazos bajados a lo largo del cuerpo y manos visibles.
-function idleConBrazos(modelo, clip, bajar) {
+// Brazos de los Reyes. En los archivos, el clip Idle esconde los brazos dentro de la túnica y el balanceo de
+// Walking hace pasar las manos a través de la ropa. Se toma de Walking la pose en que los dos brazos caen a lo
+// largo del cuerpo (manos bien orientadas), se separa un poco del cuerpo, y con ella:
+//  - Idle: brazos fijos en esa pose;  - Walking: mismo balanceo, pero más corto y más abierto.
+const ES_BRAZO = /(Shoulder|Arm|Hand)/;
+function arreglarBrazos(modelo, clips) {
+  const andar = clips.find(c => c.name === 'Walking'), quieto = clips.findIndex(c => c.name === 'Idle');
+  if (!andar || andar.userData?.brazos) return;
+  const pistas = andar.tracks.filter(t => ES_BRAZO.test(t.name) && t.name.endsWith('.quaternion'));
+  const de = lado => pistas.find(t => t.name === `mixamorig${lado}Arm.quaternion`);
+  if (!de('Left') || !de('Right')) return;
+  const q = (t, i, o = new THREE.Quaternion()) => o.fromArray(t.values, i * 4), n = de('Left').times.length;
+  // fotograma neutro: el más cercano a la media del balanceo de los dos brazos
+  const media = t => { const m = new THREE.Vector4(), a = q(t, 0), x = new THREE.Quaternion(); for (let i = 0; i < t.times.length; i++) { q(t, i, x); const s = x.dot(a) < 0 ? -1 : 1; m.x += x.x * s; m.y += x.y * s; m.z += x.z * s; m.w += x.w * s; } return new THREE.Quaternion(m.x, m.y, m.z, m.w).normalize(); };
+  const medias = { Left: media(de('Left')), Right: media(de('Right')) }, x = new THREE.Quaternion();
+  let k = 0, mejor = 1e9;
+  for (let i = 0; i < n; i++) { let d = 0; for (const l of ['Left', 'Right']) d += 1 - Math.abs(q(de(l), i, x).dot(medias[l])); if (d < mejor) { mejor = d; k = i; } }
+  const tNeutro = de('Left').times[k], neutro = t => { let i = 0; while (i < t.times.length - 1 && t.times[i] < tNeutro) i++; return q(t, i); };
+  // abrir el brazo: giro alrededor del eje Z del modelo, expresado en el hueso
   modelo.updateMatrixWorld(true);
-  const raiz = modelo.getWorldQuaternion(new THREE.Quaternion()).invert(), pistas = clip.tracks.filter(t => !/(Shoulder|Arm|Hand)/.test(t.name));
-  for (const [lado, signo] of [['Left', -1], ['Right', 1]]) {
-    const brazo = modelo.getObjectByName(`mixamorig${lado}Arm`), ante = modelo.getObjectByName(`mixamorig${lado}ForeArm`);
-    if (!brazo) return clip;
-    const padre = raiz.clone().multiply(brazo.parent.getWorldQuaternion(new THREE.Quaternion()));
-    const giro = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), signo * bajar);
-    const q = padre.clone().invert().multiply(giro).multiply(padre).multiply(brazo.quaternion);
-    pistas.push(new THREE.QuaternionKeyframeTrack(brazo.name + '.quaternion', [0], q.toArray()));
-    for (const o of [brazo.parent, ante]) pistas.push(new THREE.QuaternionKeyframeTrack(o.name + '.quaternion', [0], o.quaternion.toArray()));
-    ante.traverse(o => { if (o !== ante) pistas.push(new THREE.QuaternionKeyframeTrack(o.name + '.quaternion', [0], o.quaternion.toArray())); });
+  const raiz = modelo.getWorldQuaternion(new THREE.Quaternion()).invert();
+  const abrir = (lado, base, angulo) => {
+    const hueso = modelo.getObjectByName(`mixamorig${lado}Arm`), padre = raiz.clone().multiply(hueso.parent.getWorldQuaternion(new THREE.Quaternion()));
+    const giro = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), (lado === 'Left' ? 1 : -1) * angulo);
+    return padre.clone().invert().multiply(giro).multiply(padre).multiply(base);
+  };
+  // Idle: pistas de brazo sustituidas por la pose neutra
+  if (quieto >= 0) {
+    const fijas = clips[quieto].tracks.filter(t => !ES_BRAZO.test(t.name));
+    for (const t of pistas) { const m = /mixamorig(Left|Right)Arm\.quaternion/.exec(t.name), v = m ? abrir(m[1], neutro(t), 0.1) : neutro(t); fijas.push(new THREE.QuaternionKeyframeTrack(t.name, [0], v.toArray())); }
+    clips[quieto] = new THREE.AnimationClip('Idle', clips[quieto].duration, fijas);
   }
-  return new THREE.AnimationClip('Idle', clip.duration, pistas);
+  // Walking: balanceo acortado hacia la pose neutra, brazo algo más abierto
+  for (const t of pistas) {
+    const m = /mixamorig(Left|Right)(Arm|ForeArm)\.quaternion/.exec(t.name); if (!m) continue;
+    const meta = m[2] === 'Arm' ? abrir(m[1], neutro(t), 0.17) : neutro(t), peso = m[2] === 'Arm' ? 0.6 : 0.45;
+    for (let i = 0; i < t.times.length; i++) q(t, i, x).slerp(meta, peso).toArray(t.values, i * 4);
+  }
+  andar.userData = { brazos: true };
 }
 
 export function crearRey(gltf, id, texturaSombra) {
-  const idle = gltf.animations.findIndex(c => c.name === 'Idle');
-  if (idle >= 0 && !gltf.animations[idle].userData?.brazos) { gltf.animations[idle] = idleConBrazos(gltf.scene, gltf.animations[idle], id === 'gaspar' ? 0.85 : 0.55); gltf.animations[idle].userData = { brazos: true }; }
+  arreglarBrazos(gltf.scene, gltf.animations);
   const rey = new Figura(gltf.scene, gltf.animations, 1.8 / 1.7, 0.75, texturaSombra);
   rey.id = id;
   if (id === 'baltasar') gltf.scene.traverse(o => {   // modelo oscuro: se aclara con su propia textura
