@@ -41,8 +41,8 @@ for(const [i,[rey,regalo]] of entregas.entries()){
 await hasta(`window.__nivel.estado().parte==='B2' && ${libre}`); await dormir(1500); await foto('12-parteB2');
 for(let i=0;i<3;i++){
   await hasta(`window.__nivel.estado().indice===${i} && ${libre}`); e=await E(); const c=e.correcta; console.log('B2',i,'dirigé',e.activo,'|',await page.textContent('#frase'),'→',c.regalo,c.rey);
-  if(i===0){ const malo=Object.values(e.regalos).find(g=>g.estado==='piedra' && g!==e.regalos[c.regalo]); await ir(malo.x,malo.z+1.25); await hasta('window.__nivel.estado().errores===1'); await ir(4,4); await dormir(2600); }
-  await ir(e.regalos[c.regalo].x,e.regalos[c.regalo].z+1.25);
+  if(i===0){ const malo=Object.values(e.regalos).find(g=>g.estado==='piedra' && g!==e.regalos[c.regalo]); await ir(malo.x,malo.z+0.5); await hasta('window.__nivel.estado().errores===1'); await ir(0,3); await dormir(2600); }
+  await ir(e.regalos[c.regalo].x,e.regalos[c.regalo].z+0.5);
   if(c.rey!==heroe){ await hasta(`window.__nivel.estado().llevado==='${c.regalo}'`); await dormir(600); if(i===0) await foto('12-llevado'); await ir(e.reyes[c.rey].x,e.reyes[c.rey].z+1.2); }
   await hasta('window.__nivel.estado().pausa>0'); await dormir(700); await foto('12-exito-B2-'+i);
 }
