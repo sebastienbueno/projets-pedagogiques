@@ -8,7 +8,7 @@ const CLAVE = 'reyes-magos-juego';
 const NIVELES_LISTOS = 4;                 // niveles ya construidos
 const fabricas = [() => import('./nivel1.js'), () => import('./nivel2.js'), () => import('./nivel3.js'), () => import('./nivel4.js')];
 const partida = { heroe: null, hechos: [false, false, false, false], primeras: [null, null, null, null], totales: [null, null, null, null] };
-const MODO_PROFE = location.hash === '#profe';         // todos los niveles abiertos, botón « Saltar » y respuesta esperada
+const MODO_PROFE = location.hash === '#profe' || new URLSearchParams(location.search).has('profe');         // todos los niveles abiertos, botón « Saltar » y respuesta esperada
 try { Object.assign(partida, JSON.parse(localStorage.getItem(CLAVE)) || {}); } catch { /* sin almacenamiento: se juega igual */ }
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(partida)); } catch { /* nada */ } };
 
@@ -19,7 +19,20 @@ const fps = { n: 0, t: 0, valor: 0 };
 const cajaProfe = document.getElementById('profe'), cajaRespuesta = document.getElementById('profe-respuesta'); let respuestaVista = null;
 document.getElementById('saltar').textContent = PROFE.saltar;
 document.getElementById('saltar').addEventListener('click', e => { e.currentTarget.blur(); actual?.profe?.saltar(); });
-function soltar() { cajaProfe.hidden = true; window.__nivel = null; if (actual) { const a = actual; actual = null; liberar(a.escena); renderer.renderLists.dispose(); } }
+addEventListener('hashchange', () => location.reload());      // #profe añadido o quitado a mano: se vuelve a cargar
+document.getElementById('al-menu').textContent = PROFE.menu; document.getElementById('de-nuevo').textContent = PROFE.deNuevo;
+// Volver al menú desde un nivel: botón de la casa (para todos) y botón « Menú » del modo profesor.
+let saliendo = false;
+async function alMenu() { if (saliendo || document.getElementById('velo').classList.contains('negro')) return; saliendo = true; await ui.fundido(true); menu(); await ui.fundido(false); saliendo = false; }
+for (const id of ['salir', 'al-menu']) document.getElementById(id).addEventListener('click', e => { e.currentTarget.blur(); alMenu(); });
+// Empezar de nuevo (modo profesor): borra la partida guardada y vuelve a la pantalla de título.
+document.getElementById('de-nuevo').addEventListener('click', async e => {
+  e.currentTarget.blur(); if (saliendo) return; saliendo = true;
+  Object.assign(partida, { heroe: null, hechos: [false, false, false, false], primeras: [null, null, null, null], totales: [null, null, null, null] }); guardar(); pendiente = null;
+  await ui.fundido(true); titulo(); await ui.fundido(false); saliendo = false;
+});
+const verProfe = () => { cajaProfe.hidden = !MODO_PROFE; document.getElementById('saltar').hidden = !actual?.profe; if (!actual?.profe) { respuestaVista = null; cajaRespuesta.textContent = ''; } };
+function soltar() { window.__nivel = null; if (actual) { const a = actual; actual = null; liberar(a.escena); renderer.renderLists.dispose(); } verProfe(); }
 
 renderer.setAnimationLoop(() => {
   const real = reloj.getDelta(), dt = Math.min(real, 0.05);
@@ -85,7 +98,7 @@ async function empezar(n) {
   const { crear } = await fabricas[n]();
   const nivel = await crear({ heroe: partida.heroe, cargador: crearCargador(ui.progreso), alTerminar: r => terminar(n, r) });
   await ui.esperar(Math.max(0, 2000 - (performance.now() - inicio)));     // el cartón dura al menos dos segundos
-  ajustar(nivel.camara); nivel.actualizar(0); actual = nivel; window.__nivel = nivel.prueba; cajaProfe.hidden = !MODO_PROFE;
+  ajustar(nivel.camara); nivel.actualizar(0); actual = nivel; window.__nivel = nivel.prueba; verProfe();
   ui.mostrarPantalla(null);
 }
 async function terminar(n, resultado) {

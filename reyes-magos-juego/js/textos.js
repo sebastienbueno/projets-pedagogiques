@@ -98,4 +98,4 @@ export const NIVEL4 = {
   ],
 };
 export const FINAL = { titulo: '¡Felices Reyes!', otraVez: 'Jugar otra vez' };
-export const PROFE = { saltar: 'Saltar' };
+export const PROFE = { saltar: 'Saltar', menu: 'Menú', deNuevo: 'Empezar de nuevo' };
