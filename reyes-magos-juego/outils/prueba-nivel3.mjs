@@ -37,12 +37,24 @@ for(const [i,[rey,regalo]] of entregas.entries()){
   if(i===0){ const malo=e.regalos.copa; await ir(malo.x,malo.z+1.25); await hasta('window.__nivel.estado().errores===1'); await foto('09-error-B'); await ir(4,4); await dormir(2600); }
   await ir(e.regalos[regalo].x,e.regalos[regalo].z+1.25); await hasta('window.__nivel.estado().pausa>0'); await dormir(700); await foto('11-exito-B-'+i);
 }
-await hasta(`window.__nivel.estado().parte==='C' && ${libre}`); await dormir(1500); await foto('12-parteC'); e=await E();
-const malo=e.verbos.find(v=>v.forma!=='llevan'), bueno=e.verbos.find(v=>v.forma==='llevan');
-for(let k=0;k<2;k++){ await ir(malo.x,malo.z); await page.waitForSelector('#aviso:not([hidden])'); await ir(0,4.3); await dormir(2600); }
-console.log('bouton La regla',(await E()).regla); await page.click('#regla'); await dormir(500); await foto('13-regla'); await page.click('#tabla');
-await ir(bueno.x,bueno.z); await hasta('window.__nivel.estado().pausa>0'); await dormir(600); await foto('14-exito-C');
-await hasta('window.__nivel.estado().terminado'); await dormir(2500); await foto('15-final'); e=await E(); console.log('fin',e.terminado,'primeras',e.primeras,'/7', JSON.stringify(Object.fromEntries(Object.entries(e.reyes).map(([k,v])=>[k,v.anim]))));
+// Partie B2 : le héros porte le cadeau au Roi décrit
+await hasta(`window.__nivel.estado().parte==='B2' && ${libre}`); await dormir(1500); await foto('12-parteB2');
+for(let i=0;i<3;i++){
+  await hasta(`window.__nivel.estado().indice===${i} && ${libre}`); e=await E(); const c=e.correcta; console.log('B2',i,'dirigé',e.activo,'|',await page.textContent('#frase'),'→',c.regalo,c.rey);
+  if(i===0){ const malo=Object.values(e.regalos).find(g=>g.estado==='piedra' && g!==e.regalos[c.regalo]); await ir(malo.x,malo.z+1.25); await hasta('window.__nivel.estado().errores===1'); await ir(4,4); await dormir(2600); }
+  await ir(e.regalos[c.regalo].x,e.regalos[c.regalo].z+1.25);
+  if(c.rey!==heroe){ await hasta(`window.__nivel.estado().llevado==='${c.regalo}'`); await dormir(600); if(i===0) await foto('12-llevado'); await ir(e.reyes[c.rey].x,e.reyes[c.rey].z+1.2); }
+  await hasta('window.__nivel.estado().pausa>0'); await dormir(700); await foto('12-exito-B2-'+i);
+}
+// Partie C : questions d'observation puis verbes
+await hasta(`window.__nivel.estado().parte==='C' && ${libre}`); await dormir(1500); e=await E(); const total=e.total; console.log('partie C,',total,'questions');
+for(let q=0;q<total;q++){
+  await hasta(`window.__nivel.estado().parte==='C' && window.__nivel.estado().indice===${q} && ${libre}`); await ir(0,4.3); await dormir(500); e=await E();
+  console.log('C',q,await page.textContent('#frase'),'|',e.verbos.map(v=>v.forma).join(' / '),'→',e.correcta); await foto('13-C-'+q);
+  if(q===0||q===4){ const malo=e.verbos.find(v=>v.forma!==e.correcta); for(let k=0;k<2;k++){ await ir(malo.x,malo.z); await page.waitForSelector('#aviso:not([hidden])'); await ir(0,4.3); await dormir(2600); } console.log(' aide après 2 erreurs :',q===4?'regla '+(await E()).regla:'noms '+Object.values((await E()).reyes).filter(r=>r.ayuda).length); await foto('13-ayuda-'+q); }
+  const bueno=e.verbos.find(v=>v.forma===e.correcta); await ir(bueno.x,bueno.z); await hasta('window.__nivel.estado().pausa>0 || window.__nivel.estado().terminado'); await dormir(500);
+}
+await hasta('window.__nivel.estado().terminado'); await dormir(2500); await foto('15-final'); e=await E(); console.log('fin',e.terminado,'primeras',e.primeras,'/16', JSON.stringify(Object.fromEntries(Object.entries(e.reyes).map(([k,v])=>[k,v.anim]))));
 await dormir(5000); await foto('16-estrella');
 console.log('fps (logiciel, non significatif)',await page.evaluate('window.__juego.fps()'),JSON.stringify(await page.evaluate('window.__juego.info()')));
 await page.waitForSelector('#menu:not([hidden]), #carton:not([hidden])',{timeout:240000}); await dormir(800); await foto('17-menu');
