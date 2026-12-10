@@ -49,7 +49,7 @@ html,body{position:fixed;inset:0;overflow:hidden;touch-action:none;-webkit-user-
 @keyframes tiembla{0%,100%{left:0}20%{left:-22px}40%{left:22px}60%{left:-14px}80%{left:14px}}
 
 /* Étiquettes qui suivent les objets de la scène */
-.rotulo{position:absolute;white-space:nowrap}
+.rotulo{position:absolute;left:0;top:0;white-space:nowrap}
 .rotulo>span{display:block;transform:translate(-50%,-100%);background:var(--crema);border:5px solid var(--humo);box-shadow:7px 7px 0 var(--ocre);padding:6px 20px;font-weight:700;font-size:36px;line-height:1.2}
 .rotulo.banda>span{font-family:Slab;font-weight:400;font-size:38px;letter-spacing:2px;text-transform:uppercase;color:var(--crema);background:var(--c);box-shadow:none;padding:8px 26px}
 .rotulo.parpadea>span{animation:parpadea .5s steps(1) infinite}

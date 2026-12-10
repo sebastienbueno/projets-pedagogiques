@@ -95,7 +95,7 @@ export function quitarRotulo(r) { r.el.remove(); const i = rotulos.indexOf(r); i
 // x, y en pixels d'écran ; converti en pixels de scène
 export function colocarRotulo(r, x, y, visible) {
   r.el.style.display = visible ? '' : 'none';
-  if (visible) { r.el.style.left = (x / medida.s).toFixed(1) + 'px'; r.el.style.top = (y / medida.s).toFixed(1) + 'px'; }
+  if (visible) r.el.style.transform = `translate(${(x / medida.s).toFixed(2)}px,${(y / medida.s).toFixed(2)}px)`;   // au sous-pixel, sans recalcul de mise en page
 }
 
 // --- Gouttes de peinture ------------------------------------------------------

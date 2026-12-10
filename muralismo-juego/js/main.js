@@ -100,7 +100,7 @@ ui.ajustar();
     const c = Object.assign(document.createElement('div'), { className: 'rotulo' }), lienzo = document.getElementById('lienzo');
     const s = c.appendChild(document.createElement('span'));
     Object.assign(c.style, { left: '300px', top: '200px', zIndex: 9 }); document.getElementById('escenario').append(c);
-    setInterval(() => { s.textContent = Math.round(medidas.fps) + ' · ' + calidad.palier + ' · ' + lienzo.width + '×' + lienzo.height + ' · ' + devicePixelRatio.toFixed(2); }, 500);
+    setInterval(() => { s.textContent = Math.round(medidas.fps) + ' · ' + calidad.palier + ' · ' + lienzo.width + '×' + lienzo.height + ' · ' + devicePixelRatio.toFixed(2) + ' · ' + Math.round(medidas.peor); medidas.peor = 0; }, 2000);
   }
   // Accès pour le test automatique
   window.__patio = patio; window.__juego = { estado, medidas, ui, camara, ambiente, ir: { titulo, heroes, carton, nivel, final }, listo: true };

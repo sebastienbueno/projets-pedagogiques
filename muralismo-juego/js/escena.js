@@ -80,7 +80,7 @@ export function ambiente(cual, { calida = true } = {}) {
 let mundo = retablo; const cadaCuadro = new Set(); const reloj = new THREE.Clock();
 export const usar = (m) => { mundo = m; };
 export const enCuadro = (f) => { cadaCuadro.add(f); return () => cadaCuadro.delete(f); };
-export const medidas = { fps: 0 };
+export const medidas = { fps: 0, peor: 0 };   // peor : image la plus longue (ms) depuis la dernière lecture
 let cuenta = 0, antes = 0, lentos = 0;
 
 function tam() {
@@ -92,8 +92,13 @@ function tam() {
 cuandoAjuste(tam);
 
 export function arrancar() {
-  renderer.setAnimationLoop(() => {
-    const dt = Math.min(reloj.getDelta(), 0.1);
+  let ultimo = 0, suave = 1 / 60;
+  renderer.setAnimationLoop((t) => {
+    // Le pas de temps vient de l'horloge de l'écran (régulière), lissé : un déplacement sans à-coups
+    const bruto = Math.min((t - ultimo) / 1000 || 1 / 60, 0.1); ultimo = t;
+    medidas.peor = Math.max(medidas.peor, bruto * 1000);
+    suave += (bruto - suave) * (Math.abs(bruto - suave) > 0.03 ? 1 : 0.2);
+    const dt = suave;
     cadaCuadro.forEach((f) => f(dt));
     renderer.render(mundo.escena, mundo.camara);
     if (++cuenta === 30) {

@@ -17,7 +17,7 @@ export function seguir(dt, p, { dist = 5.2, alto = 2.5, lado = 0.6, fov = 50, le
     destino.set(THREE.MathUtils.clamp(p.x * lado, -4.5, 4.5), alturaSuelo(p.z) + alto, Math.min(PATIO.camaraZMax, p.z + dist));
     mira.set(destino.x, alturaSuelo(p.z) + 1.35 + Math.max(0, -1.5 - p.z) * 0.25, destino.z - 8);   // près du mur, le regard remonte vers la fresque
   }
-  cam.position.lerp(destino, inmediato ? 1 : Math.min(1, dt * 4));
+  cam.position.lerp(destino, inmediato ? 1 : 1 - Math.exp(-dt * 5));
   if (cam.fov !== fov) { cam.fov = THREE.MathUtils.lerp(cam.fov, fov, inmediato ? 1 : Math.min(1, dt * 4)); if (Math.abs(cam.fov - fov) < 0.05) cam.fov = fov; cam.updateProjectionMatrix(); }
   cam.lookAt(mira);
 }
