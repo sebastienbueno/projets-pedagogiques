@@ -1,11 +1,11 @@
 // Nivel 3 — « Belén » (alba). El decorado sale de un Gaussian splat, precalculado en imágenes; solo existe visto de frente.
 import * as THREE from 'three';
-import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=8';
-import { crearRey } from './personajes.js?v=8';
-import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=8';
-import * as ui from './interfaz.js?v=8';
-import { REYES, IDS, NIVEL2, NIVEL3 } from './textos.js?v=8';
-import { texturaEstrella } from './desierto.js?v=8';
+import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=9';
+import { crearRey } from './personajes.js?v=9';
+import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=9';
+import * as ui from './interfaz.js?v=9';
+import { REYES, IDS, NIVEL2, NIVEL3 } from './textos.js?v=9';
+import { texturaEstrella } from './desierto.js?v=9';
 
 const A = 'assets/';
 const VEL = 3.9, Z_DELANTE = 4.4, Z_FONDO = -2.9;
@@ -71,7 +71,8 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   for (const i of [-1, 0, 1]) obstaculos.push({ x: PIEDRA.x + i * PASO_REGALO, z: PIEDRA.z, r: 0.7 });
   const zona = plano.zona_jugable_xz;
   function empujar(p, radio) {
-    for (const o of obstaculos) { const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz), m = o.r + radio; if (d < m && d > 1e-4) { p.x = o.x + dx / d * m; p.z = o.z + dz / d * m; } }
+    const quietos = IDS.map(id => reyes[id]).filter(r => r !== activo && r.estado === 'colocado').map(r => ({ x: r.x, z: r.z, r: 0.45 }));     // los Reyes ya colocados no se atraviesan
+    for (const o of [...obstaculos, ...quietos]) { const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz), m = o.r + radio; if (d < m && d > 1e-4) { p.x = o.x + dx / d * m; p.z = o.z + dz / d * m; } }
     p.z = Math.min(Z_DELANTE, Math.max(Z_FONDO, p.z));
     if (Math.abs(p.x) < cajaEstablo.max.x + 0.5) p.z = Math.max(p.z, frenteEstablo + 0.55);           // no se entra en el establo
     const ancho = p.z < 0.75 ? 4.9 - radio : zona.x_max - radio;
@@ -97,7 +98,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     const [g, alto] = modelosRegalo[id], o = asentar(g.scene, alto), x = PIEDRA.x + (i - 1) * PASO_REGALO, z = PIEDRA.z;
     o.position.set(x, 0.6, z); escena.add(o);
     const letrero = cartel(NIVEL3.regalos[id], { alto: 0.36, fondo: '#fdf8ea', tinta: '#0a1738' }); letrero.position.set(x, 1.45 + (i % 2) * 0.48, z); letrero.visible = false; escena.add(letrero);
-    regalos[id] = { id, objeto: o, letrero, x, z, casa: new THREE.Vector3(x, 0.6, z), estado: 'piedra' };
+    regalos[id] = { id, objeto: o, letrero, x, z, y0: 0.6, estado: 'piedra' };
   });
   // hilo de humo sobre la copa
   const texHumo = texturaHalo('255,255,255', 0.5), humo = Array.from({ length: 7 }, (_, i) => {
@@ -127,7 +128,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
 
   // ---------- estado del juego ----------
   let parte = 'A', indice = 0, errores = 0, primeras = 0, pausa = 0, alAcabarPausa = null, tiempo = 0, movido = false, terminado = false, cambiando = false, enPausa = false;
-  let activo = reyes[NIVEL3.lugares[0].rey], marcaActual = null, llevado = null, portador = null, regaloCerca = null, reyCerca = null, opcionActual = null, entregas2 = [], preguntas = [];
+  let activo = reyes[NIVEL3.lugares[0].rey], marcaActual = null, llevado = null, portador = null, opcionActual = null, entregas2 = [], preguntas = [];
   const ayudas = [];
   activo.estado = 'heroe';
   ui.ponerConsigna(NIVEL3.consignaA); ui.ponerGlosa(NIVEL3.glosaA); ui.ponerFrase(NIVEL3.lugares[0].frase); ui.pictograma(true); ui.sinAccion(true);
@@ -135,7 +136,17 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
 
   function nombreSobre(rey) { if (rey.ayuda) return; const s = cartel(REYES[rey.id].nombre, { alto: 0.55, fondo: '#fdf8ea', tinta: '#0a1738' }); s.position.y = 2.7; rey.objeto.add(s); rey.ayuda = s; ayudas.push(rey); }
   function quitarNombre(rey) { if (rey.ayuda) { rey.objeto.remove(rey.ayuda); rey.ayuda.material.map.dispose(); rey.ayuda.material.dispose(); rey.ayuda = null; } }
-  function exito(frase, despues) { if (errores === 0) primeras++; errores = 0; ui.ponerFrase(frase, true); ui.sonar('bien'); pausa = 2; alAcabarPausa = despues; }
+  const TOTAL = 3 + 3 + 3 + 4 + NIVEL3.final.frases.length; let hechas = 0; ui.contador(`0 / ${TOTAL}`);      // avance del nivel, siempre a la vista
+  // Contacto con un regalo o con un Rey: el bueno responde enseguida; uno equivocado solo cuenta como error si el
+  // jugador se para junto a él (0,4 s sin moverse). Así, pasar por delante de un regalo no es un error.
+  let movimiento = 0;
+  function vigia() { let junto = null, desde = 0, hecho = false;
+    return (cerca, bueno) => { if (cerca !== junto) { junto = cerca; hecho = false; desde = tiempo; } else if (movimiento > 0.8) desde = tiempo;
+      if (!cerca || hecho) return null; if (cerca === bueno || tiempo - desde >= 0.4) { hecho = true; return cerca; } return null; }; }
+  const tocaRegalo = vigia(), tocaRey = vigia();
+  function regaloJunto(quien, radio) { let cerca = null, d0 = radio; for (const id in regalos) { const r = regalos[id], d = dist(quien, r); if (r.estado === 'piedra' && d < d0) { d0 = d; cerca = r; } } return cerca; }
+  function resaltar(cerca) { for (const id in regalos) { const r = regalos[id]; if (r.estado === 'piedra') r.objeto.position.y = r.y0 + (r === cerca ? 0.14 + Math.sin(tiempo * 6) * 0.05 : 0); } }
+  function exito(frase, despues) { if (errores === 0) primeras++; errores = 0; ui.contador(`${++hechas} / ${TOTAL}`); ui.ponerFrase(frase, true); ui.sonar('bien'); pausa = 2; alAcabarPausa = despues; }
 
   // Parte A: se maneja al Rey de la frase hasta su marca.
   function evaluarA() {
@@ -167,16 +178,15 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   function soltarRegalo() { if (llevado) { colocarRegalo(llevado, portador); llevado = null; } }
   function evaluarB() {
     if (activo.estado !== 'heroe') return;
-    const item = NIVEL3.entregas[indice];
-    let cerca = null, d0 = 1.35; if (pausa <= 0) for (const id in regalos) { const r = regalos[id], d = dist(activo, r); if (r.estado === 'piedra' && d < d0) { d0 = d; cerca = r; } }
-    for (const id in regalos) { const r = regalos[id]; if (r.estado === 'piedra') r.objeto.position.y = 0.6 + (r === cerca ? 0.14 + Math.sin(tiempo * 6) * 0.05 : 0); }
-    if (cerca === regaloCerca) return; regaloCerca = cerca; if (!cerca) return;
-    if (cerca.id !== item.regalo) { errores++; ui.decirNo(); if (errores === 2) regalos[item.regalo].letrero.material.color.set(0xffe08a); return; }
-    soltarRegalo(); llevado = cerca; portador = activo; cerca.estado = 'llevado'; cerca.letrero.visible = false; ui.sonar('toque'); activo.estado = 'llega'; activo.desde = undefined; regaloCerca = null;
+    const item = NIVEL3.entregas[indice], cerca = pausa > 0 ? null : regaloJunto(activo, 1.5); resaltar(cerca);
+    const tocado = tocaRegalo(cerca, regalos[item.regalo]); if (!tocado) return;
+    if (tocado.id !== item.regalo) { errores++; ui.decirNo(); if (errores === 2) regalos[item.regalo].letrero.material.color.set(0xffe08a); return; }
+    soltarRegalo(); llevado = tocado; portador = activo; tocado.estado = 'llevado'; tocado.letrero.visible = false; ui.sonar('toque'); activo.estado = 'llega'; activo.desde = undefined;
     exito(item.frase, () => { indice++; if (indice < NIVEL3.entregas.length) { activo = reyes[NIVEL3.entregas[indice].rey]; activo.estado = 'heroe'; ui.ponerFrase(NIVEL3.entregas[indice].frase); } else empezarB2(); });
   }
-  // Parte B2: los regalos vuelven a la piedra y cambian de dueño. El Rey ya no se nombra, se describe (datos del nivel 1).
-  // Ahora se maneja al héroe: coge el regalo de la frase al tocarlo y lo lleva hasta el Rey descrito.
+  // Parte B2: la piedra desaparece y los regalos quedan repartidos por el patio; cambian de dueño. El Rey ya no se
+  // nombra, se describe (datos del nivel 1). Ahora se maneja al héroe: coge el regalo de la frase y lo lleva al Rey descrito.
+  const SITIOS_B2 = [[-4.4, 2.0], [4.4, 2.0], [-1.9, 3.2], [1.9, 3.2]];        // a la vista y a más de 2,6 m de los Reyes
   const barajar = l => [...l].sort(() => Math.random() - 0.5), ponerseEnSuLugar = () => { for (const id of IDS) { const r = reyes[id]; r.estado = 'colocado'; r.objeto.position.set(r.marca.x, 0, r.marca.z); } };
   async function empezarB2() {
     cambiando = true; await ui.fundido(true);
@@ -184,8 +194,10 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     const antes = Object.fromEntries(Object.values(regalos).map(g => [g.rey, g.id])), giro = 1 + Math.floor(Math.random() * 2), ids = Object.keys(NIVEL3.regalos);
     entregas2 = barajar(IDS).map(rey => { const regalo = ids[(ids.indexOf(antes[rey] ?? ids[IDS.indexOf(rey)]) + giro) % 3], quien = NIVEL3.descripciones[rey];
       return { rey, regalo, frase: `${quien[Math.floor(Math.random() * quien.length)]} lleva ${NIVEL3.regalos[regalo].toLowerCase()}.` }; });
-    barajar(Object.values(regalos)).forEach((g, i) => { const x = PIEDRA.x + (i - 1) * PASO_REGALO; g.x = x; g.rey = null; g.estado = 'piedra'; g.objeto.position.set(x, 0.6, PIEDRA.z); g.letrero.position.set(x, 1.45 + (i % 2) * 0.48, PIEDRA.z); g.letrero.visible = true; g.letrero.material.color.set(0xffffff); g.letrero.userData.claro = false; });
-    activo = heroe; heroe.estado = 'heroe'; heroe.objeto.position.set(3.2, 0, 4.0); heroe.objeto.rotation.y = Math.PI; regaloCerca = reyCerca = null;
+    if (piedra.visible) { piedra.visible = false; obstaculos.splice(obstaculos.length - 3, 3); }
+    const sitios = barajar(SITIOS_B2);
+    Object.values(regalos).forEach((g, i) => { const [x, z] = sitios[i]; g.x = x; g.z = z; g.y0 = 0; g.rey = null; g.estado = 'piedra'; g.objeto.position.set(x, 0, z); g.objeto.rotation.y = 0; g.letrero.position.set(x, 1.15, z); g.letrero.visible = true; g.letrero.material.color.set(0xffffff); g.letrero.userData.claro = false; });
+    activo = heroe; heroe.estado = 'heroe'; heroe.objeto.position.set(0, 0, 4.2); heroe.objeto.rotation.y = Math.PI;
     ui.ponerConsigna(NIVEL3.consignaB2); ui.ponerGlosa(NIVEL3.glosaB); ui.ponerFrase(entregas2[0].frase); ui.pictograma(true); movido = false;
     colocarCamara(true); await ui.fundido(false); cambiando = false;
   }
@@ -194,15 +206,14 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     const item = entregas2[indice]; if (!item) return;
     const entregar = () => { colocarRegalo(llevado, reyes[item.rey]); llevado = null; quitarNombre(reyes[item.rey]);
       exito(item.frase, () => { indice++; if (indice < entregas2.length) ui.ponerFrase(entregas2[indice].frase); else empezarC(); }); };
-    let cerca = null, d0 = 1.35; if (!llevado && pausa <= 0) for (const id in regalos) { const r = regalos[id], d = dist(heroe, r); if (r.estado === 'piedra' && d < d0) { d0 = d; cerca = r; } }
-    for (const id in regalos) { const r = regalos[id]; if (r.estado === 'piedra') r.objeto.position.y = 0.6 + (r === cerca ? 0.14 + Math.sin(tiempo * 6) * 0.05 : 0); }
-    if (cerca !== regaloCerca) { regaloCerca = cerca;
-      if (cerca && cerca.id !== item.regalo) errorB2(item, false);
-      else if (cerca) { llevado = cerca; portador = heroe; cerca.estado = 'llevado'; cerca.letrero.visible = false; ui.sonar('toque'); if (item.rey === idHeroe) { entregar(); return; } } }
-    let rey = null; for (const id of IDS) if (id !== idHeroe && dist(heroe, reyes[id]) < 1.5) rey = id;
-    if (rey === reyCerca) return; reyCerca = rey;
-    if (!rey || !llevado || pausa > 0) return;
-    if (rey === item.rey) entregar(); else errorB2(item, true);
+    const cerca = llevado || pausa > 0 ? null : regaloJunto(heroe, 1.0); resaltar(cerca);
+    if (pausa > 0) return;
+    const tocado = tocaRegalo(cerca, regalos[item.regalo]);
+    if (tocado && tocado.id !== item.regalo) errorB2(item, false);
+    else if (tocado) { llevado = tocado; portador = heroe; tocado.estado = 'llevado'; tocado.letrero.visible = false; ui.sonar('toque'); if (item.rey === idHeroe) { entregar(); return; } }
+    let rey = null, d0 = 1.3; for (const id of IDS) { const d = dist(heroe, reyes[id]); if (id !== idHeroe && d < d0) { d0 = d; rey = reyes[id]; } }
+    const junto = tocaRey(llevado ? rey : null, reyes[item.rey]); if (!junto) return;
+    if (junto.id === item.rey) entregar(); else errorB2(item, true);
   }
   // Parte C: el héroe va hasta el cartel de la respuesta. Primero tres preguntas sobre el cuadro (los otros dos Reyes
   // han cambiado de sitio), luego tres frases con LLEVAR, cada vez con más carteles.
@@ -267,7 +278,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     if (terminado) {
       const k = Math.min(1, tiempo / 2.2); estrella.material.opacity = k; estrella.scale.setScalar(1.5 + k * 4.5 + Math.sin(tiempo * 3) * 0.3);
       for (const id of IDS) reyes[id].actualizar(dt);
-      if (tiempo > 8 && parte === 'fin') { parte = 'salida'; document.getElementById('hud').classList.remove('con-frase'); ui.ponerFrase(null); alTerminar({ primeras, total: 3 + 3 + 3 + preguntas.length }); }
+      if (tiempo > 8 && parte === 'fin') { parte = 'salida'; document.getElementById('hud').classList.remove('con-frase'); ui.ponerFrase(null); alTerminar({ primeras, total: TOTAL }); }
       return;
     }
     if (parte === 'fin') return;
@@ -275,12 +286,13 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     const accion = tomarAccion();
 
     // la palanca se lee tal cual: arriba = hacia el fondo del patio (-Z), derecha = +X
-    const mando = leerMando(), p = activo.objeto.position, libre = activo.estado === 'heroe' && !cambiando;
+    const mando = leerMando(), p = activo.objeto.position, libre = activo.estado === 'heroe' && !cambiando, antes = { x: p.x, z: p.z };
     if (libre && mando.fuerza > 0.12) {
       if (!movido) { movido = true; ui.pictograma(false); ui.despertarAudio(); }
       const v = VEL * mando.fuerza; p.x += mando.x * v * dt; p.z -= mando.y * v * dt; empujar(p, 0.5);
       activo.mirarA(p.x + mando.x, p.z - mando.y, dt); activo.jugar('Walking', { ritmo: 0.6 + mando.fuerza * 0.9 });
     } else if (libre) activo.jugar('Idle');
+    movimiento = dt > 0 ? Math.hypot(p.x - antes.x, p.z - antes.z) / dt : 0;
 
     for (const id of IDS) {
       const r = reyes[id];
@@ -311,6 +323,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
       async saltar(a) {
         for (const l of NIVEL3.lugares) { const r = reyes[l.rey], m = marcas[l.lado]; m.rey = r; r.marca = m; r.estado = 'colocado'; r.objeto.position.set(m.x, 0, m.z); }
         if (a !== 'B') for (const en of NIVEL3.entregas) if (regalos[en.regalo].estado !== 'entregado') colocarRegalo(regalos[en.regalo], reyes[en.rey]);
+        hechas = a === 'C' ? 9 : a === 'B2' ? 6 : 3; ui.contador(`${hechas} / ${TOTAL}`);
         pausa = 0; alAcabarPausa = null; errores = 0; llevado = null; await (a === 'C' ? empezarC() : a === 'B2' ? empezarB2() : empezarB());
       },
       accion() { document.getElementById('accion').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); },
