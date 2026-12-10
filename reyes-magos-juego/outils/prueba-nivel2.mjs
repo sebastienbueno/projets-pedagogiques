@@ -15,47 +15,40 @@ await page.addInitScript(h=>{ if(!localStorage.getItem('reyes-magos-juego')) loc
 await page.goto('http://depot/reyes-magos-juego/index.html'); await page.waitForFunction('window.__listo===true'); await foto('01-menu'); const base=poids; poids=0;
 await page.click('#niveles button:nth-child(2)'); await dormir(700); await foto('02-carton');
 await page.waitForFunction('!!window.__nivel && document.querySelector("#carton").hidden',null,{timeout:180000}); console.log('poids niveau 2 (octets)',poids,'; page et scripts',base);
-let n=0, fautes=0, vues=[], tipos={}, fallos=0, fotos={};
-const tecla=async k=>{ await page.keyboard.down(k); await dormir(120); await page.keyboard.up(k); };
-// tronçon libre du début : saut au bouton tactile, puis choc volontaire contre un rocher
-await hasta('window.__nivel.estado().modo==="paseo"'); await dormir(800); await foto('03-paseo'); await page.tap('#accion'); await hasta('window.__nivel.estado().salto>0.3',20000); console.log('saut au bouton Acción : oui');
-{ const e=await E(); const r=e.rocas.filter(r=>r.z<e.z-6).sort((a,b)=>b.z-a.z)[0]; await hasta('window.__nivel.estado().salto===0'); await page.evaluate(x=>window.__nivel.ir(x),r.x);
-  await hasta('window.__nivel.estado().tropiezo>0',90000); const f=await E(); console.log('choc contre un rocher : ralentit à',f.vel.toFixed(1),'m/s'); }
-let troncosVus=false;
+const S=x=>page.evaluate(x); const sinDemo=()=>hasta('!window.__nivel.estado().demo',30000);
+// 1) sans rien toucher, le chameau ne bouge pas
+await hasta('window.__nivel.estado().modo==="paseo"'); await dormir(5000); let e=await E(); console.log('sans toucher : z =',e.z.toFixed(2),'(doit rester 0)'); await foto('03-inicio');
+// 2) tronc : démonstration, puis bloqué sans saut, puis franchi en sautant
+await page.keyboard.down('ArrowUp'); await hasta('window.__nivel.estado().demo',120000); await dormir(900); await foto('04-demo-tronco'); await sinDemo();
+const t1=(await E()).troncos[0]; await S(`window.__nivel.poner(${t1+4})`); await hasta(`Math.abs(window.__nivel.estado().z-(${t1+1.4}))<0.05 && window.__nivel.estado().vel===0`,60000); await dormir(2500); e=await E();
+console.log('tronc sans saut : bloqué à',(e.z-t1).toFixed(2),'m du tronc, tronc toujours là :',e.troncos.includes(t1)); await foto('05-tronco-bloqueo');
+await page.keyboard.press('Space'); await hasta(`window.__nivel.estado().z<(${t1-1})`,60000); console.log('tronc avec saut : franchi'); 
+const tiposVistos={}; let n=0;
 while(true){
-  await hasta('window.__nivel.estado().modo!=="bien" && window.__nivel.estado().modo!=="mal"'); let e=await E();
+  await hasta('window.__nivel.estado().modo!=="bien"'); e=await E();
   if(e.modo==='alba'||e.modo==='salida') break;
-  if(e.modo==='paseo'){
-    if(!troncosVus && e.troncos.length===2){ troncosVus=true; await page.evaluate('window.__nivel.ir(0)');
-      const [t1,t2]=e.troncos; await page.waitForFunction(t=>window.__nivel.estado().z-t<5,t1,{timeout:120000,polling:30}); await page.keyboard.press('Space'); await dormir(300); await foto('03c-tronco');
-      await page.waitForFunction(t=>window.__nivel.estado().z<t-1,t1,{timeout:60000,polling:50}); let f=await E(); console.log('tronc sauté sans trébucher :',f.tropiezo<=0);
-      await page.waitForFunction(t=>window.__nivel.estado().z<t-0.5,t2,{timeout:120000,polling:50}); f=await E(); console.log('tronc non sauté : trébuche :',f.tropiezo>0,'; étoiles',f.recogidas); }
-    await page.evaluate('window.__nivel.acercar()'); await hasta('window.__nivel.estado().modo!=="paseo"'); continue; }
-  n++; vues.push(e.actual); tipos[e.tipo]=(tipos[e.tipo]||0)+1;
-  const bonne=e.opciones.find(o=>o.forma===e.buena), faute=(n===1||n===3), forme=faute?e.opciones.find(o=>o.forma!==e.buena).forma:e.buena;
-  const cible=()=>E().then(x=>x.opciones.find(o=>o.forma===forme));
-  if(!fotos[e.tipo]){ await dormir(1200); await foto('04-'+e.tipo+'-lejos'); }
-  if(e.tipo==='caravana'){
-    await page.evaluate('window.__nivel.acercar(7)'); await dormir(600); if(!fotos[e.tipo]) await foto('05-caravana-cerca');
-    for(let k=0;k<400;k++){ const c=await cible(); await page.evaluate(d=>window.__nivel.ir(d),c.desvio); const x=await E(); if(x.modo!=='corre') break; if(x.distancia>5) await page.evaluate('window.__nivel.acercar(4)'); await dormir(80); }
+  if(e.modo==='paseo'){ await S(`window.__nivel.poner(${e.zPaseo+1})`); await hasta('window.__nivel.estado().modo==="corre"',60000); continue; }
+  const clef=e.tipo+(e.sujeto?'-sujeto':''); const premier=!tiposVistos[clef]; tiposVistos[clef]=true; n++;
+  if(e.demo){ await dormir(900); await foto('06-demo-'+e.tipo); await sinDemo(); }
+  e=await E(); const bon=e.opciones.find(o=>o.forma===e.buena), faux=e.opciones.find(o=>o.forma!==e.buena);
+  console.log(`scène ${e.numero+1} : ${clef}, ${e.opciones.length} choix [${e.opciones.map(o=>o.forma).join(' / ')}] → ${e.buena}`);
+  if(premier){ await page.keyboard.up('ArrowUp'); const z0=e.z; await dormir(4000); const z1=(await E()).z; console.log('   sans toucher : avance de',(z0-z1).toFixed(2),'m, mode',(await E()).modo); await page.keyboard.down('ArrowUp'); await foto('07-'+clef); }
+  const err0=(await E()).errores;
+  if(e.tipo==='arcos'){
+    if(premier){ await S(`window.__nivel.ir(${faux.desvio}); window.__nivel.poner(${e.zReto+5})`); await hasta(`window.__nivel.estado().errores===${err0+1}`,60000); await foto('08-error-'+clef); const f=await E(); console.log('   erreur : mode',f.mode??f.modo,', option marquée',f.opciones.find(o=>o.forma===faux.forma).fallado,', recule',f.rebote>0); await hasta('window.__nivel.estado().rebote<=0'); }
+    await S(`window.__nivel.ir(${bon.desvio}); window.__nivel.poner(${e.zReto+5})`);
+  } else if(e.tipo==='aros'){
+    if(premier){ await S(`window.__nivel.ir(${bon.desvio}); window.__nivel.poner(${e.zReto+5})`); await hasta(`Math.abs(window.__nivel.estado().z-(${e.zReto+1.5}))<0.05 && window.__nivel.estado().vel===0`,60000); await dormir(2500); const f=await E(); console.log('   sans saut devant le bon anneau : bloqué, mode',f.modo,', distance',f.distancia.toFixed(2)); await foto('08-muro-'+clef);
+      await S(`window.__nivel.ir(${faux.desvio}); window.__nivel.poner(${e.zReto+4})`); await page.keyboard.press('Space'); await hasta(`window.__nivel.estado().errores===${err0+1}`,60000); await foto('08-error-'+clef); console.log('   saut dans le mauvais anneau : erreur, mode',(await E()).modo); await hasta('window.__nivel.estado().rebote<=0 && window.__nivel.estado().salto===0'); }
+    await S(`window.__nivel.ir(${bon.desvio}); window.__nivel.poner(${e.zReto+4})`); await page.keyboard.press('Space');
   } else {
-    await page.evaluate(d=>window.__nivel.ir(d),(await cible()).desvio);
-    if(e.tipo==='arcos' && n===2){ await page.evaluate('window.__nivel.ir(0)'); const c=await cible(); const k=c.desvio>1?'ArrowRight':c.desvio<-1?'ArrowLeft':null;   // au clavier, pour de vrai
-      if(k){ await page.keyboard.down(k); await page.waitForFunction(d=>Math.abs(window.__nivel.estado().desvio-d)<1.2,c.desvio,{timeout:60000,polling:30}); await page.keyboard.up(k); } console.log('changement de voie au clavier :',k||'(arche du milieu)'); }
-    for(let essai=0;essai<6;essai++){
-      await page.evaluate('window.__nivel.acercar(14)'); await hasta('window.__nivel.estado().distancia<10 || window.__nivel.estado().modo!=="corre"'); if(!fotos[e.tipo]){ await foto('05-'+e.tipo+'-cerca'); fotos[e.tipo]=1; }
-      if(e.tipo==='aros'){ if(essai===0 && !fallos){ fallos=1; await hasta('window.__nivel.estado().distancia>30 || window.__nivel.estado().modo!=="corre"'); console.log('anneaux sans sauter : pas de réponse, ils reviennent plus loin :',(await E()).modo==='corre'); continue; }
-        await page.waitForFunction('window.__nivel.estado().distancia<4.3 || window.__nivel.estado().modo!=="corre"',null,{timeout:60000,polling:20}); await page.keyboard.press('Space'); await dormir(250); if(fotos.aros===1){ await foto('05b-aros-salto'); fotos.aros=2; } }
-      await hasta('window.__nivel.estado().modo!=="corre" || window.__nivel.estado().distancia>30'); if((await E()).modo!=='corre') break;
-    }
+    if(premier){ await S(`window.__nivel.ir(${faux.desvio})`); await hasta(`window.__nivel.estado().errores===${err0+1}`,120000); await foto('08-error-'+clef); console.log('   mauvais chameau : erreur, mode',(await E()).modo); await hasta('window.__nivel.estado().rebote<=0'); }
+    await S(`window.__nivel.ir(${bon.desvio})`);
   }
-  fotos[e.tipo]=fotos[e.tipo]||1; e=await E(); await dormir(500);
-  if(faute){ fautes++; await foto('06-error-'+fautes); if(e.modo!=='mal') console.log('ERREUR attendue non comptée'); } else { if(e.modo!=='bien') console.log('RÉUSSITE attendue non comptée',e.tipo,JSON.stringify(e)); if(n===2) await foto('07-acierto'); }
-  if(fautes===2 && faute){ console.log('bouton La regla visible',await page.locator('#regla').isVisible()); await page.tap('#regla'); await dormir(600); await foto('08-regla'); const a=await E(); await dormir(1500); const b=await E(); console.log('pause pendant le tableau',a.z===b.z); await page.tap('#tabla'); }
+  await hasta('window.__nivel.estado().modo==="bien" || window.__nivel.estado().modo==="alba"',120000); if(premier){ await dormir(500); await foto('09-bien-'+clef); }
 }
-console.log('épreuves',JSON.stringify(tipos));
-let e=await E(); console.log('items joués',n,'ordre',vues.join(','),'erreurs',e.errores,'primeras',e.primeras,'étoiles',e.recogidas);
-await dormir(6000); await foto('09-amanecer'); console.log('fps',await page.evaluate('window.__juego.fps()'),JSON.stringify(await page.evaluate('window.__juego.info()')));
-await page.waitForSelector('#menu:not([hidden])',{timeout:180000}); await dormir(1000); await foto('10-menu');
-console.log('sauvegarde',await page.evaluate('localStorage.getItem("reyes-magos-juego")')); console.log('erreurs console',erreurs,'requêtes externes',ext.length);
+await page.keyboard.up('ArrowUp'); e=await E(); console.log('scènes jouées',n,'; premières réponses justes',e.primeras,'/ 10 ; erreurs',e.errores); await dormir(4000); await foto('10-alba');
+await page.waitForFunction('document.querySelector("#carton-numero").textContent==="3" && !document.querySelector("#carton").hidden',null,{timeout:300000}); console.log('enchaînement vers le niveau 3 : oui');
+console.log('sauvegarde',await page.evaluate('localStorage.getItem("reyes-magos-juego")'));
+console.log('erreurs console',erreurs,'requêtes externes',ext.length);
 await nav.close();

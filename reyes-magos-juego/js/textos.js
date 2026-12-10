@@ -26,18 +26,19 @@ export const NIVEL1 = {
 export const NIVEL2 = {
   consigna: 'ELIJO el verbo correcto.',
   // Una consigna por momento del nivel, con la traducción de las palabras que no están en la secuencia.
-  // (Estas cuatro consignas no vienen del cuaderno: propuestas para explicar las pruebas, pendientes de validar por el profesor.)
+  // (Estas cinco consignas no vienen del cuaderno: propuestas para explicar las pruebas, pendientes de validar por el profesor.)
   momentos: {
     paseo: { consigna: 'SALTO con Acción.', glosa: [['salto', 'je saute']] },
     arcos: { consigna: 'PASO por el arco correcto.', glosa: [['paso por', 'je passe par'], ['el arco', "l'arche"]] },
     aros: { consigna: 'SALTO por el aro correcto.', glosa: [['salto', 'je saute'], ['el aro', "l'anneau"]] },
     caravana: { consigna: 'ALCANZO el camello correcto.', glosa: [['alcanzo', 'je rattrape'], ['el camello', 'le chameau']] },
+    sujeto: { consigna: 'ELIJO el sujeto correcto.', glosa: [['el sujeto', 'le sujet']] },
   },
   glosaFrase: [['de noche', 'la nuit'], ['la estrella', "l'étoile"]],
   regla: 'La regla',
   verbo: 'MIRAR',
   formas: ['miro', 'miras', 'mira', 'miramos', 'miráis', 'miran'],
-  // [antes del hueco, infinitivo, después del hueco, forma correcta, otras dos formas]
+  // [antes del hueco, infinitivo, después del hueco, forma correcta, otras dos formas, (dos últimas escenas) otros dos sujetos]
   frases: [
     ['Los Reyes', 'viajar', 'de noche.', 'viajan', ['viaja', 'viajamos']],
     ['Yo', 'mirar', 'la estrella.', 'miro', ['mira', 'miras']],
@@ -47,8 +48,8 @@ export const NIVEL2 = {
     ['Vosotros', 'llevar', 'regalos.', 'lleváis', ['llevamos', 'llevan']],
     ['Gaspar y Baltasar', 'buscar', 'la estrella.', 'buscan', ['busca', 'buscamos']],
     ['Yo', 'viajar', 'de noche.', 'viajo', ['viaja', 'viajas']],
-    ['Baltasar', 'mirar', 'la estrella.', 'mira', ['miran', 'miro']],
-    ['Nosotros', 'viajar', 'de noche.', 'viajamos', ['viajáis', 'viajan']],
+    ['Baltasar', 'mirar', 'la estrella.', 'mira', ['miran', 'miro'], ['Yo', 'Los Reyes']],
+    ['Nosotros', 'viajar', 'de noche.', 'viajamos', ['viajáis', 'viajan'], ['Vosotros', 'Los Reyes']],
   ],
 };
 

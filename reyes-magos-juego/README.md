@@ -2,7 +2,7 @@
 
 Jeu d'espagnol en quatre niveaux, jouable dans un navigateur, clavier et tactile. Cahier des charges : `assets/PROMPT_JEU_REYES_MAGOS.md`.
 
-- **État** : jeu complet — écran titre, choix du héros, niveau 1 (« Los tres Reyes »), niveau 2 (« El camino de la estrella » : chevauchée, trois épreuves), niveau 3 (« Belén » : décor en Gaussian splat), niveau 4 (« La cabalgata » : lancer de bonbons, España o Francia), écran final et menu des niveaux.
+- **État** : jeu complet — écran titre, choix du héros, niveau 1 (« Los tres Reyes »), niveau 2 (« El camino de la estrella » : dix scènes à dos de chameau — arches, anneaux à sauter, chameaux messagers ; le chameau n'avance que si on le pousse, une erreur se corrige sur place), niveau 3 (« Belén » : décor en Gaussian splat), niveau 4 (« La cabalgata » : lancer de bonbons, España o Francia), écran final et menu des niveaux.
 - **Mode professeur** : ajouter `#profe` à l'adresse. Tous les niveaux sont ouverts, un bouton « Saltar » passe à l'étape suivante et la réponse attendue s'affiche en bas de l'écran.
 - **Lancer** : servir le dépôt en HTTP et ouvrir `reyes-magos-juego/index.html`. Rien n'est chargé depuis Internet (Three.js, Spark et la police sont dans `vendor/`).
 - **Textes** : tous dans `js/textos.js`, repris mot pour mot du cahier des charges ; les traductions du vocabulaire hors séquence y sont aussi (`glosa…`).

@@ -156,3 +156,38 @@ button.tarjeta:hover,button.tarjeta:focus-visible{transform:translateY(-8px)}but
 #resultados li{display:grid}
 #titulo::before{background:linear-gradient(to bottom,#060a1ce6 0%,#060a1c80 26%,#060a1c00 52%,#060a1c00 74%,#060a1ca6 100%)}
 #titulo h1{margin:3.5vh 0 auto}#titulo .boton{margin:auto 0 4vh}
+
+/* Demostración de un gesto, la primera vez que hace falta (dibujo animado, sin palabras) */
+#pictograma.solo-accion .teclas,#pictograma.solo-accion .mini-palanca,#pictograma.sin-salto .mini-accion{display:none}
+#demo{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:320px;height:190px;border-radius:20px;overflow:hidden;
+  background:linear-gradient(#132a5ef2,#060a1cf2);box-shadow:0 0 0 3px var(--oro),0 16px 40px #000c}
+#demo i,#demo b,#demo u{position:absolute;display:block}
+#demo b{width:30px;height:30px;left:145px;top:146px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff3c9,var(--oro) 45%,var(--oro2));box-shadow:0 0 0 3px var(--blanco)}
+#demo u{display:none;background:#7a5230;box-shadow:inset 0 -5px 0 #0004}
+#demo i:nth-of-type(1){left:26px}#demo i:nth-of-type(2){left:123px}#demo i:nth-of-type(3){left:220px}
+/* arcos, vistos desde arriba: se empuja el camello hasta uno */
+#demo.arcos i{top:22px;width:74px;height:48px;border:6px solid var(--blanco);border-bottom:0;border-radius:16px 16px 0 0}
+#demo.arcos i:nth-of-type(1){animation:demo-luz 3.4s infinite}
+#demo.arcos b{animation:demo-arcos 3.4s infinite}
+@keyframes demo-arcos{0%,8%{transform:none;opacity:1}38%{transform:translate(-97px,-26px)}72%,90%{transform:translate(-97px,-112px);opacity:1}100%{transform:translate(-97px,-112px);opacity:0}}
+@keyframes demo-luz{0%,60%{border-color:var(--blanco);box-shadow:none}72%,100%{border-color:#7fd47a;box-shadow:0 0 24px #7fd47a}}
+/* camellos mensajeros: caminan delante, se alcanza a uno */
+#demo.caravana i{top:52px;width:34px;height:34px;margin-left:20px;border-radius:50%;background:var(--blanco);animation:demo-anda 3.4s infinite linear}
+#demo.caravana i:nth-of-type(3){animation-name:demo-anda,demo-verde}
+#demo.caravana b{animation:demo-caravana 3.4s infinite}
+@keyframes demo-anda{to{transform:translateY(-30px)}}
+@keyframes demo-verde{0%,70%{background:var(--blanco)}80%,100%{background:#7fd47a;box-shadow:0 0 24px #7fd47a}}
+@keyframes demo-caravana{0%,8%{transform:none;opacity:1}40%{transform:translate(97px,-30px)}78%,92%{transform:translate(97px,-84px);opacity:1}100%{transform:translate(97px,-84px);opacity:0}}
+/* aros, vistos de frente: el muro cierra el paso, se salta por un aro */
+#demo.aros i{top:20px;width:74px;height:74px;border:7px solid var(--oro);border-radius:50%}
+#demo.aros i:nth-of-type(3){animation:demo-aro 3.4s infinite}
+#demo.aros u{display:block;left:0;width:100%;top:112px;height:18px}
+#demo.aros b{animation:demo-aros 3.4s infinite}
+@keyframes demo-aros{0%,8%{transform:none;opacity:1}36%,46%{transform:translateX(97px)}70%,90%{transform:translate(97px,-104px);opacity:1}100%{transform:translate(97px,-104px);opacity:0}}
+@keyframes demo-aro{0%,62%{border-color:var(--oro);box-shadow:none}72%,100%{border-color:#7fd47a;box-shadow:0 0 24px #7fd47a}}
+/* tronco, visto de lado: se salta */
+#demo.tronco{border-bottom:14px solid #b98a4a}#demo.tronco i{display:none}
+#demo.tronco u{display:block;left:147px;top:140px;width:30px;height:36px;border-radius:8px}
+#demo.tronco b{left:40px;top:146px;animation:demo-x 3.4s infinite linear}
+#demo.tronco b::after{content:none}
+@keyframes demo-x{0%,6%{transform:none;opacity:1}30%{transform:translate(64px,0);animation-timing-function:ease-out}48%{transform:translate(120px,-78px);animation-timing-function:ease-in}66%{transform:translate(176px,0)}88%{transform:translate(236px,0);opacity:1}100%{transform:translate(236px,0);opacity:0}}

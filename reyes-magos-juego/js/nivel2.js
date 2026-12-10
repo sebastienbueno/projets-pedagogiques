@@ -1,6 +1,8 @@
 // Nivel 2 — « El camino de la estrella » (desierto, noche).
-// Cabalgada por una pista que serpentea entre dunas: se acelera o se frena, se esquivan o se saltan las rocas,
-// se recogen estrellas, y en cada puerta de tres arcos se pasa bajo el verbo correcto.
+// Cabalgada por una pista entre dunas, en diez escenas cortas. El camello solo avanza si el jugador lo empuja.
+// Troncos y muros se saltan de verdad (cierran el paso), las rocas se rodean, y cada escena pide elegir una forma:
+// arcos, aros (saltando) o camellos mensajeros; primero dos opciones, luego tres, y al final se elige el sujeto.
+// Un error no da la respuesta: el camello rebota, la opción se marca en rojo y se vuelve a elegir.
 import * as THREE from 'three';
 import { asentar, texturaHalo } from './motor.js';
 import { crearRey, crearCamello } from './personajes.js';
@@ -10,8 +12,8 @@ import { REYES, NIVEL2 } from './textos.js';
 import { texturaEstrella } from './desierto.js';
 
 const A = 'assets/';
-const CARRIL = 5.7, ANCHO_PISTA = 8.6, LEJOS = 78, PASO = 3, LADO = 76;      // malla del terreno: LADO × LADO casillas de PASO metros
-const ALTO_ARCO = 5.6, ANCHO_ARCO = 3.3, N_ROCAS = 14, N_ESTRELLAS = 12, N_PALMERAS = 26;
+const CARRIL = 5.7, ANCHO_PISTA = 8.6, LEJOS = 50, PASO = 3, LADO = 76;      // malla del terreno: LADO × LADO casillas de PASO metros
+const ALTO_ARCO = 5.6, ANCHO_ARCO = 3.3, N_ROCAS = 8, N_PALMERAS = 26;
 const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 // La pista: su centro en x según z, y la altura del terreno (llano que ondula en la pista, dunas a los lados).
@@ -72,24 +74,23 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   // héroe montado en su camello
   const camello = crearCamello(gCamello, REYES[idHeroe].tinte, sombra), rey = crearRey(gRey, idHeroe, sombra);
   const jinete = new THREE.Group(); jinete.rotation.order = 'YXZ'; jinete.add(camello.objeto, rey.objeto); rey.sombra.visible = false;
-  escena.add(jinete); camello.jugar('horse_Walk', { ritmo: 1.5 });
+  escena.add(jinete); camello.jugar('horse_Idle1');
 
   // palmeras en las dunas (una malla repetida), sembradas por tramos de pista
   const mallaPalmera = gPalmera.scene.getObjectByProperty('isMesh', true);
   const palmeras = new THREE.InstancedMesh(mallaPalmera.geometry, mallaPalmera.material, N_PALMERAS); palmeras.frustumCulled = false; escena.add(palmeras);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), eje = new THREE.Vector3(0, 1, 0), v3 = new THREE.Vector3(), esc = new THREE.Vector3();
 
-  // rocas (una malla repetida) y estrellas que recoger
+  // rocas (una malla repetida): son sólidas, se rodean o se saltan
   const rocas = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ color: 0x9a7b58, flatShading: true }), N_ROCAS);
   rocas.frustumCulled = false; escena.add(rocas);
-  const datosRoca = Array.from({ length: N_ROCAS }, () => ({ x: 0, z: 1e9, r: 1, vx: 0, giro: 0 }));
+  const datosRoca = Array.from({ length: N_ROCAS }, () => ({ x: 0, z: 1e9, r: 1, giro: 0 }));
   const texEstrella = texturaEstrella();
-  const estrellas = Array.from({ length: N_ESTRELLAS }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texEstrella, depthWrite: false, fog: false, transparent: true }));
-    s.scale.setScalar(2.4); s.visible = false; escena.add(s); return s; });
 
-  // troncos que cruzan toda la pista (hay que saltarlos) y marcas doradas en el suelo: « aquí se salta »
+  // troncos que cierran toda la pista (hay que saltarlos), muro de troncos bajo los aros, y marcas doradas en el suelo: « aquí se salta »
   const matTronco = new THREE.MeshLambertMaterial({ color: 0x6b4a2c }), geoTronco = new THREE.CylinderGeometry(0.5, 0.58, ANCHO_PISTA * 2 + 8, 8); geoTronco.rotateZ(Math.PI / 2);
   const troncos = [0, 1].map(() => { const t = new THREE.Mesh(geoTronco, matTronco); t.visible = false; t.userData.z = 1e9; escena.add(t); return t; });
+  const muro = new THREE.Group(); [0.45, 1.2].forEach(y => { const t = new THREE.Mesh(geoTronco, matTronco); t.position.y = y; muro.add(t); }); muro.visible = false; escena.add(muro);
   const lienzoMarca = document.createElement('canvas'); lienzoMarca.width = 256; lienzoMarca.height = 64;
   { const g = lienzoMarca.getContext('2d'); g.fillStyle = '#ffd34d'; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(i * 64 + 6, 60); g.lineTo(i * 64 + 32, 6); g.lineTo(i * 64 + 58, 60); g.lineTo(i * 64 + 32, 38); g.fill(); } }
   const texMarca = new THREE.CanvasTexture(lienzoMarca); texMarca.colorSpace = THREE.SRGBColorSpace; texMarca.wrapS = THREE.RepeatWrapping; texMarca.repeat.x = 3;
@@ -112,7 +113,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     const l = letrero(); l.position.set(0, 2.15, 0); const g = new THREE.Group(); g.add(aro, l); g.visible = false; escena.add(g);
     return { grupo: g, letrero: l, aro, forma: '', lado: c, desvio: c * CARRIL };
   });
-  // 3) caravana: tres camellos mensajeros avanzan delante; hay que alcanzar al que lleva el verbo correcto
+  // 3) caravana: tres camellos mensajeros caminan delante, cada uno por su carril; hay que alcanzar al que lleva el verbo correcto
   const mensajeros = [-1, 0, 1].map(c => {
     const cam = crearCamello(gCamello, 0xd9a441, sombra); cam.jugar('horse_Walk', { ritmo: 1.3 });
     const l = letrero(); l.position.set(0, 4.3, 0); const g = new THREE.Group(); g.rotation.order = 'YXZ'; g.add(cam.objeto, l); g.visible = false; escena.add(g);
@@ -132,155 +133,159 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   escena.add(alba);
 
   // ---------- estado ----------
-  const PASEO = 150;                                                        // metros de pista libre entre dos frases
-  const cola = NIVEL2.frases.map((f, i) => i), fallada = new Set();
-  let actual = null, tipo = null, opciones = arcos, zReto = 1e9, zPaseo = -45, propuestas = 0, tReto = 0, vMens = 0;
-  let modo = 'paseo', reloj = 0, errores = 0, primeras = 0, tiempo = 0, movido = false, enPausa = false, amanecer = 0;
-  let z = 0, zAntes = 0, desvio = 0, vel = 7.5, salto = 0, vSalto = 0, tropiezo = 0, recogidas = 0, tramoPalmeras = NaN, yCam = 4;
+  // Diez escenas, una por frase: cada vez un poco más difícil (dos opciones, tres, salto, camellos en marcha, y al final el sujeto).
+  const PLAN = [{ t: 'arcos', n: 2 }, { t: 'arcos', n: 2 }, { t: 'arcos', n: 3 }, { t: 'aros', n: 3 }, { t: 'caravana', n: 3 },
+    { t: 'arcos', n: 3 }, { t: 'aros', n: 3 }, { t: 'caravana', n: 3 }, { t: 'arcos', n: 3, sujeto: true }, { t: 'aros', n: 3, sujeto: true }];
+  const PASEO = 46, V_SALTO = 9.5, V_MENS = 3.4;                           // metros de pista libre entre dos escenas
+  let numero = 0, actual = null, plan = null, tipo = null, opciones = arcos, buena = '', zReto = 1e9, zPaseo = -40, fallo = false;
+  let modo = 'paseo', reloj = 0, errores = 0, primeras = 0, tiempo = 0, movido = false, enPausa = false, amanecer = 0, finDemo = 0;
+  let z = 0, zAntes = 0, desvio = 0, vel = 0, salto = 0, vSalto = 0, rebote = 0, tramoPalmeras = NaN, yCam = 4;
+  const vistas = new Set();                        // demostraciones ya enseñadas
   const colorNoche = new THREE.Color(0x8a6c42), colorAlba = new THREE.Color(0xe9a070);
-  // la consigna cambia con el momento: pista libre (saltar) o una de las tres pruebas
+  // la consigna cambia con el momento: pista libre (saltar) o una de las pruebas
   function anunciar(momento, frase) {
     const m = NIVEL2.momentos[momento]; ui.ponerConsigna(m.consigna);
     ui.ponerGlosa([...m.glosa, ...NIVEL2.glosaFrase.filter(([es]) => frase && frase.includes(es.replace(/^la /, '')))]);
   }
-  anunciar('paseo'); ui.ponerFrase(null); ui.pictograma(true); ui.sinAccion(false); ui.contador(0);
+  // La primera vez que hace falta un gesto, el juego se detiene un momento y lo enseña con un dibujo animado.
+  function demo(cual) { if (vistas.has(cual) || window.__sinDemo) return; vistas.add(cual); ui.demo(cual); finDemo = performance.now() + 3600; }
+  anunciar('paseo'); ui.ponerFrase(null); ui.pictograma(true); ui.sinAccion(false);
   ui.prepararRegla(NIVEL2.regla, NIVEL2.verbo, NIVEL2.formas, abierta => { enPausa = abierta; });
 
-  const conHueco = f => `${f[0]} ____ (${f[1]}) ${f[2]}`, completa = f => `${f[0]} ${f[3]} ${f[2]}`;
+  const conHueco = f => `${f[0]} ____ (${f[1]}) ${f[2]}`, sinSujeto = f => `____ ${f[3]} ${f[2]}`, completa = f => `${f[0]} ${f[3]} ${f[2]}`;
   let semilla = 7; const azar = () => { semilla = (semilla * 16807) % 2147483647; return semilla / 2147483647; };
-  // Siembra un tramo: rocas en la pista, estrellas (una de cada cuatro en alto) y troncos que saltar.
+  // Siembra un tramo: rocas en la pista y troncos que saltar.
   function sembrar(desde, hasta, nRocas, nTroncos) {
     const largo = desde - hasta, zt = [];
     troncos.forEach((t, i) => {
-      t.visible = i < nTroncos; t.userData.z = 1e9; if (i >= nTroncos) { if (i < 2) marcas[i].visible = false; return; }
+      t.visible = i < nTroncos; t.userData.z = 1e9; if (i >= nTroncos) { marcas[i].visible = false; return; }
       const tz = desde - largo * (i + 1) / (nTroncos + 1), cx = centro(tz); zt.push(tz); t.userData.z = tz;
-      t.position.set(cx, altura(cx, tz) + 0.45, tz); t.rotation.y = Math.atan2(centro(tz - 1) - centro(tz + 1), 2); ponerMarca(i, tz + 6.5);
+      t.position.set(cx, altura(cx, tz) + 0.45, tz); t.rotation.y = Math.atan2(centro(tz - 1) - centro(tz + 1), 2); ponerMarca(i, tz + 5.5);
     });
     datosRoca.forEach((r, i) => {
-      if (i >= nRocas) { r.z = 1e9; return; }
-      r.z = desde - 16 - (i + azar() * 0.7) * (largo - 30) / nRocas; r.r = 0.9 + azar() * 0.6; r.x = centro(r.z) + (azar() * 2 - 1) * (ANCHO_PISTA - 1.5); r.vx = 0; r.giro = azar() * 6;
-      if (zt.some(t => Math.abs(t - r.z) < 11)) r.z = 1e9;
-    });
-    const ola = azar() * 6;
-    estrellas.forEach((e, i) => {
-      let ez = desde - 12 - i * (largo - 42) / N_ESTRELLAS, alto = i % 4 === 3; const sobre = zt.find(t => Math.abs(t - ez) < 7);
-      if (sobre !== undefined) { ez = sobre - 1; alto = true; }
-      e.userData = { x: centro(ez) + Math.sin(i * 0.9 + ola) * (ANCHO_PISTA - 2.5), z: ez, y: alto ? 4.9 : 2.6, libre: true }; e.visible = true; e.scale.setScalar(2.4); e.material.opacity = 1;
+      if (i >= nRocas || largo < 12) { r.z = 1e9; return; }
+      r.z = desde - 5 - (i + azar() * 0.7) * (largo - 10) / nRocas; r.r = 0.9 + azar() * 0.6; r.x = centro(r.z) + (azar() * 2 - 1) * (ANCHO_PISTA - 1.5); r.giro = azar() * 6;
+      if (zt.some(t => Math.abs(t - r.z) < 9)) r.z = 1e9;
     });
   }
   function colocarPuerta(zp) {                    // arcos o aros, plantados de través en la pista
     zReto = zp; const cx = centro(zp), giro = Math.atan2(centro(zp - 1) - centro(zp + 1), 2);
     opciones.forEach(o => { const x = cx + o.desvio; o.grupo.position.set(x, altura(x, zp) - 0.25, zp); o.grupo.rotation.y = giro * 0.6; o.grupo.visible = true; });
-    if (tipo === 'aros') ponerMarca(2, zp + 4.4);
+    if (tipo === 'aros') { muro.position.set(cx, altura(cx, zp), zp); muro.rotation.y = giro; muro.visible = true; ponerMarca(2, zp + 5.5); }
   }
   function proponer() {
-    actual = cola.shift(); const f = NIVEL2.frases[actual];
-    tipo = TIPOS[propuestas++ % 3]; opciones = grupos[tipo]; tReto = 0;
-    const formas = [f[3], ...f[4]].sort(() => Math.random() - 0.5);
-    opciones.forEach((o, i) => { o.forma = formas[i]; o.letrero.escribir(formas[i]); });
-    if (tipo === 'caravana') { zReto = z - 40; vMens = 5.8; opciones.forEach(o => { o.grupo.visible = true; }); sembrar(z, z - 150, 5, 0); }
-    else { colocarPuerta(z - LEJOS); sembrar(z, zReto, tipo === 'aros' ? 4 : 7, 0); }
-    anunciar(tipo, conHueco(f)); ui.ponerFrase(conHueco(f)); modo = 'corre';
+    actual = numero; plan = PLAN[numero]; tipo = plan.t; fallo = false; const f = NIVEL2.frases[actual], g = grupos[tipo];
+    const textos = (plan.sujeto ? [f[0], ...f[5]] : [f[3], ...f[4]]).slice(0, plan.n); buena = textos[0]; textos.sort(() => Math.random() - 0.5);
+    g.forEach(o => { o.grupo.visible = false; o.desvio = o.lado * CARRIL; }); opciones = plan.n === 2 ? [g[0], g[2]] : g;
+    opciones.forEach((o, i) => { o.forma = textos[i]; o.fallado = false; o.letrero.escribir(textos[i]); });
+    if (tipo === 'caravana') { zReto = z - 20; opciones.forEach(o => { o.grupo.visible = true; }); sembrar(z, z, 0, 0); }
+    else { colocarPuerta(z - LEJOS); sembrar(z - 6, zReto + 16, tipo === 'aros' ? 2 : 3, 0); }
+    const texto = plan.sujeto ? sinSujeto(f) : conHueco(f);
+    anunciar(plan.sujeto ? 'sujeto' : tipo, texto); ui.ponerFrase(texto); modo = 'corre'; demo(tipo);
   }
-  function resolver(elegido) {
-    const f = NIVEL2.frases[actual], bueno = opciones.find(o => o.forma === f[3]);
-    bueno.letrero.escribir(f[3], '#bfeaa8');
-    if (elegido === bueno) {
-      if (!fallada.has(actual)) primeras++;
-      ui.ponerFrase(completa(f), true); ui.sonar('bien'); modo = 'bien'; reloj = 2;
-    } else {
-      elegido.letrero.escribir(elegido.forma, '#e9b3a6'); fallada.add(actual); cola.push(actual); errores++;
-      ui.decirNo(); ui.ponerFrase(completa(f)); modo = 'mal'; reloj = 3.2; camello.jugar('horse_Idle1');
-      if (errores >= 2) ui.mostrarRegla(true);
-    }
+  function acertar(o) {
+    o.letrero.escribir(o.forma, '#bfeaa8'); if (!fallo) primeras++; numero++;
+    ui.ponerFrase(completa(NIVEL2.frases[actual]), true); ui.sonar('bien'); modo = 'bien'; reloj = 2;
   }
+  // Error: no se da la respuesta. El camello rebota hacia atrás, la opción queda en rojo y se vuelve a elegir.
+  function fallar(o) {
+    rebote = 0.55; vel = 0;
+    if (o.fallado) { ui.sonar('no'); return; }
+    o.fallado = true; o.letrero.escribir(o.forma, '#e9b3a6', '#7a1c1c'); fallo = true; errores++; ui.decirNo();
+    if (errores >= 2) ui.mostrarRegla(true);
+  }
+  const elegir = o => (o.forma === buena ? acertar(o) : fallar(o));
   const masCercano = () => { const d = desvio; return opciones.reduce((m, o) => Math.abs(o.desvio - d) < Math.abs(m.desvio - d) ? o : m); };
+  const cruza = linea => z < linea && zAntes >= linea - 0.01;               // el camello llega a una línea de través
   function vigilarReto(dt) {
-    tReto += dt;
-    if (tipo === 'arcos') { if (z <= zReto + 2.2) resolver(masCercano()); }
-    else if (tipo === 'aros') {
-      if (z <= zReto + 0.4) { if (salto > 0.6) resolver(masCercano()); else { colocarPuerta(z - 46); ui.sonar('toque'); } }   // sin salto no se elige nada: los aros vuelven más lejos
-    } else {
-      // los mensajeros avanzan, cada vez más despacio; si el jinete los adelanta, vuelven a pasar delante
-      vMens = z < zReto - 6 ? 13 : Math.max(3.4, 5.8 - tReto * 0.1); zReto -= vMens * dt;
-      for (const o of opciones) {
-        o.desvio = o.lado * CARRIL * 0.95 + 1.5 * Math.sin(tReto * 0.9 + o.lado * 2.1);
-        if (Math.abs(o.desvio - desvio) < 1.9 && Math.abs(z - zReto) < 2.8) { resolver(o); break; }
-      }
+    if (tipo === 'arcos') { const linea = zReto + 2.2; if (cruza(linea)) { const o = masCercano(); elegir(o); if (o.forma !== buena) z = linea + 0.3; } }
+    else if (tipo === 'aros') {                    // el muro cierra el paso: solo se pasa saltando, por el aro correcto
+      const linea = zReto + 1.5;
+      if (cruza(linea)) { if (salto > 0.6) { const o = masCercano(); elegir(o); if (o.forma !== buena) z = linea + 0.3; } else { z = linea; vel = 0; } }
+    } else {                                       // los mensajeros caminan delante, sin cambiar de carril; esperan si el jinete se queda lejos
+      if (z - zReto < 34) zReto -= V_MENS * dt;
+      const o = opciones.find(o => Math.abs(o.desvio - desvio) < 1.9);
+      if (z - zReto < 2.9 && o && rebote <= 0) elegir(o);
     }
   }
   function seguir() {
     grupos.caravana.forEach(o => { o.grupo.visible = false; }); marcas[2].visible = false;
-    if (cola.length) { modo = 'paseo'; zPaseo = z - PASEO; ui.ponerFrase(null); anunciar('paseo'); sembrar(z - 6, zPaseo, 9, 2); }
-    else { modo = 'alba'; ui.ponerFrase(null); marcarAccionPosible(false); ui.mostrarRegla(false); ui.modoCine(true); ui.sonar('estrella'); datosRoca.forEach(r => { r.z = 1e9; }); estrellas.forEach(e => { e.visible = false; }); troncos.forEach(t => { t.visible = false; t.userData.z = 1e9; }); marcas.forEach(m => { m.visible = false; }); }
+    if (numero < PLAN.length) { modo = 'paseo'; zPaseo = z - PASEO; ui.ponerFrase(null); anunciar('paseo'); sembrar(z - 8, zPaseo + 4, 3, 1); }
+    else { modo = 'alba'; ui.ponerFrase(null); marcarAccionPosible(false); ui.mostrarRegla(false); ui.modoCine(true); ui.sonar('estrella'); datosRoca.forEach(r => { r.z = 1e9; }); troncos.forEach(t => { t.visible = false; t.userData.z = 1e9; }); marcas.forEach(m => { m.visible = false; }); }
   }
-  sembrar(0, zPaseo, 3, 0);
+  sembrar(-4, zPaseo, 2, 1);
 
   function actualizar(dt) {
     if (enPausa) return;
+    if (finDemo) { if (performance.now() < finDemo) { tomarAccion(); return; } finDemo = 0; ui.demo(null); }
     tiempo += dt;
     const mando = leerMando(), quiereSaltar = tomarAccion();
-    if (modo !== 'mal') {
-      if (mando.fuerza > 0.12 || quiereSaltar) { if (!movido) { movido = true; ui.pictograma(false); ui.despertarAudio(); } }
+    if (mando.fuerza > 0.12 || quiereSaltar) { if (!movido) { movido = true; ui.pictograma(false); ui.despertarAudio(); } }
+    zAntes = z;
+    if (modo === 'alba') { vel += (7.5 - vel) * Math.min(1, dt * 2); z -= vel * dt; }                 // escena final: el camello sigue solo hacia el alba
+    else if (rebote > 0) { rebote -= dt; z += 9 * dt; }
+    else {                                         // el camello solo avanza si se le empuja: arriba, adelante; abajo, atrás
       desvio = THREE.MathUtils.clamp(desvio + mando.x * 8.5 * dt, -ANCHO_PISTA, ANCHO_PISTA);
-      // delante de los arcos, el camello se centra solo en el arco más cercano para no chocar con un pilar
-      if (modo === 'corre' && tipo !== 'caravana' && z - zReto < 9) { const c = THREE.MathUtils.clamp(Math.round(desvio / CARRIL), -1, 1) * CARRIL; desvio += (c - desvio) * Math.min(1, dt * 6); }
-      const meta = tropiezo > 0 ? 2.2 : 7.5 + mando.y * 3;                 // arriba: más rápido; abajo: más despacio
-      vel += (meta - vel) * Math.min(1, dt * 3); zAntes = z; z -= vel * dt; tropiezo -= dt;
-      if (quiereSaltar && salto <= 0 && modo !== 'alba') { vSalto = 8.2; salto = 0.001; ui.sonar('toque'); }
-      if (salto > 0) { salto += vSalto * dt; vSalto -= 19 * dt; if (salto <= 0) { salto = 0; vSalto = 0; } }
-      camello.jugar('horse_Walk', { ritmo: 0.5 + vel * 0.14 });
-      if (modo === 'corre') vigilarReto(dt); else if (modo === 'paseo' && z <= zPaseo) proponer();
+      // delante de los arcos y los aros, el camello se centra solo en el más cercano para no chocar con un pilar
+      if (modo === 'corre' && tipo !== 'caravana' && z - zReto < 9 && z > zReto) { const c = masCercano().desvio; desvio += (c - desvio) * Math.min(1, dt * 6); }
+      const meta = mando.y > 0.15 ? 3.5 + mando.y * 6 : mando.y < -0.3 ? -3 : 0;
+      vel += (meta - vel) * Math.min(1, dt * 5);
+      if (quiereSaltar && salto <= 0) { vSalto = V_SALTO; salto = 0.001; ui.sonar('toque'); }
+      z -= (salto > 0 ? Math.max(vel, 7.5) : vel) * dt;                    // el salto siempre lleva hacia delante
     }
-    const x = centro(z) + desvio, suelo = altura(x, z), rumbo = Math.atan2(centro(z - 1) - centro(z + 1), 2);   // rumbo de la pista
-    jinete.position.set(x, suelo, z); jinete.rotation.y = Math.PI + rumbo - mando.x * 0.22;
+    if (salto > 0) { salto += vSalto * dt; vSalto -= 19 * dt; if (salto <= 0) { salto = 0; vSalto = 0; } }
+
+    // troncos: cierran el paso; solo se pasan saltando
+    for (const t of troncos) {
+      if (!t.visible) continue; const linea = t.userData.z + 1.4;
+      if (cruza(linea) && salto < 0.5) { z = linea; vel = 0; }
+      if (modo === 'paseo' && z - t.userData.z < 15 && z > t.userData.z) demo('tronco');
+      if (t.userData.z > z + 16) { t.visible = false; t.userData.z = 1e9; }
+    }
+    if (modo === 'corre') vigilarReto(dt); else if (modo === 'paseo' && z <= zPaseo) proponer();
+    // nadie adelanta a los mensajeros
+    if (grupos.caravana[0].grupo.visible && z < zReto + 2.5) { z = zReto + 2.5; vel = Math.min(vel, 0); }
+    // rocas: son sólidas (el camello las rodea); saltando se pasa por encima
+    let x = centro(z) + desvio;
+    if (salto < 0.9) for (const r of datosRoca) {
+      if (r.z > 1e8) continue; const dx = x - r.x, dz = z - r.z, d = Math.hypot(dx, dz), m = r.r + 0.8;
+      if (d < m && d > 1e-3) { x = r.x + dx / d * m; z = r.z + dz / d * m; desvio = THREE.MathUtils.clamp(x - centro(z), -ANCHO_PISTA, ANCHO_PISTA); x = centro(z) + desvio; }
+    }
+    const andando = Math.abs(z - zAntes) > dt * 0.6 && rebote <= 0;
+    camello.jugar(andando ? 'horse_Walk' : 'horse_Idle1', andando ? { ritmo: 0.5 + Math.abs(vel) * 0.14 } : undefined);
+
+    const suelo = altura(x, z), rumbo = Math.atan2(centro(z - 1) - centro(z + 1), 2);   // rumbo de la pista
+    jinete.position.set(x, suelo, z); jinete.rotation.y = Math.PI + rumbo - (modo === 'alba' || rebote > 0 ? 0 : mando.x * 0.22);
     jinete.rotation.x = Math.atan2(altura(x, z - 1.2) - altura(x, z + 1.2), 2.4) * 0.8 - (salto > 0 ? vSalto * 0.02 : 0);
     camello.modelo.position.y = salto; rey.objeto.position.set(0, 1.32 + salto, -0.25);
     camello.sombra.scale.set(0.6 / (1 + salto * 0.25), 1.25 / (1 + salto * 0.25), 1);
 
-    // troncos: sin saltar, se tropieza y el tronco se aparta
-    for (const t of troncos) {
-      if (t.visible && zAntes > t.userData.z && z <= t.userData.z) { if (salto < 0.5) { tropiezo = 1.0; ui.sonar('no'); t.visible = false; } t.userData.z = 1e9; }
-      else if (t.visible && t.userData.z > 1e8 && t.position.z > z + 16) t.visible = false;
-    }
-    for (const m of marcas) if (m.visible) { m.material.opacity = 0.6 + 0.4 * Math.sin(tiempo * 7); texMarca.offset.y = 0; if (m.position.z > z + 14) m.visible = false; }
+    for (const m of marcas) if (m.visible) { m.material.opacity = 0.6 + 0.4 * Math.sin(tiempo * 7); if (m.position.z > z + 14) m.visible = false; }
     if (grupos.caravana[0].grupo.visible) for (const o of grupos.caravana) {
-      const mx = centro(zReto) + o.desvio; o.grupo.position.set(mx, altura(mx, zReto), zReto); o.grupo.rotation.y = Math.PI + Math.atan2(centro(zReto - 1) - centro(zReto + 1), 2);
-      o.letrero.rotation.y = Math.PI; o.figura.jugar(modo === 'corre' ? 'horse_Walk' : 'horse_Idle1', { ritmo: 1.3 }); o.figura.actualizar(dt);
+      const mx = centro(zReto) + o.desvio, anda = modo === 'corre' && z - zReto < 34;
+      o.grupo.position.set(mx, altura(mx, zReto), zReto); o.grupo.rotation.y = Math.PI + Math.atan2(centro(zReto - 1) - centro(zReto + 1), 2);
+      o.letrero.rotation.y = Math.PI; o.figura.jugar(anda ? 'horse_Walk' : 'horse_Idle1', anda ? { ritmo: 0.5 + V_MENS * 0.14 } : undefined); o.figura.actualizar(dt);
     }
     for (const o of aros) if (o.grupo.visible) o.aro.rotation.z = tiempo * 0.6;
     // el botón Acción late cuando es el momento de saltar: delante de un tronco o de los aros
-    marcarAccionPosible(salto <= 0 && modo !== 'mal' && (troncos.some(t => t.visible && z - t.userData.z > 0 && z - t.userData.z < 11)
+    marcarAccionPosible(salto <= 0 && modo !== 'alba' && (troncos.some(t => t.visible && z - t.userData.z > 0 && z - t.userData.z < 9)
       || (modo === 'corre' && tipo === 'aros' && z - zReto > 0 && z - zReto < 9)));
 
-    // rocas: chocar frena un momento y aparta la roca; saltando se pasa por encima
     datosRoca.forEach((r, i) => {
-      if (r.z < 1e8) {
-        if (tropiezo <= 0 && salto < 0.9 && Math.hypot(r.x - x, r.z - z) < r.r + 0.75) { tropiezo = 0.9; r.vx = (r.x >= x ? 1 : -1) * 9; ui.sonar('no'); }
-        if (r.vx) { r.x += r.vx * dt; r.vx *= 1 - Math.min(1, dt * 3); r.giro += dt * 6; if (Math.abs(r.vx) < 0.3) r.vx = 0; }
-        if (r.z > z + 16) r.z = 1e9;
-      }
+      if (r.z < 1e8 && r.z > z + 16) r.z = 1e9;
       const e = r.z < 1e8 ? r.r : 0.0001; q.setFromAxisAngle(eje, r.giro);
       m4.compose(v3.set(r.x, r.z < 1e8 ? altura(r.x, r.z) + r.r * 0.45 : -50, r.z < 1e8 ? r.z : z), q, esc.set(e * 1.15, e * 0.8, e)); rocas.setMatrixAt(i, m4);
     });
     rocas.instanceMatrix.needsUpdate = true;
-    for (const e of estrellas) {
-      if (!e.visible) continue; const d = e.userData, ey = altura(d.x, d.z) + d.y;
-      if (d.libre) { e.position.set(d.x, ey + Math.sin(tiempo * 3 + d.z) * 0.25, d.z); e.material.rotation = tiempo;
-        if (Math.hypot(d.x - x, d.z - z) < 2.1 && Math.abs(ey - (suelo + 2.6 + salto)) < 1.9) { d.libre = false; recogidas++; ui.contador(recogidas); ui.sonar('toque'); } }
-      else { e.scale.multiplyScalar(1 + dt * 3); e.position.y += dt * 9; e.material.opacity -= dt * 3; if (e.material.opacity <= 0) e.visible = false; }
-      if (d.z > z + 14) e.visible = false;
-    }
 
     if (modo === 'bien') { reloj -= dt; if (reloj <= 0) seguir(); }
-    else if (modo === 'mal') { reloj -= dt; if (reloj <= 0) { modo = 'bien'; reloj = 0.8; } }
     else if (modo === 'alba') {
       amanecer += dt; const k = Math.min(1, amanecer / 5);
       niebla.color.lerpColors(colorNoche, colorAlba, k); escena.backgroundIntensity = 1 + k * 0.9; luzCielo.intensity = 1.9 + k * 1.2;
       sol.material.opacity = k; alba.material.opacity = k; estrella.material.opacity = 1 - k * 0.5; luna.color.setRGB(1, 0.94 - k * 0.2, 0.82 - k * 0.35);
       if (amanecer > 6.5) { modo = 'salida'; alTerminar({ primeras, total: NIVEL2.frases.length }); }
     }
-    for (const g of [arcos, aros]) if (g[0].grupo.visible && g[0].grupo.position.z > z + 16) g.forEach(o => { o.grupo.visible = false; });
+    for (const g of [arcos, aros]) if (g.some(o => o.grupo.visible) && g[0].grupo.position.z > z + 16) { g.forEach(o => { o.grupo.visible = false; }); if (g === aros) muro.visible = false; }
 
     camello.actualizar(dt); rey.actualizar(dt); terreno.seguir(x, z);
     const tramo = Math.floor(z / 60);                                       // palmeras: se vuelven a sembrar cada 60 m
@@ -297,25 +302,31 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     const fx = -Math.sin(rumbo), fz = -Math.cos(rumbo), cxm = x - desvio * 0.35;
     yCam += (Math.max(suelo, altura(cxm - fx * 10, z - fz * 10)) + 4.9 - yCam) * Math.min(1, dt * 4);
     camara.position.set(cxm - fx * 10, yCam, z - fz * 10); camara.lookAt(cxm + fx * 14, suelo + 3.0, z + fz * 14);
-    const brillo = Math.min(1, recogidas / 60);
-    estrella.position.set(centro(z - 150) * 0.4, suelo + 56 + Math.sin(tiempo * 2) * 0.6, z - 160); estrella.scale.setScalar(22 + brillo * 22 + Math.sin(tiempo * 3) * 2);
+    estrella.position.set(centro(z - 150) * 0.4, suelo + 56 + Math.sin(tiempo * 2) * 0.6, z - 160); estrella.scale.setScalar(30 + Math.sin(tiempo * 3) * 2);
     sol.position.set(0, suelo - 20 + Math.min(1, amanecer / 5) * 34, z - 330); alba.position.set(0, suelo + 140, z - 340);
   }
   actualizar(0);
 
+  // (pruebas y modo profesor) coloca al jinete justo después de la prueba y la da por buena
+  function resolverBien() {
+    const o = opciones.find(o => o.forma === buena);
+    if (tipo !== 'caravana') { desvio = o.desvio; z = zReto - 3; zAntes = z; }
+    acertar(o);
+  }
   return {
     escena, camara, actualizar,
     profe: {
-      respuesta: () => modo === 'corre' && actual !== null ? NIVEL2.frases[actual][3] : '',
-      saltar() { if (modo === 'corre') resolver(opciones.find(o => o.forma === NIVEL2.frases[actual][3])); else if (modo === 'paseo' && z - zPaseo > 3) { z = zPaseo + 3; troncos.forEach(t => { t.userData.z = 1e9; t.visible = false; }); } },
+      respuesta: () => modo === 'corre' ? buena : '',
+      saltar() { finDemo = 1; if (modo === 'corre') resolverBien(); else if (modo === 'paseo') { z = zAntes = zPaseo; troncos.forEach(t => { t.userData.z = 1e9; t.visible = false; }); } },
     },
     prueba: {
       ir(d) { desvio = THREE.MathUtils.clamp(d, -ANCHO_PISTA, ANCHO_PISTA); },
-      alba() { cola.length = 0; [...arcos, ...aros].forEach(o => { o.grupo.visible = false; }); seguir(); },
-      acercar(m = 14) { if (modo === 'paseo' && z - zPaseo > 3) { z = zPaseo + 3; troncos.forEach(t => { t.userData.z = 1e9; t.visible = false; }); } else if (modo === 'corre' && z - zReto > m) z = zReto + m; },
-      estado: () => ({ modo, tipo, actual, quedan: cola.length, errores, primeras, recogidas, desvio, z, vel, salto, tropiezo, distancia: z - zReto,
-        opciones: opciones.map(o => ({ forma: o.forma, desvio: o.desvio })), rocas: datosRoca.filter(r => r.z < 1e8).map(r => ({ x: r.x - centro(r.z), z: r.z })),
-        troncos: troncos.filter(t => t.visible && t.userData.z < 1e8).map(t => t.userData.z), buena: actual === null ? null : NIVEL2.frases[actual][3] }),
+      poner(zz) { z = zAntes = zz; },
+      saltar() { if (salto <= 0) { vSalto = V_SALTO; salto = 0.001; } },
+      alba() { numero = PLAN.length; [...arcos, ...aros].forEach(o => { o.grupo.visible = false; }); muro.visible = false; seguir(); },
+      estado: () => ({ modo, tipo, numero, actual, zPaseo, errores, primeras, desvio, z, vel, salto, rebote, zReto, distancia: z - zReto, demo: finDemo > 0, sujeto: !!plan?.sujeto,
+        opciones: opciones.map(o => ({ forma: o.forma, desvio: o.desvio, fallado: !!o.fallado })), rocas: datosRoca.filter(r => r.z < 1e8).map(r => ({ x: r.x - centro(r.z), z: r.z })),
+        troncos: troncos.filter(t => t.visible && t.userData.z < 1e8).map(t => t.userData.z), buena }),
     },
   };
 }

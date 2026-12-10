@@ -5,7 +5,7 @@ let relojAviso = 0;
 
 export function mostrarPantalla(id) {
   for (const p of document.querySelectorAll('.pantalla')) p.hidden = p.id !== id;
-  hud.hidden = id !== null; if (id !== null) { hud.classList.remove('cine', 'sin-accion', 'con-frase'); ponerGlosa(null); mostrarRegla(false); contador(null); }
+  hud.hidden = id !== null; if (id !== null) { hud.classList.remove('cine', 'sin-accion', 'con-frase'); ponerGlosa(null); mostrarRegla(false); contador(null); demo(null); }
 }
 // El verbo de la consigna va en mayúsculas en el cuaderno: aquí se destaca en blanco.
 export function ponerConsigna(t) {
@@ -24,7 +24,7 @@ export function decirNo() {
 }
 export function sinAccion(si) { hud.classList.toggle('sin-accion', si); }
 export function modoCine(si) { hud.classList.toggle('cine', si); }
-export function pictograma(si, soloLados = false) { const p = $('pictograma'); p.hidden = !si; p.classList.toggle('lados', soloLados); }
+export function pictograma(si, soloLados = false) { const p = $('pictograma'); p.hidden = !si; p.classList.toggle('lados', soloLados); p.classList.remove('solo-accion', 'sin-salto'); }
 export function progreso(p) { $('barra').firstElementChild.style.width = Math.round(p * 100) + '%'; }
 export function carton(numero, titulo) { $('carton-numero').textContent = numero; $('carton-titulo').textContent = titulo; progreso(0); mostrarPantalla('carton'); }
 export const esperar = ms => new Promise(r => setTimeout(r, ms));
@@ -59,3 +59,9 @@ export function mostrarRegla(si) { $('regla').hidden = !si; if (!si) $('tabla').
 
 // Contador de estrellas recogidas (sin palabras). null lo esconde.
 export function contador(n) { const c = $('contador'); c.hidden = n === null; if (n !== null) c.lastElementChild.textContent = n; }
+
+// Demostración animada de un gesto (saltar un tronco, elegir un arco, saltar por un aro, alcanzar un camello). null la quita.
+export function demo(tipo) {
+  const d = $('demo'), p = $('pictograma'); d.hidden = !tipo; d.className = tipo || '';
+  p.hidden = !tipo; p.classList.remove('lados'); p.classList.toggle('solo-accion', tipo === 'tronco'); p.classList.toggle('sin-salto', tipo === 'arcos' || tipo === 'caravana');
+}
