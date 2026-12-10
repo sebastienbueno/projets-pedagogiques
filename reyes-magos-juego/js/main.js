@@ -31,6 +31,7 @@ document.getElementById('de-nuevo').addEventListener('click', async e => {
   Object.assign(partida, { heroe: null, hechos: [false, false, false, false], primeras: [null, null, null, null], totales: [null, null, null, null] }); guardar(); pendiente = null;
   await ui.fundido(true); titulo(); await ui.fundido(false); saliendo = false;
 });
+document.body.classList.toggle('profe', MODO_PROFE);
 const verProfe = () => { cajaProfe.hidden = !MODO_PROFE; document.getElementById('saltar').hidden = !actual?.profe; if (!actual?.profe) { respuestaVista = null; cajaRespuesta.textContent = ''; } };
 function soltar() { window.__nivel = null; if (actual) { const a = actual; actual = null; liberar(a.escena); renderer.renderLists.dispose(); } verProfe(); }
 

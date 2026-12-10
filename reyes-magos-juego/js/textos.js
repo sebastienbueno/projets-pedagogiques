@@ -30,7 +30,7 @@ export const NIVEL2 = {
   momentos: {
     paseo: { consigna: 'SALTO con Acción.', glosa: [['salto', 'je saute']] },
     arcos: { consigna: 'PASO por el arco correcto.', glosa: [['paso por', 'je passe par'], ['el arco', "l'arche"]] },
-    aros: { consigna: 'SALTO por el aro correcto.', glosa: [['salto', 'je saute'], ['el aro', "l'anneau"]] },
+    aros: { consigna: 'SALTO por el anillo correcto.', glosa: [['salto', 'je saute'], ['el anillo', "l'anneau"]] },
     caravana: { consigna: 'ALCANZO el camello correcto.', glosa: [['alcanzo', 'je rattrape'], ['el camello', 'le chameau']] },
     sujeto: { consigna: 'ELIJO el sujeto correcto.', glosa: [['el sujeto', 'le sujet']] },
   },
@@ -38,7 +38,7 @@ export const NIVEL2 = {
   regla: 'La regla',
   verbo: 'MIRAR',
   formas: ['miro', 'miras', 'mira', 'miramos', 'miráis', 'miran'],
-  // [antes del hueco, infinitivo, después del hueco, forma correcta, otras dos formas, (dos últimas escenas) otros dos sujetos]
+  // [antes del hueco, infinitivo, después del hueco, forma correcta, otras dos formas, (tres últimas escenas) otros dos sujetos]
   frases: [
     ['Los Reyes', 'viajar', 'de noche.', 'viajan', ['viaja', 'viajamos']],
     ['Yo', 'mirar', 'la estrella.', 'miro', ['mira', 'miras']],
@@ -47,7 +47,7 @@ export const NIVEL2 = {
     ['Tú', 'mirar', 'la estrella.', 'miras', ['miro', 'miran']],
     ['Vosotros', 'llevar', 'regalos.', 'lleváis', ['llevamos', 'llevan']],
     ['Gaspar y Baltasar', 'buscar', 'la estrella.', 'buscan', ['busca', 'buscamos']],
-    ['Yo', 'viajar', 'de noche.', 'viajo', ['viaja', 'viajas']],
+    ['Yo', 'viajar', 'de noche.', 'viajo', ['viaja', 'viajas'], ['Tú', 'Melchor']],
     ['Baltasar', 'mirar', 'la estrella.', 'mira', ['miran', 'miro'], ['Yo', 'Los Reyes']],
     ['Nosotros', 'viajar', 'de noche.', 'viajamos', ['viajáis', 'viajan'], ['Vosotros', 'Los Reyes']],
   ],

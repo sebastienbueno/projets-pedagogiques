@@ -193,3 +193,11 @@ button.tarjeta:hover,button.tarjeta:focus-visible{transform:translateY(-8px)}but
 #salir:active{transform:scale(.92)}
 #profe{flex-wrap:wrap;justify-content:center;max-width:96vw}
 #profe{left:auto;right:10px;top:10px;bottom:auto;transform:none;max-width:min(96vw,430px);justify-content:flex-end}
+
+/* botones de menú más discretos: no tapan el juego */
+#salir{left:10px;top:10px;width:44px;height:44px;background:#060a1c80;box-shadow:inset 0 0 0 2px #f4d58dcc}
+#salir::before{left:10px;top:9px;width:24px;height:23px}
+#profe{right:6px;top:6px;gap:6px;padding:4px 6px;font-size:14px;background:#060a1c99;border-width:1px;opacity:.9}
+#profe button{padding:4px 10px;min-height:32px;border-radius:6px}
+#profe{left:50%;right:auto;top:auto;bottom:4px;transform:translateX(-50%);flex-wrap:nowrap;white-space:nowrap}
+body.profe #pictograma{bottom:58px}

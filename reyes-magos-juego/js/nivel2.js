@@ -5,7 +5,7 @@
 // Un error no da la respuesta: el camello rebota, la opción se marca en rojo y se vuelve a elegir.
 import * as THREE from 'three';
 import { asentar, texturaHalo } from './motor.js';
-import { crearRey, crearCamello } from './personajes.js';
+import { crearRey, crearCamello, tenir } from './personajes.js';
 import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js';
 import * as ui from './interfaz.js';
 import { REYES, NIVEL2 } from './textos.js';
@@ -13,7 +13,7 @@ import { texturaEstrella } from './desierto.js';
 
 const A = 'assets/';
 const CARRIL = 5.7, ANCHO_PISTA = 8.6, LEJOS = 50, PASO = 3, LADO = 76;      // malla del terreno: LADO × LADO casillas de PASO metros
-const ALTO_ARCO = 5.6, ANCHO_ARCO = 3.3, N_ROCAS = 8, N_PALMERAS = 26;
+const ALTO_ARCO = 5.6, ANCHO_ARCO = 3.3, N_ROCAS = 8, N_PALMERAS = 36, N_PIEDRAS = 36, N_MATAS = 45, N_JAIMAS = 3, N_RUINAS = 3;
 const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 // La pista: su centro en x según z, y la altura del terreno (llano que ondula en la pista, dunas a los lados).
@@ -58,9 +58,9 @@ function crearTerreno(tex) {
 
 export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(60, 1, 0.3, 600);
-  const [cielo, texArena, gArco, gPalmera, gCamello, gRey] = await Promise.all([
+  const [cielo, texArena, gArco, gPalmera, gJaima, gCamello, gRey] = await Promise.all([
     cargador.textura(A + 'cielos/cielo_desierto_noche_3072x1536.jpg'), cargador.textura(A + 'cielos/arena.jpg'),
-    cargador.glb(A + 'objetos/arco_piedra.glb'), cargador.glb(A + 'objetos/palmera.glb'),
+    cargador.glb(A + 'objetos/arco_piedra.glb'), cargador.glb(A + 'objetos/palmera.glb'), cargador.glb(A + 'objetos/jaima.glb'),
     cargador.glb(A + 'personajes/camello.glb'), cargador.glb(A + `personajes/${idHeroe}.glb`)]);
 
   cielo.mapping = THREE.EquirectangularReflectionMapping; cielo.colorSpace = THREE.SRGBColorSpace;
@@ -69,7 +69,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   const luzCielo = new THREE.HemisphereLight(0xbfd0ff, 0x8a6a3a, 1.9); escena.add(luzCielo);
   const luna = new THREE.DirectionalLight(0xfff0d0, 1.6); luna.position.set(-6, 12, 8); escena.add(luna);
   const terreno = crearTerreno(texArena); escena.add(terreno);
-  const sombra = texturaHalo();
+  const sombra = texturaHalo(), sombraFuego = texturaHalo('255,190,110', 0.9);
 
   // héroe montado en su camello
   const camello = crearCamello(gCamello, REYES[idHeroe].tinte, sombra), rey = crearRey(gRey, idHeroe, sombra);
@@ -80,6 +80,14 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   const mallaPalmera = gPalmera.scene.getObjectByProperty('isMesh', true);
   const palmeras = new THREE.InstancedMesh(mallaPalmera.geometry, mallaPalmera.material, N_PALMERAS); palmeras.frustumCulled = false; escena.add(palmeras);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), eje = new THREE.Vector3(0, 1, 0), v3 = new THREE.Vector3(), esc = new THREE.Vector3();
+  // decorado al borde de la pista, para que el desierto no parezca vacío: piedras, matas secas, jaimas con su fuego y arcos en ruinas
+  const repetida = (geo, mat, n) => { const m = new THREE.InstancedMesh(geo, mat, n); m.frustumCulled = false; escena.add(m); return m; };
+  const piedras = repetida(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshLambertMaterial({ color: 0x8d7151, flatShading: true }), N_PIEDRAS);
+  const matas = repetida(new THREE.ConeGeometry(0.9, 1.1, 5), new THREE.MeshLambertMaterial({ color: 0x6f7a3a, flatShading: true }), N_MATAS);
+  const mallaJaima = gJaima.scene.getObjectByProperty('isMesh', true), jaimas = repetida(mallaJaima.geometry, tenir(mallaJaima.material, 0xb8322a, 'jaima'), N_JAIMAS);
+  const mallaRuina = gArco.scene.getObjectByProperty('isMesh', true), ruinas = repetida(mallaRuina.geometry, mallaRuina.material, N_RUINAS);
+  const fuegos = Array.from({ length: N_JAIMAS }, () => { const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: sombraFuego, color: 0xffa040, depthWrite: false, transparent: true, fog: false })); f.scale.setScalar(5); escena.add(f); return f; });
+  const inclinada = new THREE.Quaternion();
 
   // rocas (una malla repetida): son sólidas, se rodean o se saltan
   const rocas = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ color: 0x9a7b58, flatShading: true }), N_ROCAS);
@@ -110,7 +118,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   const geoAro = new THREE.TorusGeometry(2.3, 0.22, 8, 28);
   const aros = [-1, 0, 1].map(c => {
     const aro = new THREE.Mesh(geoAro, new THREE.MeshBasicMaterial({ color: 0xffd34d, fog: false })); aro.position.y = 5.3;
-    const l = letrero(); l.position.set(0, 2.15, 0); const g = new THREE.Group(); g.add(aro, l); g.visible = false; escena.add(g);
+    const l = letrero(); l.position.set(0, 1.2, 0.85); l.rotation.x = -0.12; const g = new THREE.Group(); g.add(aro, l); g.visible = false; escena.add(g);
     return { grupo: g, letrero: l, aro, forma: '', lado: c, desvio: c * CARRIL };
   });
   // 3) caravana: tres camellos mensajeros caminan delante, cada uno por su carril; hay que alcanzar al que lleva el verbo correcto
@@ -133,10 +141,10 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   escena.add(alba);
 
   // ---------- estado ----------
-  // Diez escenas, una por frase: cada vez un poco más difícil (dos opciones, tres, salto, camellos en marcha, y al final el sujeto).
-  const PLAN = [{ t: 'arcos', n: 2 }, { t: 'arcos', n: 2 }, { t: 'arcos', n: 3 }, { t: 'aros', n: 3 }, { t: 'caravana', n: 3 },
-    { t: 'arcos', n: 3 }, { t: 'aros', n: 3 }, { t: 'caravana', n: 3 }, { t: 'arcos', n: 3, sujeto: true }, { t: 'aros', n: 3, sujeto: true }];
-  const PASEO = 46, V_SALTO = 9.5, V_MENS = 3.4;                           // metros de pista libre entre dos escenas
+  // Diez escenas, una por frase. Las tres pruebas llegan enseguida; luego hay un tronco que saltar antes de los arcos, y al final se elige el sujeto.
+  const PLAN = [{ t: 'arcos', n: 3 }, { t: 'aros', n: 3 }, { t: 'caravana', n: 3 }, { t: 'arcos', n: 3 }, { t: 'aros', n: 3 }, { t: 'caravana', n: 3 },
+    { t: 'arcos', n: 3 }, { t: 'arcos', n: 3, sujeto: true }, { t: 'caravana', n: 3, sujeto: true }, { t: 'aros', n: 3, sujeto: true }];
+  const PASEO = 38, V_SALTO = 9.5, V_MENS = 3.4;                           // metros de pista libre entre dos escenas
   let numero = 0, actual = null, plan = null, tipo = null, opciones = arcos, buena = '', zReto = 1e9, zPaseo = -40, fallo = false;
   let modo = 'paseo', reloj = 0, errores = 0, primeras = 0, tiempo = 0, movido = false, enPausa = false, amanecer = 0, finDemo = 0;
   let z = 0, zAntes = 0, desvio = 0, vel = 0, salto = 0, vSalto = 0, rebote = 0, tramoPalmeras = NaN, yCam = 4;
@@ -170,7 +178,8 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   }
   function colocarPuerta(zp) {                    // arcos o aros, plantados de través en la pista
     zReto = zp; const cx = centro(zp), giro = Math.atan2(centro(zp - 1) - centro(zp + 1), 2);
-    opciones.forEach(o => { const x = cx + o.desvio; o.grupo.position.set(x, altura(x, zp) - 0.25, zp); o.grupo.rotation.y = giro * 0.6; o.grupo.visible = true; });
+    // los aros siguen la línea del muro, girado con la pista; los arcos quedan de frente
+    opciones.forEach(o => { const x = cx + o.desvio, zo = tipo === 'aros' ? zp - o.desvio * Math.tan(giro) : zp; o.grupo.position.set(x, altura(x, zo) - 0.25, zo); o.grupo.rotation.y = tipo === 'aros' ? giro : giro * 0.6; o.grupo.visible = true; });
     if (tipo === 'aros') { muro.position.set(cx, altura(cx, zp), zp); muro.rotation.y = giro; muro.visible = true; ponerMarca(2, zp + 5.5); }
   }
   function proponer() {
@@ -179,7 +188,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     g.forEach(o => { o.grupo.visible = false; o.desvio = o.lado * CARRIL; }); opciones = plan.n === 2 ? [g[0], g[2]] : g;
     opciones.forEach((o, i) => { o.forma = textos[i]; o.fallado = false; o.letrero.escribir(textos[i]); });
     if (tipo === 'caravana') { zReto = z - 20; opciones.forEach(o => { o.grupo.visible = true; }); sembrar(z, z, 0, 0); }
-    else { colocarPuerta(z - LEJOS); sembrar(z - 6, zReto + 16, tipo === 'aros' ? 2 : 3, 0); }
+    else { colocarPuerta(z - LEJOS); sembrar(z - 6, zReto + 14, tipo === 'aros' ? 2 : 3, tipo === 'arcos' && numero >= 3 ? 1 : 0); }
     const texto = plan.sujeto ? sinSujeto(f) : conHueco(f);
     anunciar(plan.sujeto ? 'sujeto' : tipo, texto); ui.ponerFrase(texto); modo = 'corre'; demo(tipo);
   }
@@ -197,11 +206,17 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   const elegir = o => (o.forma === buena ? acertar(o) : fallar(o));
   const masCercano = () => { const d = desvio; return opciones.reduce((m, o) => Math.abs(o.desvio - d) < Math.abs(m.desvio - d) ? o : m); };
   const cruza = linea => z < linea && zAntes >= linea - 0.01;               // el camello llega a una línea de través
+  // Barrera girada con la pista (tronco o muro): distancia del jinete, medida de través; positiva antes de pasarla.
+  const hasta = b => (centro(z) + desvio - b.position.x) * Math.sin(b.rotation.y) + (z - b.position.z) * Math.cos(b.rotation.y);
+  // Sin saltar no se atraviesa: el jinete vuelve al borde de la barrera, del lado en que está.
+  function chocar(b, medio) {
+    const d = hasta(b); if (Math.abs(d) >= medio || salto >= 0.5) return;
+    z += ((d >= 0 ? medio : -medio) - d) / Math.cos(b.rotation.y); if (d >= 0) vel = Math.min(vel, 0);
+  }
   function vigilarReto(dt) {
     if (tipo === 'arcos') { const linea = zReto + 2.2; if (cruza(linea)) { const o = masCercano(); elegir(o); if (o.forma !== buena) z = linea + 0.3; } }
     else if (tipo === 'aros') {                    // el muro cierra el paso: solo se pasa saltando, por el aro correcto
-      const linea = zReto + 1.5;
-      if (cruza(linea)) { if (salto > 0.6) { const o = masCercano(); elegir(o); if (o.forma !== buena) z = linea + 0.3; } else { z = linea; vel = 0; } }
+      if (hasta(muro) < 1.5 && salto > 0.6) { const o = masCercano(); elegir(o); if (o.forma !== buena) z += (1.8 - hasta(muro)) / Math.cos(muro.rotation.y); }
     } else {                                       // los mensajeros caminan delante, sin cambiar de carril; esperan si el jinete se queda lejos
       if (z - zReto < 34) zReto -= V_MENS * dt;
       const o = opciones.find(o => Math.abs(o.desvio - desvio) < 1.9);
@@ -237,12 +252,12 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
 
     // troncos: cierran el paso; solo se pasan saltando
     for (const t of troncos) {
-      if (!t.visible) continue; const linea = t.userData.z + 1.4;
-      if (cruza(linea) && salto < 0.5) { z = linea; vel = 0; }
+      if (!t.visible) continue; chocar(t, 1.4);
       if (modo === 'paseo' && z - t.userData.z < 15 && z > t.userData.z) demo('tronco');
       if (t.userData.z > z + 16) { t.visible = false; t.userData.z = 1e9; }
     }
     if (modo === 'corre') vigilarReto(dt); else if (modo === 'paseo' && z <= zPaseo) proponer();
+    if (muro.visible) chocar(muro, 1.5);
     // nadie adelanta a los mensajeros
     if (grupos.caravana[0].grupo.visible && z < zReto + 2.5) { z = zReto + 2.5; vel = Math.min(vel, 0); }
     // rocas: son sólidas (el camello las rodea); saltando se pasa por encima
@@ -267,6 +282,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
       o.letrero.rotation.y = Math.PI; o.figura.jugar(anda ? 'horse_Walk' : 'horse_Idle1', anda ? { ritmo: 0.5 + V_MENS * 0.14 } : undefined); o.figura.actualizar(dt);
     }
     for (const o of aros) if (o.grupo.visible) o.aro.rotation.z = tiempo * 0.6;
+    for (const [i, f] of fuegos.entries()) f.scale.setScalar(5 + Math.sin(tiempo * 9 + i * 2) * 0.5);
     // el botón Acción late cuando es el momento de saltar: delante de un tronco o de los aros
     marcarAccionPosible(salto <= 0 && modo !== 'alba' && (troncos.some(t => t.visible && z - t.userData.z > 0 && z - t.userData.z < 9)
       || (modo === 'corre' && tipo === 'aros' && z - zReto > 0 && z - zReto < 9)));
@@ -292,11 +308,17 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     if (tramo !== tramoPalmeras) {
       tramoPalmeras = tramo;
       for (let i = 0; i < N_PALMERAS; i++) {
-        const t = tramo - 2 + Math.floor(i / 9) , h = Math.abs(Math.sin((t * 9 + i % 9) * 12.9898) * 43758.5453) % 1, h2 = Math.abs(Math.sin((t * 9 + i % 9) * 78.233) * 12345.678) % 1;
-        const pz = (t + h) * 60, px = centro(pz) + (i % 2 ? 1 : -1) * (ANCHO_PISTA + 5 + h2 * 26), e = (4.6 + h2 * 2.6) / 1.9;
+        const t = tramo - 2 + Math.floor(i / 12) , h = Math.abs(Math.sin((t * 12 + i % 12) * 12.9898) * 43758.5453) % 1, h2 = Math.abs(Math.sin((t * 12 + i % 12) * 78.233) * 12345.678) % 1;
+        const pz = (t + h) * 60, px = centro(pz) + (i % 2 ? 1 : -1) * (ANCHO_PISTA + 3.5 + h2 * h2 * 30), e = (4.6 + h2 * 2.6) / 1.9;
         q.setFromAxisAngle(eje, h * 6); m4.compose(v3.set(px, altura(px, pz) + 0.95 * e - 0.3, pz), q, esc.set(e, e, e)); palmeras.setMatrixAt(i, m4);
       }
       palmeras.instanceMatrix.needsUpdate = true;
+      const azarDe = n => Math.abs(Math.sin(n * 91.337) * 24634.6345) % 1;
+      const poner = (malla, n, porTramo, f) => { for (let i = 0; i < n; i++) { const t = tramo - 2 + Math.floor(i / porTramo), s = t * 31 + (i % porTramo) * 7 + n, pz = (t + azarDe(s)) * 60; f(i, pz, azarDe(s + 1), azarDe(s + 2), (i + t) % 2 ? 1 : -1); malla.setMatrixAt(i, m4); } malla.instanceMatrix.needsUpdate = true; };
+      poner(piedras, N_PIEDRAS, 12, (i, pz, a, b, lado) => { const px = centro(pz) + lado * (ANCHO_PISTA + 1.5 + a * a * 22), e = 0.5 + b * 1.3; q.setFromAxisAngle(eje, a * 6); m4.compose(v3.set(px, altura(px, pz) + e * 0.3, pz), q, esc.set(e * 1.2, e * 0.75, e)); });
+      poner(matas, N_MATAS, 15, (i, pz, a, b, lado) => { const px = centro(pz) + lado * (ANCHO_PISTA + 1 + a * 18), e = 0.5 + b * 0.8; q.setFromAxisAngle(eje, b * 6); m4.compose(v3.set(px, altura(px, pz) + e * 0.4, pz), q, esc.set(e, e, e)); });
+      poner(jaimas, N_JAIMAS, 1, (i, pz, a, b, lado) => { const px = centro(pz) + lado * (ANCHO_PISTA + 9 + a * 5), e = 5.2 / 1.9, y = altura(px, pz); q.setFromAxisAngle(eje, lado * 1.57 + a); m4.compose(v3.set(px, y + 0.95 * e - 0.35, pz), q, esc.set(e, e, e)); fuegos[i].position.set(px - lado * 4.2, y + 1.1, pz + 2.5); });
+      poner(ruinas, N_RUINAS, 1, (i, pz, a, b, lado) => { pz += 30; const px = centro(pz) - lado * (ANCHO_PISTA + 6 + a * 8), e = 4.6 / 1.9; q.setFromAxisAngle(eje, b * 3).multiply(inclinada.setFromAxisAngle(v3.set(0, 0, 1), 0.18 + a * 0.2)); m4.compose(v3.set(px, altura(px, pz) + 0.95 * e - 1.3, pz), q, esc.set(e, e, e)); });
     }
     // cámara detrás, en el rumbo de la pista; la estrella siempre delante
     const fx = -Math.sin(rumbo), fz = -Math.cos(rumbo), cxm = x - desvio * 0.35;

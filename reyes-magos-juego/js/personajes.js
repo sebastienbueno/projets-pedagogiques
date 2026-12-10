@@ -86,26 +86,35 @@ function arreglarBrazos(modelo, clips) {
   andar.userData = { brazos: true };
 }
 
-// Manos. En algún modelo (Gaspar) la muñeca queda doblada y girada: la mano apunta hacia delante con la palma arriba.
-// Con el brazo caído, la mano debe seguir al antebrazo y el pulgar mirar hacia delante. Si no es así, se corrige
-// la orientación de la mano (fija respecto al antebrazo) en Idle y en Walking.
+// Manos. En algún modelo (Gaspar) las animaciones doblan y retuercen la muñeca: la malla se estrangula y la mano
+// queda con la palma hacia arriba. Se detecta comparando la mano con el antebrazo (brazo caído: la mano debe seguir
+// al antebrazo, con el pulgar hacia delante). Corrección: la muñeca vuelve a su pose de reposo (malla sin deformar)
+// y el giro que falta se da al antebrazo, alrededor de su eje, donde lo esconde la manga. Vale para Idle y Walking.
 function arreglarManos(modelo, clips) {
   const quieto = clips.find(c => c.name === 'Idle'); if (!quieto || quieto.userData?.manos) return; quieto.userData = { manos: true };
+  const H = n => modelo.getObjectByName(n), Q = o => o.getWorldQuaternion(new THREE.Quaternion()), P = o => o.getWorldPosition(new THREE.Vector3());
+  const reposo = Object.fromEntries(['Left', 'Right'].map(l => [l, H(`mixamorig${l}Hand`)?.quaternion.clone()]));
   const mezcla = new THREE.AnimationMixer(modelo); mezcla.clipAction(quieto).play(); mezcla.update(0); modelo.updateMatrixWorld(true);
-  const P = n => modelo.getObjectByName(n)?.getWorldPosition(new THREE.Vector3());
-  const delante = new THREE.Vector3(0, 0, 1).applyQuaternion(modelo.getWorldQuaternion(new THREE.Quaternion()));
+  const delante = new THREE.Vector3(0, 0, 1).applyQuaternion(Q(modelo));
   const base = (x, t) => { const z = new THREE.Vector3().crossVectors(x, t).normalize(), y = new THREE.Vector3().crossVectors(z, x); return new THREE.Matrix4().makeBasis(x, y, z); };
   for (const lado of ['Left', 'Right']) {
-    const mano = modelo.getObjectByName(`mixamorig${lado}Hand`), pm = P(`mixamorig${lado}Hand`), pa = P(`mixamorig${lado}ForeArm`), pd = P(`mixamorig${lado}HandMiddle1`), pp = P(`mixamorig${lado}HandThumb1`);
-    if (!mano || !pa || !pd || !pp) continue;
-    const dedos = pd.sub(pm).normalize(), pulgar = pp.sub(pm).normalize(), antebrazo = pm.clone().sub(pa).normalize();
-    const giro = new THREE.Quaternion().setFromRotationMatrix(base(antebrazo, delante).multiply(base(dedos, pulgar).invert()));
-    if (2 * Math.acos(Math.min(1, Math.abs(giro.w))) < 0.6) continue;                       // ya está bien orientada
-    const local = mano.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(giro).multiply(mano.getWorldQuaternion(new THREE.Quaternion()));
-    const nombre = `mixamorig${lado}Hand.quaternion`;
+    const mano = H(`mixamorig${lado}Hand`), ante = H(`mixamorig${lado}ForeArm`), dedo = H(`mixamorig${lado}HandMiddle1`), pulgar = H(`mixamorig${lado}HandThumb1`);
+    if (!mano || !ante || !dedo || !pulgar) continue;
+    const eje = P(mano).sub(P(ante)).normalize();
+    const torcida = new THREE.Quaternion().setFromRotationMatrix(base(eje, delante).multiply(base(P(dedo).sub(P(mano)).normalize(), P(pulgar).sub(P(mano)).normalize()).invert()));
+    if (2 * Math.acos(Math.min(1, Math.abs(torcida.w))) < 0.6) continue;                    // ya está bien orientada
+    // 1) muñeca en reposo  2) giro del antebrazo sobre su eje para que el pulgar mire hacia delante
+    mano.quaternion.copy(reposo[lado]); modelo.updateMatrixWorld(true);
+    const plano = v => v.clone().addScaledVector(eje, -v.dot(eje)).normalize(), a = plano(P(pulgar).sub(P(mano))), b = plano(delante);
+    const angulo = Math.atan2(new THREE.Vector3().crossVectors(a, b).dot(eje), a.dot(b));
+    const antes = ante.quaternion.clone(), despues = Q(ante.parent).invert().multiply(new THREE.Quaternion().setFromAxisAngle(eje, angulo)).multiply(Q(ante));
+    const delta = despues.clone().multiply(antes.clone().invert()), nMano = `mixamorig${lado}Hand.quaternion`, nAnte = `mixamorig${lado}ForeArm.quaternion`, x = new THREE.Quaternion();
     for (const c of clips) if (c.name === 'Idle' || c.name === 'Walking') {
-      const i = c.tracks.findIndex(t => t.name === nombre), pista = new THREE.QuaternionKeyframeTrack(nombre, [0], local.toArray());
-      if (i >= 0) c.tracks[i] = pista; else c.tracks.push(pista);
+      const i = c.tracks.findIndex(t => t.name === nMano), fija = new THREE.QuaternionKeyframeTrack(nMano, [0], reposo[lado].toArray());
+      if (i >= 0) c.tracks[i] = fija; else c.tracks.push(fija);
+      const t = c.tracks.find(t => t.name === nAnte);
+      if (t) for (let k = 0; k < t.values.length; k += 4) x.fromArray(t.values, k).premultiply(delta).toArray(t.values, k);
+      else c.tracks.push(new THREE.QuaternionKeyframeTrack(nAnte, [0], despues.toArray()));
     }
   }
   mezcla.stopAllAction(); mezcla.uncacheRoot(modelo);

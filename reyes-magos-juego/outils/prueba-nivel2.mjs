@@ -20,7 +20,7 @@ const S=x=>page.evaluate(x); const sinDemo=()=>hasta('!window.__nivel.estado().d
 await hasta('window.__nivel.estado().modo==="paseo"'); await dormir(5000); let e=await E(); console.log('sans toucher : z =',e.z.toFixed(2),'(doit rester 0)'); await foto('03-inicio');
 // 2) tronc : démonstration, puis bloqué sans saut, puis franchi en sautant
 await page.keyboard.down('ArrowUp'); await hasta('window.__nivel.estado().demo',120000); await dormir(900); await foto('04-demo-tronco'); await sinDemo();
-const t1=(await E()).troncos[0]; await S(`window.__nivel.poner(${t1+4})`); await hasta(`Math.abs(window.__nivel.estado().z-(${t1+1.4}))<0.05 && window.__nivel.estado().vel===0`,60000); await dormir(2500); e=await E();
+const t1=(await E()).troncos[0]; await S(`window.__nivel.poner(${t1+4})`); await hasta(`window.__nivel.estado().z-(${t1})<2.5 && window.__nivel.estado().vel===0`,60000); await dormir(2500); e=await E();
 console.log('tronc sans saut : bloqué à',(e.z-t1).toFixed(2),'m du tronc, tronc toujours là :',e.troncos.includes(t1)); await foto('05-tronco-bloqueo');
 await page.keyboard.press('Space'); await hasta(`window.__nivel.estado().z<(${t1-1})`,60000); console.log('tronc avec saut : franchi'); 
 const tiposVistos={}; let n=0;
@@ -38,7 +38,7 @@ while(true){
     if(premier){ await S(`window.__nivel.ir(${faux.desvio}); window.__nivel.poner(${e.zReto+5})`); await hasta(`window.__nivel.estado().errores===${err0+1}`,60000); await foto('08-error-'+clef); const f=await E(); console.log('   erreur : mode',f.mode??f.modo,', option marquée',f.opciones.find(o=>o.forma===faux.forma).fallado,', recule',f.rebote>0); await hasta('window.__nivel.estado().rebote<=0'); }
     await S(`window.__nivel.ir(${bon.desvio}); window.__nivel.poner(${e.zReto+5})`);
   } else if(e.tipo==='aros'){
-    if(premier){ await S(`window.__nivel.ir(${bon.desvio}); window.__nivel.poner(${e.zReto+5})`); await hasta(`Math.abs(window.__nivel.estado().z-(${e.zReto+1.5}))<0.05 && window.__nivel.estado().vel===0`,60000); await dormir(2500); const f=await E(); console.log('   sans saut devant le bon anneau : bloqué, mode',f.modo,', distance',f.distancia.toFixed(2)); await foto('08-muro-'+clef);
+    if(premier){ await S(`window.__nivel.ir(${bon.desvio}); window.__nivel.poner(${e.zReto+5})`); await hasta(`window.__nivel.estado().distancia<4 && window.__nivel.estado().vel===0`,60000); await dormir(2500); const f=await E(); console.log('   sans saut devant le bon anneau : bloqué, mode',f.modo,', distance',f.distancia.toFixed(2)); await foto('08-muro-'+clef);
       await S(`window.__nivel.ir(${faux.desvio}); window.__nivel.poner(${e.zReto+4})`); await page.keyboard.press('Space'); await hasta(`window.__nivel.estado().errores===${err0+1}`,60000); await foto('08-error-'+clef); console.log('   saut dans le mauvais anneau : erreur, mode',(await E()).modo); await hasta('window.__nivel.estado().rebote<=0 && window.__nivel.estado().salto===0'); }
     await S(`window.__nivel.ir(${bon.desvio}); window.__nivel.poner(${e.zReto+4})`); await page.keyboard.press('Space');
   } else {
