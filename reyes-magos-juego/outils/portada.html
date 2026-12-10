@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><title>Imagen de portada (render sin conexión)</title><body style="margin:0;background:#000">
+<!-- Compone la imagen de bienvenida con los modelos del juego. Dos pasadas: ?capa=todo (escena entera) y ?capa=reyes (solo los Reyes, fondo transparente, para el desenfoque del fondo). -->
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { crearRey, crearCamello, tenir } from '../js/personajes.js'; import { texturaEstrella } from '../js/desierto.js'; import { REYES } from '../js/textos.js';
+const q = new URLSearchParams(location.search), capa = q.get('capa') || 'todo', W = +(q.get('w') || 2400), H = Math.round(W * 9 / 16);
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.domElement.style.width = '100vw'; document.body.append(r.domElement);
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+const s = new THREE.Scene(), A = '../assets/', glb = new GLTFLoader(), tx = new THREE.TextureLoader();
+const [cielo, arena, gCam, gPal, gJai, gM, gG, gB] = await Promise.all([tx.loadAsync(A + 'cielos/cielo_desierto_noche_3072x1536.jpg'), tx.loadAsync(A + 'cielos/arena.jpg'),
+  ...['personajes/camello', 'objetos/palmera', 'objetos/jaima', 'personajes/melchor', 'personajes/gaspar', 'personajes/baltasar'].map(f => glb.loadAsync(A + f + '.glb'))]);
+cielo.mapping = THREE.EquirectangularReflectionMapping; cielo.colorSpace = THREE.SRGBColorSpace;
+if (capa === 'todo') { s.background = cielo; s.backgroundRotation.y = +(q.get('giro') || 4.1); s.backgroundIntensity = 0.75; }
+s.fog = new THREE.FogExp2(0x1a2c66, 0.011);
+// luces: luna fría de contra, estrella cálida de frente, hoguera naranja a un lado
+s.add(new THREE.HemisphereLight(0x7f9cff, 0x4a3520, 1.1));
+const estrellaLuz = new THREE.DirectionalLight(0xffe2a8, 3.2); estrellaLuz.position.set(-7, 9, 12); estrellaLuz.castShadow = true; s.add(estrellaLuz);
+Object.assign(estrellaLuz.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, far: 60 }); estrellaLuz.shadow.mapSize.set(4096, 4096); estrellaLuz.shadow.bias = -0.0006; estrellaLuz.shadow.radius = 5;
+const luna = new THREE.DirectionalLight(0x8fb4ff, 2.6); luna.position.set(6, 7, -10); s.add(luna);
+const hoguera = new THREE.PointLight(0xff8a2a, 260, 30, 2); hoguera.position.set(7.5, 1.2, 3.5); s.add(hoguera);
+// dunas
+const lejos = (x, z) => Math.max(0, Math.hypot(x, z * 1.3) - 16) / 30;
+const alt = (x, z) => { const k = Math.min(1, lejos(x, z)); return k * 2.2 + k * (2.6 * Math.sin(x * 0.05 + 1) * Math.cos(z * 0.04) + 1.2 * Math.sin(x * 0.13 + z * 0.09)) + 0.12 * Math.sin(x * 0.5 + z * 0.3) + (z > 4 ? -(z - 4) * 0.05 : 0); };
+arena.wrapS = arena.wrapT = THREE.MirroredRepeatWrapping; arena.repeat.set(26, 26); arena.colorSpace = THREE.SRGBColorSpace; arena.anisotropy = 8;
+const g = new THREE.PlaneGeometry(420, 420, 260, 260); g.rotateX(-Math.PI / 2); const p = g.attributes.position;
+for (let i = 0; i < p.count; i++) p.setY(i, alt(p.getX(i), p.getZ(i))); g.computeVertexNormals();
+const suelo = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: arena, roughness: 1, color: 0xd9b98a })); suelo.receiveShadow = true; s.add(suelo);
+const fondo = new THREE.Group(), frente = new THREE.Group(); s.add(fondo, frente);
+// Reyes montados: [x, z, giro, clip del Rey, instante, instante del camello]
+const POSES = { melchor: [-2.7, -0.9, 0.55, 'Saluer', 0.6, 0.2], gaspar: [0, 1.3, 0.2, 'Lancer', 0.55, 0.55], baltasar: [2.8, -0.6, -0.3, 'Idle', 0.4, 0.9] };
+for (const [id, gl] of [['melchor', gM], ['gaspar', gG], ['baltasar', gB]]) {
+  const [x, z, giro, clip, t, tc] = POSES[id], cam = crearCamello(gCam, REYES[id].tinte), rey = crearRey(gl, id), grupo = new THREE.Group();
+  rey.sombra.visible = cam.sombra.visible = false; rey.objeto.position.set(0, 1.32, -0.25); grupo.add(cam.objeto, rey.objeto); grupo.position.set(x, alt(x, z), z); grupo.rotation.y = giro;
+  cam.jugar('horse_Walk'); cam.actualizar(0.3); cam.actualizar(tc); if (clip !== 'Idle') rey.jugar(clip, { una: true }); rey.actualizar(0.3); rey.actualizar(+(q.get(id) || t));
+  grupo.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); frente.add(grupo);
+}
+// palmeras, jaimas con su fuego, estrella
+const pal = gPal.scene.getObjectByProperty('isMesh', true), jai = gJai.scene.getObjectByProperty('isMesh', true);
+const poner = (malla, mat, x, z, e, giro, dy) => { const m = new THREE.Mesh(malla.geometry, mat); m.position.set(x, alt(x, z) + dy * e, z); m.scale.setScalar(e); m.rotation.y = giro; m.castShadow = true; fondo.add(m); return m; };
+[[-10.5, -7, 5.2, 0.4], [-14.5, -12, 6, 2], [-6, -17, 4.6, 4], [9, -14, 5.2, 1], [15.5, -8, 6, 3], [7, -22, 4.4, 5], [-19, -18, 5.6, 1], [19, -19, 5.2, 2], [-1.5, -30, 4.8, 0], [3.5, -36, 5.2, 3], [-26, -10, 6.4, 4], [25, -12, 6, 0], [-34, -30, 6, 2], [36, -34, 6, 5]]
+  .forEach(([x, z, e, giro]) => poner(pal, pal.material, x, z, e, giro, 0.92));
+const halo = (x, y, z, e, color, op) => { const c = document.createElement('canvas'); c.width = c.height = 128; const k = c.getContext('2d'), d = k.createRadialGradient(64, 64, 0, 64, 64, 64);
+  d.addColorStop(0, `rgba(${color},1)`); d.addColorStop(0.25, `rgba(${color},0.55)`); d.addColorStop(1, `rgba(${color},0)`); k.fillStyle = d; k.fillRect(0, 0, 128, 128);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, opacity: op, blending: THREE.AdditiveBlending, fog: false })); sp.position.set(x, y, z); sp.scale.setScalar(e); fondo.add(sp); };
+[[15, -9, 0xb8322a, -0.7], [-16, -11, 0x2456d8, 0.9], [-15, -24, 0x1f9a52, 0.5]].forEach(([x, z, tinte, giro], i) => { const e = 5.2 / 1.9; poner(jai, tenir(jai.material, tinte, 'jaima'), x, z, e, giro, 0.9);
+  const fx = x + (x > 0 ? -3.6 : 3.6), fz = z + 2.6, fy = alt(fx, fz); halo(fx, fy + 0.6, fz, 2.6, '255,170,70', 1); halo(fx, fy + 0.9, fz, 9, '255,120,40', 0.45);
+  if (i) { const l = new THREE.PointLight(0xff8a2a, 120, 22, 2); l.position.set(fx, fy + 1.2, fz); s.add(l); } });
+const ex = +(q.get('ex') || 19), ey = +(q.get('ey') || 27);
+const est = new THREE.Sprite(new THREE.SpriteMaterial({ map: texturaEstrella(), transparent: true, depthWrite: false, fog: false })); est.position.set(ex, ey, -90); est.scale.setScalar(26); fondo.add(est);
+halo(ex, ey, -90, 70, '255,225,160', 0.5);
+if (capa === 'reyes') { fondo.visible = false; suelo.visible = false; s.fog = null; }
+const cam = new THREE.PerspectiveCamera(+(q.get('fov') || 30), 16 / 9, 0.1, 900);
+const cx = +(q.get('cx') || -1.6), cz = +(q.get('cz') || 10.2); cam.position.set(cx, alt(cx, cz) + +(q.get('cy') || 1.5), cz); cam.lookAt(+(q.get('lx') || 0.4), +(q.get('ly') || 2.45), 0);
+r.setClearColor(0x000000, 0); r.render(s, cam); window.pret = true;
+</script>

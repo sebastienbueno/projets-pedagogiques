@@ -13,7 +13,7 @@ import { texturaEstrella } from './desierto.js';
 
 const A = 'assets/';
 const CARRIL = 5.7, ANCHO_PISTA = 8.6, LEJOS = 50, PASO = 3, LADO = 76;      // malla del terreno: LADO × LADO casillas de PASO metros
-const ALTO_ARCO = 5.6, ANCHO_ARCO = 3.3, N_ROCAS = 8, N_PALMERAS = 36, N_PIEDRAS = 36, N_MATAS = 45, N_JAIMAS = 3, N_RUINAS = 3;
+const ALTO_ARCO = 5.6, ANCHO_ARCO = 3.3, N_ROCAS = 8, N_PALMERAS = 36, N_PIEDRAS = 36, N_MATAS = 45, N_JAIMAS = 3, N_RUINAS = 3, N_ANTORCHAS = 12;
 const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 // La pista: su centro en x según z, y la altura del terreno (llano que ondula en la pista, dunas a los lados).
@@ -88,6 +88,16 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   const mallaRuina = gArco.scene.getObjectByProperty('isMesh', true), ruinas = repetida(mallaRuina.geometry, mallaRuina.material, N_RUINAS);
   const fuegos = Array.from({ length: N_JAIMAS }, () => { const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: sombraFuego, color: 0xffa040, depthWrite: false, transparent: true, fog: false })); f.scale.setScalar(5); escena.add(f); return f; });
   const inclinada = new THREE.Quaternion();
+  // oasis (agua y palmeras juntas), antorchas al borde de la pista, una caravana que camina a lo lejos, estrellas fugaces y polvo
+  const charcos = repetida(new THREE.CircleGeometry(4.2, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x3f8fd6 }), 3);
+  const postes = repetida(new THREE.CylinderGeometry(0.09, 0.13, 2.4, 6), new THREE.MeshLambertMaterial({ color: 0x4a3220 }), N_ANTORCHAS);
+  const llamas = Array.from({ length: N_ANTORCHAS }, () => { const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: sombraFuego, color: 0xffb050, depthWrite: false, transparent: true, fog: false })); escena.add(f); return f; });
+  const caravana = [0, 1, 2].map(i => { const c = crearCamello(gCamello, [0x8a5a2c, 0x6a4bb0, 0xb07a2a][i], sombra); c.jugar('horse_Walk', { ritmo: 0.85 }); c.actualizar(i * 0.4); escena.add(c.objeto); return c; });
+  let zCaravana = -70;
+  const fugaz = new THREE.Sprite(new THREE.SpriteMaterial({ map: sombraFuego, color: 0xffffff, depthWrite: false, transparent: true, fog: false, opacity: 0 })); escena.add(fugaz); let tFugaz = 3, vida = 0;
+  const polvo = Array.from({ length: 10 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: sombraFuego, color: 0xe8c890, depthWrite: false, transparent: true, opacity: 0 })); s.userData.t = 9; escena.add(s); return s; });
+  let nPolvo = 0, tPolvo = 0;
+  const oasis = t => { const oz = (t + 0.5) * 60, lado = t % 2 ? 1 : -1, ox = centro(oz) + lado * (ANCHO_PISTA + 9); return { ox, oz, lado }; };
 
   // rocas (una malla repetida): son sólidas, se rodean o se saltan
   const rocas = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ color: 0x9a7b58, flatShading: true }), N_ROCAS);
@@ -106,26 +116,27 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   const marcas = [0, 1, 2].map(() => { const m = new THREE.Mesh(geoMarca, new THREE.MeshBasicMaterial({ map: texMarca, transparent: true, depthWrite: false, fog: false })); m.visible = false; escena.add(m); return m; });
   function ponerMarca(i, zm) { const m = marcas[i], cx = centro(zm); m.position.set(cx, altura(cx, zm) + 0.12, zm); m.rotation.y = Math.atan2(centro(zm - 1) - centro(zm + 1), 2); m.visible = true; }
 
-  // Las tres pruebas. Cada una tiene tres opciones con su letrero.
+  // Las tres pruebas. Cada una tiene hasta seis opciones con su letrero (se usan de tres a seis, según la escena).
+  const SEIS = [0, 1, 2, 3, 4, 5];
   // 1) arcos: pasar bajo el arco correcto
-  const arcos = [-1, 0, 1].map(c => {
+  const arcos = SEIS.map(() => {
     const modelo = gArco.scene.clone(), a = asentar(modelo, ALTO_ARCO); a.scale.x = ANCHO_ARCO / (ALTO_ARCO / 1.9);
     const l = letrero(); l.position.set(0, ALTO_ARCO - 0.55, 0.335 * ALTO_ARCO / 1.9 + 0.05);
     const g = new THREE.Group(); g.add(a, l); g.visible = false; escena.add(g);
-    return { grupo: g, letrero: l, forma: '', lado: c, desvio: c * CARRIL };
+    return { grupo: g, letrero: l, arco: a, anchoArco: a.scale.x, forma: '', desvio: 0 };
   });
   // 2) aros: saltar a través del aro correcto, en el aire
   const geoAro = new THREE.TorusGeometry(2.3, 0.22, 8, 28);
-  const aros = [-1, 0, 1].map(c => {
+  const aros = SEIS.map(() => {
     const aro = new THREE.Mesh(geoAro, new THREE.MeshBasicMaterial({ color: 0xffd34d, fog: false })); aro.position.y = 5.3;
     const l = letrero(); l.position.set(0, 1.2, 0.85); l.rotation.x = -0.12; const g = new THREE.Group(); g.add(aro, l); g.visible = false; escena.add(g);
-    return { grupo: g, letrero: l, aro, forma: '', lado: c, desvio: c * CARRIL };
+    return { grupo: g, letrero: l, aro, forma: '', desvio: 0 };
   });
   // 3) caravana: tres camellos mensajeros caminan delante, cada uno por su carril; hay que alcanzar al que lleva el verbo correcto
-  const mensajeros = [-1, 0, 1].map(c => {
+  const mensajeros = SEIS.map(() => {
     const cam = crearCamello(gCamello, 0xd9a441, sombra); cam.jugar('horse_Walk', { ritmo: 1.3 });
     const l = letrero(); l.position.set(0, 4.3, 0); const g = new THREE.Group(); g.rotation.order = 'YXZ'; g.add(cam.objeto, l); g.visible = false; escena.add(g);
-    return { grupo: g, letrero: l, figura: cam, forma: '', lado: c, desvio: c * CARRIL };
+    return { grupo: g, letrero: l, figura: cam, forma: '', desvio: 0 };
   });
   const TIPOS = ['arcos', 'aros', 'caravana'], grupos = { arcos, aros, caravana: mensajeros };
 
@@ -142,10 +153,11 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
 
   // ---------- estado ----------
   // Diez escenas, una por frase. Las tres pruebas llegan enseguida; luego hay un tronco que saltar antes de los arcos, y al final se elige el sujeto.
-  const PLAN = [{ t: 'arcos', n: 3 }, { t: 'aros', n: 3 }, { t: 'caravana', n: 3 }, { t: 'arcos', n: 3 }, { t: 'aros', n: 3 }, { t: 'caravana', n: 3 },
-    { t: 'arcos', n: 3 }, { t: 'arcos', n: 3, sujeto: true }, { t: 'caravana', n: 3, sujeto: true }, { t: 'aros', n: 3, sujeto: true }];
+  // Progresión: tres opciones, luego cuatro, cinco, y en la última escena las seis formas del verbo.
+  const PLAN = [{ t: 'arcos', n: 3 }, { t: 'aros', n: 3 }, { t: 'caravana', n: 3 }, { t: 'arcos', n: 4 }, { t: 'aros', n: 4 }, { t: 'caravana', n: 4 },
+    { t: 'arcos', n: 5 }, { t: 'arcos', n: 4, sujeto: true }, { t: 'caravana', n: 5, sujeto: true }, { t: 'aros', n: 6 }];
   const PASEO = 38, V_SALTO = 9.5, V_MENS = 3.4;                           // metros de pista libre entre dos escenas
-  let numero = 0, actual = null, plan = null, tipo = null, opciones = arcos, buena = '', zReto = 1e9, zPaseo = -40, fallo = false;
+  let numero = 0, actual = null, plan = null, tipo = null, opciones = arcos.slice(0, 3), buena = '', toque = 1.9, giroJinete = Math.PI, xAntes = 0, zReto = 1e9, zPaseo = -40, fallo = false;
   let modo = 'paseo', reloj = 0, errores = 0, primeras = 0, tiempo = 0, movido = false, enPausa = false, amanecer = 0, finDemo = 0;
   let z = 0, zAntes = 0, desvio = 0, vel = 0, salto = 0, vSalto = 0, rebote = 0, tramoPalmeras = NaN, yCam = 4;
   const vistas = new Set();                        // demostraciones ya enseñadas
@@ -184,9 +196,17 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   }
   function proponer() {
     actual = numero; plan = PLAN[numero]; tipo = plan.t; fallo = false; const f = NIVEL2.frases[actual], g = grupos[tipo];
-    const textos = (plan.sujeto ? [f[0], ...f[5]] : [f[3], ...f[4]]).slice(0, plan.n); buena = textos[0]; textos.sort(() => Math.random() - 0.5);
-    g.forEach(o => { o.grupo.visible = false; o.desvio = o.lado * CARRIL; }); opciones = plan.n === 2 ? [g[0], g[2]] : g;
-    opciones.forEach((o, i) => { o.forma = textos[i]; o.fallado = false; o.letrero.escribir(textos[i]); });
+    // opciones: la buena, las dos de la frase y, si hacen falta más, otras formas del mismo verbo (u otros sujetos, uno por persona)
+    const formas = NIVEL2.terminaciones.map(t => f[1].slice(0, -2) + t), persona = formas.indexOf(f[3]);
+    const todas = plan.sujeto ? [f[0], ...f[5], ...NIVEL2.sujetos.filter((x, i) => i !== persona)] : [f[3], ...f[4], ...formas];
+    const textos = [...new Set(todas)].slice(0, plan.n); buena = textos[0]; textos.sort(() => Math.random() - 0.5);
+    // cuantas más opciones, más juntas y más estrechas
+    const paso = Math.min(CARRIL, 16.6 / plan.n), k = paso / CARRIL; toque = Math.max(1.0, paso * 0.36);
+    g.forEach(o => { o.grupo.visible = false; }); opciones = g.slice(0, plan.n);
+    opciones.forEach((o, i) => {
+      o.desvio = (i - (plan.n - 1) / 2) * paso; o.forma = textos[i]; o.fallado = false; o.letrero.escribir(textos[i]); o.letrero.scale.set(k, Math.sqrt(k), 1);
+      if (o.arco) o.arco.scale.x = o.anchoArco * Math.max(k, 0.62); if (o.aro) o.aro.scale.setScalar(Math.min(1, paso * 0.44 / 2.3));
+    });
     if (tipo === 'caravana') { zReto = z - 20; opciones.forEach(o => { o.grupo.visible = true; }); sembrar(z, z, 0, 0); }
     else { colocarPuerta(z - LEJOS); sembrar(z - 6, zReto + 14, tipo === 'aros' ? 2 : 3, tipo === 'arcos' && numero >= 3 ? 1 : 0); }
     const texto = plan.sujeto ? sinSujeto(f) : conHueco(f);
@@ -219,7 +239,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
       if (hasta(muro) < 1.5 && salto > 0.6) { const o = masCercano(); elegir(o); if (o.forma !== buena) z += (1.8 - hasta(muro)) / Math.cos(muro.rotation.y); }
     } else {                                       // los mensajeros caminan delante, sin cambiar de carril; esperan si el jinete se queda lejos
       if (z - zReto < 34) zReto -= V_MENS * dt;
-      const o = opciones.find(o => Math.abs(o.desvio - desvio) < 1.9);
+      const o = opciones.find(o => Math.abs(o.desvio - desvio) < toque);
       if (z - zReto < 2.9 && o && rebote <= 0) elegir(o);
     }
   }
@@ -266,11 +286,13 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
       if (r.z > 1e8) continue; const dx = x - r.x, dz = z - r.z, d = Math.hypot(dx, dz), m = r.r + 0.8;
       if (d < m && d > 1e-3) { x = r.x + dx / d * m; z = r.z + dz / d * m; desvio = THREE.MathUtils.clamp(x - centro(z), -ANCHO_PISTA, ANCHO_PISTA); x = centro(z) + desvio; }
     }
-    const andando = Math.abs(z - zAntes) > dt * 0.6 && rebote <= 0;
+    const paso = Math.hypot(x - xAntes, z - zAntes), andando = paso > dt * 0.6 && rebote <= 0;
     camello.jugar(andando ? 'horse_Walk' : 'horse_Idle1', andando ? { ritmo: 0.5 + Math.abs(vel) * 0.14 } : undefined);
 
     const suelo = altura(x, z), rumbo = Math.atan2(centro(z - 1) - centro(z + 1), 2);   // rumbo de la pista
-    jinete.position.set(x, suelo, z); jinete.rotation.y = Math.PI + rumbo - (modo === 'alba' || rebote > 0 ? 0 : mando.x * 0.22);
+    // el camello mira hacia donde se mueve de verdad (no avanza de lado); parado o rebotando, mira a lo largo de la pista
+    { const meta = andando && paso > dt * 1.5 ? Math.atan2(x - xAntes, z - zAntes) : Math.PI + rumbo; let d = meta - giroJinete; d = Math.atan2(Math.sin(d), Math.cos(d)); giroJinete += d * Math.min(1, dt * 9); }
+    jinete.position.set(x, suelo, z); jinete.rotation.y = giroJinete; xAntes = x;
     jinete.rotation.x = Math.atan2(altura(x, z - 1.2) - altura(x, z + 1.2), 2.4) * 0.8 - (salto > 0 ? vSalto * 0.02 : 0);
     camello.modelo.position.y = salto; rey.objeto.position.set(0, 1.32 + salto, -0.25);
     camello.sombra.scale.set(0.6 / (1 + salto * 0.25), 1.25 / (1 + salto * 0.25), 1);
@@ -283,6 +305,17 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     }
     for (const o of aros) if (o.grupo.visible) o.aro.rotation.z = tiempo * 0.6;
     for (const [i, f] of fuegos.entries()) f.scale.setScalar(5 + Math.sin(tiempo * 9 + i * 2) * 0.5);
+    for (const [i, f] of llamas.entries()) f.scale.setScalar(1.7 + Math.sin(tiempo * 11 + i * 1.7) * 0.25);
+    // caravana a lo lejos: camina en fila por las dunas; cuando queda atrás, reaparece delante
+    zCaravana -= 2.1 * dt; if (zCaravana > z + 25) zCaravana = z - 120; else if (zCaravana < z - 170) zCaravana = z - 120;
+    const verCaravana = !grupos.caravana[0].grupo.visible;      // se esconde mientras caminan los mensajeros: menos camellos animados a la vez
+    caravana.forEach((c, i) => { c.objeto.visible = verCaravana; if (!verCaravana) return; const cz = zCaravana + i * 4.6, cx = centro(cz) + (ANCHO_PISTA + 17); c.objeto.position.set(cx, altura(cx, cz), cz); c.objeto.rotation.y = Math.PI + Math.atan2(centro(cz - 1) - centro(cz + 1), 2); c.actualizar(dt); });
+    // estrella fugaz, de vez en cuando
+    tFugaz -= dt; if (tFugaz <= 0) { tFugaz = 5 + azar() * 6; vida = 0.9; fugaz.userData = { x: (azar() * 2 - 1) * 90, y: 55 + azar() * 30, d: azar() < 0.5 ? 1 : -1 }; }
+    if (vida > 0) { vida -= dt; const u = fugaz.userData, k = 0.9 - vida; fugaz.position.set(x + u.x + u.d * k * 60, suelo + u.y - k * 22, z - 190); fugaz.scale.set(14, 1.4, 1); fugaz.material.rotation = -u.d * 0.35; fugaz.material.opacity = Math.max(0, Math.sin(Math.min(1, k / 0.9) * Math.PI)); } else fugaz.material.opacity = 0;
+    // polvo bajo las patas, mientras el camello anda por el suelo
+    tPolvo -= dt; if (andando && salto <= 0 && tPolvo <= 0) { tPolvo = 0.11; const s = polvo[nPolvo++ % polvo.length]; s.userData.t = 0; s.position.set(x + (azar() - 0.5) * 0.8, suelo + 0.25, z + 0.9); }
+    for (const s of polvo) { const t = s.userData.t += dt; s.material.opacity = t < 0.7 ? 0.45 * (1 - t / 0.7) : 0; s.scale.setScalar(0.7 + t * 2.6); s.position.y += dt * 0.5; }
     // el botón Acción late cuando es el momento de saltar: delante de un tronco o de los aros
     marcarAccionPosible(salto <= 0 && modo !== 'alba' && (troncos.some(t => t.visible && z - t.userData.z > 0 && z - t.userData.z < 9)
       || (modo === 'corre' && tipo === 'aros' && z - zReto > 0 && z - zReto < 9)));
@@ -309,7 +342,8 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
       tramoPalmeras = tramo;
       for (let i = 0; i < N_PALMERAS; i++) {
         const t = tramo - 2 + Math.floor(i / 12) , h = Math.abs(Math.sin((t * 12 + i % 12) * 12.9898) * 43758.5453) % 1, h2 = Math.abs(Math.sin((t * 12 + i % 12) * 78.233) * 12345.678) % 1;
-        const pz = (t + h) * 60, px = centro(pz) + (i % 2 ? 1 : -1) * (ANCHO_PISTA + 3.5 + h2 * h2 * 30), e = (4.6 + h2 * 2.6) / 1.9;
+        let pz = (t + h) * 60, px = centro(pz) + (i % 2 ? 1 : -1) * (ANCHO_PISTA + 3.5 + h2 * h2 * 30); const e = (4.6 + h2 * 2.6) / 1.9;
+        if (i % 12 < 5) { const o = oasis(t), a = (i % 12) * 1.26 + h; px = o.ox + Math.cos(a) * (5 + h2 * 2); pz = o.oz + Math.sin(a) * (5 + h2 * 2); }      // cinco palmeras alrededor del agua
         q.setFromAxisAngle(eje, h * 6); m4.compose(v3.set(px, altura(px, pz) + 0.95 * e - 0.3, pz), q, esc.set(e, e, e)); palmeras.setMatrixAt(i, m4);
       }
       palmeras.instanceMatrix.needsUpdate = true;
@@ -317,7 +351,9 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
       const poner = (malla, n, porTramo, f) => { for (let i = 0; i < n; i++) { const t = tramo - 2 + Math.floor(i / porTramo), s = t * 31 + (i % porTramo) * 7 + n, pz = (t + azarDe(s)) * 60; f(i, pz, azarDe(s + 1), azarDe(s + 2), (i + t) % 2 ? 1 : -1); malla.setMatrixAt(i, m4); } malla.instanceMatrix.needsUpdate = true; };
       poner(piedras, N_PIEDRAS, 12, (i, pz, a, b, lado) => { const px = centro(pz) + lado * (ANCHO_PISTA + 1.5 + a * a * 22), e = 0.5 + b * 1.3; q.setFromAxisAngle(eje, a * 6); m4.compose(v3.set(px, altura(px, pz) + e * 0.3, pz), q, esc.set(e * 1.2, e * 0.75, e)); });
       poner(matas, N_MATAS, 15, (i, pz, a, b, lado) => { const px = centro(pz) + lado * (ANCHO_PISTA + 1 + a * 18), e = 0.5 + b * 0.8; q.setFromAxisAngle(eje, b * 6); m4.compose(v3.set(px, altura(px, pz) + e * 0.4, pz), q, esc.set(e, e, e)); });
-      poner(jaimas, N_JAIMAS, 1, (i, pz, a, b, lado) => { const px = centro(pz) + lado * (ANCHO_PISTA + 9 + a * 5), e = 5.2 / 1.9, y = altura(px, pz); q.setFromAxisAngle(eje, lado * 1.57 + a); m4.compose(v3.set(px, y + 0.95 * e - 0.35, pz), q, esc.set(e, e, e)); fuegos[i].position.set(px - lado * 4.2, y + 1.1, pz + 2.5); });
+      poner(jaimas, N_JAIMAS, 1, (i, pz, a, b, lado) => { lado = -oasis(tramo - 2 + i).lado; const px = centro(pz) + lado * (ANCHO_PISTA + 9 + a * 5), e = 5.2 / 1.9, y = altura(px, pz); q.setFromAxisAngle(eje, lado * 1.57 + a); m4.compose(v3.set(px, y + 0.95 * e - 0.35, pz), q, esc.set(e, e, e)); fuegos[i].position.set(px - lado * 4.2, y + 1.1, pz + 2.5); });
+      poner(charcos, 3, 1, i => { const o = oasis(tramo - 2 + i); q.identity(); m4.compose(v3.set(o.ox, altura(o.ox, o.oz) + 0.22, o.oz), q, esc.set(1, 1, 1)); });
+      poner(postes, N_ANTORCHAS, 4, (i, pz, a, b) => { const t = tramo - 2 + Math.floor(i / 4), zz = (t + (i % 4 < 2 ? 0.25 : 0.75)) * 60, px = centro(zz) + (i % 2 ? 1 : -1) * (ANCHO_PISTA + 0.9), y = altura(px, zz); q.identity(); m4.compose(v3.set(px, y + 1.2, zz), q, esc.set(1, 1, 1)); llamas[i].position.set(px, y + 2.65, zz); });
       poner(ruinas, N_RUINAS, 1, (i, pz, a, b, lado) => { pz += 30; const px = centro(pz) - lado * (ANCHO_PISTA + 6 + a * 8), e = 4.6 / 1.9; q.setFromAxisAngle(eje, b * 3).multiply(inclinada.setFromAxisAngle(v3.set(0, 0, 1), 0.18 + a * 0.2)); m4.compose(v3.set(px, altura(px, pz) + 0.95 * e - 1.3, pz), q, esc.set(e, e, e)); });
     }
     // cámara detrás, en el rumbo de la pista; la estrella siempre delante

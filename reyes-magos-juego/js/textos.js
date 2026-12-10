@@ -35,6 +35,9 @@ export const NIVEL2 = {
     sujeto: { consigna: 'ELIJO el sujeto correcto.', glosa: [['el sujeto', 'le sujet']] },
   },
   glosaFrase: [['de noche', 'la nuit'], ['la estrella', "l'étoile"]],
+  // para las escenas con más de tres opciones: terminaciones de los verbos en -ar y un sujeto por persona
+  terminaciones: ['o', 'as', 'a', 'amos', 'áis', 'an'],
+  sujetos: ['Yo', 'Tú', 'Melchor', 'Nosotros', 'Vosotros', 'Los Reyes'],
   regla: 'La regla',
   verbo: 'MIRAR',
   formas: ['miro', 'miras', 'mira', 'miramos', 'miráis', 'miran'],

@@ -154,7 +154,7 @@ button.tarjeta:hover,button.tarjeta:focus-visible{transform:translateY(-8px)}but
 #profe{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:12px;background:#060a1cd9;border:2px solid #8892ad;border-radius:12px;padding:6px 10px;font:700 18px "Atkinson Hyperlegible",sans-serif;color:var(--blanco)}
 #profe button{font:inherit;color:var(--tinta);background:var(--blanco);border:0;border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}
 #resultados li{display:grid}
-#titulo::before{background:linear-gradient(to bottom,#060a1ce6 0%,#060a1c80 26%,#060a1c00 52%,#060a1c00 74%,#060a1ca6 100%)}
+#titulo::before{background:linear-gradient(to bottom,#060a1cb8 0%,#060a1c4d 24%,#060a1c00 52%,#060a1c00 74%,#060a1ca6 100%)}
 #titulo h1{margin:3.5vh 0 auto}#titulo .boton{margin:auto 0 4vh}
 
 /* Demostración de un gesto, la primera vez que hace falta: una sola señal grande y el mando de verdad que late */
