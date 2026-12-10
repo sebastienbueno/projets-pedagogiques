@@ -15,8 +15,8 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(55, 1, 0.3, 400);
   const [cielo, texArena, gJaima, gPalmera, gCamello, ...gReyes] = await Promise.all([
-    cargador.textura(A + 'cielos/cielo_desierto_noche_3072x1536.jpg'), cargador.textura(A + 'cielos/arena.jpg'), cargador.glb(A + 'objetos/jaima.glb'),
-    cargador.glb(A + 'objetos/palmera.glb'), cargador.glb(A + 'personajes/camello.glb'),
+    cargador.textura(A + 'cielos/cielo_desierto_noche_3072x1536.jpg'), cargador.textura(A + 'cielos/arena.jpg'), cargador.glb(A + 'objetos/jaima_ligera.glb'),
+    cargador.glb(A + 'objetos/palmera_ligera.glb'), cargador.glb(A + 'personajes/camello_ligero.glb'),
     ...IDS.map(id => cargador.glb(A + `personajes/${id}.glb`))]);
 
   // ---------- decorado ----------

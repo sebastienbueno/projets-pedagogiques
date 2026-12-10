@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { renderer, ajustar, crearCargador, liberar, texturaHalo } from './motor.js';
 import { crearRey } from './personajes.js';
 import * as ui from './interfaz.js';
-import { NIVELES, IDS, FINAL, PROFE } from './textos.js';
+import { NIVELES, IDS, FINAL, PROFE, NO_CARGA } from './textos.js';
 
 const CLAVE = 'reyes-magos-juego';
 const NIVELES_LISTOS = 4;                 // niveles ya construidos
@@ -139,5 +139,13 @@ function menu() {
   ui.mostrarPantalla('menu');
 }
 
+// Si un nivel no llega a cargarse (archivo que falla, contexto gráfico perdido), se dice y se vuelve a probar con un toque.
+let averia = false;
+function noCarga() {
+  if (averia) return; averia = true; ui.carton('', NO_CARGA); document.getElementById('carton-numero').hidden = true;
+  setTimeout(() => addEventListener('pointerdown', () => location.reload(), { once: true }), 600);
+}
+addEventListener('unhandledrejection', () => { if (!document.getElementById('carton').hidden) noCarga(); });   // solo durante una carga
+renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); noCarga(); });
 window.__juego = { partida, fps: () => fps.valor, info: () => renderer.info.render, menu, profe: () => actual?.profe };
 document.fonts.load('700 40px "Atkinson Hyperlegible"').catch(() => {}).finally(() => { MODO_PROFE || partida.hechos.some(Boolean) ? menu() : titulo(); window.__listo = true; });

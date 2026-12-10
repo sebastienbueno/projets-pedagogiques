@@ -8,7 +8,7 @@ const s=new THREE.Scene(); s.add(new THREE.HemisphereLight(0xffffff,0x666666,2.6
 const g=await new GLTFLoader().loadAsync(`../assets/personajes/${id}.glb`); const rey=crearRey(g,id); if(q.get('clip')) rey.jugar(q.get('clip')); rey.actualizar(0.3); rey.actualizar(+(q.get('t')||0.4)); s.add(rey.objeto); s.updateMatrixWorld(true);
 const mano=rey.objeto.getObjectByName('mixamorig'+(q.get('lado')||'Right')+'Hand').getWorldPosition(new THREE.Vector3());
 const cam=new THREE.PerspectiveCamera(22,1,0.01,50); r.setScissorTest(true);
-if(q.get('cuerpo')){ r.setScissorTest(false); [0,0.9,-0.9,1.57].forEach((a,i)=>{ cam.position.set(Math.sin(a)*7.5,1.1,Math.cos(a)*7.5); cam.lookAt(0,0.95,0); r.setScissorTest(true); r.setViewport(i*400,0,400,800); r.setScissor(i*400,0,400,800); cam.aspect=0.5; cam.updateProjectionMatrix(); r.render(s,cam); }); } else
+if(q.get('cuerpo')){ r.setScissorTest(false); [0,0.9,-0.9,1.57].forEach((a,i)=>{ cam.position.set(Math.sin(a)*7.5,1.3,Math.cos(a)*7.5); cam.lookAt(0,1.1,0); r.setScissorTest(true); r.setViewport(i*400,0,400,800); r.setScissor(i*400,0,400,800); cam.aspect=0.5; cam.updateProjectionMatrix(); r.render(s,cam); }); } else
 [0,1.57,3.14,-1.57].forEach((a,i)=>{ cam.position.set(mano.x+Math.sin(a)*1.5,mano.y+0.15,mano.z+Math.cos(a)*1.5); cam.lookAt(mano.x,mano.y-0.02,mano.z); r.setViewport(i*400,0,400,800); r.setScissor(i*400,0,400,800); cam.aspect=0.5; cam.updateProjectionMatrix(); r.render(s,cam); });
 window.pret=true;
 </script>

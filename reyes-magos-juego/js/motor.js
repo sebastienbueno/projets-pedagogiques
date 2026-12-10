@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
+THREE.Cache.enabled = true;       // los archivos ya descargados (Reyes, camello, cielo) no se vuelven a pedir entre pantallas
 export const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('lienzo'), antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -15,7 +16,9 @@ export function crearCargador(alProgresar = () => {}) {
   const gestor = new THREE.LoadingManager();
   gestor.onProgress = (url, hechos, total) => alProgresar(hechos / total);
   const glb = new GLTFLoader(gestor), tex = new THREE.TextureLoader(gestor);
-  return { glb: url => glb.loadAsync(url), textura: url => tex.loadAsync(url) };
+  // Red lenta o inestable: cada archivo se intenta hasta tres veces antes de dar el nivel por no cargado.
+  const tenaz = async (cargar, url) => { for (let n = 0; ; n++) { try { return await cargar(url); } catch (e) { if (n >= 2) throw e; await new Promise(r => setTimeout(r, 800 * (n + 1))); } } };
+  return { glb: url => tenaz(u => glb.loadAsync(u), url), textura: url => tenaz(u => tex.loadAsync(u), url) };
 }
 
 // Libera geometrías, materiales y texturas de un nivel entero.

@@ -114,12 +114,14 @@ function arreglarManos(modelo, clips) {
     const angulo = Math.atan2(new THREE.Vector3().crossVectors(a, b).dot(eje), a.dot(b)) + (lado === 'Left' ? -0.9 : 0.9);   // mano relajada: el pulgar hacia delante y algo hacia el cuerpo
     const antes = ante.quaternion.clone(), despues = Q(ante.parent).invert().multiply(new THREE.Quaternion().setFromAxisAngle(eje, angulo)).multiply(Q(ante));
     const delta = despues.clone().multiply(antes.clone().invert()), nMano = `mixamorig${lado}Hand.quaternion`, nAnte = `mixamorig${lado}ForeArm.quaternion`, x = new THREE.Quaternion();
-    for (const c of clips) if (c.name === 'Idle' || c.name === 'Walking') {
+    for (const c of clips) {
       const i = c.tracks.findIndex(t => t.name === nMano), fija = new THREE.QuaternionKeyframeTrack(nMano, [0], manoFija.toArray());
-      if (i >= 0) c.tracks[i] = fija; else c.tracks.push(fija);
+      if (i >= 0) c.tracks[i] = fija; else c.tracks.push(fija);                  // muñeca recta en todos los clips
+      if (c.name === 'Idle' || c.name === 'Walking') {     // en los gestos (saludar, lanzar, arrodillarse) se conserva el antebrazo del clip
       const t = c.tracks.find(t => t.name === nAnte);
       if (t) for (let k = 0; k < t.values.length; k += 4) x.fromArray(t.values, k).premultiply(delta).toArray(t.values, k);
       else c.tracks.push(new THREE.QuaternionKeyframeTrack(nAnte, [0], despues.toArray()));
+      }
       // los dedos, en su pose de reposo (las animaciones los cierran en un bloque)
       for (const [nombre, q0] of dedos) if (nombre.includes(lado)) {
         const n = nombre + '.quaternion', k = c.tracks.findIndex(t => t.name === n), pista = new THREE.QuaternionKeyframeTrack(n, [0], q0.toArray());

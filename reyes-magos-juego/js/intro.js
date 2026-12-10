@@ -14,7 +14,7 @@ const PLANOS = [[4, 'estrella'], [3.2, 'rey', 'melchor'], [3.2, 'rey', 'gaspar']
 export async function crear({ cargador, alTerminar }) {
   const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(42, 1, 0.3, 600);
   const [cielo, arena, gCamello, ...gReyes] = await Promise.all([cargador.textura(A + 'cielos/cielo_desierto_noche_3072x1536.jpg'), cargador.textura(A + 'cielos/arena.jpg'),
-    cargador.glb(A + 'personajes/camello.glb'), ...IDS.map(id => cargador.glb(A + `personajes/${id}.glb`))]);
+    cargador.glb(A + 'personajes/camello_ligero.glb'), ...IDS.map(id => cargador.glb(A + `personajes/${id}.glb`))]);
   cielo.mapping = THREE.EquirectangularReflectionMapping; cielo.colorSpace = THREE.SRGBColorSpace; escena.background = cielo; escena.backgroundRotation.y = Math.PI * 1.55;
   escena.add(new THREE.HemisphereLight(0xcfdcff, 0x8a6a3a, 2.2));
   const luna = new THREE.DirectionalLight(0xfff0d0, 1.7); luna.position.set(-4, 9, -6); escena.add(luna);

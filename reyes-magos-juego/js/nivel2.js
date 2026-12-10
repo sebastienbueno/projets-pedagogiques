@@ -60,8 +60,8 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(60, 1, 0.3, 600);
   const [cielo, texArena, gArco, gPalmera, gJaima, gCamello, gRey] = await Promise.all([
     cargador.textura(A + 'cielos/cielo_desierto_noche_3072x1536.jpg'), cargador.textura(A + 'cielos/arena.jpg'),
-    cargador.glb(A + 'objetos/arco_piedra.glb'), cargador.glb(A + 'objetos/palmera.glb'), cargador.glb(A + 'objetos/jaima.glb'),
-    cargador.glb(A + 'personajes/camello.glb'), cargador.glb(A + `personajes/${idHeroe}.glb`)]);
+    cargador.glb(A + 'objetos/arco_piedra.glb'), cargador.glb(A + 'objetos/palmera_ligera.glb'), cargador.glb(A + 'objetos/jaima_ligera.glb'),
+    cargador.glb(A + 'personajes/camello_ligero.glb'), cargador.glb(A + `personajes/${idHeroe}.glb`)]);
 
   cielo.mapping = THREE.EquirectangularReflectionMapping; cielo.colorSpace = THREE.SRGBColorSpace;
   escena.background = cielo; escena.backgroundRotation.y = Math.PI * 0.55;
