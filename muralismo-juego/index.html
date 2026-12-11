@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Los muros hablan</title>
+<link rel="stylesheet" href="assets/direccion_artistica/da_kit.css">
+<link rel="stylesheet" href="css/juego.css">
+<script type="importmap">
+{"imports":{
+  "three":"./vendor/three/build/three.module.min.js",
+  "three/addons/":"./vendor/three/addons/",
+  "spark":"./vendor/spark/spark.module.min.js"
+}}
+</script>
+</head>
+<body>
+<canvas id="lienzo"></canvas>
+<div id="escenario">
+  <div id="etiquetas"></div>
+  <div id="pantalla"></div>
+  <div id="consigna"></div>
+  <div id="zocalo" class="zocalo"></div>
+  <div id="mandos"></div>
+  <div id="fx"></div>
+  <div id="carga"><div class="barra"><i></i></div></div>
+</div>
+<script src="assets/direccion_artistica/da_kit.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

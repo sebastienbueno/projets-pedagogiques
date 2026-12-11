@@ -1,0 +1,97 @@
+// Tous les textes du jeu, repris mot pour mot du cahier des charges (sections 7 et 8). Rien d'autre,
+// sauf la mission de l'accueil (« mision »), demandée par l'enseignant et soumise à sa validation.
+
+export const TXT = {
+  titulo: ['Los muros', 'hablan'], sesion: 'Sesión 4 · El juego',
+  jugar: 'Jugar', niveles: 'Niveles', creditos: 'Créditos', accion: 'Acción',
+  otraVez: 'Otra vez', regla: 'La regla', no: 'No. Leo otra vez.', bien: '¡Muy bien!',
+  terminado: ['¡Mural', 'terminado!'], nivel: 'Nivel', saltar: 'Saltar',
+  mision: [['SOY', 'aprendiz de muralista.'], ['RESTAURO', 'los murales.']],
+};
+
+export const NIVELES = [
+  {
+    titulo: 'El patio', cielo: 'dia', obra: 'rivera_alfabetizacion',
+    a: {
+      consigna: ['LLEVO', 'la pintura al cartel correcto.'],
+      carteles: ['UN CUADRO', 'UN MURAL'],
+      items: [
+        ['en un museo', 0], ['en un edificio público', 1], ['pequeño', 0],
+        ['monumental', 1], ['para pocas personas', 0], ['para todos', 1],
+      ],
+    },
+    b: {
+      consigna: ['ELIJO', 'la palabra correcta.'],
+      items: [
+        ['El muralismo mexicano empieza en ____.', '1921', ['1883', '1926']],
+        ['Un mural ____ monumental.', 'es', ['está', 'hay'], true],
+        ['Un mural ____ en un edificio público.', 'está', ['es', 'hay'], true],
+        ['Es un arte para ____.', 'todos', ['pocas personas', 'un museo']],
+      ],
+      regla: [['SER:', '¿qué es? ¿cómo es?'], ['ESTAR:', '¿dónde?']],
+    },
+    fin: 'Es un arte para todos: cuenta la historia nacional y sirve para educar.',
+  },
+  {
+    titulo: 'El andamio', cielo: 'dia', obra: 'rivera_la_maestra_rural',
+    a: {
+      consigna: ['VOY', 'al lugar correcto.'],
+      items: [
+        ['La maestra está a la derecha.', 'derecha', 'derecha_maestra'],
+        ['El soldado está a la izquierda.', 'izquierda', 'izquierda_soldado'],
+        ['Los alumnos están en el centro.', 'centro', 'centro_alumnos'],
+        ['Los campesinos están al fondo.', 'fondo', 'fondo_campesinos'],
+      ],
+      ayuda: { izquierda: 'IZQUIERDA', centro: 'CENTRO', derecha: 'DERECHA', fondo: 'FONDO' },
+    },
+    b: {
+      consigna: ['ELIJO', 'la palabra correcta.'],
+      items: [
+        ['La maestra ____ a leer.', 'enseña', ['protege', 'pinta']],
+        ['El soldado ____ la escuela.', 'protege', ['enseña', 'pinta']],
+        ['El mural cuenta ____ del pueblo.', 'la educación', ['la guerra']],
+      ],
+    },
+    fin: 'En «La maestra rural», la maestra está a la derecha y enseña a leer a todo el pueblo.',
+  },
+  {
+    titulo: 'Los dos muros', cielo: 'tarde', obras: ['rivera_la_maestra_rural', 'orozco_la_trinchera'],
+    a: {
+      consigna: ['CORRO', 'al muro correcto.'],
+      carteles: ['RIVERA', 'OROZCO'],
+      items: [
+        ['amarillo', 0], ['rojo y negro', 1],
+        ['El soldado protege la escuela.', 0], ['El soldado está muerto.', 1],
+        ['Cuenta la educación.', 0], ['Cuenta la guerra.', 1],
+        ['«La maestra rural»', 0], ['«La trinchera»', 1],
+      ],
+    },
+    b: {
+      consigna: ['ELIJO', 'el verbo correcto.'],
+      items: [
+        ['Orozco ____ (nacer) en 1883.', 'nació', ['nace', 'pintó'], 1],
+        ['Orozco ____ (vivir) la Revolución.', 'vivió', ['vive', 'nació'], 1],
+        ['En 1926 Orozco ____ (pintar) «La trinchera».', 'pintó', ['pinta', 'vivió'], 1],
+        ['Rivera ____ (pintar) «La maestra rural» en 1923.', 'pintó', ['pinta', 'nació'], 0],
+      ],
+      regla: [['-AR:', 'pintar → pintó'], ['-ER, -IR:', 'nacer, vivir → nació, vivió']],
+    },
+    fin: 'Rivera cuenta la educación, pero Orozco cuenta la guerra.',
+  },
+  {
+    titulo: 'La inauguración', cielo: 'dia', obra: 'rivera_la_maestra_rural',
+    a: {
+      consigna: ['PRESENTO', 'el mural.', 'ELIJO', 'la palabra correcta.'],
+      items: [
+        ['Es un ____ de Diego Rivera.', 'mural', ['cuadro', 'libro']],
+        ['Rivera ____ este mural en 1923.', 'pintó', ['pinta', 'nació']],
+        ['____ en un edificio público.', 'Está', ['Es', 'Hay']],
+        ['A la derecha, la maestra ____ a leer.', 'enseña', ['protege', 'pinta']],
+        ['El mural cuenta ____ del pueblo.', 'la educación', ['la guerra']],
+      ],
+    },
+  },
+];
+
+// Les quatre pigments des niches et des gouttes
+export const PIGMENTOS = ['#B5402A', '#2C5C8A', '#5F7D4A', '#D9962B'];

@@ -1,0 +1,156 @@
+// Rendu : un seul canvas, placé au-dessus du soubassement, et deux mondes.
+//  - « retablo » : les figurines posées sur le soubassement des écrans peints (titre, héros, final) ;
+//  - « patio »   : le monde 3D fourni (Gaussian splat) et tout ce qui s'y joue.
+import * as THREE from 'three';
+import { SparkRenderer, SplatMesh, dyno } from 'spark';
+import { recursos } from './cargador.js';
+import { medida, ZOC, cuandoAjuste } from './interfaz.js';
+
+const lienzo = document.getElementById('lienzo');
+export const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: false, alpha: true, powerPreference: 'high-performance' });
+// Qualité du rendu du patio : six paliers (nombre de splats affichés, densité de rendu). Le jeu descend d'un palier
+// tant qu'il n'atteint pas 30 images par seconde, et retient le palier pour la fois suivante. #q=3 force un palier.
+const ensayo = (k) => (location.hash.match(new RegExp(k + '=([\\d.]+)')) || [])[1];
+const PALIERS = [[900000, 1.25], [900000, 1], [600000, 1], [600000, 0.8], [400000, 0.8], [300000, 0.7]];
+const leer = () => { try { return +localStorage.getItem('muralismo-calidad') || 0; } catch { return 0; } };
+export const calidad = { palier: Math.min(PALIERS.length - 1, ensayo('q') !== undefined ? +ensayo('q') : leer()), fijo: ensayo('q') !== undefined };
+function aplicarCalidad() {
+  const [splats, densidad] = PALIERS[calidad.palier];
+  renderer.setPixelRatio(Math.min(devicePixelRatio, densidad));
+  if (patio.spark) patio.spark.lodSplatCount = splats;
+  if (vista.w) renderer.setSize(vista.w, vista.h);
+  if (!calidad.fijo) try { localStorage.setItem('muralismo-calidad', calidad.palier); } catch { /* sans stockage, on remesure à chaque fois */ }
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, PALIERS[calidad.palier][1]));
+renderer.setClearColor(0x000000, 0);
+
+const SOLAPE = 8; // le canvas passe sous le trait du soubassement
+export const vista = { w: 1, h: 1 };
+
+// --- Retablo -----------------------------------------------------------------
+export const retablo = { escena: new THREE.Scene(), camara: new THREE.OrthographicCamera(0, 1, 1, 0, 1, 6000) };
+retablo.camara.position.z = 3000;
+retablo.escena.add(new THREE.HemisphereLight(0xFBF6E6, 0x7C3423, 2.1));
+{ const sol = new THREE.DirectionalLight(0xFFE3B0, 1.7); sol.position.set(-0.5, 1, 1.2); retablo.escena.add(sol); }
+
+// --- Patio -------------------------------------------------------------------
+export const patio = { escena: new THREE.Scene(), camara: new THREE.PerspectiveCamera(50, 1, 0.1, 400), splat: null, spark: null, luces: {} };
+patio.luces.ambiente = new THREE.HemisphereLight(0xFBF6E6, 0x8A7350, 1.5);
+patio.luces.sol = new THREE.DirectionalLight(0xFFDCA0, 1.1);
+patio.luces.sol.position.set(-4, 9, 6);
+patio.escena.add(patio.luces.ambiente, patio.luces.sol);
+
+export async function montarPatio() {
+  patio.spark = new SparkRenderer({ renderer, maxStdDev: 2.3, lodSplatCount: PALIERS[calidad.palier][0] });
+  patio.escena.add(patio.spark);
+  patio.splat = new SplatMesh({ fileBytes: recursos.patioBytes, fileName: 'patio_recortado.spz', lod: true });
+  await patio.splat.initialized;
+  recursos.patioBytes = null;
+  patio.escena.add(patio.splat);
+  // Brume légère couleur chaux vers le fond du patio (z négatif) : elle teinte les splats, sans rien ajouter au décor.
+  const f = (n) => dyno.dynoConst('float', n);
+  patio.splat.worldModifier = dyno.dynoBlock({ gsplat: dyno.Gsplat }, { gsplat: dyno.Gsplat }, ({ gsplat }) => {
+    const { center, rgb } = dyno.splitGsplat(gsplat).outputs;
+    const z = dyno.swizzle(center, 'z'), y = dyno.swizzle(center, 'y');
+    const fondo = dyno.clamp(dyno.mul(dyno.sub(f(3), z), f(0.09)), f(0), f(1));
+    const alto = dyno.clamp(dyno.mul(dyno.sub(y, f(4.5)), f(0.12)), f(0), f(0.6));
+    return { gsplat: dyno.combineGsplat({ gsplat, rgb: dyno.mix(rgb, bruma.color, dyno.mul(dyno.add(fondo, alto), bruma.fuerza)) }) };
+  });
+  patio.splat.updateGenerator();
+  ambiente('dia');
+}
+const bruma = { color: dyno.dynoVec3(new THREE.Vector3(0.937, 0.902, 0.816)), fuerza: dyno.dynoFloat(0.2) };
+export const luz = { calida: true, tarde: false };
+
+// Lumière et ciel : jour (niveaux 1, 2 et 4) ou fin de journée (niveau 3)
+// « calida: false » rend le patio tel qu'il a été fourni (pour la comparaison avant / après).
+export function ambiente(cual, { calida = true } = {}) {
+  const tarde = cual === 'tarde';
+  Object.assign(luz, { calida, tarde });
+  patio.escena.background = recursos.cielos[cual];
+  patio.splat.recolor.set(!calida ? 0xFFFFFF : tarde ? 0xFFDDBF : 0xFFF2DC);   // la pierre tire vers l'ocre, ou vers le rouge oxyde
+  bruma.fuerza.value = !calida ? 0 : tarde ? 0.14 : 0.2;
+  bruma.color.value.set(...(tarde ? [0.90, 0.72, 0.58] : [0.937, 0.902, 0.816]));
+  patio.splat.updateVersion();
+  patio.luces.ambiente.color.set(tarde ? 0xF3D2B8 : 0xFBF6E6);
+  patio.luces.sol.color.set(tarde ? 0xF0935C : 0xFFDCA0);
+}
+
+// --- Boucle --------------------------------------------------------------------
+let mundo = retablo; const cadaCuadro = new Set(); const reloj = new THREE.Clock();
+export const usar = (m) => { mundo = m; };
+export const enCuadro = (f) => { cadaCuadro.add(f); return () => cadaCuadro.delete(f); };
+export const medidas = { fps: 0, peor: 0, hz: 0, paso: 1 };   // peor : image la plus longue (ms) depuis la dernière lecture
+let cuenta = 0, antes = 0, lentos = 0;
+
+function tam() {
+  vista.w = innerWidth; vista.h = Math.round(innerHeight - (ZOC - SOLAPE) * medida.s);
+  renderer.setSize(vista.w, vista.h);
+  const c = retablo.camara; c.right = medida.w; c.top = medida.h - ZOC; c.bottom = -SOLAPE; c.updateProjectionMatrix();
+  patio.camara.aspect = vista.w / vista.h; patio.camara.updateProjectionMatrix();
+}
+cuandoAjuste(tam);
+
+export function arrancar() {
+  // Cadence : on mesure d'abord le rythme de l'écran (60, 90, 120, 144 Hz…), puis on dessine une image tous les
+  // « paso » rafraîchissements, toujours le même nombre, et le temps avance d'un multiple exact de ce rythme.
+  // Une cadence irrégulière (par exemple 100 images sur un écran à 144 Hz) se voit comme des saccades, même rapide.
+  let ultimo = 0, previo = 0, salto = 0, fallos = 0, vistos = 0; const muestras = [];
+  renderer.setAnimationLoop((t) => {
+    const delta = t - previo; previo = t;
+    if (muestras.length < 90) { if (delta > 2 && delta < 50) muestras.push(delta); if (muestras.length === 90) { medidas.hz = 1000 / [...muestras].sort((a, b) => a - b)[30]; } }
+    const T = 1 / (medidas.hz || 60);
+    if (++salto < medidas.paso) return; salto = 0;
+    const bruto = Math.min((t - ultimo) / 1000 || T, 0.1); ultimo = t;
+    medidas.peor = Math.max(medidas.peor, bruto * 1000);
+    const dt = Math.min(0.1, Math.max(1, Math.round(bruto / T)) * T);
+    // Images manquées dans le patio : si plus d'une sur dix, on passe à une cadence plus lente mais tenue
+    if (mundo === patio && medidas.hz) {
+      vistos++; if (bruto > T * (medidas.paso + 0.5)) fallos++;
+      if (vistos >= 120) { if (fallos > 12 && medidas.hz / (medidas.paso + 1) >= 30) medidas.paso++; vistos = 0; fallos = 0; }
+    }
+    cadaCuadro.forEach((f) => f(dt));
+    renderer.render(mundo.escena, mundo.camara);
+    if (++cuenta === 30) {
+      const ahora = performance.now(); medidas.fps = 30000 / (ahora - antes); antes = ahora; cuenta = 0;
+      // Trois mesures lentes de suite dans le patio : on descend d'un palier
+      // (sous 45 i/s jusqu'au palier 3, qui reste net ; au-delà seulement sous 29 i/s)
+      lentos = mundo === patio && medidas.fps < (calidad.palier < 3 ? 45 : 29) ? lentos + 1 : 0;
+      if (lentos >= 3 && !calidad.fijo && calidad.palier < PALIERS.length - 1) { calidad.palier++; lentos = -2; aplicarCalidad(); }
+    }
+  });
+}
+
+// Position à l'écran (pixels) d'un point du patio
+const v = new THREE.Vector3();
+// borde : l'étiquette d'un objet hors champ reste collée au bord de l'écran, du côté de l'objet
+export function aPantalla(p, { borde = false } = {}) {
+  v.copy(p).project(patio.camara);
+  let x = v.x, y = v.y; const detras = v.z > 1;
+  if (detras) { x = -x; y = -1; }
+  const fuera = detras || Math.abs(x) > 1 || Math.abs(y) > 1;
+  if (borde) { x = Math.max(-0.68, Math.min(0.68, x)); y = Math.max(-0.64, Math.min(0.6, y)); }
+  return { x: (x * .5 + .5) * vista.w, y: (-y * .5 + .5) * vista.h, visible: borde || (!detras && Math.abs(v.x) < 1.2), fuera };
+}
+
+// Ombre de contact : disque doux, de la teinte des ombres du patio
+let texSombra = null;
+export function sombra(radio) {
+  if (!texSombra) {
+    const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+    const g = x.createRadialGradient(64, 64, 6, 64, 64, 64); g.addColorStop(0, 'rgba(38,29,24,.55)'); g.addColorStop(1, 'rgba(38,29,24,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128); texSombra = new THREE.CanvasTexture(c);
+  }
+  const m = new THREE.Mesh(new THREE.CircleGeometry(radio, 24), new THREE.MeshBasicMaterial({ map: texSombra, transparent: true, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.y = 0.035; m.renderOrder = 1;
+  return m;
+}
+
+// Marqueur de zone : anneau ocre en aplat, fin, posé sur le sol réel
+export function anillo(radio) {
+  const g = new THREE.Group();
+  const a = new THREE.Mesh(new THREE.RingGeometry(radio - 0.07, radio, 48), new THREE.MeshBasicMaterial({ color: 0xD9962B }));
+  const b = new THREE.Mesh(new THREE.RingGeometry(radio - 0.085, radio + 0.015, 48), new THREE.MeshBasicMaterial({ color: 0x261D18 }));
+  b.position.z = -0.002; g.add(b, a); g.rotation.x = -Math.PI / 2; g.position.y = 0.03;
+  return g;
+}

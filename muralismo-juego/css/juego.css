@@ -1,0 +1,97 @@
+/* Mise en page du jeu. Les couleurs, polices et composants viennent de da_kit.css, repris tel quel.
+   Toutes les tailles sont en pixels d'une scène de 1080 px de haut, mise à l'échelle par js/interfaz.js. */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{position:fixed;inset:0;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#lienzo{position:fixed;left:0;top:0;display:block}
+#escenario{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden;--zoc:170px}
+#escenario>div{position:absolute}
+#pantalla{left:0;right:0;top:0;bottom:var(--zoc)}
+#etiquetas{inset:0;pointer-events:none}
+#fx{inset:0;pointer-events:none;overflow:hidden}
+#mandos{inset:0;pointer-events:none}
+
+/* Apparition des éléments, comme dans les supports de classe */
+.in{animation:in .55s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--d,0)*1s)}
+@keyframes in{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.liston{display:block;filter:drop-shadow(0 8px 0 rgba(38,29,24,.18))}
+
+/* Soubassement permanent */
+#zocalo{left:0;right:0;bottom:0;height:var(--zoc);display:flex;align-items:center;justify-content:center;gap:34px;padding-top:30px}
+.nicho{position:relative;width:104px;height:114px;flex:none}
+.nicho svg{width:100%;height:100%;display:block}
+.nicho b{position:absolute;left:0;right:0;top:30px;text-align:center;font-family:Slab;font-weight:400;font-size:52px;line-height:1;color:var(--crema)}
+.nicho.actual{transform:translateY(-12px) scale(1.24)}
+.nicho.cerrado svg .mf{fill:var(--siena)}
+.nicho.cerrado b{visibility:hidden}
+#zocalo .boton{position:absolute;right:300px;top:62px;font-size:30px;padding:10px 30px;border-width:5px;box-shadow:7px 7px 0 var(--humo);background:var(--ocre)}
+#zocalo .boton:active{transform:translate(4px,4px);box-shadow:3px 3px 0 var(--humo)}
+
+/* Écrans peints : titre, carton de niveau, final */
+.centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:26px;padding-top:70px}
+.titulo.grande{font-size:150px;text-align:center}
+.titulo.medio{font-size:112px;text-align:center}
+.titulo.final{font-size:118px;text-align:center}
+.fila{display:flex;gap:44px;align-items:center;justify-content:center}
+.boton{cursor:pointer;white-space:nowrap}
+.boton.menor{font-size:36px;padding:12px 40px;border-width:5px;box-shadow:7px 7px 0 var(--humo)}
+.boton.menor:active{transform:translate(4px,4px);box-shadow:3px 3px 0 var(--humo)}
+
+/* Consigne : un cartel, une seule phrase */
+#consigna{left:0;right:0;top:34px;display:flex;justify-content:center;pointer-events:none}
+#consigna .cartel{font-size:46px;padding:16px 40px;border-width:7px;box-shadow:12px 12px 0 var(--ocre);max-width:1300px;text-align:center}
+#consigna .cartel.tarde{box-shadow:12px 12px 0 var(--rojo-tarde)}
+#consigna .cartel b{color:var(--rojo)}
+/* Au-dessus de la scène 3D, les animations déplacent l'élément (left/top) sans passer par transform ni opacity. */
+#consigna .cartel,#regla span{position:relative}
+#consigna .cartel.in,#regla span.in{animation:baja .4s cubic-bezier(.2,.9,.25,1) both}
+@keyframes baja{from{top:-36px}to{top:0}}
+#consigna .cartel.tiembla{animation:tiembla .5s both}
+@keyframes tiembla{0%,100%{left:0}20%{left:-22px}40%{left:22px}60%{left:-14px}80%{left:14px}}
+
+/* Étiquettes qui suivent les objets de la scène */
+.rotulo{position:absolute;left:0;top:0;white-space:nowrap}
+.rotulo>span{display:block;transform:translate(-50%,-100%);background:var(--crema);border:5px solid var(--humo);box-shadow:7px 7px 0 var(--ocre);padding:6px 20px;font-weight:700;font-size:36px;line-height:1.2}
+.rotulo.banda>span{font-family:Slab;font-weight:400;font-size:38px;letter-spacing:2px;text-transform:uppercase;color:var(--crema);background:var(--c);box-shadow:none;padding:8px 26px}
+.rotulo.parpadea>span{animation:parpadea .5s steps(1) infinite}
+@keyframes parpadea{50%{background:var(--ocre);color:var(--humo)}}
+
+/* Commandes tactiles : boutons ronds crème, à cheval sur le soubassement */
+.redondo{position:absolute;pointer-events:auto;box-shadow:8px 8px 0 var(--humo)}
+#palanca{left:46px;bottom:64px;width:230px;height:230px}
+#palanca i{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px;border-radius:50%;background:var(--ocre);border:6px solid var(--humo)}
+#accion{right:46px;bottom:64px;width:230px;height:230px;display:grid;place-items:center;font-family:Slab;font-size:36px;letter-spacing:2px;text-transform:uppercase;cursor:pointer}
+#accion.pulsado{transform:translate(5px,5px);box-shadow:3px 3px 0 var(--humo);background:var(--ocre)}
+
+/* Pictogramme animé des commandes (début du niveau 1) */
+.guia{position:absolute;pointer-events:none}
+.guia.mano{left:118px;bottom:150px;width:86px;height:86px;border-radius:50%;border:6px solid var(--humo);background:var(--rojo);animation:mano 1.6s ease-in-out infinite}
+@keyframes mano{0%,100%{transform:translate(0,0)}50%{transform:translate(70px,-50px)}}
+
+/* Gouttes de peinture */
+.gota{position:absolute;animation:vuela 1.3s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes vuela{0%{opacity:1;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.2)}}
+.gota.lluvia{top:-80px;animation:llueve linear forwards}
+@keyframes llueve{to{transform:translateY(1300px) rotate(200deg)}}
+
+/* Panneau de la règle */
+#regla{position:absolute;left:0;right:0;bottom:calc(var(--zoc) + 40px);display:flex;justify-content:center;pointer-events:none}
+#regla span{background:var(--humo);color:var(--crema);font-weight:700;font-size:40px;padding:18px 44px}
+#regla b{font-family:Slab;font-weight:400;color:var(--ocre);letter-spacing:1px}
+
+/* Chargement : une barre, aucun mot */
+#carga{inset:0;display:grid;place-items:center;background:url(../assets/direccion_artistica/yeso.svg) center/cover var(--cal)}
+#carga .barra{width:900px;height:56px;border:7px solid var(--humo);background:var(--crema);box-shadow:12px 12px 0 var(--ocre)}
+#carga .barra i{display:block;height:100%;width:0;background:var(--rojo);border-right:6px solid var(--humo)}
+.oculto{display:none!important}
+
+/* Écran d'accueil : un grand cartel à gauche, le patio vivant à droite */
+.tablero{position:absolute;left:70px;top:36px;width:760px;display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 30px 30px;background:var(--crema);border:8px solid var(--humo);box-shadow:18px 18px 0 var(--ocre)}
+.titulo.portada{font-size:96px;text-align:center}
+.mision{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:4px}
+.mision p{font-weight:700;font-size:42px;line-height:1.15}.mision b{color:var(--rojo)}
+.boton.late{animation:in .55s cubic-bezier(.2,.9,.25,1) both,late 1.4s steps(2) 1.2s infinite;animation-delay:calc(var(--d,0)*1s),1.2s}
+@keyframes late{50%{box-shadow:16px 16px 0 var(--rojo)}}
+/* L'étiquette du pot que le héros peut prendre */
+.rotulo.cerca>span{background:var(--ocre)}
+#accion{animation:none}
+.tallo{position:absolute;left:-2px;top:0;width:4px;background:var(--humo);transform-origin:2px 0}
