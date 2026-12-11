@@ -13,7 +13,7 @@ import { Personaje } from '../personaje.js';
 import { Jugador } from '../jugador.js';
 import { conectar, direccion } from '../controles.js';
 import { alturaSuelo, ponerObstaculo, acotar, PATIO } from '../patio.js';
-import { seguir, soltar } from '../camara.js';
+import { seguir, soltar, forzada } from '../camara.js';
 import { montarMurales } from '../decorado.js';
 import { cine, punteado, sonido } from '../cine.js';
 
@@ -27,7 +27,8 @@ const PUESTOS = [   // l'atelier de la partie B : un support, et la place de l'o
   { soporte: 'banco', x: 0, z: 4.7, giro: 0, r: 0.7, obj: { x: 0, z: 4.7, alto: 0.5 } },
   { soporte: 'banco', x: 4.3, z: 2.1, giro: -0.6, r: 0.7, obj: { x: 4.3, z: 2.1, alto: 0.5 } },
 ];
-const HERRAMIENTAS = [['cubo_pintura', 'cubo_pintura', 'cubo_pintura'], ['pigmentos', 'pigmentos', 'pigmentos'], ['brocha', 'cubo_pintura', 'pigmentos'], ['pigmentos', 'brocha', 'cubo_pintura']];
+// (le pinceau, plat et fin, est toujours posé sur un banc : au sol, il se lit mal)
+const HERRAMIENTAS = [['cubo_pintura', 'cubo_pintura', 'cubo_pintura'], ['pigmentos', 'pigmentos', 'pigmentos'], ['cubo_pintura', 'brocha', 'pigmentos'], ['pigmentos', 'cubo_pintura', 'brocha']];
 const SOMBRA = { cubo_pintura: 0.3, brocha: 0.26, pigmentos: 0.36 };
 const VISTA_MURO = { pos: [0, 2.75, -2.1], mira: [0, 2.75, -6.7], fov: 50 };   // la fresque entière, juste devant l'arcade
 
@@ -43,7 +44,7 @@ export function nivel1({ estado, pie, guardar, terminar }) {
   const maestra = new Personaje('maestra_muralista'); maestra.g.add(sombra(0.55)); mundo.add(maestra.g);
   const CASA = { x: 2.75, z: -1.4 };
   maestra.g.position.set(1.1, Y, 3.9); maestra.g.rotation.y = -0.6;
-  let estorbo = null, porta = null;   // porta : le pot que la maîtresse tient pendant la démonstration
+  let estorbo = null, porta = null, pintando = null;   // porta : le pot que la maîtresse tient pendant la démonstration ; pintando : l'outil posé au pied du mur
 
   // Les deux cartels, aux deux bouts de la cour
   const carteles = A.carteles.map((texto, i) => {
@@ -134,7 +135,7 @@ export function nivel1({ estado, pie, guardar, terminar }) {
   }
   function itemB() {
     const [frase, buena, otras] = B.items[n];
-    errores = 0; primero = true; pausa = false; heroe.carga = null; reglaVista = false; ui.quitarRegla(); pie();
+    errores = 0; primero = true; pausa = false; heroe.carga = null; pintando = null; reglaVista = false; ui.quitarRegla(); pie();
     etiquetas.splice(0).forEach((e) => ui.quitarRotulo(e.r));
     cubos.splice(0).forEach((k) => mundo.remove(k, k.userData.sombra));
     const palabras = [buena, ...otras].sort(() => Math.random() - 0.5);
@@ -167,7 +168,7 @@ export function nivel1({ estado, pie, guardar, terminar }) {
     pausa = true;
     if (q.pintar) {   // partie B : le héros s'agenouille au pied du mur
       heroe.quieto = true; heroe.g.rotation.y = Math.PI; heroe.poner('Kneeling');
-      heroe.carga = null; cubo.position.set(heroe.g.position.x + 0.45, heroe.g.position.y, heroe.g.position.z - 0.25);
+      heroe.carga = null; pintando = cubo; cubo.position.set(heroe.g.position.x + 0.45, heroe.g.position.y, heroe.g.position.z - 0.25);
       await c.espera(1.3);
       bien = cubo.userData.palabra === B.items[n][1];
     } else bien = q.cartel === A.items[ordenA[n]][1];
@@ -179,7 +180,7 @@ export function nivel1({ estado, pie, guardar, terminar }) {
       if (errores >= 2 && parte === 'b' && B.items[n][3]) pie({ regla: () => { reglaVista = !reglaVista; reglaVista ? ui.mostrarRegla(B.regla) : ui.quitarRegla(); } });
       await c.espera(1.6);
       parte === 'a' ? ui.consigna(A.consigna) : ui.frase(B.items[n][0]);
-      pausa = false; return;
+      pintando = null; pausa = false; return;
     }
     // Réussite : son, phrase, la caméra va montrer la plaque qui tombe
     sonido(); quitarGuiaSuelo(); ui.quitarRegla();
@@ -240,10 +241,12 @@ export function nivel1({ estado, pie, guardar, terminar }) {
     mandos.accion.style.visibility = q ? '' : 'hidden';
     for (const e of etiquetas) {
       const p = aPantalla(v.copy(e.cubo.position).setY(e.cubo.position.y + e.cubo.userData.alto + 0.3), { borde: true });
-      ui.colocarRotulo(e.r, p.x, p.y, parte !== 'intro' && (!heroe.carga || heroe.carga === e.cubo));   // une fois l'outil pris, seule son étiquette reste
+      // une fois l'outil pris (ou posé pour peindre), seule son étiquette reste ; aucune pendant les plans sur la fresque
+      const enUso = heroe.carga || pintando;
+      ui.colocarRotulo(e.r, p.x, p.y, parte !== 'intro' && !forzada.activa && (!enUso || enUso === e.cubo));
       e.r.el.classList.toggle('cerca', !!q?.coger && q.coger === e.cubo);
     }
-    for (const r of rotulos) { const p = aPantalla(r.p(), { borde: parte === 'a' }); ui.colocarRotulo(r.r, p.x, p.y, p.visible); }
+    for (const r of rotulos) { const p = aPantalla(r.p(), { borde: parte === 'a' }); ui.colocarRotulo(r.r, p.x, p.y, p.visible && (parte === 'intro' || !forzada.activa)); }
   });
 
   seguir(0, heroe.g.position, { inmediato: true });
