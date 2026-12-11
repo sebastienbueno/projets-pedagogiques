@@ -58,9 +58,10 @@ export const NIVEL2 = {
 
 export const NIVEL3 = {
   consignaA: 'LLEVO a cada Rey a su lugar.',
-  consignaB: 'LLEVO el regalo.',
+  // Parte B (pendiente de validar por el profesor): se atrapan las palabras de la frase del Rey que brilla.
+  consignaB: 'ATRAPO las palabras.',
   glosaA: [['su lugar', 'sa place']],
-  glosaB: [['el cofre', 'le coffre'], ['la copa', 'la coupe'], ['el frasco', 'le flacon']],
+  glosaB: [['atrapo', "j'attrape"], ['las palabras', 'les mots'], ['el cofre', 'le coffre'], ['la copa', 'la coupe'], ['el frasco', 'le flacon']],
   // izquierda y derecha se entienden desde la cámara
   lugares: [
     { frase: 'Melchor está a la izquierda.', rey: 'melchor', lado: 'izquierda' },
@@ -69,13 +70,6 @@ export const NIVEL3 = {
   ],
   lados: { izquierda: 'IZQUIERDA', derecha: 'DERECHA', delante: 'DELANTE' },
   // --- Añadidos para alargar el nivel (pendientes de validar por el profesor). Solo reutilizan frases del cuaderno. ---
-  // Parte B2: el Rey se describe con los datos del nivel 1 en vez de nombrarse.
-  consignaB2: 'LLEVO el regalo al Rey.',
-  descripciones: {
-    melchor: ['El Rey con la barba blanca', 'El Rey con el pelo blanco', 'El Rey que viene de Europa'],
-    gaspar: ['El Rey con la barba castaña', 'El Rey con el pelo castaño', 'El Rey que viene de Asia'],
-    baltasar: ['El Rey con la barba negra', 'El Rey con el pelo negro', 'El Rey que viene de África'],
-  },
   // Parte C, preguntas sobre el cuadro: « ____ está a la derecha. », « Gaspar lleva ____. »…
   dondeEsta: { izquierda: 'a la izquierda', derecha: 'a la derecha', delante: 'delante' },
   observar: { consigna: 'MIRO a los Reyes y ELIJO.', glosa: null },

@@ -1,11 +1,11 @@
 // Nivel 3 — « Belén » (alba). El decorado sale de un Gaussian splat, precalculado en imágenes; solo existe visto de frente.
 import * as THREE from 'three';
-import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=9';
-import { crearRey } from './personajes.js?v=9';
-import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=9';
-import * as ui from './interfaz.js?v=9';
-import { REYES, IDS, NIVEL2, NIVEL3 } from './textos.js?v=9';
-import { texturaEstrella } from './desierto.js?v=9';
+import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=10';
+import { crearRey } from './personajes.js?v=10';
+import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=10';
+import * as ui from './interfaz.js?v=10';
+import { REYES, IDS, NIVEL2, NIVEL3 } from './textos.js?v=10';
+import { texturaEstrella } from './desierto.js?v=10';
 
 const A = 'assets/';
 const VEL = 3.9, Z_DELANTE = 4.4, Z_FONDO = -2.9;
@@ -97,8 +97,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   Object.keys(modelosRegalo).sort(() => Math.random() - 0.5).forEach((id, i) => {
     const [g, alto] = modelosRegalo[id], o = asentar(g.scene, alto), x = PIEDRA.x + (i - 1) * PASO_REGALO, z = PIEDRA.z;
     o.position.set(x, 0.6, z); escena.add(o);
-    const letrero = cartel(NIVEL3.regalos[id], { alto: 0.36, fondo: '#fdf8ea', tinta: '#0a1738' }); letrero.position.set(x, 1.45 + (i % 2) * 0.48, z); letrero.visible = false; escena.add(letrero);
-    regalos[id] = { id, objeto: o, letrero, x, z, y0: 0.6, estado: 'piedra' };
+    regalos[id] = { id, objeto: o, x, z, estado: 'piedra', aparece: 0 };
   });
   // hilo de humo sobre la copa
   const texHumo = texturaHalo('255,255,255', 0.5), humo = Array.from({ length: 7 }, (_, i) => {
@@ -128,7 +127,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
 
   // ---------- estado del juego ----------
   let parte = 'A', indice = 0, errores = 0, primeras = 0, pausa = 0, alAcabarPausa = null, tiempo = 0, movido = false, terminado = false, cambiando = false, enPausa = false;
-  let activo = reyes[NIVEL3.lugares[0].rey], marcaActual = null, llevado = null, portador = null, opcionActual = null, entregas2 = [], preguntas = [];
+  let activo = reyes[NIVEL3.lugares[0].rey], marcaActual = null, opcionActual = null, preguntas = [];
   const ayudas = [];
   activo.estado = 'heroe';
   ui.ponerConsigna(NIVEL3.consignaA); ui.ponerGlosa(NIVEL3.glosaA); ui.ponerFrase(NIVEL3.lugares[0].frase); ui.pictograma(true); ui.sinAccion(true);
@@ -136,16 +135,10 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
 
   function nombreSobre(rey) { if (rey.ayuda) return; const s = cartel(REYES[rey.id].nombre, { alto: 0.55, fondo: '#fdf8ea', tinta: '#0a1738' }); s.position.y = 2.7; rey.objeto.add(s); rey.ayuda = s; ayudas.push(rey); }
   function quitarNombre(rey) { if (rey.ayuda) { rey.objeto.remove(rey.ayuda); rey.ayuda.material.map.dispose(); rey.ayuda.material.dispose(); rey.ayuda = null; } }
-  const TOTAL = 3 + 3 + 3 + 4 + NIVEL3.final.frases.length; let hechas = 0; ui.contador(`0 / ${TOTAL}`);      // avance del nivel, siempre a la vista
-  // Contacto con un regalo o con un Rey: el bueno responde enseguida; uno equivocado solo cuenta como error si el
-  // jugador se para junto a él (0,4 s sin moverse). Así, pasar por delante de un regalo no es un error.
+  const TOTAL = NIVEL3.lugares.length + NIVEL3.entregas.length + 4 + NIVEL3.final.frases.length; let hechas = 0; ui.contador(`0 / ${TOTAL}`);      // avance del nivel, siempre a la vista
   let movimiento = 0;
-  function vigia() { let junto = null, desde = 0, hecho = false;
-    return (cerca, bueno) => { if (cerca !== junto) { junto = cerca; hecho = false; desde = tiempo; } else if (movimiento > 0.8) desde = tiempo;
-      if (!cerca || hecho) return null; if (cerca === bueno || tiempo - desde >= 0.4) { hecho = true; return cerca; } return null; }; }
-  const tocaRegalo = vigia(), tocaRey = vigia();
-  function regaloJunto(quien, radio) { let cerca = null, d0 = radio; for (const id in regalos) { const r = regalos[id], d = dist(quien, r); if (r.estado === 'piedra' && d < d0) { d0 = d; cerca = r; } } return cerca; }
-  function resaltar(cerca) { for (const id in regalos) { const r = regalos[id]; if (r.estado === 'piedra') r.objeto.position.y = r.y0 + (r === cerca ? 0.14 + Math.sin(tiempo * 6) * 0.05 : 0); } }
+  const barajar = l => [...l].sort(() => Math.random() - 0.5), ponerseEnSuLugar = () => { for (const id of IDS) { const r = reyes[id]; r.estado = 'colocado'; r.objeto.position.set(r.marca.x, 0, r.marca.z); } };
+  function quitarPiedra() { if (piedra.visible) { piedra.visible = false; obstaculos.splice(obstaculos.length - 3, 3); } }
   function exito(frase, despues) { if (errores === 0) primeras++; errores = 0; ui.contador(`${++hechas} / ${TOTAL}`); ui.ponerFrase(frase, true); ui.sonar('bien'); pausa = 2; alAcabarPausa = despues; }
 
   // Parte A: se maneja al Rey de la frase hasta su marca.
@@ -162,70 +155,124 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
       else empezarB();
     });
   }
+  // Parte B: « la frase del regalo ». Un Rey brilla y tiene su regalo encima de la cabeza; por el patio pasan palabras
+  // en dos carriles, en sentidos opuestos. El héroe atrapa, en cualquier orden, las tres palabras de la frase
+  // (« Melchor lleva el cofre. »); las demás son trampas (otra persona de LLEVAR, otro regalo, otro Rey).
+  // Una palabra equivocada solo es un error si el héroe va hacia ella; si es ella la que le pasa por encima, no cuenta.
+  const CARRILES = [{ z: 1.6, v: 0.7 }, { z: 3.2, v: -0.55 }], BORDE_X = 4.8, CONTACTO = 0.75, Y_PALABRA = 1.45;
+  const geoAroP = new THREE.RingGeometry(0.36, 0.5, 32), geoHilo = new THREE.CylinderGeometry(0.02, 0.02, 1, 6);
+  let palabras = [], frasesB = [], cogidas = [], bajando = null;
+  const foco = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.82, 40), new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, depthWrite: false }));
+  foco.rotation.x = -Math.PI / 2; foco.renderOrder = 5; foco.visible = false; escena.add(foco);
+  function quitarPalabras() { for (const w of palabras) { escena.remove(w.cartel, w.aro, w.hilo); w.cartel.material.map.dispose(); w.cartel.material.dispose(); w.aro.material.dispose(); w.hilo.material.dispose(); } palabras = []; }
+  function crearPalabra(texto, buena, carril, x) {
+    const s = cartel(texto, { alto: 0.5 }), mat = () => new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0, depthWrite: false });
+    const aro = new THREE.Mesh(geoAroP, mat()), hilo = new THREE.Mesh(geoHilo, mat()); aro.rotation.x = -Math.PI / 2; aro.renderOrder = 5; s.material.opacity = 0;
+    escena.add(s, aro, hilo);
+    return { texto, buena, carril, x, z: carril.z, cartel: s, aro, hilo, nace: 0, alfa: 0, fase: Math.random() * 6, bloqueada: dist(heroe, { x, z: carril.z }) < CONTACTO + 0.3, rojo: 0, cogida: false, fuera: false, vuelo: 0, clara: false };
+  }
+  // las tres frases de NIVEL3.entregas, en otro orden cada partida, con 1, 2 y 3 palabras trampa
+  function prepararFrasesB() {
+    const verbos = barajar(['llevan', 'llevo', 'llevamos']), minus = t => t.toLowerCase();
+    frasesB = barajar(NIVEL3.entregas).map((en, k) => {
+      const nombre = REYES[en.rey].nombre, resto = en.frase.slice(nombre.length + 1, -1), verbo = resto.split(' ')[0];
+      const otroRegalo = minus(NIVEL3.regalos[barajar(Object.keys(NIVEL3.regalos).filter(r => r !== en.regalo))[0]]), otroRey = REYES[barajar(IDS.filter(id => id !== en.rey))[0]].nombre;
+      return { ...en, piezas: [nombre, verbo, resto.slice(verbo.length + 1)], malas: [verbos[k], ...(k >= 1 ? [otroRegalo] : []), ...(k >= 2 ? [otroRey] : [])] };
+    });
+  }
+  const huecoB = () => frasesB[indice].piezas.map((t, i) => cogidas[i] ? t : '____').join(' ') + '.';
+  function empezarFrase() {
+    const f = frasesB[indice], g = regalos[f.regalo]; cogidas = f.piezas.map(() => false); errores = 0;
+    g.estado = 'flotando'; g.aparece = 0; g.objeto.visible = true; foco.visible = true;
+    if (indice === 0) nombreSobre(reyes[f.rey]);        // primera frase: el nombre del Rey está a la vista, para entender el juego
+    quitarPalabras(); const lista = barajar([...f.piezas.map(t => [t, true]), ...f.malas.map(t => [t, false])]), porCarril = [[], []];
+    lista.forEach((t, i) => porCarril[i % 2].push(t));
+    porCarril.forEach((l, c) => { const paso = 2 * BORDE_X / l.length, desde = Math.random() * paso; l.forEach(([t, buena], i) => palabras.push(crearPalabra(t, buena, CARRILES[c], -BORDE_X + (desde + i * paso) % (2 * BORDE_X)))); });
+    ui.ponerFrase(huecoB());
+  }
   async function empezarB() {
     cambiando = true; await ui.fundido(true);
-    parte = 'B'; indice = 0; activo = reyes[NIVEL3.entregas[0].rey]; activo.estado = 'heroe';
-    for (const k in marcas) { marcas[k].aro.visible = marcas[k].luz.visible = false; }
-    for (const id in regalos) regalos[id].letrero.visible = true;
-    ui.ponerConsigna(NIVEL3.consignaB); ui.ponerGlosa(NIVEL3.glosaB); ui.ponerFrase(NIVEL3.entregas[0].frase); ui.sinAccion(true); ui.pictograma(true); movido = false;
-    colocarCamara(true); await ui.fundido(false); cambiando = false;
-  }
-  // Parte B: como en la parte A, se maneja al Rey de la frase. Va hasta su regalo, lo coge al tocarlo y vuelve solo a su lugar.
-  function colocarRegalo(regalo, rey) {
-    const m = rey.marca; regalo.rey = rey.id; regalo.estado = 'entregado'; regalo.objeto.rotation.y = 0;
-    regalo.objeto.position.set(m.x + (m.x < 0 ? 0.75 : -0.75) * (m.lado === 'delante' ? 0 : 1), 0, m.z - (m.lado === 'delante' ? 1.0 : 0.75));
-  }
-  function soltarRegalo() { if (llevado) { colocarRegalo(llevado, portador); llevado = null; } }
-  function evaluarB() {
-    if (activo.estado !== 'heroe') return;
-    const item = NIVEL3.entregas[indice], cerca = pausa > 0 ? null : regaloJunto(activo, 1.5); resaltar(cerca);
-    const tocado = tocaRegalo(cerca, regalos[item.regalo]); if (!tocado) return;
-    if (tocado.id !== item.regalo) { errores++; ui.decirNo(); if (errores === 2) regalos[item.regalo].letrero.material.color.set(0xffe08a); return; }
-    soltarRegalo(); llevado = tocado; portador = activo; tocado.estado = 'llevado'; tocado.letrero.visible = false; ui.sonar('toque'); activo.estado = 'llega'; activo.desde = undefined;
-    exito(item.frase, () => { indice++; if (indice < NIVEL3.entregas.length) { activo = reyes[NIVEL3.entregas[indice].rey]; activo.estado = 'heroe'; ui.ponerFrase(NIVEL3.entregas[indice].frase); } else empezarB2(); });
-  }
-  // Parte B2: la piedra desaparece y los regalos quedan repartidos por el patio; cambian de dueño. El Rey ya no se
-  // nombra, se describe (datos del nivel 1). Ahora se maneja al héroe: coge el regalo de la frase y lo lleva al Rey descrito.
-  const SITIOS_B2 = [[-4.4, 2.0], [4.4, 2.0], [-1.9, 3.2], [1.9, 3.2]];        // a la vista y a más de 2,6 m de los Reyes
-  const barajar = l => [...l].sort(() => Math.random() - 0.5), ponerseEnSuLugar = () => { for (const id of IDS) { const r = reyes[id]; r.estado = 'colocado'; r.objeto.position.set(r.marca.x, 0, r.marca.z); } };
-  async function empezarB2() {
-    cambiando = true; await ui.fundido(true);
-    parte = 'B2'; indice = 0; errores = 0; soltarRegalo(); ponerseEnSuLugar(); ayudas.forEach(quitarNombre);
-    const antes = Object.fromEntries(Object.values(regalos).map(g => [g.rey, g.id])), giro = 1 + Math.floor(Math.random() * 2), ids = Object.keys(NIVEL3.regalos);
-    entregas2 = barajar(IDS).map(rey => { const regalo = ids[(ids.indexOf(antes[rey] ?? ids[IDS.indexOf(rey)]) + giro) % 3], quien = NIVEL3.descripciones[rey];
-      return { rey, regalo, frase: `${quien[Math.floor(Math.random() * quien.length)]} lleva ${NIVEL3.regalos[regalo].toLowerCase()}.` }; });
-    if (piedra.visible) { piedra.visible = false; obstaculos.splice(obstaculos.length - 3, 3); }
-    const sitios = barajar(SITIOS_B2);
-    Object.values(regalos).forEach((g, i) => { const [x, z] = sitios[i]; g.x = x; g.z = z; g.y0 = 0; g.rey = null; g.estado = 'piedra'; g.objeto.position.set(x, 0, z); g.objeto.rotation.y = 0; g.letrero.position.set(x, 1.15, z); g.letrero.visible = true; g.letrero.material.color.set(0xffffff); g.letrero.userData.claro = false; });
+    parte = 'B'; indice = 0; errores = 0; quitarPiedra(); ayudas.forEach(quitarNombre);
+    for (const k in marcas) { const m = marcas[k]; m.aro.visible = m.luz.visible = false; if (m.ayuda) m.ayuda.visible = false; }
+    for (const id in regalos) { regalos[id].objeto.visible = false; regalos[id].estado = 'oculto'; }
+    for (const id of IDS) if (id !== idHeroe) { const r = reyes[id]; r.estado = 'colocado'; r.objeto.position.set(r.marca.x, 0, r.marca.z); }
     activo = heroe; heroe.estado = 'heroe'; heroe.objeto.position.set(0, 0, 4.2); heroe.objeto.rotation.y = Math.PI;
-    ui.ponerConsigna(NIVEL3.consignaB2); ui.ponerGlosa(NIVEL3.glosaB); ui.ponerFrase(entregas2[0].frase); ui.pictograma(true); movido = false;
+    prepararFrasesB(); empezarFrase();
+    ui.ponerConsigna(NIVEL3.consignaB); ui.ponerGlosa(NIVEL3.glosaB); ui.sinAccion(true); ui.pictograma(true); movido = false;
     colocarCamara(true); await ui.fundido(false); cambiando = false;
   }
-  function errorB2(item, conNombre) { errores++; ui.decirNo(); if (errores < 2) return; const l = regalos[item.regalo].letrero; if (l.visible && !l.userData.claro) { l.userData.claro = true; l.material.color.set(0xffe08a); } if (conNombre) nombreSobre(reyes[item.rey]); }
-  function evaluarB2() {
-    const item = entregas2[indice]; if (!item) return;
-    const entregar = () => { colocarRegalo(llevado, reyes[item.rey]); llevado = null; quitarNombre(reyes[item.rey]);
-      exito(item.frase, () => { indice++; if (indice < entregas2.length) ui.ponerFrase(entregas2[indice].frase); else empezarC(); }); };
-    const cerca = llevado || pausa > 0 ? null : regaloJunto(heroe, 1.0); resaltar(cerca);
-    if (pausa > 0) return;
-    const tocado = tocaRegalo(cerca, regalos[item.regalo]);
-    if (tocado && tocado.id !== item.regalo) errorB2(item, false);
-    else if (tocado) { llevado = tocado; portador = heroe; tocado.estado = 'llevado'; tocado.letrero.visible = false; ui.sonar('toque'); if (item.rey === idHeroe) { entregar(); return; } }
-    let rey = null, d0 = 1.3; for (const id of IDS) { const d = dist(heroe, reyes[id]); if (id !== idHeroe && d < d0) { d0 = d; rey = reyes[id]; } }
-    const junto = tocaRey(llevado ? rey : null, reyes[item.rey]); if (!junto) return;
-    if (junto.id === item.rey) entregar(); else errorB2(item, true);
+  function sitioRegalo(m) { return [m.x + (m.x < 0 ? 0.75 : -0.75) * (m.lado === 'delante' ? 0 : 1), m.z - (m.lado === 'delante' ? 1.0 : 0.75)]; }
+  function colocarRegalo(regalo, rey) {
+    const [x, z] = sitioRegalo(rey.marca); regalo.rey = rey.id; regalo.estado = 'entregado'; regalo.x = x; regalo.z = z;
+    regalo.objeto.visible = true; regalo.objeto.scale.setScalar(1); regalo.objeto.rotation.y = 0; regalo.objeto.position.set(x, 0, z);
+  }
+  function terminarBajada() { if (bajando) { colocarRegalo(bajando.g, bajando.rey); bajando = null; } }
+  // ayuda tras dos errores: la palabra que falta (la primera, en el orden de la frase) se pone dorada
+  function ayudarB() {
+    const f = frasesB[indice], i = cogidas.indexOf(false), w = palabras.find(o => o.texto === f.piezas[i] && !o.cogida);
+    if (!w || w.clara) return; w.clara = true;
+    const s = cartel(w.texto, { alto: 0.5, fondo: '#ffe08a', tinta: '#0a1738', borde: '#ffffff' }); w.cartel.material.map.dispose(); w.cartel.material.map = s.material.map; s.material.dispose();
+    if (i === 0) nombreSobre(reyes[f.rey]);
+  }
+  function atrapar(w, i) {
+    const f = frasesB[indice]; w.cogida = true; cogidas[i] = true; ui.sonar('toque');
+    if (!cogidas.every(Boolean)) { ui.ponerFrase(huecoB()); if (errores >= 2) ayudarB(); return; }
+    for (const o of palabras) if (!o.cogida) o.fuera = true;
+    const rey = reyes[f.rey], g = regalos[f.regalo]; g.estado = 'bajando'; bajando = { g, rey, desde: g.objeto.position.clone(), t: 0 }; foco.visible = false;
+    if (rey !== heroe) { rey.jugar('Saluer'); rey.desde = tiempo; }
+    exito(f.frase, () => { ayudas.forEach(quitarNombre); terminarBajada(); indice++; if (indice < frasesB.length) empezarFrase(); else empezarC(); });
+  }
+  function evaluarB(paso) {
+    const f = frasesB[indice]; if (!f || pausa > 0) return;
+    for (const w of palabras) {
+      if (w.cogida || w.fuera) continue;
+      const d = dist(heroe, w);
+      if (w.bloqueada) { if (d > CONTACTO + 0.3) w.bloqueada = false; continue; }
+      if (d >= CONTACTO || w.alfa < 0.8) continue;
+      const i = w.buena ? f.piezas.findIndex((t, k) => t === w.texto && !cogidas[k]) : -1;
+      if (i >= 0) { atrapar(w, i); return; }
+      w.bloqueada = true;                     // no vuelve a contar hasta que el héroe se aleje
+      if (movimiento > 0.8 && paso.x * (w.x - heroe.x) + paso.z * (w.z - heroe.z) > 0) { errores++; ui.decirNo(); w.rojo = 0.9; if (errores >= 2) ayudarB(); }
+    }
+  }
+  function moverPalabras(dt) {
+    const latido = 0.55 + Math.sin(tiempo * 4) * 0.25;
+    for (const w of palabras) {
+      if (w.cogida) {             // sube hacia la frase y desaparece
+        w.vuelo = Math.min(1, w.vuelo + dt / 0.5); w.cartel.position.y = Y_PALABRA + w.vuelo * 1.4; w.cartel.material.opacity = 1 - w.vuelo; w.aro.visible = w.hilo.visible = false; w.cartel.visible = w.vuelo < 1; continue;
+      }
+      w.x += w.carril.v * dt; if (w.x > BORDE_X) w.x -= 2 * BORDE_X; else if (w.x < -BORDE_X) w.x += 2 * BORDE_X;
+      w.nace = w.fuera ? Math.max(0, w.nace - dt * 2.5) : Math.min(1, w.nace + dt * 2); w.alfa = Math.min(w.nace, Math.max(0, (BORDE_X - Math.abs(w.x)) / 0.6)); w.rojo = Math.max(0, w.rojo - dt);
+      const y = Y_PALABRA + Math.sin(tiempo * 2 + w.fase) * 0.06;
+      w.cartel.position.set(w.x, y, w.z); w.cartel.material.opacity = w.alfa; w.cartel.material.color.setRGB(1, w.rojo > 0 ? 0.45 : 1, w.rojo > 0 ? 0.45 : 1);
+      w.aro.position.set(w.x, 0.3, w.z); w.aro.material.opacity = w.alfa * (w.clara ? 1 : latido);
+      w.hilo.position.set(w.x, 0.3 + (y - 0.25 - 0.3) / 2, w.z); w.hilo.scale.y = y - 0.25 - 0.3; w.hilo.material.opacity = w.alfa * 0.8;
+    }
+  }
+  function moverRegalos(dt) {
+    for (const id in regalos) {
+      const g = regalos[id]; if (g.estado !== 'flotando') continue;
+      const r = reyes[frasesB[indice].rey]; g.aparece = Math.min(1, g.aparece + dt * 2.5);
+      g.objeto.scale.setScalar(1.5 * g.aparece); g.objeto.position.set(r.x, 3.15 + Math.sin(tiempo * 2.2) * 0.08, r.z); g.objeto.rotation.y += dt * 0.9;
+      foco.position.set(r.x, 0.3, r.z); foco.material.opacity = 0.55 + Math.sin(tiempo * 3) * 0.3;
+    }
+    if (bajando) {
+      bajando.t += dt; const k = Math.min(1, bajando.t / 0.9), [x, z] = sitioRegalo(bajando.rey.marca), o = bajando.g.objeto, d = bajando.desde, L = THREE.MathUtils.lerp;
+      o.position.set(L(d.x, x, k), L(d.y, 0, k) + Math.sin(k * Math.PI) * 0.6, L(d.z, z, k)); o.scale.setScalar(L(1.5, 1, k));
+      if (k >= 1) terminarBajada();
+    }
   }
   // Parte C: el héroe va hasta el cartel de la respuesta. Primero tres preguntas sobre el cuadro (los otros dos Reyes
   // han cambiado de sitio), luego tres frases con LLEVAR, cada vez con más carteles.
   async function empezarC() {
     cambiando = true; await ui.fundido(true);
-    parte = 'C'; indice = 0; errores = 0; ayudas.forEach(quitarNombre); soltarRegalo();
+    parte = 'C'; indice = 0; errores = 0; ayudas.forEach(quitarNombre); terminarBajada(); quitarPalabras(); foco.visible = false;
     const otros = barajar(IDS.filter(id => id !== idHeroe)), lados = Object.keys(marcas), ahora = otros.map(id => reyes[id].marca.lado);
     let nuevos = barajar(lados).slice(0, 2); for (let n = 0; n < 20 && (nuevos[0] === ahora[0] || nuevos[1] === ahora[1]); n++) nuevos = barajar(lados).slice(0, 2);
     for (const k of lados) marcas[k].rey = null;
     otros.forEach((id, i) => { reyes[id].marca = marcas[nuevos[i]]; marcas[nuevos[i]].rey = reyes[id]; });
     heroe.marca = marcas[lados.find(k => !nuevos.includes(k))]; heroe.marca.rey = heroe;
-    ponerseEnSuLugar(); for (const g of Object.values(regalos)) { if (g.rey) colocarRegalo(g, reyes[g.rey]); g.letrero.visible = false; }
+    ponerseEnSuLugar(); for (const g of Object.values(regalos)) if (g.rey) colocarRegalo(g, reyes[g.rey]);
     const [a, b] = otros, N = id => REYES[id].nombre, L = id => NIVEL3.dondeEsta[reyes[id].marca.lado], G = id => NIVEL3.regalos[Object.values(regalos).find(g => g.rey === id)?.id ?? 'cofre'].toLowerCase();
     const todos = { nombres: IDS.map(N), lugares: Object.values(NIVEL3.dondeEsta), regalos: Object.values(NIVEL3.regalos).map(t => t.toLowerCase()) }, O = NIVEL3.observar;
     preguntas = [
@@ -236,7 +283,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
       ...NIVEL3.final.frases.map(f => ({ ...f, consigna: NIVEL3.final.consigna, glosa: null, verbo: true })),
     ];
     activo = heroe; heroe.estado = 'heroe'; heroe.objeto.position.set(0, 0, 4.3); heroe.objeto.rotation.y = Math.PI;
-    if (piedra.visible) { piedra.visible = false; obstaculos.splice(obstaculos.length - 3, 3); }       // la piedra deja sitio a los carteles
+    quitarPiedra();
     ui.sinAccion(true); marcarAccionPosible(false); preguntar();
     colocarCamara(true); await ui.fundido(false); cambiando = false;
   }
@@ -265,7 +312,8 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   // La cámara no gira nunca: sigue al Rey solo en traslación, siempre mirando hacia -Z.
   const objetivo = new THREE.Vector3();
   function colocarCamara(deGolpe = false) {
-    const p = activo.objeto.position; objetivo.set(parte === 'C' ? 0 : THREE.MathUtils.clamp(p.x * 0.45, -2.5, 2.5), 3.0, parte === 'C' ? 9.0 : THREE.MathUtils.clamp(p.z + 5.8, 5.4, 9.0));      // parte C: la cámara no se mueve, para ver todos los carteles
+    const p = activo.objeto.position, fija = parte === 'B' || parte === 'C';     // partes B y C: la cámara no se mueve, para ver todas las palabras
+    objetivo.set(fija ? 0 : THREE.MathUtils.clamp(p.x * 0.45, -2.5, 2.5), 3.0, fija ? 9.0 : THREE.MathUtils.clamp(p.z + 5.8, 5.4, 9.0));
     if (deGolpe) camara.position.copy(objetivo); else camara.position.lerp(objetivo, 0.08);
     camara.rotation.set(-0.17, 0, 0);
   }
@@ -274,7 +322,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   function actualizar(dt) {
     if (enPausa) return;
     tiempo += dt;
-    humo.forEach(s => { const k = (tiempo * 0.35 + s.userData.fase) % 1, c = regalos.copa.objeto.position; s.position.set(c.x + Math.sin(k * 7 + s.userData.fase * 9) * 0.07 * k, c.y + 0.42 + k * 0.9, c.z); s.scale.setScalar(0.12 + k * 0.3); s.material.opacity = 0.5 * (1 - k); });
+    humo.forEach(s => { const k = (tiempo * 0.35 + s.userData.fase) % 1, c = regalos.copa.objeto.position; s.visible = regalos.copa.objeto.visible; s.position.set(c.x + Math.sin(k * 7 + s.userData.fase * 9) * 0.07 * k, c.y + 0.42 + k * 0.9, c.z); s.scale.setScalar(0.12 + k * 0.3); s.material.opacity = 0.5 * (1 - k); });
     if (terminado) {
       const k = Math.min(1, tiempo / 2.2); estrella.material.opacity = k; estrella.scale.setScalar(1.5 + k * 4.5 + Math.sin(tiempo * 3) * 0.3);
       for (const id of IDS) reyes[id].actualizar(dt);
@@ -296,13 +344,13 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
 
     for (const id of IDS) {
       const r = reyes[id];
-      if (r.estado === 'llega') { if (r.irA(r.marca.x, r.marca.z, VEL, dt)) { r.estado = 'colocado'; r.jugar('Saluer'); if (portador === r) soltarRegalo(); } else r.jugar('Walking', { ritmo: 1.3 }); }
+      if (r.estado === 'llega') { if (r.irA(r.marca.x, r.marca.z, VEL, dt)) { r.estado = 'colocado'; r.jugar('Saluer'); } else r.jugar('Walking', { ritmo: 1.3 }); }
       else if (r.estado === 'colocado') { r.mirarA(r.x * 0.4, hueco[1], dt, 4); if (tiempo - (r.desde ??= tiempo) > 3) r.jugar('Idle'); }
       else if (r.estado === 'espera') r.jugar('Idle');
       r.actualizar(dt);
     }
-    if (llevado) { const a = portador.objeto.rotation.y; llevado.objeto.position.set(portador.x + Math.sin(a) * 0.55, 1.05, portador.z + Math.cos(a) * 0.55); llevado.objeto.rotation.y = a; }
-    if (!cambiando) { if (parte === 'A') evaluarA(); else if (parte === 'B') evaluarB(); else if (parte === 'B2') evaluarB2(); else if (parte === 'C') evaluarC(); }
+    moverPalabras(dt); moverRegalos(dt);
+    if (!cambiando) { if (parte === 'A') evaluarA(); else if (parte === 'B') evaluarB({ x: p.x - antes.x, z: p.z - antes.z }); else if (parte === 'C') evaluarC(); }
     const latido = 0.6 + Math.sin(tiempo * 3) * 0.3;
     for (const k in marcas) marcas[k].aro.material.opacity = marcas[k].rey ? 0.25 : latido;
     for (const v of opciones) v.aro.material.opacity = latido;
@@ -312,8 +360,9 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   const nivel = {
     escena, camara, actualizar,
     profe: {
-      respuesta: () => parte === 'A' && indice < 3 ? NIVEL3.lados[NIVEL3.lugares[indice].lado] : parte === 'B' && indice < 3 ? NIVEL3.regalos[NIVEL3.entregas[indice].regalo] + ' → ' + REYES[NIVEL3.entregas[indice].rey].nombre : parte === 'B2' && entregas2[indice] ? NIVEL3.regalos[entregas2[indice].regalo] + ' → ' + REYES[entregas2[indice].rey].nombre : parte === 'C' && preguntas[indice] ? preguntas[indice].correcta : '',
-      saltar() { if (cambiando || pausa > 0) return; if (parte === 'A') nivel.prueba.saltar('B'); else if (parte === 'B') nivel.prueba.saltar('B2'); else if (parte === 'B2') nivel.prueba.saltar('C'); else if (parte === 'C') { const v = opciones.find(x => x.forma === preguntas[indice].correcta); opcionActual = null; heroe.objeto.position.set(v.x, 0, v.z); } },
+      respuesta: () => parte === 'A' && indice < 3 ? NIVEL3.lados[NIVEL3.lugares[indice].lado] : parte === 'B' && frasesB[indice] ? frasesB[indice].frase : parte === 'C' && preguntas[indice] ? preguntas[indice].correcta : '',
+      // parte B: se atrapan de golpe las palabras que faltan
+      saltar() { if (cambiando || pausa > 0) return; if (parte === 'A') nivel.prueba.saltar('B'); else if (parte === 'B') { const f = frasesB[indice]; f?.piezas.forEach((t, i) => { const w = palabras.find(o => o.texto === t && !o.cogida); if (!cogidas[i] && w && pausa <= 0) atrapar(w, i); }); } else if (parte === 'C') { const v = opciones.find(x => x.forma === preguntas[indice].correcta); opcionActual = null; heroe.objeto.position.set(v.x, 0, v.z); } },
     },
     // Solo para las pruebas automáticas.
     prueba: {
@@ -322,16 +371,19 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
       // salta directamente a la parte B o C, con los Reyes ya colocados
       async saltar(a) {
         for (const l of NIVEL3.lugares) { const r = reyes[l.rey], m = marcas[l.lado]; m.rey = r; r.marca = m; r.estado = 'colocado'; r.objeto.position.set(m.x, 0, m.z); }
-        if (a !== 'B') for (const en of NIVEL3.entregas) if (regalos[en.regalo].estado !== 'entregado') colocarRegalo(regalos[en.regalo], reyes[en.rey]);
-        hechas = a === 'C' ? 9 : a === 'B2' ? 6 : 3; ui.contador(`${hechas} / ${TOTAL}`);
-        pausa = 0; alAcabarPausa = null; errores = 0; llevado = null; await (a === 'C' ? empezarC() : a === 'B2' ? empezarB2() : empezarB());
+        pausa = 0; alAcabarPausa = null; errores = 0; terminarBajada();
+        if (a === 'C') for (const en of NIVEL3.entregas) colocarRegalo(regalos[en.regalo], reyes[en.rey]);
+        hechas = a === 'C' ? NIVEL3.lugares.length + NIVEL3.entregas.length : NIVEL3.lugares.length; ui.contador(`${hechas} / ${TOTAL}`);
+        await (a === 'C' ? empezarC() : empezarB());
       },
       accion() { document.getElementById('accion').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); },
-      estado: () => ({ parte, indice, errores, pausa, primeras, cambiando, terminado, activo: activo.id, llevado: llevado?.id || null, capas: decorado.length,
+      estado: () => ({ parte, indice, errores, pausa, primeras, cambiando, terminado, activo: activo.id, capas: decorado.length, hechas,
         heroe: { x: activo.x, z: activo.z }, marcas: Object.fromEntries(Object.entries(marcas).map(([k, m]) => [k, { x: m.x, z: m.z, rey: m.rey?.id || null, ayuda: !!m.ayuda }])),
         reyes: Object.fromEntries(IDS.map(id => [id, { x: reyes[id].x, z: reyes[id].z, estado: reyes[id].estado, ayuda: !!reyes[id].ayuda, anim: reyes[id].nombre }])),
-        regalos: Object.fromEntries(Object.values(regalos).map(r => [r.id, { x: r.x, z: r.z, estado: r.estado }])),
-        verbos: opciones.map(v => ({ forma: v.forma, x: v.x, z: v.z })), correcta: parte === 'C' ? preguntas[indice]?.correcta : parte === 'B2' ? entregas2[indice] : null, total: preguntas.length, regla: !document.getElementById('regla').hidden }),
+        regalos: Object.fromEntries(Object.values(regalos).map(r => [r.id, { x: r.objeto.position.x, y: r.objeto.position.y, z: r.objeto.position.z, estado: r.estado, rey: r.rey || null, visible: r.objeto.visible }])),
+        palabras: palabras.filter(w => !w.cogida && !w.fuera).map(w => ({ texto: w.texto, buena: w.buena, x: w.x, z: w.z, v: w.carril.v, alfa: w.alfa, bloqueada: w.bloqueada, clara: w.clara })),
+        frase: parte === 'B' ? frasesB[indice] && { texto: frasesB[indice].frase, rey: frasesB[indice].rey, regalo: frasesB[indice].regalo, piezas: frasesB[indice].piezas, cogidas: [...cogidas] } : null,
+        verbos: opciones.map(v => ({ forma: v.forma, x: v.x, z: v.z })), correcta: parte === 'C' ? preguntas[indice]?.correcta : null, total: preguntas.length, regla: !document.getElementById('regla').hidden }),
     },
   };
   return nivel;

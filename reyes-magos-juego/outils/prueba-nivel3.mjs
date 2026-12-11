@@ -30,22 +30,31 @@ for(let i=0;i<3;i++){
   if(i===0){ for(let k=0;k<2;k++){ await ir(e.marcas.derecha.x,e.marcas.derecha.z); await page.waitForSelector('#aviso:not([hidden])'); if(!k) await foto('04-error-A'); await ir(0,4); await dormir(2600);} e=await E(); console.log('aide A affichée',e.marcas.izquierda.ayuda); await foto('05-ayuda-A'); }
   await ir(e.marcas[lados[i]].x,e.marcas[lados[i]].z+0.5); await hasta('window.__nivel.estado().pausa>0'); await dormir(600); await foto('06-exito-A-'+i);
 }
-await hasta(`window.__nivel.estado().parte==='B' && ${libre}`); await dormir(1500); await foto('07-parteB'); e=await E(); console.log('partie B, primeras',e.primeras,'bouton Acción visible',await page.locator('#accion').isVisible());
-const entregas=[['melchor','cofre'],['gaspar','copa'],['baltasar','frasco']];
-for(const [i,[rey,regalo]] of entregas.entries()){
-  await hasta(`window.__nivel.estado().indice===${i} && ${libre}`); e=await E(); console.log('partie B',i,'Roi dirigé',e.activo,'(attendu',rey+')');
-  if(i===0){ const malo=e.regalos.copa; await ir(malo.x,malo.z+1.25); await hasta('window.__nivel.estado().errores===1'); await foto('09-error-B'); await ir(4,4); await dormir(2600); }
-  await ir(e.regalos[regalo].x,e.regalos[regalo].z+1.25); await hasta('window.__nivel.estado().pausa>0'); await dormir(700); await foto('11-exito-B-'+i);
-}
-// Partie B2 : le héros porte le cadeau au Roi décrit
-await hasta(`window.__nivel.estado().parte==='B2' && ${libre}`); await dormir(1500); await foto('12-parteB2');
+await hasta(`window.__nivel.estado().parte==='B' && ${libre}`); await dormir(1500); await foto('07-parteB'); e=await E(); console.log('partie B, primeras',e.primeras,'bouton Acción visible',await page.locator('#accion').isVisible(),'| consigne',await page.textContent('#consigna'));
+// Partie B : on attrape les mots de la phrase du Roi qui brille
+const lisible=w=>w.alfa>0.95 && Math.abs(w.x)<3.4;
+const toucher=async t=>{ for(let n=0;n<60;n++){ const w=(await E()).palabras.find(o=>o.texto===t); if(w && lisible(w)){ await ir(w.x+w.v*0.05,w.z); return; } await dormir(250); } throw new Error('mot introuvable '+t); };
+const fraseB=new Set();
 for(let i=0;i<3;i++){
-  await hasta(`window.__nivel.estado().indice===${i} && ${libre}`); e=await E(); const c=e.correcta; console.log('B2',i,'dirigé',e.activo,'|',await page.textContent('#frase'),'→',c.regalo,c.rey);
-  if(i===0){ const malo=Object.values(e.regalos).find(g=>g.estado==='piedra' && g!==e.regalos[c.regalo]); await ir(malo.x,malo.z+0.5); await hasta('window.__nivel.estado().errores===1'); await ir(0,3); await dormir(2600); }
-  await ir(e.regalos[c.regalo].x,e.regalos[c.regalo].z+0.5);
-  if(c.rey!==heroe){ await hasta(`window.__nivel.estado().llevado==='${c.regalo}'`); await dormir(600); if(i===0) await foto('12-llevado'); await ir(e.reyes[c.rey].x,e.reyes[c.rey].z+1.2); }
-  await hasta('window.__nivel.estado().pausa>0'); await dormir(700); await foto('12-exito-B2-'+i);
+  await hasta(`window.__nivel.estado().parte==='B' && window.__nivel.estado().indice===${i} && ${libre} && window.__nivel.estado().palabras.length>0`); await ir(0,4.2); await dormir(800); e=await E(); const f=e.frase; fraseB.add(f.texto);
+  const regalo=e.regalos[f.regalo]; console.log('B',i,'|',await page.textContent('#frase'),'| mots :',e.palabras.map(w=>w.texto+(w.buena?'':'(x)')).join(', '),'| Roi',f.rey,'cadeau',f.regalo,'visible',regalo.visible,'au-dessus du Roi',Math.hypot(regalo.x-e.reyes[f.rey].x,regalo.z-e.reyes[f.rey].z).toFixed(2),'y',regalo.y.toFixed(2),'| nom affiché',e.reyes[f.rey].ayuda);
+  if(i===0){
+    // un mot piège qui passe sur le héros immobile : pas d'erreur
+    for(let n=0;n<40;n++){ e=await E(); const m=e.palabras.find(w=>!w.buena && lisible(w) && Math.abs(w.x+Math.sign(w.v)*1.1)<3.6); if(m){ await ir(m.x+Math.sign(m.v)*1.1,m.z); break; } await dormir(250); }
+    await dormir(1800); e=await E(); console.log(' mot piège passé sur le héros immobile → erreurs',e.errores,'(attendu 0)'); await ir(0,4.2); await dormir(1500);
+    // deux erreurs en marchant vers un mot piège (vrai clavier)
+    for(let k=0;k<2;k++){
+      let m=null; for(let n=0;n<60 && !m;n++){ e=await E(); m=e.palabras.find(w=>!w.buena && lisible(w) && Math.abs(w.x)<2.6); if(!m) await dormir(250); }
+      const cote=m.x>0?-1:1; await ir(m.x+cote*1.5,m.z); await page.keyboard.down(cote>0?'ArrowLeft':'ArrowRight'); await dormir(450); await page.keyboard.up(cote>0?'ArrowLeft':'ArrowRight');
+      await hasta(`window.__nivel.estado().errores===${k+1}`,8000); if(!k) await foto('08-error-B'); await ir(0,4.2); await dormir(2200);
+    }
+    e=await E(); console.log(' aide après 2 erreurs : mot doré',e.palabras.filter(w=>w.clara).map(w=>w.texto).join(','),'| nom au-dessus du Roi',e.reyes[f.rey].ayuda);
+  }
+  for(const [k,t] of f.piezas.entries()){ await toucher(t); await hasta(`window.__nivel.estado().pausa>0 || window.__nivel.estado().frase?.cogidas[${k}]`,8000); if(i===1&&k===0){ await dormir(300); await foto('09-mot-attrape'); } }
+  await hasta('window.__nivel.estado().pausa>0'); await dormir(500); await foto('10-exito-B-'+i); await dormir(1200);
+  e=await E(); console.log(' phrase complète :',await page.textContent('#frase'),'| cadeau',e.regalos[f.regalo].estado,'aux pieds de',e.regalos[f.regalo].rey,'y',e.regalos[f.regalo].y.toFixed(2));
 }
+console.log('3 phrases différentes',fraseB.size===3);
 // Partie C : questions d'observation puis verbes
 await hasta(`window.__nivel.estado().parte==='C' && ${libre}`); await dormir(1500); e=await E(); const total=e.total; console.log('partie C,',total,'questions');
 for(let q=0;q<total;q++){
@@ -54,7 +63,7 @@ for(let q=0;q<total;q++){
   if(q===0||q===4){ const malo=e.verbos.find(v=>v.forma!==e.correcta); for(let k=0;k<2;k++){ await ir(malo.x,malo.z); await page.waitForSelector('#aviso:not([hidden])'); await ir(0,4.3); await dormir(2600); } console.log(' aide après 2 erreurs :',q===4?'regla '+(await E()).regla:'noms '+Object.values((await E()).reyes).filter(r=>r.ayuda).length); await foto('13-ayuda-'+q); }
   const bueno=e.verbos.find(v=>v.forma===e.correcta); await ir(bueno.x,bueno.z); await hasta('window.__nivel.estado().pausa>0 || window.__nivel.estado().terminado'); await dormir(500);
 }
-await hasta('window.__nivel.estado().terminado'); await dormir(2500); await foto('15-final'); e=await E(); console.log('fin',e.terminado,'primeras',e.primeras,'/16', JSON.stringify(Object.fromEntries(Object.entries(e.reyes).map(([k,v])=>[k,v.anim]))));
+await hasta('window.__nivel.estado().terminado'); await dormir(2500); await foto('15-final'); e=await E(); console.log('fin',e.terminado,'primeras',e.primeras,'/',e.hechas, JSON.stringify(Object.fromEntries(Object.entries(e.reyes).map(([k,v])=>[k,v.anim]))));
 await dormir(5000); await foto('16-estrella');
 console.log('fps (logiciel, non significatif)',await page.evaluate('window.__juego.fps()'),JSON.stringify(await page.evaluate('window.__juego.info()')));
 await page.waitForSelector('#menu:not([hidden]), #carton:not([hidden])',{timeout:240000}); await dormir(800); await foto('17-menu');
