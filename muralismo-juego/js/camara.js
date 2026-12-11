@@ -1,6 +1,7 @@
 // Caméra : dans la cour, toujours tournée vers la galerie du fond (le monde 3D n'est fiable que dans ce sens).
 // Limites posées : elle ne tourne pas sur elle-même, ne dépasse pas z = 10,4 vers l'avant, reste à |x| <= 4,5
-// et entre 1,6 et 3,2 m de haut ; elle ne regarde jamais vers l'avant du patio.
+// et entre 1,6 et 3,2 m de haut quand elle suit le héros seul (jusqu'à 5,5 m pour cadrer aussi un objectif) ;
+// elle ne regarde jamais vers l'avant du patio.
 import * as THREE from 'three';
 import { patio } from './escena.js';
 import { PATIO, alturaSuelo } from './patio.js';
@@ -10,13 +11,16 @@ const prueba = new THREE.PerspectiveCamera(), reserva = Array.from({ length: 16 
 let reanudar = true;   // après un plan de cinéma, le regard repart de là où il est
 export const forzada = { activa: false };   // pour les captures du test : caméra posée à la main
 
-// Tous les points tiennent-ils dans l'image (sous le cartel de consigne, au-dessus du soubassement) ?
-function cabe(cam) {
-  prueba.copy(cam, false); prueba.position.copy(destino); prueba.lookAt(mira); prueba.updateMatrixWorld();
-  for (const q of puntos) { w.copy(q).project(prueba); if (w.z > 1 || Math.abs(w.x) > 0.84 || w.y > 0.62 || w.y < -0.84) return false; }
+// Zone vraiment libre de l'image (coordonnées normalisées) : sous le cartel de consigne, au-dessus du soubassement
+// et de ses boutons. Les objets doivent y tenir, étiquette comprise.
+const ZONA = { x: 0.8, arriba: 0.56, abajo: -0.5 };
+function cabe() {
+  prueba.position.copy(destino); prueba.lookAt(mira); prueba.updateMatrixWorld();
+  for (const q of puntos) { w.copy(q).project(prueba); if (w.z > 1 || Math.abs(w.x) > ZONA.x || w.y > ZONA.arriba || w.y < ZONA.abajo) return false; }
   return true;
 }
-// Cadre le héros et ses objectifs ensemble : la caméra recule et monte jusqu'à ce que tout soit visible.
+// Cadre le héros et ses objectifs ensemble. Pour chaque place essayée (de plus en plus loin, puis de plus en plus haut),
+// l'inclinaison est choisie pour que le point le plus haut et le plus bas tiennent dans la zone libre.
 function encuadrar(cam, p, incluir, { dist, alto, lado }) {
   puntos.length = 0; let i = 0;
   const s = alturaSuelo(p.z); puntos.push(reserva[i++].set(p.x, s, p.z), reserva[i++].set(p.x, s + 1.7, p.z));
@@ -24,10 +28,15 @@ function encuadrar(cam, p, incluir, { dist, alto, lado }) {
   const n = Math.min(7, incluir.length);
   for (let j = 0; j < n; j++) { const q = incluir[j], y = q.y ?? alturaSuelo(q.z); cx += q.x; cz += q.z; puntos.push(reserva[i++].set(q.x, y, q.z), reserva[i++].set(q.x, y + 0.75, q.z)); }
   cx = (p.x + cx / n) / 2; cz = (p.z + cz / n) / 2;
-  for (let k = 0; k <= 24; k++) {
-    destino.set(THREE.MathUtils.clamp(cx * lado, -4.5, 4.5), PATIO.sueloPatio + alto + k * 0.16, Math.min(PATIO.camaraZMax, cz + dist + k * 0.4));
-    mira.set(destino.x, PATIO.sueloPatio + 1.0 + Math.max(0, -1.5 - cz) * 0.25, cz - 2.2);   // près du mur, le regard remonte
-    if (cabe(cam)) return;
+  prueba.copy(cam, false);
+  const t = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), arriba = Math.atan(ZONA.arriba * t), abajo = Math.atan(-ZONA.abajo * t);
+  for (let k = 0; k <= 30; k++) {
+    destino.set(THREE.MathUtils.clamp(cx * lado, -4.5, 4.5), PATIO.sueloPatio + alto + k * 0.1, Math.min(PATIO.camaraZMax, cz + dist + k * 0.4));
+    let alta = -Infinity, baja = Infinity;
+    for (const q of puntos) { const a = Math.atan2(q.y - destino.y, Math.max(0.3, destino.z - q.z)); alta = Math.max(alta, a); baja = Math.min(baja, a); }
+    const inclina = ((alta - arriba) + (baja + abajo)) / 2;   // au milieu de l'intervalle permis
+    mira.set(destino.x, destino.y + Math.tan(inclina) * 8, destino.z - 8);
+    if (cabe()) return;
   }
 }
 
