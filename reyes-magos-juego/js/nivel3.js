@@ -258,12 +258,12 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
       const g = regalos[id]; if (g.estado !== 'flotando') continue;
       const r = reyes[frasesB[indice].rey]; g.aparece = Math.min(1, g.aparece + dt * 2.5);
       const lado = r.x > 0.3 ? -1 : 1;          // a la altura de la mano, del lado del centro (más arriba lo tapan los textos)
-      g.objeto.scale.setScalar(1.5 * g.aparece); g.objeto.position.set(r.x + lado * 0.8, 0.95 + Math.sin(tiempo * 2.2) * 0.08, r.z + 0.3); g.objeto.rotation.y += dt * 0.9;
+      g.objeto.scale.setScalar(2 * g.aparece); g.objeto.position.set(r.x + lado * 0.8, 0.95 + Math.sin(tiempo * 2.2) * 0.08, r.z + 0.3); g.objeto.rotation.y += dt * 0.9;
       foco.position.set(r.x, 0.3, r.z); foco.material.opacity = 0.55 + Math.sin(tiempo * 3) * 0.3;
     }
     if (bajando) {
       bajando.t += dt; const k = Math.min(1, bajando.t / 0.9), [x, z] = sitioRegalo(bajando.rey.marca), o = bajando.g.objeto, d = bajando.desde, L = THREE.MathUtils.lerp;
-      o.position.set(L(d.x, x, k), L(d.y, 0, k) + Math.sin(k * Math.PI) * 0.6, L(d.z, z, k)); o.scale.setScalar(L(1.5, 1, k));
+      o.position.set(L(d.x, x, k), L(d.y, 0, k) + Math.sin(k * Math.PI) * 0.6, L(d.z, z, k)); o.scale.setScalar(L(2, 1, k));
       if (k >= 1) terminarBajada();
     }
   }
