@@ -174,7 +174,8 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   // las tres frases de NIVEL3.entregas, en otro orden cada partida, con 1, 2 y 3 palabras trampa
   function prepararFrasesB() {
     const verbos = barajar(['llevan', 'llevo', 'llevamos']), minus = t => t.toLowerCase();
-    frasesB = barajar(NIVEL3.entregas).map((en, k) => {
+    const orden = barajar(NIVEL3.entregas); if (orden[0].rey === idHeroe) orden.push(orden.shift());     // la primera frase, la del ejemplo, es la de un Rey quieto
+    frasesB = orden.map((en, k) => {
       const nombre = REYES[en.rey].nombre, resto = en.frase.slice(nombre.length + 1, -1), verbo = resto.split(' ')[0];
       const otroRegalo = minus(NIVEL3.regalos[barajar(Object.keys(NIVEL3.regalos).filter(r => r !== en.regalo))[0]]), otroRey = REYES[barajar(IDS.filter(id => id !== en.rey))[0]].nombre;
       return { ...en, piezas: [nombre, verbo, resto.slice(verbo.length + 1)], malas: [verbos[k], ...(k >= 1 ? [otroRegalo] : []), ...(k >= 2 ? [otroRey] : [])] };
