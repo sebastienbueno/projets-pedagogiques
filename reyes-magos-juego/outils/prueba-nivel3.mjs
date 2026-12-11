@@ -47,7 +47,7 @@ for(let i=0;i<3;i++){
   if(c.rey!==heroe){
     await ir(0,3.6); await dormir(600); if(i===0) await foto('09-porte');
     if(!erreurRoi){ erreurRoi=true; const otro=Object.entries(e.reyes).find(([id])=>id!==c.rey && id!==heroe)[1];
-      for(let k=0;k<2;k++){ await ir(otro.x,otro.z+1.1); await dormir(400); await accion(); await hasta(`window.__nivel.estado().errores===${k+1}`,15000); if(!k) await foto('10-error-roi'); await dormir(2200); }
+      const base=(await E()).errores; for(let k=0;k<2;k++){ await ir(otro.x,otro.z+1.1); await dormir(400); await accion(); await hasta(`window.__nivel.estado().errores===${base+k+1}`,15000); if(!k) await foto('10-error-roi'); await dormir(2200); }
       e=await E(); console.log(' mauvais Roi : 2 erreurs, cadeau toujours porté',e.llevado,'| nom au-dessus du bon Roi',e.reyes[c.rey].ayuda); }
     const r=(await E()).reyes[c.rey]; await ir(r.x,r.z+1.1); await dormir(400); await accion();
   }

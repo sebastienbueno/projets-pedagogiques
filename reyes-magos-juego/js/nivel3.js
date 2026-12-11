@@ -161,7 +161,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   // Coger otro regalo o dárselo a otro Rey es un error (« No. Leo otra vez. »). Ayuda tras dos errores: la etiqueta
   // del regalo se pone dorada, o el nombre aparece sobre el Rey.
   const CERCA = 1.5;
-  let llevado = null;
+  let llevado = null, fallos = 0;          // fallos: errores en este paso (coger o dar), para la ayuda
   function regaloCerca() { let r = null, d0 = CERCA; for (const id in regalos) { const g = regalos[id], d = dist(heroe, g); if (g.estado === 'piedra' && d < d0) { d0 = d; r = g; } } return r; }
   function reyCerca() { let r = null, d0 = CERCA; for (const id of IDS) { const d = dist(heroe, reyes[id]); if (id !== idHeroe && d < d0) { d0 = d; r = reyes[id]; } } return r; }
   async function empezarB() {
@@ -180,7 +180,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     regalo.objeto.visible = true; regalo.objeto.rotation.y = 0; regalo.objeto.position.set(x, 0, z);
   }
   function errorB() {
-    errores++; ui.decirNo(); if (errores < 2) return;
+    errores++; fallos++; ui.decirNo(); if (fallos < 2) return;
     const item = NIVEL3.entregas[indice];
     if (!llevado) regalos[item.regalo].letrero.material.color.set(0xffe08a);
     else nombreSobre(reyes[item.rey]);
@@ -188,7 +188,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   function entregado(rey) {
     const item = NIVEL3.entregas[indice], g = llevado; llevado = null; colocarRegalo(g, rey); ayudas.forEach(quitarNombre); marcarAccionPosible(false);
     if (rey !== heroe) { rey.jugar('Saluer'); rey.desde = tiempo; }
-    exito(item.frase, () => { indice++; if (indice < NIVEL3.entregas.length) ui.ponerFrase(NIVEL3.entregas[indice].frase); else empezarC(); });
+    fallos = 0; exito(item.frase, () => { indice++; if (indice < NIVEL3.entregas.length) ui.ponerFrase(NIVEL3.entregas[indice].frase); else empezarC(); });
   }
   function evaluarB(accion) {
     const item = NIVEL3.entregas[indice]; if (!item) return;
@@ -198,7 +198,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     marcarAccionPosible(!!(g || rey)); if (!accion || pausa > 0) return;
     if (g) {
       if (g.id !== item.regalo) return errorB();
-      llevado = g; g.estado = 'llevado'; g.letrero.visible = false; g.letrero.material.color.set(0xffffff); ui.sonar('toque');
+      llevado = g; fallos = 0; g.estado = 'llevado'; g.letrero.visible = false; g.letrero.material.color.set(0xffffff); ui.sonar('toque');
       if (item.rey === idHeroe) entregado(heroe);         // su propia frase: el héroe ya lleva su regalo
     } else if (rey) {
       if (rey.id !== item.rey) return errorB();
@@ -293,7 +293,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
       else if (r.estado === 'espera') r.jugar('Idle');
       r.actualizar(dt);
     }
-    if (llevado) { const a = heroe.objeto.rotation.y; llevado.objeto.position.set(heroe.x + Math.sin(a) * 0.55, 1.05, heroe.z + Math.cos(a) * 0.55); llevado.objeto.rotation.y = a; }
+    if (llevado) { const a = heroe.objeto.rotation.y; llevado.objeto.position.set(heroe.x + Math.sin(a) * 0.25, 2.15 + Math.sin(tiempo * 3) * 0.05, heroe.z + Math.cos(a) * 0.25); llevado.objeto.rotation.y = a; }     // por encima de la cabeza: se ve aunque el héroe esté de espaldas
     if (!cambiando) { if (parte === 'A') evaluarA(); else if (parte === 'B') evaluarB(accion); else if (parte === 'C') evaluarC(); }
     const latido = 0.6 + Math.sin(tiempo * 3) * 0.3;
     for (const k in marcas) marcas[k].aro.material.opacity = marcas[k].rey && parte !== 'B' ? 0.25 : latido;
