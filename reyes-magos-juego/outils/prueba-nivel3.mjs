@@ -40,13 +40,13 @@ for(let i=0;i<3;i++){
   const regalo=e.regalos[f.regalo]; console.log('B',i,'|',await page.textContent('#frase'),'| mots :',e.palabras.map(w=>w.texto+(w.buena?'':'(x)')).join(', '),'| Roi',f.rey,'cadeau',f.regalo,'visible',regalo.visible,'au-dessus du Roi',Math.hypot(regalo.x-e.reyes[f.rey].x,regalo.z-e.reyes[f.rey].z).toFixed(2),'y',regalo.y.toFixed(2),'| nom affiché',e.reyes[f.rey].ayuda);
   if(i===0){
     // un mot piège qui passe sur le héros immobile : pas d'erreur
-    for(let n=0;n<40;n++){ e=await E(); const m=e.palabras.find(w=>!w.buena && lisible(w) && Math.abs(w.x+Math.sign(w.v)*1.1)<3.6); if(m){ await ir(m.x+Math.sign(m.v)*1.1,m.z); break; } await dormir(250); }
-    await dormir(1800); e=await E(); console.log(' mot piège passé sur le héros immobile → erreurs',e.errores,'(attendu 0)'); await ir(0,4.2); await dormir(1500);
+    let piege=null; for(let n=0;n<40 && !piege;n++){ e=await E(); piege=e.palabras.find(w=>!w.buena && lisible(w) && Math.abs(w.x+Math.sign(w.v)*1.1)<3.6); if(piege) await ir(piege.x+Math.sign(piege.v)*1.1,piege.z); else await dormir(250); }
+    await hasta(`window.__nivel.estado().palabras.find(w=>w.texto==='${piege.texto}')?.bloqueada`,30000); e=await E(); console.log(' mot piège',piege.texto,'passé sur le héros immobile → erreurs',e.errores,'(attendu 0)'); await ir(0,4.2); await dormir(1500);
     // deux erreurs en marchant vers un mot piège (vrai clavier)
     for(let k=0;k<2;k++){
       let m=null; for(let n=0;n<60 && !m;n++){ e=await E(); m=e.palabras.find(w=>!w.buena && lisible(w) && Math.abs(w.x)<2.6); if(!m) await dormir(250); }
-      const cote=m.x>0?-1:1; await ir(m.x+cote*1.5,m.z); await page.keyboard.down(cote>0?'ArrowLeft':'ArrowRight'); await dormir(450); await page.keyboard.up(cote>0?'ArrowLeft':'ArrowRight');
-      await hasta(`window.__nivel.estado().errores===${k+1}`,8000); if(!k) await foto('08-error-B'); await ir(0,4.2); await dormir(2200);
+      const cote=m.x>0?-1:1, touche=cote>0?'ArrowLeft':'ArrowRight'; await ir(m.x+cote*1.5,m.z); await page.keyboard.down(touche);
+      await hasta(`window.__nivel.estado().errores===${k+1}`,15000); await page.keyboard.up(touche); if(!k) await foto('08-error-B'); await ir(0,4.2); await dormir(2200);
     }
     e=await E(); console.log(' aide après 2 erreurs : mot doré',e.palabras.filter(w=>w.clara).map(w=>w.texto).join(','),'| nom au-dessus du Roi',e.reyes[f.rey].ayuda);
   }

@@ -133,7 +133,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   ui.ponerConsigna(NIVEL3.consignaA); ui.ponerGlosa(NIVEL3.glosaA); ui.ponerFrase(NIVEL3.lugares[0].frase); ui.pictograma(true); ui.sinAccion(true);
   ui.prepararRegla(NIVEL2.regla, NIVEL3.final.verbo, NIVEL3.final.tabla, abierta => { enPausa = abierta; });
 
-  function nombreSobre(rey) { if (rey.ayuda) return; const s = cartel(REYES[rey.id].nombre, { alto: 0.55, fondo: '#fdf8ea', tinta: '#0a1738' }); s.position.y = 2.7; rey.objeto.add(s); rey.ayuda = s; ayudas.push(rey); }
+  function nombreSobre(rey, y = 2.7) { if (rey.ayuda) return; const s = cartel(REYES[rey.id].nombre, { alto: 0.55, fondo: '#fdf8ea', tinta: '#0a1738' }); s.position.y = y; rey.objeto.add(s); rey.ayuda = s; ayudas.push(rey); }
   function quitarNombre(rey) { if (rey.ayuda) { rey.objeto.remove(rey.ayuda); rey.ayuda.material.map.dispose(); rey.ayuda.material.dispose(); rey.ayuda = null; } }
   const TOTAL = NIVEL3.lugares.length + NIVEL3.entregas.length + 4 + NIVEL3.final.frases.length; let hechas = 0; ui.contador(`0 / ${TOTAL}`);      // avance del nivel, siempre a la vista
   let movimiento = 0;
@@ -184,7 +184,10 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   function empezarFrase() {
     const f = frasesB[indice], g = regalos[f.regalo]; cogidas = f.piezas.map(() => false); errores = 0;
     g.estado = 'flotando'; g.aparece = 0; g.objeto.visible = true; foco.visible = true;
-    if (indice === 0) nombreSobre(reyes[f.rey]);        // primera frase: el nombre del Rey está a la vista, para entender el juego
+    if (indice === 0) nombreSobre(reyes[f.rey], 2.4);        // primera frase: el nombre del Rey está a la vista, para entender el juego
+    // traducciones: la consigna y solo los regalos que pasan por el patio en esta frase (todas no caben en una línea)
+    const textos = [...f.piezas, ...f.malas], esRegalo = es => Object.values(NIVEL3.regalos).some(r => r.toLowerCase() === es);
+    ui.ponerGlosa(NIVEL3.glosaB.filter(([es]) => !esRegalo(es) || textos.includes(es)));
     quitarPalabras(); const lista = barajar([...f.piezas.map(t => [t, true]), ...f.malas.map(t => [t, false])]), porCarril = [[], []];
     lista.forEach((t, i) => porCarril[i % 2].push(t));
     porCarril.forEach((l, c) => { const paso = 2 * BORDE_X / l.length, desde = Math.random() * paso; l.forEach(([t, buena], i) => palabras.push(crearPalabra(t, buena, CARRILES[c], -BORDE_X + (desde + i * paso) % (2 * BORDE_X)))); });
@@ -197,8 +200,8 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     for (const id in regalos) { regalos[id].objeto.visible = false; regalos[id].estado = 'oculto'; }
     for (const id of IDS) if (id !== idHeroe) { const r = reyes[id]; r.estado = 'colocado'; r.objeto.position.set(r.marca.x, 0, r.marca.z); }
     activo = heroe; heroe.estado = 'heroe'; heroe.objeto.position.set(0, 0, 4.2); heroe.objeto.rotation.y = Math.PI;
+    ui.ponerConsigna(NIVEL3.consignaB); ui.sinAccion(true); ui.pictograma(true); movido = false;
     prepararFrasesB(); empezarFrase();
-    ui.ponerConsigna(NIVEL3.consignaB); ui.ponerGlosa(NIVEL3.glosaB); ui.sinAccion(true); ui.pictograma(true); movido = false;
     colocarCamara(true); await ui.fundido(false); cambiando = false;
   }
   function sitioRegalo(m) { return [m.x + (m.x < 0 ? 0.75 : -0.75) * (m.lado === 'delante' ? 0 : 1), m.z - (m.lado === 'delante' ? 1.0 : 0.75)]; }
@@ -212,7 +215,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     const f = frasesB[indice], i = cogidas.indexOf(false), w = palabras.find(o => o.texto === f.piezas[i] && !o.cogida);
     if (!w || w.clara) return; w.clara = true;
     const s = cartel(w.texto, { alto: 0.5, fondo: '#ffe08a', tinta: '#0a1738', borde: '#ffffff' }); w.cartel.material.map.dispose(); w.cartel.material.map = s.material.map; s.material.dispose();
-    if (i === 0) nombreSobre(reyes[f.rey]);
+    if (i === 0) nombreSobre(reyes[f.rey], 2.4);
   }
   function atrapar(w, i) {
     const f = frasesB[indice]; w.cogida = true; cogidas[i] = true; ui.sonar('toque');
@@ -222,7 +225,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     if (rey !== heroe) { rey.jugar('Saluer'); rey.desde = tiempo; }
     exito(f.frase, () => { ayudas.forEach(quitarNombre); terminarBajada(); indice++; if (indice < frasesB.length) empezarFrase(); else empezarC(); });
   }
-  function evaluarB(paso) {
+  function evaluarB(antes, paso) {
     const f = frasesB[indice]; if (!f || pausa > 0) return;
     for (const w of palabras) {
       if (w.cogida || w.fuera) continue;
@@ -232,7 +235,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
       const i = w.buena ? f.piezas.findIndex((t, k) => t === w.texto && !cogidas[k]) : -1;
       if (i >= 0) { atrapar(w, i); return; }
       w.bloqueada = true;                     // no vuelve a contar hasta que el héroe se aleje
-      if (movimiento > 0.8 && paso.x * (w.x - heroe.x) + paso.z * (w.z - heroe.z) > 0) { errores++; ui.decirNo(); w.rojo = 0.9; if (errores >= 2) ayudarB(); }
+      if (movimiento > 0.8 && paso.x * (w.x - antes.x) + paso.z * (w.z - antes.z) > 0) { errores++; ui.decirNo(); w.rojo = 0.9; if (errores >= 2) ayudarB(); }
     }
   }
   function moverPalabras(dt) {
@@ -253,7 +256,8 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     for (const id in regalos) {
       const g = regalos[id]; if (g.estado !== 'flotando') continue;
       const r = reyes[frasesB[indice].rey]; g.aparece = Math.min(1, g.aparece + dt * 2.5);
-      g.objeto.scale.setScalar(1.5 * g.aparece); g.objeto.position.set(r.x, 3.15 + Math.sin(tiempo * 2.2) * 0.08, r.z); g.objeto.rotation.y += dt * 0.9;
+      const lado = r.x > 0.3 ? -1 : 1;          // a la altura de la mano, del lado del centro (más arriba lo tapan los textos)
+      g.objeto.scale.setScalar(1.5 * g.aparece); g.objeto.position.set(r.x + lado * 0.8, 0.95 + Math.sin(tiempo * 2.2) * 0.08, r.z + 0.3); g.objeto.rotation.y += dt * 0.9;
       foco.position.set(r.x, 0.3, r.z); foco.material.opacity = 0.55 + Math.sin(tiempo * 3) * 0.3;
     }
     if (bajando) {
@@ -350,7 +354,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
       r.actualizar(dt);
     }
     moverPalabras(dt); moverRegalos(dt);
-    if (!cambiando) { if (parte === 'A') evaluarA(); else if (parte === 'B') evaluarB({ x: p.x - antes.x, z: p.z - antes.z }); else if (parte === 'C') evaluarC(); }
+    if (!cambiando) { if (parte === 'A') evaluarA(); else if (parte === 'B') evaluarB(antes, { x: p.x - antes.x, z: p.z - antes.z }); else if (parte === 'C') evaluarC(); }
     const latido = 0.6 + Math.sin(tiempo * 3) * 0.3;
     for (const k in marcas) marcas[k].aro.material.opacity = marcas[k].rey ? 0.25 : latido;
     for (const v of opciones) v.aro.material.opacity = latido;
