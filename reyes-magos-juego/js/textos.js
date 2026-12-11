@@ -58,10 +58,9 @@ export const NIVEL2 = {
 
 export const NIVEL3 = {
   consignaA: 'LLEVO a cada Rey a su lugar.',
-  // Parte B (pendiente de validar por el profesor): se atrapan las palabras de la frase del Rey que brilla.
-  consignaB: 'ATRAPO las palabras.',
+  consignaB: 'LLEVO el regalo al Rey.',
   glosaA: [['su lugar', 'sa place']],
-  glosaB: [['atrapo', "j'attrape"], ['las palabras', 'les mots'], ['el cofre', 'le coffre'], ['la copa', 'la coupe'], ['el frasco', 'le flacon']],
+  glosaB: [['el cofre', 'le coffre'], ['la copa', 'la coupe'], ['el frasco', 'le flacon']],
   // izquierda y derecha se entienden desde la cámara
   lugares: [
     { frase: 'Melchor está a la izquierda.', rey: 'melchor', lado: 'izquierda' },
