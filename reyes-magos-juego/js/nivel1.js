@@ -1,11 +1,11 @@
 // Nivel 1 — « Los tres Reyes » (desierto, noche).
 import * as THREE from 'three';
-import { asentar, cartel, texturaHalo } from './motor.js?v=9';
-import { Figura, crearRey, crearCamello, tenir } from './personajes.js?v=9';
-import { leerMando, tomarAccion } from './controles.js?v=9';
-import * as ui from './interfaz.js?v=9';
-import { REYES, IDS, NIVEL1 } from './textos.js?v=9';
-import { crearSuelo, texturaEstrella } from './desierto.js?v=9';
+import { asentar, cartel, texturaHalo } from './motor.js?v=10';
+import { Figura, crearRey, crearCamello, tenir } from './personajes.js?v=10';
+import { leerMando, tomarAccion } from './controles.js?v=10';
+import * as ui from './interfaz.js?v=10';
+import { REYES, IDS, NIVEL1 } from './textos.js?v=10';
+import { crearSuelo, texturaEstrella } from './desierto.js?v=10';
 
 const A = 'assets/';
 const VEL = 4.3, RADIO_MUNDO = 27, ALCANCE = 2.7;
