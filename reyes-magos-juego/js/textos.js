@@ -58,7 +58,10 @@ export const NIVEL2 = {
 
 export const NIVEL3 = {
   consignaA: 'LLEVO a cada Rey a su lugar.',
-  consignaB: 'LLEVO el regalo al Rey.',
+  // Partes B y C: consignas pendientes de validar por el profesor.
+  consignaB: 'LLEVO el regalo a Jesús.',
+  consignaC: 'LLEVO la estrella al Rey.',
+  glosaC: [['la estrella', "l'étoile"]],
   glosaA: [['su lugar', 'sa place']],
   glosaB: [['el cofre', 'le coffre'], ['la copa', 'la coupe'], ['el frasco', 'le flacon']],
   // izquierda y derecha se entienden desde la cámara
@@ -68,10 +71,6 @@ export const NIVEL3 = {
     { frase: 'Gaspar está delante.', rey: 'gaspar', lado: 'delante' },
   ],
   lados: { izquierda: 'IZQUIERDA', derecha: 'DERECHA', delante: 'DELANTE' },
-  // --- Añadidos para alargar el nivel (pendientes de validar por el profesor). Solo reutilizan frases del cuaderno. ---
-  // Parte C, preguntas sobre el cuadro: « ____ está a la derecha. », « Gaspar lleva ____. »…
-  dondeEsta: { izquierda: 'a la izquierda', derecha: 'a la derecha', delante: 'delante' },
-  observar: { consigna: 'MIRO a los Reyes y ELIJO.', glosa: null },
   regalos: { cofre: 'EL COFRE', copa: 'LA COPA', frasco: 'EL FRASCO' },
   entregas: [
     { frase: 'Melchor lleva el cofre.', rey: 'melchor', regalo: 'cofre' },
@@ -82,12 +81,6 @@ export const NIVEL3 = {
     consigna: 'ELIJO el verbo correcto.',
     hueco: 'Los Reyes ____ regalos para Jesús.',
     formas: ['llevan', 'lleva', 'llevamos'], correcta: 'llevan',
-    // tres frases con LLEVAR (las dos primeras son del nivel 2), con 3, 4 y 5 carteles
-    frases: [
-      { hueco: 'Melchor ____ un regalo.', correcta: 'lleva', completa: 'Melchor lleva un regalo.', formas: ['lleva', 'llevan', 'llevo'] },
-      { hueco: 'Vosotros ____ regalos.', correcta: 'lleváis', completa: 'Vosotros lleváis regalos.', formas: ['lleváis', 'llevamos', 'llevan', 'llevas'] },
-      { hueco: 'Los Reyes ____ regalos para Jesús.', correcta: 'llevan', completa: 'Los Reyes llevan regalos para Jesús.', formas: ['llevan', 'lleva', 'llevamos', 'llevo', 'lleváis'] },
-    ],
     completa: 'Los Reyes llevan regalos para Jesús.',
     cierre: 'Los Reyes vienen de todo el mundo para adorar a Jesús.',
     verbo: 'LLEVAR', tabla: ['llevo', 'llevas', 'lleva', 'llevamos', 'lleváis', 'llevan'],

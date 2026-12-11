@@ -31,36 +31,32 @@ for(let i=0;i<3;i++){
   await ir(e.marcas[lados[i]].x,e.marcas[lados[i]].z+0.5); await hasta('window.__nivel.estado().pausa>0'); await dormir(600); await foto('06-exito-A-'+i);
 }
 await hasta(`window.__nivel.estado().parte==='B' && ${libre}`); await dormir(1500); await foto('07-parteB'); e=await E(); console.log('partie B, primeras',e.primeras,'bouton Acción visible',await page.locator('#accion').isVisible(),'| consigne',await page.textContent('#consigna'));
-// Partie B : le héros prend le cadeau de la phrase avec Acción et l'apporte au Roi de la phrase
-const accion=()=>page.evaluate('window.__nivel.accion()'); let erreurRoi=false;
+// Partie B : le Roi de la phrase prend son cadeau avec Acción et l'apporte à Jésus (cercle devant l'étable)
+const accion=()=>page.evaluate('window.__nivel.accion()');
 for(let i=0;i<3;i++){
-  await hasta(`window.__nivel.estado().parte==='B' && window.__nivel.estado().indice===${i} && ${libre}`); await ir(0,4.3); await dormir(400); e=await E(); const c=e.correcta;
-  console.log('B',i,'|',await page.textContent('#frase'),'→',c.regalo,'→',c.rey,'| étiquettes',Object.values(e.regalos).filter(g=>g.etiqueta).length);
+  await hasta(`window.__nivel.estado().parte==='B' && window.__nivel.estado().indice===${i} && ${libre} && window.__nivel.estado().reyes[window.__nivel.estado().correcta.rey].estado==='heroe'`); e=await E(); const c=e.correcta;
+  console.log('B',i,'|',await page.textContent('#frase'),'| Roi dirigé',e.activo,'(attendu',c.rey+') | cadeau',c.regalo);
   if(i===0){ // deux fois le mauvais cadeau
     const malo=Object.entries(e.regalos).find(([id,g])=>g.estado==='piedra' && id!==c.regalo);
     await ir(malo[1].x,malo[1].z+1.25); await dormir(400); console.log(' près d\'un cadeau : bouton Acción allumé',(await E()).accionPosible);
     for(let k=0;k<2;k++){ await accion(); await hasta(`window.__nivel.estado().errores===${k+1}`,15000); if(!k) await foto('08-error-cadeau'); await dormir(2200); }
     e=await E(); console.log(' aide après 2 erreurs : étiquette dorée',e.regalos[c.regalo].ayuda,'| mauvais cadeau pris ?',e.llevado);
   }
-  const g=e.regalos[c.regalo]; await ir(g.x,g.z+1.25); await dormir(400); await accion();
-  await hasta(`window.__nivel.estado().llevado==='${c.regalo}' || window.__nivel.estado().pausa>0`,15000);
-  if(c.rey!==heroe){
-    await ir(0,3.6); await dormir(600); if(i===0) await foto('09-porte');
-    if(!erreurRoi){ erreurRoi=true; const otro=Object.entries(e.reyes).find(([id])=>id!==c.rey && id!==heroe)[1];
-      const base=(await E()).errores; for(let k=0;k<2;k++){ await ir(otro.x,otro.z+1.1); await dormir(400); await accion(); await hasta(`window.__nivel.estado().errores===${base+k+1}`,15000); if(!k) await foto('10-error-roi'); await dormir(2200); }
-      e=await E(); console.log(' mauvais Roi : 2 erreurs, cadeau toujours porté',e.llevado,'| nom au-dessus du bon Roi',e.reyes[c.rey].ayuda); }
-    const r=(await E()).reyes[c.rey]; await ir(r.x,r.z+1.1); await dormir(400); await accion();
-  }
-  await hasta('window.__nivel.estado().pausa>0',15000); await dormir(500); await foto('11-exito-B-'+i);
-  e=await E(); console.log(' réussi :',await page.textContent('#frase'),'| cadeau',e.regalos[c.regalo].estado,'chez',e.regalos[c.regalo].rey);
+  const g=e.regalos[c.regalo]; await ir(g.x,g.z+1.25); await dormir(400); await accion(); await hasta(`window.__nivel.estado().llevado==='${c.regalo}'`,15000);
+  await ir(e.ante.x+1.8,e.ante.z+1.2); await dormir(800); if(i===0) await foto('09-porte');
+  await ir(e.ante.x,e.ante.z); await hasta('window.__nivel.estado().pausa>0',15000); await dormir(600); await foto('10-exito-B-'+i);
+  e=await E(); console.log(' réussi :',await page.textContent('#frase'),'| cadeau',e.regalos[c.regalo].estado,'devant la crèche z',e.regalos[c.regalo].z.toFixed(2),'(étable',e.establo.toFixed(2)+')');
 }
-// Partie C : questions d'observation puis verbes
-await hasta(`window.__nivel.estado().parte==='C' && ${libre}`); await dormir(1500); e=await E(); const total=e.total; console.log('partie C,',total,'questions');
+// Partie C : l'élève amène l'étoile sur le Roi de la phrase, puis la phrase finale avec 3 panneaux
+await hasta(`window.__nivel.estado().parte==='C' && ${libre}`); await dormir(1200); e=await E(); const total=e.total; console.log('partie C,',total,'questions, on dirige :',e.activo);
+// clavier : l'étoile bouge
+{ const a=(await E()).heroe; await page.keyboard.down('ArrowLeft'); await dormir(1500); await page.keyboard.up('ArrowLeft'); const b=(await E()).heroe; console.log('clavier : étoile déplacée de',(a.x-b.x).toFixed(2),'m vers la gauche'); }
 for(let q=0;q<total;q++){
-  await hasta(`window.__nivel.estado().parte==='C' && window.__nivel.estado().indice===${q} && ${libre}`); await ir(0,4.3); await dormir(500); e=await E();
-  console.log('C',q,await page.textContent('#frase'),'|',e.verbos.map(v=>v.forma).join(' / '),'→',e.correcta); await foto('13-C-'+q);
-  if(q===0||q===4){ const malo=e.verbos.find(v=>v.forma!==e.correcta); for(let k=0;k<2;k++){ await ir(malo.x,malo.z); await page.waitForSelector('#aviso:not([hidden])'); await ir(0,4.3); await dormir(2600); } console.log(' aide après 2 erreurs :',q===4?'regla '+(await E()).regla:'noms '+Object.values((await E()).reyes).filter(r=>r.ayuda).length); await foto('13-ayuda-'+q); }
-  const bueno=e.verbos.find(v=>v.forma===e.correcta); await ir(bueno.x,bueno.z); await hasta('window.__nivel.estado().pausa>0 || window.__nivel.estado().terminado'); await dormir(500);
+  await hasta(`window.__nivel.estado().parte==='C' && window.__nivel.estado().indice===${q} && ${libre}`); await dormir(300); e=await E(); const c=e.correcta;
+  console.log('C',q,await page.textContent('#frase'),'→',c.verbo?c.correcta+' parmi '+e.verbos.map(v=>v.forma).join('/'):c.rey); await foto('11-C-'+q);
+  if(q===0){ const otro=Object.entries(e.reyes).find(([id])=>id!==c.rey)[1]; for(let k=0;k<2;k++){ await ir(otro.x,otro.z); await page.waitForSelector('#aviso:not([hidden])'); if(!k) await foto('12-error-C'); await ir(0,3.4); await dormir(2600); } console.log(' aide après 2 erreurs : nom au-dessus du bon Roi',(await E()).reyes[c.rey].ayuda); }
+  if(c.verbo){ const malo=e.verbos.find(v=>v.forma!==c.correcta); for(let k=0;k<2;k++){ await ir(malo.x,malo.z); await page.waitForSelector('#aviso:not([hidden])'); await ir(0,3.4); await dormir(2600); } console.log(' aide après 2 erreurs : regla',(await E()).regla); }
+  const cible=c.verbo?e.verbos.find(v=>v.forma===c.correcta):e.reyes[c.rey]; await ir(cible.x,cible.z); await hasta('window.__nivel.estado().pausa>0 || window.__nivel.estado().terminado'); await dormir(500);
 }
 await hasta('window.__nivel.estado().terminado'); await dormir(2500); await foto('15-final'); e=await E(); console.log('fin',e.terminado,'primeras',e.primeras,'/',e.hechas, JSON.stringify(Object.fromEntries(Object.entries(e.reyes).map(([k,v])=>[k,v.anim]))));
 await dormir(5000); await foto('16-estrella');
