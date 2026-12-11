@@ -227,7 +227,7 @@ export function nivel1({ estado, pie, guardar, terminar }) {
     if (porta && maestra.mano) { maestra.mano.getWorldPosition(v); porta.position.set(v.x, Math.max(Y, v.y - 0.42), v.z); }
     objetivo.length = 0;
     if (parte === 'a') { if (heroe.carga) for (const k of carteles) objetivo.push(k.zona); else objetivo.push(cubos[0].position); }
-    else if (parte === 'b') { if (heroe.carga) objetivo.push(PIE); else for (const k of cubos) objetivo.push(k.position); }
+    else if (parte === 'b') { if (heroe.carga || pausa) objetivo.push(PIE); else for (const k of cubos) objetivo.push(k.position); }   // à genoux : on reste sur le héros et le mur
     seguir(dt, heroe.g.position, { incluir: objetivo });
     const t = performance.now() / 1000, q = posible();
     for (const k of cubos) {
