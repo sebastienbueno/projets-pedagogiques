@@ -110,4 +110,4 @@ Choix à noter :
 
 ## 7. Poids
 
-Archive : 14,3 Mo de modèles et d'images. Patio : 27 Mo, chargé à tous les niveaux. Bibliothèques : environ 4 Mo. Triangles par niveau (d'après le manifeste) : niveau 1 ≈ 70 000, niveau 2 ≈ 190 000, niveau 3 ≈ 80 000, niveau 4 ≈ 160 000 dont 80 000 animés, plus le patio. Mesures réelles à chaque étape.
+Archive : 14,3 Mo de modèles et d'images. Patio : 27 Mo, chargé à tous les niveaux. Bibliothèques : environ 4 Mo. Triangles par niveau (d'après le manifeste) : niveau 1 ≈ 190 000 au plus (atelier de la partie B : pinceau, pot et plateau de pigments), accueil ≈ 220 000, niveau 2 ≈ 190 000, niveau 3 ≈ 80 000, niveau 4 ≈ 160 000 dont 80 000 animés, plus le patio. Mesures réelles à chaque étape.

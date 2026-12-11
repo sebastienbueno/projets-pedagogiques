@@ -38,24 +38,36 @@ export function portada() {
     const p = clip ? new Personaje(nombre) : { g: crear(nombre), avanzar() {} };
     if (clip) p.poner(clip); p.g.position.set(x, alturaSuelo(z), z); p.g.rotation.y = giro; p.g.add(sombra(clip ? 0.55 : 0.4)); mundo.add(p.g); return p;
   };
-  // Le chantier, devant la fresque : la maîtresse montre le mur, une apprentie peint à genoux, l'autre regarde
-  const maestra = poner('maestra_muralista', -1.15, -4.3, 0.5, 'Talk_Passionately');
-  const gente = [maestra, poner('aprendiz_chica', -0.55, -5.75, Math.PI, 'Kneeling'), poner('aprendiz_chico', 1.05, -4.55, Math.PI - 0.5, 'Idle')];
-  poner('andamio', 2.35, -5.95, 0.08); poner('cubo_pintura', -0.05, -5.6, 0.4); poner('pigmentos', 0.45, -4.9, -0.3); poner('brocha', 0.2, -5.25, 0.9);
+  // Une affiche : les deux apprentis au premier plan, vus d'en bas, de part et d'autre de la fresque en chantier,
+  // dont les plaques tombent une à une. Le garçon tient un pot de la main gauche : la droite reste libre pour saluer.
+  const chico = poner('aprendiz_chico', 0.45, 3.3, 0.35, 'Idle'), chica = poner('aprendiz_chica', 1.35, 3.45, -0.4, 'Idle');
+  poner('andamio', 2.35, -5.95, 0.08); poner('pigmentos', 0.55, -5.2, -0.3); poner('brocha', 1.75, -5.0, 0.7);
+  const cubo = crear('cubo_pintura'); mundo.add(cubo);
+  let izquierda = null; chico.g.traverse((o) => { if (o.isBone && /LeftHand$/.test(o.name)) izquierda = o; });
+  const gente = [chico, chica], m = new THREE.Vector3();
   (async () => {
-    while (vivo) {
+    for (let vuelta = 0; vivo; vuelta++) {
       mural?.quitar(); mural = new Mural({ id: 'orozco_la_trinchera', x: MUROS.centro, piezas: rejilla(3, 3) });
       const placas = Object.keys(mural.piezas).sort(() => Math.random() - 0.5);
-      await c.espera(1.5);
-      for (const p of placas) { if (!vivo) return; maestra.poner('Pointer'); await mural.descubrir(p); maestra.poner('Talk_Passionately'); await c.espera(1.1); }
-      await c.espera(5);
+      mural.abrir(placas.splice(0, 5));   // la fresque est déjà à moitié restaurée
+      await c.espera(2.5);
+      for (const p of placas) { if (!vivo) return; await mural.descubrir(p); await c.espera(1.6); }
+      await c.espera(6);
     }
   })();
-  // Caméra face à la fresque, qui respire lentement ; l'image est décalée vers la droite (le titre occupe la gauche)
+  (async () => {   // de temps en temps, un apprenti salue le joueur
+    for (let i = 0; vivo; i++) {
+      await c.espera(4.5); if (!vivo) return;
+      const p = i % 2 ? chica : chico; p.poner('Saluer'); await c.espera(2.6); p.poner('Idle');
+    }
+  })();
+  // Caméra basse, qui respire lentement ; l'image est décalée vers la droite (le titre occupe la gauche)
   let t = 0; const cam = patio.camara;
   const quitar = enCuadro((dt) => {
     t += dt; gente.forEach((p) => p.avanzar(dt));
-    c.plano({ pos: [Math.sin(t * 0.17) * 0.35, 2.3 + Math.sin(t * 0.11) * 0.1, 4.0 + Math.cos(t * 0.17) * 0.3], mira: [0, 2.6, -6.7], fov: 46 });
+    const mano = izquierda || chico.mano;
+    if (mano) { mano.getWorldPosition(m); cubo.position.set(m.x, Math.max(chico.g.position.y, m.y - cubo.userData.alto - 0.07), m.z); }
+    c.plano({ pos: [0.9 + Math.sin(t * 0.17) * 0.12, 1.0 + Math.sin(t * 0.11) * 0.05, 5.6 + Math.cos(t * 0.17) * 0.1], mira: [0.9, 1.95, -6.7], fov: 42 });
     cam.setViewOffset(vista.w, vista.h, -vista.w * 0.25, 0, vista.w, vista.h);
   });
   return () => { vivo = false; quitar(); c.cortar(); cam.clearViewOffset(); mural?.quitar(); patio.escena.remove(mundo); };

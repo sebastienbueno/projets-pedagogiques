@@ -1,10 +1,12 @@
-// Tous les textes du jeu, repris mot pour mot du cahier des charges (sections 7 et 8). Rien d'autre.
+// Tous les textes du jeu, repris mot pour mot du cahier des charges (sections 7 et 8). Rien d'autre,
+// sauf la mission de l'accueil (« mision »), demandée par l'enseignant et soumise à sa validation.
 
 export const TXT = {
   titulo: ['Los muros', 'hablan'], sesion: 'Sesión 4 · El juego',
   jugar: 'Jugar', niveles: 'Niveles', creditos: 'Créditos', accion: 'Acción',
   otraVez: 'Otra vez', regla: 'La regla', no: 'No. Leo otra vez.', bien: '¡Muy bien!',
   terminado: ['¡Mural', 'terminado!'], nivel: 'Nivel', saltar: 'Saltar',
+  mision: [['SOY', 'aprendiz de muralista.'], ['RESTAURO', 'los murales.']],
 };
 
 export const NIVELES = [

@@ -39,8 +39,9 @@ export function pantallaTitulo({ jugar, niveles, creditos }) {
     ${liston(TXT.sesion, 520)}
     <div class="titulo portada in" style="--d:.15">${TXT.titulo[0]}<br><b>${TXT.titulo[1]}</b></div>
     <div class="brocha in" style="--d:.25;width:520px"></div>
-    <span class="boton lleno late in" style="--d:.45;margin-top:22px" data-a="jugar">${TXT.jugar}</span>
-    <div class="fila in" style="--d:.6;margin-top:6px"><span class="boton menor" data-a="niveles">${TXT.niveles}</span><span class="boton menor" data-a="creditos">${TXT.creditos}</span></div>
+    <div class="mision">${TXT.mision.map(([v, r], i) => `<p class="in" style="--d:${0.45 + i * 0.25}"><b>${v}</b> ${r}</p>`).join('')}</div>
+    <span class="boton lleno late in" style="--d:1;margin-top:14px" data-a="jugar">${TXT.jugar}</span>
+    <div class="fila in" style="--d:1.15;margin-top:4px"><span class="boton menor" data-a="niveles">${TXT.niveles}</span><span class="boton menor" data-a="creditos">${TXT.creditos}</span></div>
   </div>`;
   P().onclick = (e) => { const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'jugar') jugar(); if (a === 'niveles') niveles(); if (a === 'creditos') creditos(); };
 }

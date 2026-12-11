@@ -5,24 +5,51 @@ import * as THREE from 'three';
 import { patio } from './escena.js';
 import { PATIO, alturaSuelo } from './patio.js';
 
-const destino = new THREE.Vector3(), mira = new THREE.Vector3();
+const destino = new THREE.Vector3(), mira = new THREE.Vector3(), miraSuave = new THREE.Vector3(), w = new THREE.Vector3();
+const prueba = new THREE.PerspectiveCamera(), reserva = Array.from({ length: 16 }, () => new THREE.Vector3()), puntos = [];   // réservés une fois : rien n'est créé à chaque image
+let reanudar = true;   // après un plan de cinéma, le regard repart de là où il est
 export const forzada = { activa: false };   // pour les captures du test : caméra posée à la main
 
+// Tous les points tiennent-ils dans l'image (sous le cartel de consigne, au-dessus du soubassement) ?
+function cabe(cam) {
+  prueba.copy(cam, false); prueba.position.copy(destino); prueba.lookAt(mira); prueba.updateMatrixWorld();
+  for (const q of puntos) { w.copy(q).project(prueba); if (w.z > 1 || Math.abs(w.x) > 0.84 || w.y > 0.62 || w.y < -0.84) return false; }
+  return true;
+}
+// Cadre le héros et ses objectifs ensemble : la caméra recule et monte jusqu'à ce que tout soit visible.
+function encuadrar(cam, p, incluir, { dist, alto, lado }) {
+  puntos.length = 0; let i = 0;
+  const s = alturaSuelo(p.z); puntos.push(reserva[i++].set(p.x, s, p.z), reserva[i++].set(p.x, s + 1.7, p.z));
+  let cx = 0, cz = 0;
+  const n = Math.min(7, incluir.length);
+  for (let j = 0; j < n; j++) { const q = incluir[j], y = q.y ?? alturaSuelo(q.z); cx += q.x; cz += q.z; puntos.push(reserva[i++].set(q.x, y, q.z), reserva[i++].set(q.x, y + 0.75, q.z)); }
+  cx = (p.x + cx / n) / 2; cz = (p.z + cz / n) / 2;
+  for (let k = 0; k <= 24; k++) {
+    destino.set(THREE.MathUtils.clamp(cx * lado, -4.5, 4.5), PATIO.sueloPatio + alto + k * 0.16, Math.min(PATIO.camaraZMax, cz + dist + k * 0.4));
+    mira.set(destino.x, PATIO.sueloPatio + 1.0 + Math.max(0, -1.5 - cz) * 0.25, cz - 2.2);   // près du mur, le regard remonte
+    if (cabe(cam)) return;
+  }
+}
+
 // Suit le héros. « lejos » : vue d'ensemble fixe, pour voir tout le mur (ou les deux murs du niveau 3).
-export function seguir(dt, p, { dist = 5.2, alto = 2.5, lado = 0.6, fov = 50, lejos = false, inmediato = false } = {}) {
+// incluir : points qui doivent rester à l'écran avec le héros (le pot à prendre, les cartels, le pied du mur…)
+export function seguir(dt, p, { dist = 5.2, alto = 2.5, lado = 0.6, fov = 50, lejos = false, inmediato = false, incluir = null } = {}) {
   if (forzada.activa) return;
   const cam = patio.camara;
   if (lejos) { destino.set(0, PATIO.sueloPatio + 1.9, PATIO.camaraZMax - 0.4); mira.set(0, 2.5, PATIO.muroFondo); }
+  else if (incluir?.length) encuadrar(cam, p, incluir, { dist, alto, lado });
   else {
     destino.set(THREE.MathUtils.clamp(p.x * lado, -4.5, 4.5), alturaSuelo(p.z) + alto, Math.min(PATIO.camaraZMax, p.z + dist));
     mira.set(destino.x, alturaSuelo(p.z) + 1.35 + Math.max(0, -1.5 - p.z) * 0.25, destino.z - 8);   // près du mur, le regard remonte vers la fresque
   }
-  cam.position.lerp(destino, inmediato ? 1 : 1 - Math.exp(-dt * 5));
+  if (reanudar) { cam.getWorldDirection(w); miraSuave.copy(cam.position).addScaledVector(w, 8); reanudar = false; }
+  const k = inmediato ? 1 : 1 - Math.exp(-dt * 4);
+  cam.position.lerp(destino, k); miraSuave.lerp(mira, k);
   if (cam.fov !== fov) { cam.fov = THREE.MathUtils.lerp(cam.fov, fov, inmediato ? 1 : Math.min(1, dt * 4)); if (Math.abs(cam.fov - fov) < 0.05) cam.fov = fov; cam.updateProjectionMatrix(); }
-  cam.lookAt(mira);
+  cam.lookAt(miraSuave);
 }
 export function fijar(pos, hacia, fov = 50) {
   forzada.activa = true; const cam = patio.camara;
   cam.position.set(...pos); cam.fov = fov; cam.updateProjectionMatrix(); cam.lookAt(...hacia);
 }
-export const soltar = () => { forzada.activa = false; };
+export const soltar = () => { forzada.activa = false; reanudar = true; };

@@ -20,6 +20,7 @@ const SALIDA = process.argv[2] || path.join(__dirname, 'capturas', 'etapa4'), co
 
   for (let i = 0; i < 6; i++) {
     let v = await ver();
+    if (i === 2 || i === 4) await foto(`4${i === 2 ? 'b' : 'c'}_parte_a_el_cubo_siempre_visible`, 2500);   // le pot, où qu'il soit, reste à l'écran
     const coger = async () => { v = await ver(); await a(v.cubos[0].x + 0.6, v.cubos[0].z + 0.5); await p.waitForTimeout(600); await accion(); };
     await coger();
     if (i === 0) await foto('5_parte_a_llevo_el_cubo', 2000);
@@ -34,12 +35,12 @@ const SALIDA = process.argv[2] || path.join(__dirname, 'capturas', 'etapa4'), co
     if (i === 0) await foto('9_parte_a_acierto_la_placa_cae', 2600);
     await libre(`(v.parte === 'a' && v.n === ${i + 1} || v.parte === 'b') && !v.pausa`);
   }
-  await foto('10_parte_b_el_banco', 2500);
+  await foto('10_parte_b_el_taller', 2500);
   for (let i = 0; i < 4; i++) {
     let v = await ver();
-    const coger = async (buena) => { v = await ver(); const k = v.cubos.find((q) => q.buena === buena); await a(k.x, k.z + 0.9); await p.waitForTimeout(600); const lejos = v.cubos.filter((q) => q !== k); await p.evaluate(() => 0); await accion(); return k; };
-    // pour prendre exactement le pot voulu, le héros se place de son côté
-    const cogerExacto = async (buena) => { v = await ver(); const k = v.cubos.find((q) => q.buena === buena); await a(k.x + (k.x - 0) * 2.2, k.z + 0.75); await p.waitForTimeout(600); await accion(); };
+    if (i === 1 || i === 2) await foto(`10${i === 1 ? 'b_parte_b_pigmentos' : 'c_parte_b_un_objeto_de_cada'}`, 2500);   // d'autres outils à chaque phrase
+    // les trois postes de l'atelier sont éloignés : le héros se place juste à côté de l'outil voulu
+    const cogerExacto = async (buena) => { v = await ver(); const k = v.cubos.find((q) => q.buena === buena); await a(k.x + 0.6, k.z + 0.6); await p.waitForTimeout(600); await accion(); };
     if (i === 1) {
       for (let e = 0; e < 2; e++) { await cogerExacto(false); await a(0, -4.9); await p.waitForTimeout(500); await accion(); if (e === 0) await foto('11_parte_b_error', 2300); await libre(); }
       await foto('12_parte_b_boton_la_regla', 600);

@@ -133,6 +133,9 @@ export class Mural {
     });
   }
 
+  // Plaques déjà tombées, sans animation (l'accueil montre une fresque à moitié restaurée).
+  abrir(nombres) { for (const n of nombres) { this.cubiertas.delete(n); this.trozos[n] = []; } this.pintar(); }
+
   // Une plaque se fissure puis tombe en poussière (0,8 s). Renvoie une promesse.
   descubrir(nombre) {
     if (!this.cubiertas.has(nombre)) return Promise.resolve();
