@@ -21,7 +21,10 @@ const ZONAS = [
 const dentro = (x, z) => ZONAS.some((r) => x >= r.x[0] && x <= r.x[1] && z >= r.z[0] && z <= r.z[1]);
 const obstaculos = [];   // cercles ajoutés par les niveaux (banc, échafaudage, cartels) : { x, z, r }
 export const ponerObstaculo = (o) => { obstaculos.push(o); return () => obstaculos.splice(obstaculos.indexOf(o), 1); };
-const libre = (x, z) => dentro(x, z) && !obstaculos.some((o) => Math.hypot(x - o.x, z - o.z) < o.r);
+// Un niveau peut tenir le héros dans une partie de la cour (là où la caméra peut le cadrer avec ses objectifs).
+let cerca = null;
+export const acotar = (limite) => { cerca = limite; return () => { cerca = null; }; };
+const libre = (x, z) => dentro(x, z) && !(cerca && (Math.abs(x) > cerca.x || z > cerca.z)) && !obstaculos.some((o) => Math.hypot(x - o.x, z - o.z) < o.r);
 
 // Déplace une position en glissant le long des limites.
 export function andar(p, dx, dz) {

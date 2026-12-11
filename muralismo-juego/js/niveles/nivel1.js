@@ -12,14 +12,15 @@ import { patio, enCuadro, aPantalla, sombra, anillo } from '../escena.js';
 import { Personaje } from '../personaje.js';
 import { Jugador } from '../jugador.js';
 import { conectar, direccion } from '../controles.js';
-import { alturaSuelo, ponerObstaculo, PATIO } from '../patio.js';
+import { alturaSuelo, ponerObstaculo, acotar, PATIO } from '../patio.js';
 import { seguir, soltar } from '../camara.js';
 import { montarMurales } from '../decorado.js';
 import { cine, punteado, sonido } from '../cine.js';
 
 const ANIL = '#2C5C8A', ROJO = '#B5402A', ALCANCE = 1.5;
 const CARTEL = { x: 5.6, z: -0.7 };                    // devant les arcs latéraux
-const SITIOS = [[0, 3.6], [-3.4, 6.0], [3.4, 6.0], [0, 6.6], [-4.6, 3.0], [4.6, 3.0]];   // où apparaissent les pots de la partie A
+const SITIOS = [[0, 3.6], [-3.4, 4.4], [3.4, 4.4], [0, 5.0], [-4.4, 2.4], [4.4, 2.4]];   // où apparaissent les pots de la partie A
+const LIMITE = { x: 5.0, z: 6.5 };   // le héros reste là où la caméra peut le cadrer avec ses objectifs (vérifié par pruebas/encuadre.mjs)
 const PIE = { x: 0, z: -5.0 };   // le pied du mur
 const PUESTOS = [   // l'atelier de la partie B : un support, et la place de l'outil
   { soporte: 'escalera', x: -4.5, z: 1.3, giro: 0.6, r: 0.55, obj: { x: -3.7, z: 2.2, alto: 0 } },
@@ -33,12 +34,12 @@ const VISTA_MURO = { pos: [0, 2.75, -2.1], mira: [0, 2.75, -6.7], fov: 50 };   /
 export function nivel1({ estado, pie, guardar, terminar }) {
   const N = NIVELES[0], A = N.a, B = N.b, Y = alturaSuelo(3), c = cine();
   const mundo = new THREE.Group(); patio.escena.add(mundo);
-  const [mural] = montarMurales(0), libres = [], rotulos = [];
+  const [mural] = montarMurales(0), libres = [acotar(LIMITE)], rotulos = [];
   const placas = Object.keys(mural.piezas).reverse();   // de bas en haut
   const v = new THREE.Vector3();
   let parte = 'intro', n = 0, errores = 0, pausa = true, primero = true, guia = null, reglaVista = false;
 
-  const heroe = new Jugador(estado.heroe, -1.4, 6.4); mundo.add(heroe.g); heroe.quieto = true;
+  const heroe = new Jugador(estado.heroe, -1.4, 6.2); mundo.add(heroe.g); heroe.quieto = true;
   const maestra = new Personaje('maestra_muralista'); maestra.g.add(sombra(0.55)); mundo.add(maestra.g);
   const CASA = { x: 2.75, z: -1.4 };
   maestra.g.position.set(1.1, Y, 3.9); maestra.g.rotation.y = -0.6;
