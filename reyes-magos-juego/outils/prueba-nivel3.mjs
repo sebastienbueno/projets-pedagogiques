@@ -44,7 +44,7 @@ for(let i=0;i<3;i++){
     await hasta(`window.__nivel.estado().palabras.find(w=>w.texto==='${piege.texto}')?.bloqueada`,30000); e=await E(); console.log(' mot piège',piege.texto,'passé sur le héros immobile → erreurs',e.errores,'(attendu 0)'); await ir(0,4.2); await dormir(1500);
     // deux erreurs en marchant vers un mot piège (vrai clavier)
     for(let k=0;k<2;k++){
-      let m=null; for(let n=0;n<60 && !m;n++){ e=await E(); m=e.palabras.find(w=>!w.buena && lisible(w) && Math.abs(w.x)<2.6); if(!m) await dormir(250); }
+      let m=null; for(let n=0;n<240 && !m;n++){ e=await E(); m=e.palabras.find(w=>!w.buena && lisible(w) && !w.bloqueada); if(!m) await dormir(250); }
       const cote=m.x>0?-1:1, touche=cote>0?'ArrowLeft':'ArrowRight'; await ir(m.x+cote*1.5,m.z); await page.keyboard.down(touche);
       await hasta(`window.__nivel.estado().errores===${k+1}`,15000); await page.keyboard.up(touche); if(!k) await foto('08-error-B'); await ir(0,4.2); await dormir(2200);
     }
