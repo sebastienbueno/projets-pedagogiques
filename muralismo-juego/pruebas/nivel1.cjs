@@ -54,7 +54,7 @@ const SALIDA = process.argv[2] || path.join(__dirname, 'capturas', 'etapa4'), co
     if (i === 1) {
       for (let e = 0; e < 2; e++) { await cogerExacto(false); await a(0, -4.9); await p.waitForTimeout(500); await accion(); if (e === 0) await foto('11_parte_b_error', 2300); await libre(); }
       await foto('12_parte_b_boton_la_regla', 600);
-      await p.click('#zocalo .boton'); await foto('13_parte_b_la_regla', 800);
+      await p.click('#zocalo .boton', { noWaitAfter: true }); await foto('13_parte_b_la_regla', 800);
     }
     await cogerExacto(true);
     if (i === 0) await fotoQuieta('14_parte_b_llevo_la_palabra');
