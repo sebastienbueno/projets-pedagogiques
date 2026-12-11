@@ -6,6 +6,16 @@ const SALIDA = process.argv[2] || path.join(__dirname, 'capturas', 'etapa4'), co
 (async () => {
   const { p, cerrar } = await abrir({ conRivera });
   const foto = async (n, ms = 1200) => { await p.waitForTimeout(ms); await p.screenshot({ path: path.join(SALIDA, n + '.jpg'), quality: 88 }); console.log('capture', n); };
+  // En rendu logiciel, quelques images par seconde : avant une capture de jeu, on attend que la caméra soit arrivée.
+  const asentar = async () => {
+    let a = null;
+    for (let i = 0; i < 60; i++) {
+      const b = await p.evaluate(() => window.__patio.camara.position.toArray());
+      if (a && Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) < 0.01) return;
+      a = b; await p.waitForTimeout(500);
+    }
+  };
+  const fotoQuieta = async (n) => { await asentar(); await foto(n, 200); };
   const ver = () => p.evaluate(() => window.__juego.nivel.ver());
   const a = (x, z) => p.evaluate(([x, z]) => { const h = window.__juego.nivel.heroe; h.position.set(x, z < -2.75 ? 0.21 : 0.09, z); }, [x, z]);
   const accion = () => p.evaluate(() => { window.__juego.nivel.accion(); });
@@ -16,29 +26,29 @@ const SALIDA = process.argv[2] || path.join(__dirname, 'capturas', 'etapa4'), co
   await foto('2_presentacion_camara', 2500);
   await foto('3_presentacion_la_maestra_muestra', 9000);
   await p.evaluate(() => window.__juego.nivel.saltar()); await libre("v.parte === 'a' && !v.pausa");
-  await foto('4_parte_a_inicio', 2500);
+  await fotoQuieta('4_parte_a_inicio');
 
   for (let i = 0; i < 6; i++) {
     let v = await ver();
-    if (i === 2 || i === 4) await foto(`4${i === 2 ? 'b' : 'c'}_parte_a_el_cubo_siempre_visible`, 2500);   // le pot, où qu'il soit, reste à l'écran
+    if (i === 2 || i === 4) await fotoQuieta(`4${i === 2 ? 'b' : 'c'}_parte_a_el_cubo_siempre_visible`);   // le pot, où qu'il soit, reste à l'écran
     const coger = async () => { v = await ver(); await a(v.cubos[0].x + 0.6, v.cubos[0].z + 0.5); await p.waitForTimeout(600); await accion(); };
     await coger();
-    if (i === 0) await foto('5_parte_a_llevo_el_cubo', 2000);
+    if (i === 0) await fotoQuieta('5_parte_a_llevo_el_cubo');
     if (i === 1) {   // deux erreurs : la phrase d'erreur, puis l'aide
       await a(v.malo.x, v.malo.z + 0.4); await p.waitForTimeout(500); await accion(); await foto('6_parte_a_error', 500); await libre();
       await coger(); await a(v.malo.x, v.malo.z + 0.4); await p.waitForTimeout(500); await accion(); await libre(); await foto('7_parte_a_ayuda', 800);
       await coger();
     }
     await a(v.bueno.x, v.bueno.z + 0.4); await p.waitForTimeout(600);
-    if (i === 0) await foto('8_parte_a_ante_el_cartel', 1500);
+    if (i === 0) await fotoQuieta('8_parte_a_ante_el_cartel');
     await accion();
     if (i === 0) await foto('9_parte_a_acierto_la_placa_cae', 2600);
     await libre(`(v.parte === 'a' && v.n === ${i + 1} || v.parte === 'b') && !v.pausa`);
   }
-  await foto('10_parte_b_el_taller', 2500);
+  await fotoQuieta('10_parte_b_el_taller');
   for (let i = 0; i < 4; i++) {
     let v = await ver();
-    if (i === 1 || i === 2) await foto(`10${i === 1 ? 'b_parte_b_pigmentos' : 'c_parte_b_un_objeto_de_cada'}`, 2500);   // d'autres outils à chaque phrase
+    if (i === 1 || i === 2) await fotoQuieta(`10${i === 1 ? 'b_parte_b_pigmentos' : 'c_parte_b_un_objeto_de_cada'}`);   // d'autres outils à chaque phrase
     // les trois postes de l'atelier sont éloignés : le héros se place juste à côté de l'outil voulu
     const cogerExacto = async (buena) => { v = await ver(); const k = v.cubos.find((q) => q.buena === buena); await a(k.x + 0.6, k.z + 0.6); await p.waitForTimeout(600); await accion(); };
     if (i === 1) {
@@ -47,7 +57,7 @@ const SALIDA = process.argv[2] || path.join(__dirname, 'capturas', 'etapa4'), co
       await p.click('#zocalo .boton'); await foto('13_parte_b_la_regla', 800);
     }
     await cogerExacto(true);
-    if (i === 0) await foto('14_parte_b_llevo_la_palabra', 1500);
+    if (i === 0) await fotoQuieta('14_parte_b_llevo_la_palabra');
     await a(0, -4.9); await p.waitForTimeout(600); await accion();
     if (i === 0) { await foto('15_parte_b_de_rodillas', 900); await foto('16_parte_b_acierto', 2400); }
     await libre(`v.parte === 'fin' || (v.n === ${i + 1} && !v.pausa)`);
