@@ -159,8 +159,8 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   // Parte B: como en la parte A, se maneja al Rey de la frase (« Melchor lleva el cofre. »). Coge su regalo de la piedra
   // con Acción (el botón se enciende junto a un regalo) y se lo lleva a Jesús: al entrar en el círculo de delante del
   // establo, el regalo queda delante del pesebre y el Rey vuelve solo a su lugar. Coger otro regalo es un error.
-  const ANTE = { x: 0.3, z: frenteEstablo + 0.95 }, CERCA = 1.5;
-  const aroJesus = new THREE.Mesh(new THREE.RingGeometry(0.8, 1.05, 40), new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.9, depthWrite: false }));
+  const ANTE = { x: -1.1, z: frenteEstablo + 0.75 }, CERCA = 1.5;          // del lado de María y el Niño, sin tocar el sitio de « delante »
+  const aroJesus = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.78, 40), new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.9, depthWrite: false }));
   aroJesus.rotation.x = -Math.PI / 2; aroJesus.position.set(ANTE.x, 0.3, ANTE.z); aroJesus.renderOrder = 5; aroJesus.visible = false; escena.add(aroJesus);
   let llevado = null, fallos = 0, ofrecidos = 0;
   function regaloCerca() { let r = null, d0 = CERCA; for (const id in regalos) { const g = regalos[id], d = dist(activo, g); if (g.estado === 'piedra' && d < d0) { d0 = d; r = g; } } return r; }
@@ -185,7 +185,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
       marcarAccionPosible(!!g); if (!accion || !g) return;
       if (g.id !== item.regalo) { errores++; fallos++; ui.decirNo(); if (fallos >= 2) regalos[item.regalo].letrero.material.color.set(0xffe08a); return; }
       llevado = g; g.estado = 'llevado'; g.letrero.visible = false; ui.sonar('toque'); marcarAccionPosible(false); aroJesus.visible = true;
-    } else if (pausa <= 0 && dist(activo, ANTE) < 0.9) {
+    } else if (pausa <= 0 && dist(activo, ANTE) < 0.8) {
       const g = llevado; llevado = null; aroJesus.visible = false; fallos = 0; ofrecer(g, activo);
       activo.estado = 'ofrece'; activo.desde = tiempo; activo.jugar('Saluer');
       exito(item.frase, () => { indice++; if (indice < NIVEL3.entregas.length) { activo = reyes[NIVEL3.entregas[indice].rey]; activo.estado = 'heroe'; ui.ponerFrase(NIVEL3.entregas[indice].frase); } else empezarC(); });
