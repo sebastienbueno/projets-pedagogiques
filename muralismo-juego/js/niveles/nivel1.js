@@ -240,7 +240,7 @@ export function nivel1({ estado, pie, guardar, terminar }) {
     mandos.accion.style.visibility = q ? '' : 'hidden';
     for (const e of etiquetas) {
       const p = aPantalla(v.copy(e.cubo.position).setY(e.cubo.position.y + e.cubo.userData.alto + 0.3), { borde: true });
-      ui.colocarRotulo(e.r, p.x, p.y, parte !== 'intro');
+      ui.colocarRotulo(e.r, p.x, p.y, parte !== 'intro' && (!heroe.carga || heroe.carga === e.cubo));   // une fois l'outil pris, seule son étiquette reste
       e.r.el.classList.toggle('cerca', !!q?.coger && q.coger === e.cubo);
     }
     for (const r of rotulos) { const p = aPantalla(r.p(), { borde: parte === 'a' }); ui.colocarRotulo(r.r, p.x, p.y, p.visible); }
