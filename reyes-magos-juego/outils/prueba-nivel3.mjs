@@ -67,7 +67,7 @@ for(let q=0;q<total;q++){
   const cib=c.verbo?e.verbos.find(v=>v.forma===c.correcta):e.reyes[c.rey];
   console.log('C',q,await page.textContent('#frase'),'→',c.verbo?c.correcta+' parmi '+e.verbos.map(v=>v.forma).join('/'):c.rey,'| étoile au départ x',e.heroe.x,'(cible x',cib.x.toFixed(1)+')'); await foto('11-C-'+q);
   if(q===0){ const otro=Object.entries(e.reyes).find(([id])=>id!==c.rey)[1]; for(let k=0;k<2;k++){ await ir(otro.x,otro.z); await page.waitForSelector('#aviso:not([hidden])'); if(!k) await foto('12-error-C'); await ir(0,4.6); await dormir(2600); } console.log(' aide après 2 erreurs : nom au-dessus du bon Roi',(await E()).reyes[c.rey].ayuda); }
-  if(c.verbo){ const malo=e.verbos.find(v=>v.forma!==c.correcta); for(let k=0;k<2;k++){ await ir(malo.x,malo.z); await page.waitForSelector('#aviso:not([hidden])'); await ir(0,4.6); await dormir(2600); } console.log(' aide après 2 erreurs : regla',(await E()).regla); }
+  if(c.verbo){ const malo=e.verbos.find(v=>v.forma!==c.correcta); for(let k=0;k<2;k++){ await ir(malo.x,malo.z); await page.waitForSelector('#aviso:not([hidden])'); await ir(0,1.6); await dormir(2600); } console.log(' aide après 2 erreurs : regla',(await E()).regla); }
   const cible=c.verbo?e.verbos.find(v=>v.forma===c.correcta):e.reyes[c.rey]; await ir(cible.x,cible.z); await hasta('window.__nivel.estado().pausa>0 || window.__nivel.estado().terminado'); await dormir(500);
 }
 await hasta('window.__nivel.estado().terminado'); await dormir(2500); await foto('15-final'); e=await E(); console.log('fin',e.terminado,'primeras',e.primeras,'/',e.hechas, JSON.stringify(Object.fromEntries(Object.entries(e.reyes).map(([k,v])=>[k,v.anim]))));

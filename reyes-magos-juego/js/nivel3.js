@@ -13,7 +13,7 @@ const VEL = 3.9, Z_DELANTE = 4.9, Z_FONDO = -2.9;
 // centro del patio y la Sagrada Familia al fondo, delante del establo. El medio del patio queda libre.
 const MARCAS = { izquierda: [-3.0, 0.5], derecha: [3.0, 0.5], delante: [0, 2.9] };      // vistas desde la cámara
 const SALIDA = [-2.4, 0, 2.4], Z_SALIDA = 4.5, FILA_REGALOS = [-2.4, 0, 2.4], Z_REGALOS = 4.2;
-const Z_VERBOS = 4.35;          // fila de los carteles del verbo (parte C): delante de todo
+const Z_VERBOS = 4.5;          // fila de los carteles del verbo (parte C): delante de todo
 const CAMARA = { pos: [0, 4.9, 9.4], rx: -0.4 };          // fija y alta: se ve todo el patio en profundidad
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const barajar = l => [...l].sort(() => Math.random() - 0.5);
@@ -138,7 +138,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     quitarOpciones(); const n = formas.length, medio = Math.tan(27.5 * Math.PI / 180) * camara.aspect * 6.2, paso = Math.min(2.7, Math.min(9.6, 2 * (medio - 1.25)) / (n - 1));   // todos los carteles caben en la pantalla
     opciones = barajar(formas).map((forma, i) => {
       const x = (i - (n - 1) / 2) * paso, z = Z_VERBOS, s = cartel(forma, { alto: 0.5 }); if (s.scale.x > paso * 0.94) s.scale.multiplyScalar(paso * 0.94 / s.scale.x);
-      s.position.set(x, 0.8, z); escena.add(s);
+      s.position.set(x, 0.75, z); escena.add(s);
       const aro = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.62, 40), new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.9, depthWrite: false }));
       aro.rotation.x = -Math.PI / 2; aro.position.set(x, 0.3, z); aro.renderOrder = 5; escena.add(aro);
       return { forma, x, z, cartel: s, aro };
