@@ -1,11 +1,11 @@
 // Nivel 3 — « Belén » (alba). El decorado sale de un Gaussian splat, precalculado en imágenes; solo existe visto de frente.
 import * as THREE from 'three';
-import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=13';
-import { crearRey } from './personajes.js?v=13';
-import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=13';
-import * as ui from './interfaz.js?v=13';
-import { REYES, IDS, NIVEL2, NIVEL3 } from './textos.js?v=13';
-import { texturaEstrella } from './desierto.js?v=13';
+import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=14';
+import { crearRey } from './personajes.js?v=14';
+import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=14';
+import * as ui from './interfaz.js?v=14';
+import { REYES, IDS, NIVEL2, NIVEL3 } from './textos.js?v=14';
+import { texturaEstrella } from './desierto.js?v=14';
 
 const A = 'assets/';
 const VEL = 3.9, Z_DELANTE = 4.9, Z_FONDO = -2.9;
@@ -13,6 +13,7 @@ const VEL = 3.9, Z_DELANTE = 4.9, Z_FONDO = -2.9;
 // centro del patio y la Sagrada Familia al fondo, delante del establo. El medio del patio queda libre.
 const MARCAS = { izquierda: [-3.0, 0.5], derecha: [3.0, 0.5], delante: [0, 2.9] };      // vistas desde la cámara
 const SALIDA = [-2.4, 0, 2.4], Z_SALIDA = 4.5, FILA_REGALOS = [-2.4, 0, 2.4], Z_REGALOS = 4.2;
+const Z_VERBOS = 4.5;          // fila de los carteles del verbo (parte C): delante de todo
 const CAMARA = { pos: [0, 4.9, 9.4], rx: -0.4 };          // fija y alta: se ve todo el patio en profundidad
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const barajar = l => [...l].sort(() => Math.random() - 0.5);
@@ -133,11 +134,12 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   let opciones = [];
   function quitarOpciones() { for (const o of opciones) { escena.remove(o.cartel, o.aro); o.cartel.material.map.dispose(); o.cartel.material.dispose(); o.aro.geometry.dispose(); o.aro.material.dispose(); } opciones = []; }
   function ponerOpciones(formas) {
-    quitarOpciones(); const n = formas.length, medio = Math.tan(27.5 * Math.PI / 180) * camara.aspect * 6.6, paso = Math.min(2.6, Math.min(9.6, 2 * (medio - 1.25)) / (n - 1));   // todos los carteles caben en la pantalla
+    // En primer plano, por delante de los tres Reyes: ni Gaspar (en « delante ») ni nadie queda sobre una respuesta.
+    quitarOpciones(); const n = formas.length, medio = Math.tan(27.5 * Math.PI / 180) * camara.aspect * 6.2, paso = Math.min(2.7, Math.min(9.6, 2 * (medio - 1.25)) / (n - 1));   // todos los carteles caben en la pantalla
     opciones = barajar(formas).map((forma, i) => {
-      const x = (i - (n - 1) / 2) * paso, z = 3.5, s = cartel(forma, { alto: 0.55 }); if (s.scale.x > paso * 0.94) s.scale.multiplyScalar(paso * 0.94 / s.scale.x);
-      s.position.set(x, 1.25, z); escena.add(s);
-      const aro = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.75, 40), new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.9, depthWrite: false }));
+      const x = (i - (n - 1) / 2) * paso, z = Z_VERBOS, s = cartel(forma, { alto: 0.5 }); if (s.scale.x > paso * 0.94) s.scale.multiplyScalar(paso * 0.94 / s.scale.x);
+      s.position.set(x, 0.75, z); escena.add(s);
+      const aro = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.62, 40), new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.9, depthWrite: false }));
       aro.rotation.x = -Math.PI / 2; aro.position.set(x, 0.3, z); aro.renderOrder = 5; escena.add(aro);
       return { forma, x, z, cartel: s, aro };
     });
@@ -183,22 +185,23 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     });
   }
   // Parte B: como en la parte A, se maneja al Rey de la frase (« Melchor lleva el cofre. »). Va a la fila de regalos de
-  // delante, coge el suyo con Acción (el botón se enciende junto a un regalo) y se lo lleva a Jesús: en el círculo de
-  // delante de María, el regalo pasa volando de sus manos a los pies del Niño, el Rey se arrodilla y vuelve a su lugar.
-  const ANTE = { x: -1.05, z: SAGRADA.z + 1.4 }, CERCA = 1.2;          // delante de María, a un lado del Rey de « delante »
+  // delante y coge el suyo solo, al pasar junto a él (sin botón); pasar junto a otro regalo es un error, como pisar otra
+  // marca en la parte A. Luego se lo lleva a Jesús: en el círculo de delante de María, el regalo pasa volando de sus
+  // manos a los pies del Niño, el Rey se arrodilla y vuelve a su lugar.
+  const ANTE = { x: -1.05, z: SAGRADA.z + 1.4 }, CERCA = 0.8;          // delante de María, a un lado del Rey de « delante »
   const PIES = [-1.6, 0.85, 1.65].map(x => ({ x, z: SAGRADA.z + 0.7 }));      // a los pies de María y del pesebre, nunca detrás del Rey de « delante »
   const aroJesus = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.85, 40), new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.9, depthWrite: false }));
   aroJesus.rotation.x = -Math.PI / 2; aroJesus.position.set(ANTE.x, 0.3, ANTE.z); aroJesus.renderOrder = 5; aroJesus.visible = false; escena.add(aroJesus);
   const destello = new THREE.Sprite(halo('255,236,170', 1)); destello.visible = false; escena.add(destello);
-  let llevado = null, fallos = 0, ofrecidos = 0;
+  let llevado = null, fallos = 0, ofrecidos = 0, tocado = null;
   function regaloCerca() { let r = null, d0 = CERCA; for (const id in regalos) { const g = regalos[id], d = dist(activo, g); if (g.estado === 'fila' && d < d0) { d0 = d; r = g; } } return r; }
   async function empezarB() {
     cambiando = true; await ui.fundido(true);
-    parte = 'B'; indice = 0; errores = 0; fallos = 0; ayudas.forEach(quitarNombre);
+    parte = 'B'; indice = 0; errores = 0; fallos = 0; tocado = null; ayudas.forEach(quitarNombre);
     for (const k in marcas) { const m = marcas[k]; m.aro.visible = m.luz.visible = false; if (m.ayuda) m.ayuda.visible = false; }
     for (const id in regalos) { const g = regalos[id]; g.cojin.visible = true; g.objeto.visible = g.estado !== 'llevado'; g.letrero.visible = g.estado === 'fila'; }
     ponerseEnSuLugar(); activo = reyes[NIVEL3.entregas[0].rey]; activo.estado = 'heroe';
-    ui.ponerConsigna(NIVEL3.consignaB); ui.ponerGlosa(NIVEL3.glosaB); ui.ponerFrase(NIVEL3.entregas[0].frase); ui.sinAccion(false); ui.pictograma(true); movido = false;
+    ui.ponerConsigna(NIVEL3.consignaB); ui.ponerGlosa(NIVEL3.glosaB); ui.ponerFrase(NIVEL3.entregas[0].frase); ui.sinAccion(true); ui.pictograma(true); movido = false;
     colocarCamara(); await ui.fundido(false); cambiando = false;
   }
   function ofrecer(g, rey, volando = false) {         // el regalo queda a los pies de María y el Niño
@@ -207,14 +210,12 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     if (volando) g.vuelo = { desde: g.objeto.position.clone(), giro: g.objeto.rotation.y, t: 0 };
     else { g.objeto.rotation.y = 0; g.objeto.position.set(p.x, 0, p.z); }
   }
-  function evaluarB(accion) {
+  function evaluarB() {
     const item = NIVEL3.entregas[indice]; if (!item || activo.estado !== 'heroe') return;
     if (!llevado) {
-      const g = pausa > 0 ? null : regaloCerca();
-      for (const id in regalos) { const r = regalos[id]; if (r.estado === 'fila') r.objeto.position.y = 0.12 + (r === g ? 0.15 + Math.sin(tiempo * 6) * 0.05 : 0); }   // el regalo que se cogería
-      marcarAccionPosible(!!g); if (!accion || !g) return;
+      const g = regaloCerca(); if (g === tocado) return; tocado = g; if (!g || pausa > 0) return;        // cuenta una vez, al llegar junto al regalo
       if (g.id !== item.regalo) { errores++; fallos++; ui.decirNo(); if (fallos >= 2) regalos[item.regalo].letrero.material.color.set(0xffe08a); return; }
-      llevado = g; g.estado = 'llevado'; g.letrero.visible = false; ui.sonar('toque'); marcarAccionPosible(false); aroJesus.visible = true;
+      llevado = g; tocado = null; g.estado = 'llevado'; g.letrero.visible = false; ui.sonar('toque'); aroJesus.visible = true;
     } else if (pausa <= 0 && dist(activo, ANTE) < 0.85) {
       const g = llevado; llevado = null; aroJesus.visible = false; fallos = 0; ofrecer(g, activo, true);
       activo.estado = 'ofrece'; activo.desde = tiempo; activo.mirarA(SAGRADA.x, SAGRADA.z); activo.jugar('Kneeling', { una: true, hasta: activo.id === 'gaspar' ? 0.4 : 0.8 });
@@ -243,7 +244,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     let seis = []; for (let n = 0; n < 60; n++) { seis = barajar([...viene, ...lleva]); if (seis.every((q, i) => !i || q.rey !== seis[i - 1].rey)) break; }
     const f = NIVEL3.final;
     preguntas = [...seis, { hueco: f.hueco, completa: f.completa, correcta: f.correcta, formas: f.formas, verbo: true }];
-    activo = guia; guia.objeto.visible = true; ui.sinAccion(true); marcarAccionPosible(false); ui.pictograma(true); movido = false; preguntar();
+    activo = guia; guia.objeto.visible = true; ui.sinAccion(true); ui.pictograma(true); movido = false; preguntar();
     colocarCamara(); await ui.fundido(false); cambiando = false;
   }
   function preguntar() {
@@ -251,15 +252,15 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     if (q.verbo) ponerOpciones(q.formas); else quitarOpciones();
     ui.ponerConsigna(q.verbo ? NIVEL3.final.consigna : NIVEL3.consignaC); ui.ponerGlosa(q.verbo ? null : NIVEL3.glosaC); ui.ponerFrase(q.hueco);
     // La estrella vuelve a primer plano (allí se ve bien, sobre el suelo), en un sitio al azar que nunca está enfrente
-    // de la respuesta. Para los carteles del verbo sale detrás de ellos, tampoco enfrente del bueno.
-    if (q.verbo) guia.objeto.position.set(barajar(opciones.filter(o => o.forma !== q.correcta))[0].x * 0.6, 0, 1.3);
+    // de la respuesta. Para los carteles del verbo sale del medio del patio, a un lado de Gaspar y lejos del cartel bueno.
+    if (q.verbo) { const b = opciones.find(o => o.forma === q.correcta).x; guia.objeto.position.set(Math.abs(b) > 0.5 ? -Math.sign(b) * 1.5 : barajar([-1.5, 1.5])[0], 0, 1.6); }
     else guia.objeto.position.set(barajar([-3.4, -1.35, 1.35, 3.4].filter(x => Math.abs(x - reyes[q.rey].x) > 1.6))[0], 0, 4.2);
     elegido = null;
   }
   function evaluarC() {
     const q = preguntas[indice]; if (!q) return;
     let v = null;
-    if (q.verbo) { for (const x of opciones) if (dist(guia, x) < 0.85) v = x; }
+    if (q.verbo) { for (const x of opciones) if (dist(guia, x) < 0.7) v = x; }
     else for (const id of IDS) if (dist(guia, reyes[id]) < 0.8) v = reyes[id];
     for (const id of IDS) { const m = reyes[id].marca; if (m) m.aro.visible = !q.verbo && v === reyes[id]; }      // el Rey que tiene la estrella encima se ilumina
     if (v === elegido) return; elegido = v; if (!v || pausa > 0) return;
@@ -300,7 +301,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     }
     if (parte === 'fin') return;
     if (pausa > 0) { pausa -= dt; if (pausa <= 0) { const f = alAcabarPausa; alAcabarPausa = null; f?.(); } }
-    const accion = tomarAccion();
+    tomarAccion();          // este nivel no usa el botón: se descarta la pulsación para que no pase al nivel siguiente
 
     // la palanca se lee tal cual: arriba = hacia el fondo del patio (-Z), derecha = +X
     const mando = leerMando(), p = activo.objeto.position, libre = activo.estado === 'heroe' && !cambiando, antes = { x: p.x, z: p.z };
@@ -328,7 +329,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
       if (v.t >= 1) { g.vuelo = null; destello.position.set(g.x, 0.35, g.z); destello.userData.t = 0; destello.visible = true; }
     }
     if (destello.visible) { const t = destello.userData.t += dt; destello.scale.setScalar(0.4 + t * 2.4); destello.material.opacity = Math.max(0, 1 - t / 0.8); if (t > 0.8) destello.visible = false; }
-    if (!cambiando) { if (parte === 'A') evaluarA(); else if (parte === 'B') evaluarB(accion); else if (parte === 'C') evaluarC(); }
+    if (!cambiando) { if (parte === 'A') evaluarA(); else if (parte === 'B') evaluarB(); else if (parte === 'C') evaluarC(); }
     vineta.scale.set(camara.aspect * 0.5206, 0.5206, 1);          // tan(55° / 2): llena justo la pantalla
     const latido = 0.6 + Math.sin(tiempo * 3) * 0.3;
     for (const k in marcas) marcas[k].aro.material.opacity = marcas[k].rey && parte === 'A' ? 0.25 : latido;
@@ -361,7 +362,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
         await (a === 'C' ? empezarC() : empezarB());
       },
       accion() { document.getElementById('accion').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); },
-      estado: () => ({ parte, indice, errores, pausa, primeras, cambiando, terminado, activo: activo === guia ? 'estrella' : activo.id, capas: decorado.length, hechas, llevado: llevado?.id || null, ante: ANTE, establo: frenteEstablo, sagrada: SAGRADA, anchoEstablo: cajaEstablo.max.x, pies: PIES,
+      estado: () => ({ parte, indice, errores, pausa, primeras, cambiando, terminado, activo: activo === guia ? 'estrella' : activo.id, capas: decorado.length, hechas, llevado: llevado?.id || null, tocado: tocado?.id || null, ante: ANTE, establo: frenteEstablo, sagrada: SAGRADA, anchoEstablo: cajaEstablo.max.x, pies: PIES,
         heroe: { x: activo.x, z: activo.z }, marcas: Object.fromEntries(Object.entries(marcas).map(([k, m]) => [k, { x: m.x, z: m.z, rey: m.rey?.id || null, ayuda: !!m.ayuda }])),
         reyes: Object.fromEntries(IDS.map(id => [id, { x: reyes[id].x, z: reyes[id].z, estado: reyes[id].estado, ayuda: !!reyes[id].ayuda, anim: reyes[id].nombre }])),
         regalos: Object.fromEntries(Object.values(regalos).map(r => [r.id, { x: r.x, z: r.z, y: r.objeto.position.y, ox: r.objeto.position.x, oz: r.objeto.position.z, vuela: !!r.vuelo, estado: r.estado, rey: r.rey || null, etiqueta: r.letrero.visible, ayuda: r.letrero.material.color.getHex() !== 0xffffff }])),

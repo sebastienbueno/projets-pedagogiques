@@ -58,7 +58,7 @@ export const NIVEL2 = {
 
 export const NIVEL3 = {
   consignaA: 'LLEVO a cada Rey a su lugar.',
-  // Partes B y C: consignas pendientes de validar por el profesor.
+  // Partes B y C: consignas añadidas a la sección 6 y validadas por el profesor.
   consignaB: 'LLEVO el regalo a Jesús.',
   consignaC: 'LLEVO la estrella al Rey.',
   glosaC: [['la estrella', "l'étoile"]],
