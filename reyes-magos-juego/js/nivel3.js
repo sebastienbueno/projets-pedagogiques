@@ -222,11 +222,11 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   // seguidas, y al final la frase del cuaderno con tres carteles: « Los Reyes ____ regalos para Jesús. »
   const guia = { estado: 'heroe', objeto: new THREE.Group(), mirarA() {}, jugar() {}, get x() { return this.objeto.position.x; }, get z() { return this.objeto.position.z; } };
   const astro = new THREE.Sprite(new THREE.SpriteMaterial({ map: texturaEstrella(), transparent: true, depthWrite: false, depthTest: false }));
-  astro.scale.setScalar(1.7); astro.position.y = 2.85; astro.renderOrder = 7; guia.objeto.add(astro);
+  astro.scale.setScalar(1.5); astro.position.y = 2.4; astro.renderOrder = 7; guia.objeto.add(astro);          // justo por encima de las coronas
   const pie = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.45, 32), new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.9, depthWrite: false }));
   pie.rotation.x = -Math.PI / 2; pie.position.y = 0.3; pie.renderOrder = 5; guia.objeto.add(pie);
-  const haz = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.4, 6), new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.5, depthWrite: false }));
-  haz.position.y = 1.5; guia.objeto.add(haz); guia.objeto.visible = false; escena.add(guia.objeto);
+  const haz = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.9, 6), new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.5, depthWrite: false }));
+  haz.position.y = 1.25; guia.objeto.add(haz); guia.objeto.visible = false; escena.add(guia.objeto);
   let elegido = null;
   async function empezarC() {
     cambiando = true; await ui.fundido(true);
@@ -245,10 +245,10 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     const q = preguntas[indice]; ui.mostrarRegla(false);
     if (q.verbo) ponerOpciones(q.formas); else quitarOpciones();
     ui.ponerConsigna(q.verbo ? NIVEL3.final.consigna : NIVEL3.consignaC); ui.ponerGlosa(q.verbo ? null : NIVEL3.glosaC); ui.ponerFrase(q.hueco);
-    // la estrella vuelve delante, nunca justo enfrente de la respuesta
+    // la estrella vuelve al medio del patio, entre los Reyes (o detrás de los carteles), nunca enfrente de la respuesta
     const meta = q.verbo ? opciones.find(o => o.forma === q.correcta) : reyes[q.rey];
-    const sitios = q.verbo ? opciones.filter(o => o !== meta).map(o => o.x) : [-3.6, -1.35, 1.35, 3.6].filter(x => Math.abs(x - meta.x) > 1.6);
-    guia.objeto.position.set(barajar(sitios)[0], 0, q.verbo ? 4.7 : 4.2); elegido = null;
+    const x = q.verbo ? barajar(opciones.filter(o => o !== meta))[0].x * 0.6 : Math.abs(meta.x) > 0.5 ? -Math.sign(meta.x) * 1.5 : barajar([-1.5, 1.5])[0];
+    guia.objeto.position.set(x, 0, q.verbo ? 1.3 : 1.4); elegido = null;
   }
   function evaluarC() {
     const q = preguntas[indice]; if (!q) return;
@@ -325,7 +325,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     if (!cambiando) { if (parte === 'A') evaluarA(); else if (parte === 'B') evaluarB(accion); else if (parte === 'C') evaluarC(); }
     const latido = 0.6 + Math.sin(tiempo * 3) * 0.3;
     for (const k in marcas) marcas[k].aro.material.opacity = marcas[k].rey && parte === 'A' ? 0.25 : latido;
-    aroJesus.material.opacity = latido; astro.position.y = 2.85 + Math.sin(tiempo * 2) * 0.08; astro.material.rotation += dt * 0.4;
+    aroJesus.material.opacity = latido; astro.position.y = 2.4 + Math.sin(tiempo * 2) * 0.08; astro.material.rotation += dt * 0.4;
     for (const v of opciones) v.aro.material.opacity = latido;
   }
 
