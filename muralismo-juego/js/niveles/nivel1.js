@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import * as ui from '../interfaz.js';
 import { TXT, NIVELES } from '../datos.js';
 import { crear } from '../cargador.js';
-import { patio, enCuadro, aPantalla, sombra, anillo } from '../escena.js';
+import { patio, enCuadro, aPantalla, sombra, anillo, vista } from '../escena.js';
 import { Personaje } from '../personaje.js';
 import { Jugador } from '../jugador.js';
 import { conectar, direccion } from '../controles.js';
@@ -230,7 +230,11 @@ export function nivel1({ estado, pie, guardar, terminar }) {
     let techo = 0;
     if (parte === 'a') {
       techo = (document.querySelector('#consigna .cartel')?.getBoundingClientRect().bottom || 0) + 18;
-      for (const r of rotulos) if (!r.alto) r.alto = r.r.el.firstChild.getBoundingClientRect().height;
+      for (const r of rotulos) if (!r.alto) { const m = r.r.el.firstChild.getBoundingClientRect(); r.alto = m.height; r.ancho = m.width; }
+      for (const e of etiquetas) {   // taille de l'étiquette du pot, remesurée quand son texte change
+        const t = e.r.el.firstChild.textContent;
+        if (e.medido !== t) { const m = e.r.el.firstChild.getBoundingClientRect(); if (m.width) { e.ancho = m.width; e.alto = m.height; e.medido = t; } }
+      }
     }
     heroe.mover(dt, pausa ? null : direccion());
     maestra.avanzar(dt);
@@ -248,6 +252,11 @@ export function nivel1({ estado, pie, guardar, terminar }) {
     }
     marca.visible = parte === 'a' && !heroe.carga;
     mandos.accion.style.visibility = q ? '' : 'hidden';
+    for (const r of rotulos) {   // bandeaux des cartels, placés d'abord : les étiquettes s'écartent d'eux
+      const p = aPantalla(r.p(), { borde: parte === 'a' });
+      r.x = p.x; r.y = Math.max(p.y, techo + (r.alto || 0)); r.visible = p.visible && (parte === 'intro' || !forzada.activa);
+      ui.colocarRotulo(r.r, r.x, r.y, r.visible);
+    }
     for (const e of etiquetas) {
       // une fois l'outil pris (ou posé pour peindre), seule son étiquette reste ; aucune pendant les plans sur la fresque
       const enUso = heroe.carga || pintando;
@@ -255,10 +264,15 @@ export function nivel1({ estado, pie, guardar, terminar }) {
       // la caméra lui garde la place sous la consigne (CABEZA, plus bas)
       const y = enUso === e.cubo ? heroe.g.position.y + (heroe.carga ? ROTULO.porta : ROTULO.pinta) : e.cubo.position.y + e.cubo.userData.alto + 0.3;
       const p = aPantalla(v.copy(enUso === e.cubo ? heroe.g.position : e.cubo.position).setY(y), { borde: true });
+      // devant un cartel, elle ne doit pas recouvrir son bandeau : elle se range à côté de lui, vers le milieu de l'image
+      if (parte === 'a' && enUso === e.cubo && e.ancho) for (const r of rotulos) {
+        if (!r.ancho || !r.visible) continue;
+        const toca = Math.abs(p.x - r.x) < (e.ancho + r.ancho) / 2 + 12 && p.y - e.alto < r.y + 8 && r.y - r.alto < p.y + 8;
+        if (toca) p.x = r.x + (r.x > vista.w / 2 ? -1 : 1) * ((e.ancho + r.ancho) / 2 + 14);
+      }
       ui.colocarRotulo(e.r, p.x, p.y, parte !== 'intro' && !forzada.activa && (!enUso || enUso === e.cubo));
       e.r.el.classList.toggle('cerca', !!q?.coger && q.coger === e.cubo);
     }
-    for (const r of rotulos) { const p = aPantalla(r.p(), { borde: parte === 'a' }); ui.colocarRotulo(r.r, p.x, Math.max(p.y, techo + (r.alto || 0)), p.visible && (parte === 'intro' || !forzada.activa)); }
   });
 
   seguir(0, heroe.g.position, { inmediato: true });
