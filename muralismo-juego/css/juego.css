@@ -27,6 +27,8 @@ html,body{position:fixed;inset:0;overflow:hidden;touch-action:none;-webkit-user-
 #zocalo .boton:active{transform:translate(4px,4px);box-shadow:3px 3px 0 var(--humo)}
 /* Mode professeur (#profe) : « Saltar » à gauche des niches, la réponse attendue dans le coin de l'image */
 #zocalo .boton.profe{right:auto;left:300px;background:var(--crema)}
+/* Numéro de version du fichier clé USB, sur l'écran d'accueil seulement */
+#zocalo .version{position:absolute;right:22px;bottom:12px;font-weight:700;font-size:22px;line-height:1;color:var(--ocre)}
 #respuesta{left:16px;top:16px;background:var(--humo);color:var(--crema);font-weight:700;font-size:26px;line-height:1.2;padding:6px 16px;pointer-events:none}
 
 /* Écrans peints : titre, carton de niveau, final */

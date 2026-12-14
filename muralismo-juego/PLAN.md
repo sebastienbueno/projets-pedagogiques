@@ -80,6 +80,8 @@ muralismo-juego/
 
 Choix à noter :
 
+- **Essais sur le fichier clé USB uniquement** (décision du 14 décembre 2026) : pas de lien de test en ligne ; le jeu ne passe sur GitHub que le 1er janvier 2028. Chaque fichier remis porte un numéro de version (`los_muros_hablan_vN.html`), rappelé en petit sur l'écran d'accueil.
+
 - **Aucune surface de décor fabriquée.** Sol, murs, arcades : uniquement le monde 3D. Le sol de collision, les piliers et les pots de fleurs sont des volumes invisibles.
 - **Fresques** : un plan à 2 cm du mur réel, éclairé comme la galerie (assombri et réchauffé par la lumière, sans toucher au fichier image).
 - **Plaques** : teinte prise sur le mur réel à l'endroit de la fresque, grain et fissures fins, bords irréguliers ; chute en poussière en 0,8 s.

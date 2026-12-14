@@ -49,7 +49,7 @@ const anunciar = PROFE ? (respuesta, saltar) => { profe.respuesta = respuesta ||
 addEventListener('hashchange', () => location.reload());   // ajouter ou retirer #profe dans l'adresse recharge le jeu
 
 function titulo() {
-  cambiar('titulo'); estado.nivel = -1; pie();
+  cambiar('titulo'); estado.nivel = -1; pie({ version: window.__VERSION || '' });   // version clé USB : son numéro, en petit
   ui.pantallaTitulo({ jugar: heroes, niveles, creditos: () => {} });
 }
 

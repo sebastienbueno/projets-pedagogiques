@@ -8,6 +8,14 @@ const sinRivera = process.argv.includes('sin-rivera'), ensayo = process.argv.inc
 const MIME = { json: 'application/json', glb: 'model/gltf-binary', spz: 'application/octet-stream', jpg: 'image/jpeg', svg: 'image/svg+xml', woff2: 'font/woff2', ttf: 'font/ttf' };
 const dato = (f) => `data:${MIME[f.split('.').pop()]};base64,${fs.readFileSync(f).toString('base64')}`;
 
+// Numéro de version : le nombre de commits de la branche (« + » si des modifications ne sont pas encore validées).
+// Il figure dans le nom du fichier remis à l'enseignant et, en petit, sur l'écran d'accueil : deux fichiers ne se confondent plus.
+let version = '';
+try {
+  const git = (c) => require('child_process').execSync('git ' + c, { cwd: R }).toString().trim();
+  version = 'v' + git('rev-list --count HEAD') + (git('status --porcelain -- .') ? '+' : '');
+} catch (e) { /* sans git : pas de numéro */ }
+
 const obras = JSON.parse(fs.readFileSync(path.join(A, 'obras/OBRAS.json')));
 const lista = ['MANIFEST.json', 'obras/OBRAS.json', 'patio/patio_plano.json', 'patio/patio_recortado.spz', 'cielos/cielo_dia.jpg', 'cielos/cielo_tarde.jpg',
   ...fs.readdirSync(path.join(A, 'personajes')).filter((f) => f.endsWith('.glb')).map((f) => 'personajes/' + f),
@@ -29,10 +37,14 @@ require('esbuild').build({
   let html = fs.readFileSync(path.join(R, 'index.html'), 'utf8');
   html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, h) => `<style>${css(path.join(R, h))}</style>`)
     .replace(/<script type="importmap">[\s\S]*?<\/script>\n/, '')
-    .replace(/<script src="([^"]+)"><\/script>/, (_, s) => `<script>${cerrar(fs.readFileSync(path.join(R, s), 'utf8'))}</script>\n<script>window.__ENSAYO=${ensayo};window.__INCLUIDO=${JSON.stringify(incluido)}</script>`)
+    .replace(/<script src="([^"]+)"><\/script>/, (_, s) => `<script>${cerrar(fs.readFileSync(path.join(R, s), 'utf8'))}</script>\n<script>window.__ENSAYO=${ensayo};window.__VERSION=${JSON.stringify(version)};window.__INCLUIDO=${JSON.stringify(incluido)}</script>`)
     .replace(/<script type="module" src="[^"]+"><\/script>/, () => `<script type="module">${cerrar(r.outputFiles[0].text)}</script>`);
   fs.mkdirSync(path.join(R, 'usb'), { recursive: true });
   const salida = path.join(R, 'usb', sinRivera ? 'los_muros_hablan_sin_rivera.html' : 'los_muros_hablan.html');
   fs.writeFileSync(salida, html);
   console.log(salida, (fs.statSync(salida).size / 1048576).toFixed(1), 'Mo');
+  if (version && !sinRivera) {   // la copie à remettre porte son numéro ; les copies numérotées précédentes sont retirées
+    for (const f of fs.readdirSync(path.dirname(salida))) if (/^los_muros_hablan_v\d+\+?\.html$/.test(f)) fs.unlinkSync(path.join(path.dirname(salida), f));
+    const copia = salida.replace('.html', '_' + version + '.html'); fs.copyFileSync(salida, copia); console.log(copia);
+  }
 });

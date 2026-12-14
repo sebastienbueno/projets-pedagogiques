@@ -23,12 +23,13 @@ export function finCarga() { $('#carga').classList.add('oculto'); }
 // --- Soubassement : une niche par niveau -----------------------------------
 const NICHO = (c) => `<svg viewBox="0 0 124 136"><path d="M2 134 V62 A60 60 0 0 1 122 62 V134 Z" fill="#FBF6E6"/><path class="mf" fill="${c}" d="M9 127 V62 A53 53 0 0 1 115 62 V127 Z"/><path fill="#261D18" d="M9 127 V62 A53 53 0 0 1 62 9 V127 Z" opacity=".16"/><path d="M19 62 A43 43 0 0 1 105 62" fill="none" stroke="#FBF6E6" stroke-opacity=".55" stroke-width="3"/><rect x="9" y="109" width="106" height="18" fill="#D9962B"/><path d="M9 121 h10 v-6 h10 v6 h10 v-6 h10 v6 h10 v-6 h10 v6 h10 v-6 h10 v6 h10 v-6 h10 v6 h6" fill="none" stroke="#7C3423" stroke-width="3"/></svg>`;
 
-// « saltar » et « respuesta » ne sont fournis qu'en mode professeur (#profe)
-export function zocalo({ cuentas = [0, 0, 0, 0], actual = -1, abiertos = 0, regla = null, saltar = null, respuesta = '' } = {}) {
+// « saltar » et « respuesta » ne sont fournis qu'en mode professeur (#profe) ; « version » : numéro du fichier clé USB, sur l'accueil
+export function zocalo({ cuentas = [0, 0, 0, 0], actual = -1, abiertos = 0, regla = null, saltar = null, respuesta = '', version = '' } = {}) {
   $('#zocalo').innerHTML = cuentas.map((n, i) =>
     `<span class="nicho ${i === actual ? 'actual' : ''} ${i > abiertos && i !== actual ? 'cerrado' : ''}">${NICHO(PIGMENTOS[i])}<b>${n}</b></span>`).join('')
     + (regla ? `<span class="boton" data-a="regla">${TXT.regla}</span>` : '')
-    + (saltar ? `<span class="boton profe" data-a="saltar">${TXT.saltar}</span>` : '');
+    + (saltar ? `<span class="boton profe" data-a="saltar">${TXT.saltar}</span>` : '')
+    + (version ? `<span class="version">${version}</span>` : '');
   if (regla) $('#zocalo [data-a=regla]').onclick = regla;
   if (saltar) $('#zocalo [data-a=saltar]').onclick = saltar;
   $('#respuesta')?.remove();
