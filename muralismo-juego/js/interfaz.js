@@ -23,21 +23,23 @@ export function finCarga() { $('#carga').classList.add('oculto'); }
 // --- Soubassement : une niche par niveau -----------------------------------
 const NICHO = (c) => `<svg viewBox="0 0 124 136"><path d="M2 134 V62 A60 60 0 0 1 122 62 V134 Z" fill="#FBF6E6"/><path class="mf" fill="${c}" d="M9 127 V62 A53 53 0 0 1 115 62 V127 Z"/><path fill="#261D18" d="M9 127 V62 A53 53 0 0 1 62 9 V127 Z" opacity=".16"/><path d="M19 62 A43 43 0 0 1 105 62" fill="none" stroke="#FBF6E6" stroke-opacity=".55" stroke-width="3"/><rect x="9" y="109" width="106" height="18" fill="#D9962B"/><path d="M9 121 h10 v-6 h10 v6 h10 v-6 h10 v6 h10 v-6 h10 v6 h10 v-6 h10 v6 h10 v-6 h10 v6 h6" fill="none" stroke="#7C3423" stroke-width="3"/></svg>`;
 
-// « saltar » et « respuesta » ne sont fournis qu'en mode professeur (#profe)
-export function zocalo({ cuentas = [0, 0, 0, 0], actual = -1, abiertos = 0, regla = null, saltar = null, respuesta = '' } = {}) {
+// « saltar », « respuesta » et « obras » ne sont fournis qu'en mode professeur (#profe)
+export function zocalo({ cuentas = [0, 0, 0, 0], actual = -1, abiertos = 0, regla = null, saltar = null, respuesta = '', obras = null } = {}) {
   $('#zocalo').innerHTML = cuentas.map((n, i) =>
     `<span class="nicho ${i === actual ? 'actual' : ''} ${i > abiertos && i !== actual ? 'cerrado' : ''}">${NICHO(PIGMENTOS[i])}<b>${n}</b></span>`).join('')
     + (regla ? `<span class="boton" data-a="regla">${TXT.regla}</span>` : '')
-    + (saltar ? `<span class="boton profe" data-a="saltar">${TXT.saltar}</span>` : '');
+    + (saltar ? `<span class="boton profe" data-a="saltar">${TXT.saltar}</span>` : '')
+    + (obras ? `<span class="boton profe obras" data-a="obras">${obras.texto}</span>` : '');
   if (regla) $('#zocalo [data-a=regla]').onclick = regla;
   if (saltar) $('#zocalo [data-a=saltar]').onclick = saltar;
+  if (obras) $('#zocalo [data-a=obras]').onclick = obras.abrir;
   $('#respuesta')?.remove();
   if (respuesta) { const d = document.createElement('div'); d.id = 'respuesta'; d.textContent = respuesta; $('#escenario').appendChild(d); }
 }
 
 // --- Écrans peints ------------------------------------------------------------
 const P = () => $('#pantalla');
-export function limpiar() { P().innerHTML = ''; $('#consigna').innerHTML = ''; $('#mandos').innerHTML = ''; $('#etiquetas').innerHTML = ''; rotulos.length = 0; quitarRegla(); }
+export function limpiar() { P().innerHTML = ''; P().onchange = null; $('#consigna').innerHTML = ''; $('#mandos').innerHTML = ''; $('#etiquetas').innerHTML = ''; rotulos.length = 0; quitarRegla(); }
 
 export function pantallaTitulo({ jugar, niveles, creditos }) {
   // Fond : image fixe du patio et des personnages (assets/interfaz/portada.jpg, faite par herramientas/portada.cjs)
@@ -59,6 +61,18 @@ export function pantallaNiveles({ titulos, abiertos, elegir, volver }) {
     <div class="fila niveles in" style="--d:.3">${titulos.map((t, i) =>
     `<div class="nivel ${i > abiertos ? 'cerrado' : ''}" data-n="${i}"><span class="etiqueta" style="background:${PIGMENTOS[i]}">${TXT.nivel} ${i + 1}</span><b>${t}</b></div>`).join('')}</div></div>`;
   P().onclick = (e) => { const d = e.target.closest('.nivel'); if (!d) volver(); else if (!d.classList.contains('cerrado')) elegir(+d.dataset.n); };
+}
+
+// Mode professeur : une carte par fresque absente des fichiers ; la toucher ouvre le choix d'une image sur l'appareil
+export function pantallaObras({ autor, obras, elegir, volver }) {
+  P().innerHTML = `<div class="centro" style="padding-top:70px">
+    <div class="titulo medio in">${autor}</div>
+    <div class="brocha in" style="--d:.15;width:480px"></div>
+    <div class="fila niveles in" style="--d:.3">${obras.map((o) =>
+    `<label class="nivel obra"><input type="file" accept="image/*" data-id="${o.id}"><i></i><b>${o.titulo}</b></label>`).join('')}</div></div>`;
+  obras.forEach((o, k) => { if (o.src) P().querySelectorAll('.obra i')[k].style.backgroundImage = `url("${o.src}")`; });
+  P().onchange = (e) => { const f = e.target.files?.[0]; if (f) elegir(e.target.dataset.id, f); };
+  P().onclick = (e) => { if (!e.target.closest('.nivel')) volver(); };
 }
 
 export function pantallaCarton(n, titulo) {

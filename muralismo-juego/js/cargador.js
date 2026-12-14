@@ -6,7 +6,12 @@ import { clone as clonarEsqueleto } from 'three/addons/utils/SkeletonUtils.js';
 const A = 'assets/';
 // Version clé USB : les ressources sont incluses dans la page (aucune lecture de fichier, aucun réseau).
 const ruta = (u) => window.__INCLUIDO?.[u] || u;
-export const recursos = { modelos: {}, manifiesto: null, obras: null, plano: null, cielos: {}, patioBytes: null, imagenes: {} };
+export const recursos = { modelos: {}, manifiesto: null, obras: null, plano: null, cielos: {}, patioBytes: null, imagenes: {}, faltan: [] };
+
+// Fresques absentes des fichiers du jeu (celles de Rivera, hors de la classe) : en mode professeur, l'enseignant peut
+// choisir l'image sur son appareil. Elle reste dans le navigateur de cet appareil et n'est envoyée nulle part.
+const CLAVE_OBRAS = 'muralismo-juego-obras';
+const locales = () => { try { return JSON.parse(localStorage.getItem(CLAVE_OBRAS)) || {}; } catch (e) { return {}; } };
 
 async function bajar(url, alAvanzar) {
   const r = await fetch(ruta(url));
@@ -52,7 +57,34 @@ export async function cargarTodo(alAvanzar) {
     recursos.cielos[c] = t;
   }
   // Fresques : chargées si elles sont présentes (celles de Rivera sont absentes hors de la classe)
-  for (const [id, o] of Object.entries(recursos.obras.obras)) recursos.imagenes[id] = await imagen(A + o.archivo);
+  // « faltan » : celles qui manquent dans les fichiers ; une image choisie sur cet appareil (mode professeur) les remplace
+  const guardadas = locales();
+  for (const [id, o] of Object.entries(recursos.obras.obras)) {
+    recursos.imagenes[id] = await imagen(A + o.archivo);
+    if (recursos.imagenes[id]) continue;
+    recursos.faltan.push(id);
+    if (guardadas[id]) recursos.imagenes[id] = await imagen(guardadas[id]);
+  }
+}
+
+// Mode professeur : garde sur cet appareil l'image choisie pour une fresque absente. Jamais agrandie ; réduite à 800 px au plus.
+export async function importarObra(id, archivo) {
+  const url = URL.createObjectURL(archivo), img = await imagen(url);
+  if (!img) { URL.revokeObjectURL(url); return false; }
+  const w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, 800 / Math.max(w, h));
+  let datos;
+  if (k === 1 && archivo.size < 600000) {   // déjà à la bonne taille : le fichier est gardé tel quel
+    datos = await new Promise((ok) => { const l = new FileReader(); l.onload = () => ok(l.result); l.onerror = () => ok(null); l.readAsDataURL(archivo); });
+  }
+  if (!datos) {
+    const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); datos = c.toDataURL('image/jpeg', 0.92);
+  }
+  URL.revokeObjectURL(url);
+  const nueva = await imagen(datos); if (!nueva) return false;
+  recursos.imagenes[id] = nueva;
+  try { const lista = locales(); lista[id] = datos; localStorage.setItem(CLAVE_OBRAS, JSON.stringify(lista)); } catch (e) { /* sans sauvegarde : gardée jusqu'à la fermeture de la page */ }
+  return true;
 }
 
 // Échelle = hauteur cible / hauteur native ; origine ramenée au pied du modèle, au centre.

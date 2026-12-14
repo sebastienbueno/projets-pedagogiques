@@ -27,6 +27,7 @@ html,body{position:fixed;inset:0;overflow:hidden;touch-action:none;-webkit-user-
 #zocalo .boton:active{transform:translate(4px,4px);box-shadow:3px 3px 0 var(--humo)}
 /* Mode professeur (#profe) : « Saltar » à gauche des niches, la réponse attendue dans le coin de l'image */
 #zocalo .boton.profe{right:auto;left:300px;background:var(--crema)}
+#zocalo .boton.profe.obras{left:40px}
 #respuesta{left:16px;top:16px;background:var(--humo);color:var(--crema);font-weight:700;font-size:26px;line-height:1.2;padding:6px 16px;pointer-events:none}
 
 /* Écrans peints : titre, carton de niveau, final */
@@ -45,6 +46,9 @@ html,body{position:fixed;inset:0;overflow:hidden;touch-action:none;-webkit-user-
 .nivel:active{transform:translate(6px,6px);box-shadow:6px 6px 0 var(--humo)}
 .nivel.cerrado{background:var(--siena);box-shadow:none;cursor:default;transform:none}
 .nivel.cerrado .etiqueta{background:var(--siena)!important}.nivel.cerrado b{visibility:hidden}
+/* Mode professeur : choix, sur l'appareil, de l'image d'une fresque absente des fichiers du jeu */
+.nivel.obra input{display:none}
+.nivel.obra i{display:block;width:270px;height:270px;background:var(--cal) center/contain no-repeat;border:5px solid var(--humo)}
 
 /* Consigne : un cartel, une seule phrase */
 #consigna{left:0;right:0;top:34px;display:flex;justify-content:center;pointer-events:none}
