@@ -1,23 +1,25 @@
 // Tous les textes du jeu, repris mot pour mot du cahier des charges (sections 7 et 8). Rien d'autre,
-// sauf la mission de l'accueil (« mision »), demandée par l'enseignant et soumise à sa validation.
+// sauf la mission de l'accueil (« mision ») et, au niveau 1, la question de la partie A et les étiquettes
+// en phrases complètes (« Está en un museo. »), demandées par l'enseignant et soumises à sa validation.
 
 export const TXT = {
   titulo: ['Los muros', 'hablan'], sesion: 'Sesión 4 · El juego',
   jugar: 'Jugar', niveles: 'Niveles', creditos: 'Créditos', accion: 'Acción',
   otraVez: 'Otra vez', regla: 'La regla', no: 'No. Leo otra vez.', bien: '¡Muy bien!',
   terminado: ['¡Mural', 'terminado!'], nivel: 'Nivel', saltar: 'Saltar',
-  mision: [['SOY', 'aprendiz de muralista.'], ['RESTAURO', 'los murales.']],
+  mision: [['SOY', 'aprendiz de muralista.'], ['ELIJO', 'la palabra correcta.'], ['RESTAURO', 'los murales.']],
 };
 
 export const NIVELES = [
   {
     titulo: 'El patio', cielo: 'dia', obra: 'rivera_alfabetizacion',
     a: {
+      pregunta: '¿Un cuadro o un mural?',
       consigna: ['LLEVO', 'la pintura al cartel correcto.'],
       carteles: ['UN CUADRO', 'UN MURAL'],
       items: [
-        ['en un museo', 0], ['en un edificio público', 1], ['pequeño', 0],
-        ['monumental', 1], ['para pocas personas', 0], ['para todos', 1],
+        ['Está en un museo.', 0], ['Está en un edificio público.', 1], ['Es pequeño.', 0],
+        ['Es monumental.', 1], ['Es para pocas personas.', 0], ['Es para todos.', 1],
       ],
     },
     b: {

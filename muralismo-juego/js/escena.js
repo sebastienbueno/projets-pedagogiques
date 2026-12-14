@@ -109,7 +109,8 @@ export function arrancar() {
       vistos++; if (bruto > T * (medidas.paso + 0.5)) fallos++;
       if (vistos >= 120) { if (fallos > 12 && medidas.hz / (medidas.paso + 1) >= 30) medidas.paso++; vistos = 0; fallos = 0; }
     }
-    cadaCuadro.forEach((f) => f(dt));
+    // une erreur dans un rappel ne doit ni arrêter les autres ni figer l'image : on la signale une fois et on continue
+    cadaCuadro.forEach((f) => { try { f(dt); } catch (e) { if (!f.fallo) { f.fallo = true; console.error(e); } } });
     renderer.render(mundo.escena, mundo.camara);
     if (++cuenta === 30) {
       const ahora = performance.now(); medidas.fps = 30000 / (ahora - antes); antes = ahora; cuenta = 0;

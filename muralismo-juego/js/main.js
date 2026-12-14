@@ -7,7 +7,7 @@ import { Personaje } from './personaje.js';
 import { crear } from './cargador.js';
 import { desconectar } from './controles.js';
 import { nivel1 } from './niveles/nivel1.js';
-import { paseo, portada } from './decorado.js';
+import { paseo } from './decorado.js';
 import * as camara from './camara.js';
 import { ambiente } from './escena.js';
 
@@ -34,7 +34,7 @@ function cambiar(pantalla) {
   salirDeNivel?.(); salirDeNivel = null; desconectar();
   figuras.forEach((f) => retablo.escena.remove(f.g)); figuras = [];
   ui.limpiar(); ui.lluvia(false);
-  const enPatio = pantalla === 'nivel' || pantalla === 'titulo';
+  const enPatio = pantalla === 'nivel';
   document.body.classList.toggle('en-patio', enPatio);
   usar(enPatio ? patio : retablo);
   estado.pantalla = pantalla;
@@ -43,7 +43,6 @@ const pie = (extra = {}) => ui.zocalo({ cuentas: estado.cuentas, abiertos: estad
 
 function titulo() {
   cambiar('titulo'); estado.nivel = -1; pie();
-  salirDeNivel = portada();
   ui.pantallaTitulo({ jugar: heroes, niveles: () => {}, creditos: () => {} });
 }
 
@@ -90,7 +89,10 @@ ui.ajustar();
   await cargarTodo((p) => ui.progresoCarga(p * 0.9));
   await montarPatio();
   ui.progresoCarga(1);
-  arrancar(); ui.finCarga(); titulo();
+  arrancar(); ui.finCarga();
+  // Outil : composer l'image de l'écran d'accueil (herramientas/portada.cjs). Jamais utilisé pendant le jeu.
+  if (location.hash.includes('foto-portada')) { window.__foto = (await import('./foto.js')).fotoPortada(); return; }
+  titulo();
   // Mesure sur la tablette : ajouter #fps à l'adresse affiche le nombre d'images par seconde (un chiffre, aucun mot).
   if (location.hash.includes('fps') || window.__ENSAYO) {
     const c = Object.assign(document.createElement('div'), { className: 'rotulo' }), lienzo = document.getElementById('lienzo');

@@ -86,7 +86,7 @@ export function nivel1({ estado, pie, guardar, terminar }) {
     await mural.amagar(placas[0]);
     maestra.poner('Talk_Passionately');
     // La maîtresse montre le geste : elle prend le pot, le porte à un cartel, le pose
-    ui.consigna(A.consigna);
+    ui.consigna(A.consigna, { pregunta: A.pregunta });
     await c.travelling({ pos: [-0.5, 3.4, 10.2], mira: [1.6, 0.8, 0], fov: 50 }, 1.4);
     await c.ir(maestra, SITIOS[0][0] + 0.45, SITIOS[0][1] + 0.1, 2.2);
     porta = cubo; await c.espera(0.35);
@@ -113,7 +113,7 @@ export function nivel1({ estado, pie, guardar, terminar }) {
     if (n) cubo.userData.nace = performance.now() / 1000;   // le pot réapparaît ailleurs, en rebondissant
     etiquetas[0].r.el.firstChild.textContent = A.items[ordenA[n]][0];
     carteles.forEach((k) => k.r.el.classList.remove('parpadea'));
-    maestra.poner('Talk_Passionately'); ui.consigna(A.consigna);
+    maestra.poner('Talk_Passionately'); ui.consigna(A.consigna, { pregunta: A.pregunta });
   }
   // Au premier pot porté : un pointillé mène aux deux cartels (il montre le chemin, pas la réponse)
   function mostrarGuia(desde, hacia) {
@@ -179,7 +179,7 @@ export function nivel1({ estado, pie, guardar, terminar }) {
       if (errores >= 2 && parte === 'a') carteles[A.items[ordenA[n]][1]].r.el.classList.add('parpadea');
       if (errores >= 2 && parte === 'b' && B.items[n][3]) pie({ regla: () => { reglaVista = !reglaVista; reglaVista ? ui.mostrarRegla(B.regla) : ui.quitarRegla(); } });
       await c.espera(1.6);
-      parte === 'a' ? ui.consigna(A.consigna) : ui.frase(B.items[n][0]);
+      parte === 'a' ? ui.consigna(A.consigna, { pregunta: A.pregunta }) : ui.frase(B.items[n][0]);
       pintando = null; pausa = false; return;
     }
     // Réussite : son, phrase, la caméra va montrer la plaque qui tombe
@@ -240,9 +240,11 @@ export function nivel1({ estado, pie, guardar, terminar }) {
     marca.visible = parte === 'a' && !heroe.carga;
     mandos.accion.style.visibility = q ? '' : 'hidden';
     for (const e of etiquetas) {
-      const p = aPantalla(v.copy(e.cubo.position).setY(e.cubo.position.y + e.cubo.userData.alto + 0.3), { borde: true });
       // une fois l'outil pris (ou posé pour peindre), seule son étiquette reste ; aucune pendant les plans sur la fresque
       const enUso = heroe.carga || pintando;
+      // l'étiquette de l'outil porté passe au-dessus de la tête du héros (debout ou à genoux), jamais devant son visage
+      const y = enUso === e.cubo ? heroe.g.position.y + (heroe.carga ? 2.05 : 1.5) : e.cubo.position.y + e.cubo.userData.alto + 0.3;
+      const p = aPantalla(v.copy(enUso === e.cubo ? heroe.g.position : e.cubo.position).setY(y), { borde: true });
       ui.colocarRotulo(e.r, p.x, p.y, parte !== 'intro' && !forzada.activa && (!enUso || enUso === e.cubo));
       e.r.el.classList.toggle('cerca', !!q?.coger && q.coger === e.cubo);
     }
@@ -253,10 +255,11 @@ export function nivel1({ estado, pie, guardar, terminar }) {
   presentar();
   if (window.__juego) window.__juego.nivel = {
     heroe: heroe.g, mural, murales: [mural], accion, saltar: () => c.saltar(),
+    irB: (k) => { if (parte === 'a') prepararB(); n = k; itemB(); },   // test : aller directement à la phrase k de la partie B
     ver: () => ({ parte, n, pausa, carga: !!heroe.carga, placas: placas.length,
       bueno: parte === 'a' ? carteles[A.items[ordenA[n]]?.[1]]?.zona : null, malo: parte === 'a' ? carteles[1 - A.items[ordenA[n]]?.[1]]?.zona : null,
       cubos: cubos.map((k) => ({ x: k.position.x, z: k.position.z, buena: parte === 'b' && k.userData.palabra === B.items[n]?.[1] })), pie: PIE }),
   };
 
-  return () => { quitar(); c.cortar(); soltar(); ui.lluvia(false); libres.forEach((f) => f()); mural.quitar(); patio.escena.remove(mundo); };
+  return () => { quitar(); c.cortar(); soltar(); ui.lluvia(false); document.getElementById('mandos').style.visibility = ''; libres.forEach((f) => f()); mural.quitar(); patio.escena.remove(mundo); };
 }

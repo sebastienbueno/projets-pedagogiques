@@ -67,9 +67,11 @@ muralismo-juego/
     interfaz.js           cartel de consigne, étiquettes face caméra, soubassement, niches, gouttes, liston
     mecanicas.js          porter à une cible, choisir un pot, aller à un lieu, courir à un mur
     niveles/nivel1.js … nivel4.js
+    foto.js               outil seulement (#foto-portada) : compose l'image fixe de l'accueil
     progreso.js           localStorage dans un try/catch
     profe.js              chargé seulement avec #profe
     sonido.js             son court de réussite, synthétisé (aucun fichier)
+  herramientas/portada.cjs  rend l'image d'accueil (assets/interfaz/portada.jpg) en double définition
   pruebas/
     prueba.mjs            navigateur sans interface : avec et sans Rivera, console sans erreur, niveau joué de bout en bout
     capturas/             captures sans Rivera, comparées aux références et aux vues du patio
@@ -110,4 +112,4 @@ Choix à noter :
 
 ## 7. Poids
 
-Archive : 14,3 Mo de modèles et d'images. Patio : 27 Mo, chargé à tous les niveaux. Bibliothèques : environ 4 Mo. Triangles par niveau (d'après le manifeste) : niveau 1 ≈ 190 000 au plus (atelier de la partie B : pinceau, pot et plateau de pigments), accueil ≈ 220 000, niveau 2 ≈ 190 000, niveau 3 ≈ 80 000, niveau 4 ≈ 160 000 dont 80 000 animés, plus le patio. Mesures réelles à chaque étape.
+Archive : 14,3 Mo de modèles et d'images. Patio : 27 Mo, chargé à tous les niveaux. Bibliothèques : environ 4 Mo. Triangles par niveau (d'après le manifeste) : niveau 1 ≈ 190 000 au plus (atelier de la partie B : pinceau, pot et plateau de pigments), accueil : une image fixe (assets/interfaz/portada.jpg, 1920 × 910, 270 Ko, rendue par herramientas/portada.cjs avec les vrais modèles et le patio, sans Rivera), aucune 3D, niveau 2 ≈ 190 000, niveau 3 ≈ 80 000, niveau 4 ≈ 160 000 dont 80 000 animés, plus le patio. Mesures réelles à chaque étape.

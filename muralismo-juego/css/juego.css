@@ -41,6 +41,7 @@ html,body{position:fixed;inset:0;overflow:hidden;touch-action:none;-webkit-user-
 #consigna .cartel{font-size:46px;padding:16px 40px;border-width:7px;box-shadow:12px 12px 0 var(--ocre);max-width:1300px;text-align:center}
 #consigna .cartel.tarde{box-shadow:12px 12px 0 var(--rojo-tarde)}
 #consigna .cartel b{color:var(--rojo)}
+#consigna .pregunta{display:block;font-family:Slab;font-weight:400;font-size:54px;line-height:1.1;color:var(--anil);margin-bottom:6px}
 /* Au-dessus de la scène 3D, les animations déplacent l'élément (left/top) sans passer par transform ni opacity. */
 #consigna .cartel,#regla span{position:relative}
 #consigna .cartel.in,#regla span.in{animation:baja .4s cubic-bezier(.2,.9,.25,1) both}
@@ -85,13 +86,18 @@ html,body{position:fixed;inset:0;overflow:hidden;touch-action:none;-webkit-user-
 .oculto{display:none!important}
 
 /* Écran d'accueil : un grand cartel à gauche, le patio vivant à droite */
-.tablero{position:absolute;left:70px;top:36px;width:760px;display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 30px 30px;background:var(--crema);border:8px solid var(--humo);box-shadow:18px 18px 0 var(--ocre)}
-.titulo.portada{font-size:96px;text-align:center}
+.tablero{position:absolute;left:40px;top:36px;width:670px;display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 30px 30px;background:var(--crema);border:8px solid var(--humo);box-shadow:18px 18px 0 var(--ocre)}
+.titulo.portada{font-size:78px;text-align:center;white-space:nowrap}
+.tablero .fila{gap:22px}
+/* Image fixe de l'accueil, calée à droite : sur un écran plus étroit, c'est sa gauche (sous le tableau) qui est rognée */
+.fondo-portada{position:absolute;inset:0;background:var(--cal) url(../assets/interfaz/portada.jpg) right center/cover no-repeat}
 .mision{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:4px}
-.mision p{font-weight:700;font-size:42px;line-height:1.15}.mision b{color:var(--rojo)}
+.mision p{font-weight:700;font-size:36px;line-height:1.15}.mision b{color:var(--rojo)}
 .boton.late{animation:in .55s cubic-bezier(.2,.9,.25,1) both,late 1.4s steps(2) 1.2s infinite;animation-delay:calc(var(--d,0)*1s),1.2s}
 @keyframes late{50%{box-shadow:16px 16px 0 var(--rojo)}}
 /* L'étiquette du pot que le héros peut prendre */
 .rotulo.cerca>span{background:var(--ocre)}
 #accion{animation:none}
 .tallo{position:absolute;left:-2px;top:0;width:4px;background:var(--humo);transform-origin:2px 0}
+/* Outil de l'image d'accueil (#foto-portada) : seule la 3D, sans interface */
+body.foto #escenario{display:none}

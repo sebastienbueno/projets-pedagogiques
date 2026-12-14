@@ -35,10 +35,11 @@ const P = () => $('#pantalla');
 export function limpiar() { P().innerHTML = ''; $('#consigna').innerHTML = ''; $('#mandos').innerHTML = ''; $('#etiquetas').innerHTML = ''; rotulos.length = 0; quitarRegla(); }
 
 export function pantallaTitulo({ jugar, niveles, creditos }) {
-  P().innerHTML = `<div class="tablero in">
+  // Fond : image fixe du patio et des personnages (assets/interfaz/portada.jpg, faite par herramientas/portada.cjs)
+  P().innerHTML = `<div class="fondo-portada"></div><div class="tablero in">
     ${liston(TXT.sesion, 520)}
     <div class="titulo portada in" style="--d:.15">${TXT.titulo[0]}<br><b>${TXT.titulo[1]}</b></div>
-    <div class="brocha in" style="--d:.25;width:520px"></div>
+    <div class="brocha in" style="--d:.25;width:500px"></div>
     <div class="mision">${TXT.mision.map(([v, r], i) => `<p class="in" style="--d:${0.45 + i * 0.25}"><b>${v}</b> ${r}</p>`).join('')}</div>
     <span class="boton lleno late in" style="--d:1;margin-top:14px" data-a="jugar">${TXT.jugar}</span>
     <div class="fila in" style="--d:1.15;margin-top:4px"><span class="boton menor" data-a="niveles">${TXT.niveles}</span><span class="boton menor" data-a="creditos">${TXT.creditos}</span></div>
@@ -64,8 +65,8 @@ export function pantallaFinal({ otraVez }) {
 }
 
 // --- Consigne ----------------------------------------------------------------
-export function consigna(partes, { tarde = false } = {}) {
-  let h = '';
+export function consigna(partes, { tarde = false, pregunta = '' } = {}) {
+  let h = pregunta ? `<span class="pregunta">${pregunta}</span>` : '';
   for (let i = 0; i < partes.length; i += 2) h += `<b>${partes[i]}</b> ${partes[i + 1]} `;
   $('#consigna').innerHTML = `<div class="cartel in ${tarde ? 'tarde' : ''}">${h.trim()}</div>`;
 }
@@ -141,6 +142,7 @@ export function lluvia(activa) {
 
 // --- Commandes tactiles -------------------------------------------------------
 export function mandos({ guia = false } = {}) {
+  $('#mandos').style.visibility = '';   // un niveau peut les avoir masqués (fin du niveau 1) : chaque niveau repart avec des commandes visibles
   $('#mandos').innerHTML = `<div id="palanca" class="redondo"><i></i></div><div id="accion" class="redondo">${TXT.accion}</div>${guia ? '<i class="guia mano"></i>' : ''}`;
   return { palanca: $('#palanca'), accion: $('#accion') };
 }
