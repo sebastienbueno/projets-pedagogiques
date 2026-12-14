@@ -1,4 +1,4 @@
-// node outils/prueba-nivel4.mjs <prefijo> [rey] — joue le niveau 4 de bout en bout jusqu'à l'écran final
+// node outils/prueba-nivel4.mjs <prefijo> [rey] [bc] — joue le niveau 4 de bout en bout jusqu'à l'écran final ; « bc » saute la partie A
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path';
 const require = createRequire(import.meta.url); const { chromium } = require('playwright');
 const racine=path.resolve(import.meta.dirname,'../..'); const out=process.argv[2]; const heroe=process.argv[3]||'baltasar';
@@ -22,6 +22,8 @@ await page.waitForFunction('!!window.__nivel && document.querySelector("#carton"
 let e=await E(); console.log('départ',JSON.stringify(e));
 console.log('consigne :',await page.locator('#consigna').textContent(),'| phrase :',await page.locator('#frase').textContent(),'| Acción allumé',await page.evaluate('document.querySelector("#accion").classList.contains("posible")'));
 
+const soloBC=process.argv[4]==='bc';
+if(soloBC){ await hasta('window.__nivel.estado().listo'); await page.evaluate('window.__nivel.ir("arcos")'); } else {
 // arrêt 0 : deux erreurs au doigt, l'aide clignote, puis bonne réponse en touchant la banderole
 e=await pregunta(0); noter(e); await foto('02-parada0'); const frase0=e.frase;
 for(let j=0;j<2;j++){ await pregunta(0); await tocar('mala'); await hasta(`window.__nivel.estado().errores===${j+1}`); if(!j){ console.log('« No. Leo otra vez. » affiché',await page.locator('#aviso').isVisible(),'| phrase toujours là',await page.locator('#frase').textContent()===frase0); await foto('03-error'); } }
@@ -48,20 +50,53 @@ for(let k=3;k<8;k++){
   if(k===4){ await dormir(300); await foto('08-calle'); }
   console.log('arrêt',k,'ok | groupes placés aux arrêts',JSON.stringify((await E()).conjuntos));
 }
-e=await E(); console.log('fin de la rue : partie',e.parte,'| premières',e.primeras,'/8 | phrases à revoir',e.repaso+(e.frase?1:0));
+e=await E(); console.log('fin de la rue : premières',e.primeras,'/8 | phrases à revoir',e.repaso+(e.frase?1:0));
 console.log('côté de la bonne réponse, arrêt par arrêt',cotes.join(''),'| trois fois de suite du même côté',/000|111/.test(cotes.join('')));
 
 // la place : les phrases ratées reviennent
 let vues=0;
 for(;;){
-  await hasta('(()=>{const e=window.__nivel.estado(); return e.terminado || e.alFinal || (e.listo && !e.lanzando && !e.enVuelo);})()'); e=await E(); if(e.terminado||e.alFinal) break;
-  noter(e); vues++; console.log('place : phrase qui revient',JSON.stringify(e.frase),'→',e.buena,'| côtés',JSON.stringify(e.lados));
+  await hasta('(()=>{const e=window.__nivel.estado(); return e.parte!=="calle" || (e.listo && !e.lanzando && !e.enVuelo);})()'); e=await E(); if(e.parte!=='calle') break;
+  noter(e); vues++; console.log('bout de la rue : phrase qui revient',JSON.stringify(e.frase),'→',e.buena,'| côtés',JSON.stringify(e.lados));
   if(vues===1){ await foto('09-plaza'); console.log('  la phrase ratée à l\'arrêt 0 revient',e.frase===frase0); await tocar('mala'); await hasta('window.__nivel.estado().errores===1'); await pregunta(-1); }
-  const r=(await E()).repaso; await tocar('buena'); await hasta(`(()=>{const e=window.__nivel.estado(); return e.pausa>0 || e.terminado;})()`); await hasta('(()=>{const e=window.__nivel.estado(); return e.pausa<=0 || e.terminado;})()');
+  const r=(await E()).repaso; await tocar('buena'); await hasta(`(()=>{const e=window.__nivel.estado(); return e.pausa>0 || e.parte!=="calle";})()`); await hasta('(()=>{const e=window.__nivel.estado(); return e.pausa<=0 || e.parte!=="calle";})()');
   if((await E()).repaso>r) console.log('PROBLÈME : une phrase de la place est remise en file');
 }
-console.log('phrases revues sur la place',vues,'(attendu 2)');
-await hasta('window.__nivel.estado().terminado'); e=await E(); console.log('fin, premières',e.primeras,'/8 | carroza à',e.z.toFixed(1)); await dormir(4000); await foto('10-lluvia');
+console.log('phrases revues au bout de la rue',vues,'(attendu 2)');
+}
+
+// ---------- partie B : les arcs de lumières ----------
+const EB='(()=>{const e=window.__nivel.estado(); return e.parte==="arcos" && e.listoB;})()';
+await hasta('window.__nivel.estado().parte==="arcos"'); await dormir(900); await foto('20-arcos-inicio');
+console.log('partie B : consigne',JSON.stringify(await page.locator('#consigna').textContent()),'| glose',JSON.stringify(await page.locator('#glosa').textContent()),'| bouton Acción visible',await page.locator('#accion').isVisible(),'| compteur visible',await page.locator('#contador').isVisible());
+const p0=(await E()).primeras; const vusB=[]; const cotesB=[];
+const noterB=async e=>{ cotesB.push(e.ladoB); vusB.push(e.pais+' '+e.hueco+' → '+e.respuesta); const t=await page.locator('#frase').textContent(); if(t!==(e.pais==='espana'?'ESPAÑA':'FRANCIA')+e.hueco) console.log('PROBLÈME phrase affichée',JSON.stringify(t)); if(e.rotulos[0]===e.rotulos[1]) console.log('PROBLÈME étiquettes identiques',JSON.stringify(e.rotulos)); };
+// arc 0 : au clavier, mauvais couloir d'abord — l'arc ne laisse pas passer —, puis le bon
+await hasta(EB); e=await E(); await noterB(e); console.log('arc 0 :',e.pais,JSON.stringify(e.hueco),'étiquettes',JSON.stringify(e.rotulos),'| couloir de départ',e.carril);
+{ const t=e.ladoB?'ArrowLeft':'ArrowRight'; await page.keyboard.down(t); await hasta('window.__nivel.estado().carril!==0'); await page.keyboard.up(t); await page.evaluate('window.__nivel.acercar()'); await hasta('window.__nivel.estado().erroresB===1');
+  console.log('mauvais arc : « No. Leo otra vez. »',await page.locator('#aviso').isVisible(),'| la carroza reste devant l\'arc',(await E()).faseB==='pregunta'); await foto('21-arco-error'); await dormir(2500); e=await E(); console.log('  toujours arrêtée à',e.z.toFixed(2),'(butée',e.tope.toFixed(2)+') | acquis',e.hechas);
+  const t2=e.ladoB?'ArrowRight':'ArrowLeft'; await page.keyboard.down(t2); await hasta('window.__nivel.estado().hechas===9'); await page.keyboard.up(t2); await dormir(300); await foto('22-arco-acierto');
+  e=await E(); console.log('bon arc : acquis',e.hechas,'| premières gagnées',e.primeras-p0,'| phrase',JSON.stringify(await page.locator('#frase').textContent()),'verte',await page.locator('#frase.bien').count()===1); }
+// arc 1 : sans rien toucher, la carroza attend au milieu ; puis au doigt sur la bonne étiquette
+await hasta(EB); e=await E(); await noterB(e); await hasta('(()=>{const e=window.__nivel.estado(); return Math.abs(e.z-e.tope)<0.01;})()'); await dormir(5000); e=await E();
+console.log('arc 1 : sans choix, la carroza attend à',e.z.toFixed(2),'(butée',e.tope.toFixed(2)+') couloir',e.carril,'| acquis',e.hechas); await foto('23-arco-espera');
+await tocar('buena'); await hasta('window.__nivel.estado().hechas===10'); console.log('arc 1 au doigt : premières gagnées',(await E()).primeras-p0);
+// arcs 2 à 7 : au doigt
+for(let g=2;g<8;g++){ await hasta(EB); e=await E(); await noterB(e); await tocar('buena'); await page.evaluate('window.__nivel.acercar()'); await hasta(`window.__nivel.estado().hechas===${9+g}`); if(g===4){ await dormir(300); await foto('24-arcos'); } }
+e=await E(); console.log('huit arcs passés : premières gagnées',e.primeras-p0,'/ 8 (attendu 7) | côtés',cotesB.join(''),'| trois fois de suite',/000|111/.test(cotesB.join('')));
+console.log('questions vues :\n  '+vusB.sort().join('\n  '));
+
+// ---------- partie C : la place ----------
+await hasta('window.__nivel.estado().parte==="plaza"'); await dormir(1500); e=await E();
+console.log('partie C : consigne',JSON.stringify(await page.locator('#consigna').textContent()),'| phrase affichée',await page.locator('#frase').isVisible(),'| enfants qui courent',e.corredores.filter(c=>c.corre).length,'/',e.corredores.length,'| groupes aux arrêts',JSON.stringify(e.conjuntos));
+await hasta('(()=>{const e=window.__nivel.estado(); return Math.abs(e.z+86.75)<0.05;})()'); await foto('30-plaza'); console.log('compteur de la place',await page.locator('#contador').textContent());
+{ const a=(await E()).corredores[0], t0=Date.now(); await dormir(4000); const b=(await E()).corredores[0]; console.log('un enfant se déplace :',Math.hypot(a.x-b.x,a.z-b.z).toFixed(2),'m en',((Date.now()-t0)/1000).toFixed(1),'s réelles'); }
+// clavier : flèche puis Espace
+await page.keyboard.press('ArrowRight'); await hasta('window.__nivel.estado().elegido!==null'); await foto('31-plaza-teclado'); await page.keyboard.press('Space'); await hasta('window.__nivel.estado().dados===1'); console.log('place au clavier : enfants servis',(await E()).dados);
+// au doigt : chaque enfant qui court encore
+for(let n=1;n<10;){ e=await E(); if(e.lanzando||e.enVuelo){ await dormir(200); continue; } const i=e.corredores.findIndex(c=>!c.dado); await tocar(i); try{ await page.waitForFunction(`window.__nivel.estado().dados>${n}`,null,{timeout:60000,polling:100}); n=(await E()).dados; }catch{ console.log('  toucher manqué, nouvel essai'); } if(n===5) await foto('32-plaza-mitad'); }
+console.log('dix enfants servis | compteur',await page.locator('#contador').textContent());
+await hasta('window.__nivel.estado().terminado'); e=await E(); console.log('fin, premières',e.primeras,'/16 | carroza à',e.z.toFixed(1)); await dormir(4000); await foto('10-lluvia');
 console.log('fps (logiciel)',await page.evaluate('window.__juego.fps()'),JSON.stringify(await page.evaluate('window.__juego.info()')));
 await page.evaluate('window.__nivel.avanzar(7)'); await page.waitForSelector('#final:not([hidden])',{timeout:120000}); await dormir(800); await foto('11-final');
 console.log('écran final',await page.locator('#final h1').textContent(),'|',(await page.locator('#resultados li').allTextContents()).join(' ; '),'|',await page.locator('#otra-vez').textContent());

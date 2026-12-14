@@ -1,4 +1,4 @@
-import { NO } from './textos.js?v=15';
+import { NO } from './textos.js?v=16';
 const $ = id => document.getElementById(id);
 const hud = $('hud'), consigna = $('consigna'), frase = $('frase'), aviso = $('aviso'), velo = $('velo');
 let relojAviso = 0;
@@ -12,7 +12,11 @@ export function ponerConsigna(t) {
   consigna.textContent = '';
   for (const trozo of t.split(/(\p{Lu}{2,})/u)) { if (/^\p{Lu}{2,}$/u.test(trozo)) { const b = document.createElement('b'); b.textContent = trozo; consigna.append(b); } else consigna.append(trozo); }
 }
-export function ponerFrase(t, bien = false) { frase.hidden = !t; frase.textContent = t || ''; frase.classList.toggle('bien', bien); }
+// etiqueta: palabra que va delante de la frase, en un recuadro (el país, en el nivel 4).
+export function ponerFrase(t, bien = false, etiqueta = null) {
+  frase.hidden = !t; frase.textContent = t || ''; frase.classList.toggle('bien', bien);
+  if (t && etiqueta) { const e = document.createElement('span'); e.className = 'etiqueta'; e.textContent = etiqueta; frase.prepend(e); }
+}
 // Vocabulario fuera de la secuencia: pares [palabra, traducción al francés].
 export function ponerGlosa(pares) {
   const g = $('glosa'); g.textContent = ''; g.hidden = !pares || !pares.length;

@@ -87,11 +87,15 @@ export const NIVEL3 = {
   },
 };
 
-// La parte A (caramelos sin texto) ya no existe: consignaA queda sin usar. Las ocho frases se leen a lo largo de la calle.
+// Tres partes. A: las ocho frases, una por parada (¿España o Francia?). B: las mismas frases con un hueco, bajo los arcos de luces.
+// C: caramelos para los niños de la plaza, sin texto que leer.
+// Nada nuevo: los huecos y las etiquetas salen palabra por palabra de las ocho frases; la consigna de los arcos es la del nivel 2.
 export const NIVEL4 = {
   consignaA: 'LANZO caramelos a los niños.',
   consignaB: '¿España o Francia? LANZO un caramelo.',
+  consignaArcos: 'PASO por el arco correcto.',
   glosaA: [['lanzo', 'je lance']],
+  glosaArcos: [['paso por', 'je passe par'], ['el arco', "l'arche"]],
   paises: { espana: 'ESPAÑA', francia: 'FRANCIA' },
   frases: [
     { frase: 'Los Reyes Magos traen los regalos.', pais: 'espana' },
@@ -102,6 +106,19 @@ export const NIVEL4 = {
     { frase: 'Los niños escriben a Papá Noel.', pais: 'francia' },
     { frase: 'El 5 de enero hay una cabalgata.', pais: 'espana' },
     { frase: 'El 6 de enero comen la galette des Rois.', pais: 'francia' },
+  ],
+  // rótulos de los arcos, en dos líneas
+  etiquetas: { reyes: ['LOS REYES', 'MAGOS'], noel: ['PAPÁ', 'NOEL'], e5: ['5 DE', 'ENERO'], e6: ['6 DE', 'ENERO'], d25: ['25 DE', 'DICIEMBRE'] },
+  // mismo orden que frases: [frase con hueco, etiqueta correcta, otras etiquetas posibles]
+  huecos: [
+    ['____ traen los regalos.', 'reyes', ['noel']],
+    ['____ trae los regalos.', 'noel', ['reyes']],
+    ['Los regalos llegan el ____.', 'e6', ['d25', 'e5']],
+    ['Los regalos llegan el ____.', 'd25', ['e6', 'e5']],
+    ['Los niños escriben a ____.', 'reyes', ['noel']],
+    ['Los niños escriben a ____.', 'noel', ['reyes']],
+    ['El ____ hay una cabalgata.', 'e5', ['e6', 'd25']],
+    ['El ____ comen la galette des Rois.', 'e6', ['e5', 'd25']],
   ],
 };
 export const FINAL = { titulo: '¡Felices Reyes!', otraVez: 'Jugar otra vez' };
