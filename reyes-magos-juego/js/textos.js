@@ -87,6 +87,7 @@ export const NIVEL3 = {
   },
 };
 
+// La parte A (caramelos sin texto) ya no existe: consignaA queda sin usar. Las ocho frases se leen a lo largo de la calle.
 export const NIVEL4 = {
   consignaA: 'LANZO caramelos a los niños.',
   consignaB: '¿España o Francia? LANZO un caramelo.',
