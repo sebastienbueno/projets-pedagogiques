@@ -89,6 +89,7 @@ button.tarjeta:hover,button.tarjeta:focus-visible{transform:translateY(-8px)}but
   color:var(--tinta);background:var(--blanco);border-radius:14px;padding:10px 28px 10px 22px;border-left:16px solid var(--granate);
   box-shadow:0 0 0 3px var(--oro),0 12px 30px #000b;animation:llega .35s cubic-bezier(.2,1.3,.4,1)}
 @keyframes llega{from{transform:translateY(-14px);opacity:0}}
+#frase .etiqueta{display:inline-block;margin-right:14px;padding:1px 14px;border-radius:10px;background:#0a1738;color:#f4c65a;box-shadow:inset 0 0 0 3px #f4c65a;font-size:.82em;letter-spacing:1px;vertical-align:.06em}
 #frase.bien{border-left-color:#2f8f3a;box-shadow:0 0 0 3px #7fd47a,0 0 36px #7fd47a99,0 12px 30px #000b}
 #glosa{margin:12px auto 0;display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;font-size:clamp(17px,2vw,24px);color:var(--blanco)}
 #glosa span{background:#060a1cb8;border-radius:999px;padding:4px 16px;box-shadow:inset 0 0 0 1.5px #f4d58d99;font-style:italic}
