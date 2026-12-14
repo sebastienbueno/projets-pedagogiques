@@ -223,6 +223,12 @@ export function nivel1({ estado, pie, guardar, terminar }) {
 
   // --- Chaque image ------------------------------------------------------------------
   const quitar = enCuadro((dt) => {
+    // Partie A : les bandeaux des cartels restent sous le cartel de consigne (lectures avant toute écriture dans la page)
+    let techo = 0;
+    if (parte === 'a') {
+      techo = (document.querySelector('#consigna .cartel')?.getBoundingClientRect().bottom || 0) + 18;
+      for (const r of rotulos) if (!r.alto) r.alto = r.r.el.firstChild.getBoundingClientRect().height;
+    }
     heroe.mover(dt, pausa ? null : direccion());
     maestra.avanzar(dt);
     if (porta && maestra.mano) { maestra.mano.getWorldPosition(v); porta.position.set(v.x, Math.max(Y, v.y - 0.42), v.z); }
@@ -248,7 +254,7 @@ export function nivel1({ estado, pie, guardar, terminar }) {
       ui.colocarRotulo(e.r, p.x, p.y, parte !== 'intro' && !forzada.activa && (!enUso || enUso === e.cubo));
       e.r.el.classList.toggle('cerca', !!q?.coger && q.coger === e.cubo);
     }
-    for (const r of rotulos) { const p = aPantalla(r.p(), { borde: parte === 'a' }); ui.colocarRotulo(r.r, p.x, p.y, p.visible && (parte === 'intro' || !forzada.activa)); }
+    for (const r of rotulos) { const p = aPantalla(r.p(), { borde: parte === 'a' }); ui.colocarRotulo(r.r, p.x, Math.max(p.y, techo + (r.alto || 0)), p.visible && (parte === 'intro' || !forzada.activa)); }
   });
 
   seguir(0, heroe.g.position, { inmediato: true });
