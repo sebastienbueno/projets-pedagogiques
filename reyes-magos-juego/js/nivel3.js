@@ -61,11 +61,16 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   escena.background = cieloAlba();
   escena.userData.soltar = () => { marcarAccionPosible(false); };
 
-  const tierra = new THREE.Mesh(new THREE.CircleGeometry(60, 40), new THREE.MeshBasicMaterial({ color: 0x8a5f3c }));
+  const tierra = new THREE.Mesh(new THREE.CircleGeometry(60, 40), new THREE.MeshBasicMaterial({ color: 0x5f3f2a }));
   tierra.rotation.x = -Math.PI / 2; tierra.position.y = -0.06; tierra.renderOrder = -30; tierra.material.depthWrite = false; escena.add(tierra);
   escena.add(new THREE.HemisphereLight(0xcfdcff, 0x9a6a48, 2.1));
   const sol = new THREE.DirectionalLight(0xffd9b0, 1.9); sol.position.set(-3, 5, 7); escena.add(sol);
   const sombra = texturaHalo();
+  // viñeta: oscurece las esquinas, donde el decorado se acaba, y lleva la mirada al centro del patio
+  const cV = document.createElement('canvas'); cV.width = cV.height = 256; const gV = cV.getContext('2d'), dV = gV.createRadialGradient(128, 128, 74, 128, 128, 181);
+  dV.addColorStop(0, 'rgba(6,10,28,0)'); dV.addColorStop(0.55, 'rgba(6,10,28,0.22)'); dV.addColorStop(1, 'rgba(6,10,28,0.8)'); gV.fillStyle = dV; gV.fillRect(0, 0, 256, 256);
+  const vineta = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cV), transparent: true, depthTest: false, depthWrite: false, fog: false }));
+  vineta.position.z = -1; vineta.renderOrder = 20; vineta.frustumCulled = false; camara.add(vineta); escena.add(camara);
 
   const hueco = plano.hueco_para_el_establo.centro_xz;
   const establo = asentar(gEstablo.scene, 3.1); establo.position.set(hueco[0], 0, hueco[1]); escena.add(establo);
@@ -131,8 +136,8 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     quitarOpciones(); const n = formas.length, medio = Math.tan(27.5 * Math.PI / 180) * camara.aspect * 6.6, paso = Math.min(2.6, Math.min(9.6, 2 * (medio - 1.25)) / (n - 1));   // todos los carteles caben en la pantalla
     opciones = barajar(formas).map((forma, i) => {
       const x = (i - (n - 1) / 2) * paso, z = 3.5, s = cartel(forma, { alto: 0.55 }); if (s.scale.x > paso * 0.94) s.scale.multiplyScalar(paso * 0.94 / s.scale.x);
-      s.position.set(x, 1.45, z); escena.add(s);
-      const aro = new THREE.Mesh(new THREE.RingGeometry(0.8, 1.05, 40), new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.9, depthWrite: false }));
+      s.position.set(x, 1.25, z); escena.add(s);
+      const aro = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.75, 40), new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.9, depthWrite: false }));
       aro.rotation.x = -Math.PI / 2; aro.position.set(x, 0.3, z); aro.renderOrder = 5; escena.add(aro);
       return { forma, x, z, cartel: s, aro };
     });
@@ -228,6 +233,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   const haz = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.9, 6), new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.5, depthWrite: false }));
   haz.position.y = 1.25; guia.objeto.add(haz); guia.objeto.visible = false; escena.add(guia.objeto);
   let elegido = null;
+  const CENTRO_Z = (MARCAS.delante[1] ** 2 - MARCAS.izquierda[0] ** 2 - MARCAS.izquierda[1] ** 2) / (2 * (MARCAS.delante[1] - MARCAS.izquierda[1]));     // punto del eje a igual distancia de las tres marcas
   async function empezarC() {
     cambiando = true; await ui.fundido(true);
     parte = 'C'; indice = 0; errores = 0; ayudas.forEach(quitarNombre); llevado = null; aroJesus.visible = false;
@@ -245,15 +251,16 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     const q = preguntas[indice]; ui.mostrarRegla(false);
     if (q.verbo) ponerOpciones(q.formas); else quitarOpciones();
     ui.ponerConsigna(q.verbo ? NIVEL3.final.consigna : NIVEL3.consignaC); ui.ponerGlosa(q.verbo ? null : NIVEL3.glosaC); ui.ponerFrase(q.hueco);
-    // la estrella vuelve al medio del patio, entre los Reyes (o detrás de los carteles), nunca enfrente de la respuesta
-    const meta = q.verbo ? opciones.find(o => o.forma === q.correcta) : reyes[q.rey];
-    const x = q.verbo ? barajar(opciones.filter(o => o !== meta))[0].x * 0.6 : Math.abs(meta.x) > 0.5 ? -Math.sign(meta.x) * 1.5 : barajar([-1.5, 1.5])[0];
-    guia.objeto.position.set(x, 0, q.verbo ? 1.3 : 1.4); elegido = null;
+    // La estrella vuelve delante de María y el Niño, a la misma distancia de los tres Reyes: su sitio no da ninguna pista.
+    // Para los carteles del verbo, nunca sale enfrente del bueno.
+    if (q.verbo) guia.objeto.position.set(barajar(opciones.filter(o => o.forma !== q.correcta))[0].x * 0.6, 0, 1.3);
+    else guia.objeto.position.set(0, 0, CENTRO_Z);
+    elegido = null;
   }
   function evaluarC() {
     const q = preguntas[indice]; if (!q) return;
     let v = null;
-    if (q.verbo) { for (const x of opciones) if (dist(guia, x) < 1.0) v = x; }
+    if (q.verbo) { for (const x of opciones) if (dist(guia, x) < 0.85) v = x; }
     else for (const id of IDS) if (dist(guia, reyes[id]) < 0.8) v = reyes[id];
     for (const id of IDS) { const m = reyes[id].marca; if (m) m.aro.visible = !q.verbo && v === reyes[id]; }      // el Rey que tiene la estrella encima se ilumina
     if (v === elegido) return; elegido = v; if (!v || pausa > 0) return;
@@ -314,7 +321,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
       else if (r.estado === 'ofrece') { if (tiempo - r.desde > 2.2) r.estado = 'llega'; }         // deja el regalo, se arrodilla y vuelve
       r.actualizar(dt);
     }
-    if (llevado) { const a = activo.objeto.rotation.y; llevado.objeto.position.set(activo.x + Math.sin(a) * 0.5, 1.2 + Math.sin(tiempo * 3) * 0.04, activo.z + Math.cos(a) * 0.5); llevado.objeto.rotation.y = a; }     // en las manos, por delante
+    if (llevado) { const a = activo.objeto.rotation.y; llevado.objeto.position.set(activo.x + Math.sin(a) * 0.3 - Math.cos(a) * 0.55, 1.15 + Math.sin(tiempo * 3) * 0.04, activo.z + Math.cos(a) * 0.3 + Math.sin(a) * 0.55); llevado.objeto.rotation.y = a; }     // en la mano derecha, a un lado: se ve también cuando el Rey va de espaldas
     for (const id in regalos) {          // el regalo entregado pasa en arco de las manos del Rey a los pies del Niño
       const g = regalos[id], v = g.vuelo; if (!v) continue;
       v.t = Math.min(1, v.t + dt / 0.9); const k = v.t * v.t * (3 - 2 * v.t);
@@ -323,6 +330,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     }
     if (destello.visible) { const t = destello.userData.t += dt; destello.scale.setScalar(0.4 + t * 2.4); destello.material.opacity = Math.max(0, 1 - t / 0.8); if (t > 0.8) destello.visible = false; }
     if (!cambiando) { if (parte === 'A') evaluarA(); else if (parte === 'B') evaluarB(accion); else if (parte === 'C') evaluarC(); }
+    vineta.scale.set(camara.aspect * 0.5206, 0.5206, 1);          // tan(55° / 2): llena justo la pantalla
     const latido = 0.6 + Math.sin(tiempo * 3) * 0.3;
     for (const k in marcas) marcas[k].aro.material.opacity = marcas[k].rey && parte === 'A' ? 0.25 : latido;
     aroJesus.material.opacity = latido; astro.position.y = 2.4 + Math.sin(tiempo * 2) * 0.08; astro.material.rotation += dt * 0.4;
