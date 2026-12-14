@@ -1,11 +1,11 @@
 // Nivel 3 — « Belén » (alba). El decorado sale de un Gaussian splat, precalculado en imágenes; solo existe visto de frente.
 import * as THREE from 'three';
-import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=12';
-import { crearRey } from './personajes.js?v=12';
-import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=12';
-import * as ui from './interfaz.js?v=12';
-import { REYES, IDS, NIVEL2, NIVEL3 } from './textos.js?v=12';
-import { texturaEstrella } from './desierto.js?v=12';
+import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=13';
+import { crearRey } from './personajes.js?v=13';
+import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=13';
+import * as ui from './interfaz.js?v=13';
+import { REYES, IDS, NIVEL2, NIVEL3 } from './textos.js?v=13';
+import { texturaEstrella } from './desierto.js?v=13';
 
 const A = 'assets/';
 const VEL = 3.9, Z_DELANTE = 4.9, Z_FONDO = -2.9;
@@ -233,7 +233,6 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   const haz = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.9, 6), new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.5, depthWrite: false }));
   haz.position.y = 1.25; guia.objeto.add(haz); guia.objeto.visible = false; escena.add(guia.objeto);
   let elegido = null;
-  const CENTRO_Z = (MARCAS.delante[1] ** 2 - MARCAS.izquierda[0] ** 2 - MARCAS.izquierda[1] ** 2) / (2 * (MARCAS.delante[1] - MARCAS.izquierda[1]));     // punto del eje a igual distancia de las tres marcas
   async function empezarC() {
     cambiando = true; await ui.fundido(true);
     parte = 'C'; indice = 0; errores = 0; ayudas.forEach(quitarNombre); llevado = null; aroJesus.visible = false;
@@ -251,10 +250,10 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     const q = preguntas[indice]; ui.mostrarRegla(false);
     if (q.verbo) ponerOpciones(q.formas); else quitarOpciones();
     ui.ponerConsigna(q.verbo ? NIVEL3.final.consigna : NIVEL3.consignaC); ui.ponerGlosa(q.verbo ? null : NIVEL3.glosaC); ui.ponerFrase(q.hueco);
-    // La estrella vuelve delante de María y el Niño, a la misma distancia de los tres Reyes: su sitio no da ninguna pista.
-    // Para los carteles del verbo, nunca sale enfrente del bueno.
+    // La estrella vuelve a primer plano (allí se ve bien, sobre el suelo), en un sitio al azar que nunca está enfrente
+    // de la respuesta. Para los carteles del verbo sale detrás de ellos, tampoco enfrente del bueno.
     if (q.verbo) guia.objeto.position.set(barajar(opciones.filter(o => o.forma !== q.correcta))[0].x * 0.6, 0, 1.3);
-    else guia.objeto.position.set(0, 0, CENTRO_Z);
+    else guia.objeto.position.set(barajar([-3.4, -1.35, 1.35, 3.4].filter(x => Math.abs(x - reyes[q.rey].x) > 1.6))[0], 0, 4.2);
     elegido = null;
   }
   function evaluarC() {
