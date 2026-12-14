@@ -1,7 +1,7 @@
 // Démarrage et enchaînement des écrans.
 import * as ui from './interfaz.js';
 import { TXT, NIVELES } from './datos.js';
-import { cargarTodo, recursos, importarObra } from './cargador.js';
+import { cargarTodo } from './cargador.js';
 import { retablo, patio, usar, arrancar, enCuadro, montarPatio, medidas, calidad } from './escena.js';
 import { Personaje } from './personaje.js';
 import { crear } from './cargador.js';
@@ -33,7 +33,7 @@ enCuadro((dt) => figuras.forEach((f) => f.avanzar(dt)));
 function cambiar(pantalla) {
   salirDeNivel?.(); salirDeNivel = null; desconectar();
   figuras.forEach((f) => retablo.escena.remove(f.g)); figuras = [];
-  ui.limpiar(); ui.lluvia(false); profe.saltar = null; profe.respuesta = ''; profe.obras = null;
+  ui.limpiar(); ui.lluvia(false); profe.saltar = null; profe.respuesta = '';
   const enPatio = pantalla === 'nivel';
   document.body.classList.toggle('en-patio', enPatio);
   usar(enPatio ? patio : retablo);
@@ -42,17 +42,14 @@ function cambiar(pantalla) {
 // Mode professeur (#profe à la fin de l'adresse) : tous les niveaux ouverts, un bouton « Saltar » et la réponse attendue.
 // Sans #profe, rien de tout cela n'existe : « anunciar » vaut null et le soubassement ne reçoit ni bouton ni réponse.
 const PROFE = location.hash.includes('profe');
-const profe = { saltar: null, respuesta: '', obras: null };   // ce que propose l'écran ou le niveau en cours
+const profe = { saltar: null, respuesta: '' };   // ce que propose l'écran ou le niveau en cours
 const abiertos = () => (PROFE ? NIVELES.length - 1 : estado.abiertos);
 const pie = (extra = {}) => ui.zocalo({ cuentas: estado.cuentas, abiertos: abiertos(), actual: estado.nivel, ...(PROFE ? profe : {}), ...extra });
 const anunciar = PROFE ? (respuesta, saltar) => { profe.respuesta = respuesta || ''; profe.saltar = saltar || null; pie(); } : null;
 addEventListener('hashchange', () => location.reload());   // ajouter ou retirer #profe dans l'adresse recharge le jeu
 
 function titulo() {
-  cambiar('titulo'); estado.nivel = -1;
-  // Mode professeur, quand des fresques manquent dans les fichiers (version en ligne) : un bouton au nom de leur auteur
-  if (PROFE && recursos.faltan.length) profe.obras = { texto: recursos.obras.obras[recursos.faltan[0]].autor, abrir: obras };
-  pie();
+  cambiar('titulo'); estado.nivel = -1; pie();
   ui.pantallaTitulo({ jugar: heroes, niveles, creditos: () => {} });
 }
 
@@ -60,18 +57,6 @@ function titulo() {
 function niveles() {
   cambiar('niveles'); estado.nivel = -1; pie();
   ui.pantallaNiveles({ titulos: NIVELES.map((N) => N.titulo), abiertos: abiertos(), elegir: carton, volver: titulo });
-}
-
-// Mode professeur : choisir sur l'appareil l'image de chaque fresque absente des fichiers du jeu ; toucher ailleurs ramène au titre.
-// L'image reste dans le navigateur de cet appareil (cargador.js, importarObra) : rien n'est envoyé ni publié.
-function obras() {
-  cambiar('obras'); estado.nivel = -1; pie();
-  const O = recursos.obras.obras;
-  ui.pantallaObras({
-    autor: O[recursos.faltan[0]].autor, volver: titulo,
-    obras: recursos.faltan.map((id) => ({ id, titulo: O[id].titulo, src: recursos.imagenes[id]?.src || '' })),
-    elegir: async (id, archivo) => { await importarObra(id, archivo); if (estado.pantalla === 'obras') obras(); },
-  });
 }
 
 // Choix du héros : les deux apprentis côte à côte, aucun texte
@@ -129,5 +114,5 @@ ui.ajustar();
     setInterval(() => { s.textContent = Math.round(medidas.fps) + ' · ' + calidad.palier + ' · ' + lienzo.width + '×' + lienzo.height + ' · ' + devicePixelRatio.toFixed(2) + ' · ' + Math.round(medidas.peor) + ' · ' + Math.round(medidas.hz) + '/' + medidas.paso; medidas.peor = 0; }, 2000);
   }
   // Accès pour le test automatique
-  window.__patio = patio; window.__juego = { estado, medidas, ui, camara, ambiente, ir: { titulo, heroes, niveles, obras, carton, nivel, final }, listo: true };
+  window.__patio = patio; window.__juego = { estado, medidas, ui, camara, ambiente, ir: { titulo, heroes, niveles, carton, nivel, final }, listo: true };
 })().catch((e) => { console.error(e); });

@@ -69,14 +69,12 @@ muralismo-juego/
     niveles/nivel1.js … nivel4.js
     foto.js               outil seulement (#foto-portada) : compose l'image fixe de l'accueil
     progreso.js           localStorage dans un try/catch
-    (mode professeur)     pas de fichier à part : main.js ne le branche qu'avec #profe (« Niveles » tout ouvert, « Saltar », réponse attendue ;
-                          en ligne, bouton « Diego Rivera » : les deux images sont choisies sur l'appareil et gardées dans son navigateur, jamais envoyées)
+    (mode professeur)     pas de fichier à part : main.js ne le branche qu'avec #profe (« Niveles » tout ouvert, « Saltar », réponse attendue)
     sonido.js             son court de réussite, synthétisé (aucun fichier)
   herramientas/portada.cjs  rend l'image d'accueil (assets/interfaz/portada.jpg) en double définition
   pruebas/
     prueba.mjs            navigateur sans interface : avec et sans Rivera, console sans erreur, niveau joué de bout en bout
     profe.cjs             mode professeur : rien de visible sans #profe ; avec lui, saut d'étape en étape jusqu'à l'écran final
-    obras_locales.cjs     mode professeur en ligne : l'enseignant choisit sur son appareil l'image des fresques absentes (testé avec des mires)
     capturas/             captures sans Rivera, comparées aux références et aux vues du patio
 ```
 
