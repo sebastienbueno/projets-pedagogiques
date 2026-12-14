@@ -20,7 +20,7 @@ import { cine, punteado, sonido } from '../cine.js';
 const ANIL = '#2C5C8A', ROJO = '#B5402A', ALCANCE = 1.5;
 const CARTEL = { x: 5.6, z: -0.7 };                    // devant les arcs latéraux
 const SITIOS = [[0, 3.6], [-3.4, 4.4], [3.4, 4.4], [0, 5.0], [-4.4, 2.4], [4.4, 2.4]];   // où apparaissent les pots de la partie A
-const LIMITE = { x: 5.0, z: 6.5 };   // le héros reste là où la caméra peut le cadrer avec ses objectifs (vérifié par pruebas/encuadre.mjs)
+const LIMITE = { x: 5.0, z: 6.2 };   // le héros reste là où la caméra peut le cadrer avec ses objectifs (vérifié par pruebas/encuadre.mjs)
 const PIE = { x: 0, z: -5.0 };   // le pied du mur
 const PUESTOS = [   // l'atelier de la partie B : un support, et la place de l'outil
   { soporte: 'escalera', x: -4.5, z: 1.3, giro: 0.6, r: 0.55, obj: { x: -3.7, z: 2.2, alto: 0 } },
@@ -38,6 +38,9 @@ export function nivel1({ estado, pie, guardar, terminar }) {
   const [mural] = montarMurales(0), libres = [acotar(LIMITE)], rotulos = [];
   const placas = Object.keys(mural.piezas).reverse();   // de bas en haut
   const v = new THREE.Vector3();
+  // Étiquette de l'outil porté : son bas juste au-dessus de la tête du héros (1,6 m debout, 0,9 m à genoux),
+  // et son haut, que la caméra garde dans l'image (même valeur dans pruebas/encuadre.mjs)
+  const ROTULO = { porta: 1.8, pinta: 1.15 }, CABEZA = 2.25;
   let parte = 'intro', n = 0, errores = 0, pausa = true, primero = true, guia = null, reglaVista = false;
 
   const heroe = new Jugador(estado.heroe, -1.4, 6.2); mundo.add(heroe.g); heroe.quieto = true;
@@ -235,7 +238,7 @@ export function nivel1({ estado, pie, guardar, terminar }) {
     objetivo.length = 0;
     if (parte === 'a') { if (heroe.carga) for (const k of carteles) objetivo.push(k.zona); else objetivo.push(cubos[0].position); }
     else if (parte === 'b') { if (heroe.carga || pausa) objetivo.push(PIE); else for (const k of cubos) objetivo.push(k.position); }   // à genoux : on reste sur le héros et le mur
-    seguir(dt, heroe.g.position, { incluir: objetivo });
+    seguir(dt, heroe.g.position, { incluir: objetivo, cabeza: heroe.carga ? CABEZA : 1.7 });
     const t = performance.now() / 1000, q = posible();
     for (const k of cubos) {
       const libre = heroe.carga !== k && porta !== k, s = k.userData.sombra, u = Math.min(1, (t - k.userData.nace) / 0.35);
@@ -248,8 +251,9 @@ export function nivel1({ estado, pie, guardar, terminar }) {
     for (const e of etiquetas) {
       // une fois l'outil pris (ou posé pour peindre), seule son étiquette reste ; aucune pendant les plans sur la fresque
       const enUso = heroe.carga || pintando;
-      // l'étiquette de l'outil porté passe au-dessus de la tête du héros (debout ou à genoux), jamais devant son visage
-      const y = enUso === e.cubo ? heroe.g.position.y + (heroe.carga ? 2.05 : 1.5) : e.cubo.position.y + e.cubo.userData.alto + 0.3;
+      // l'étiquette de l'outil porté passe au-dessus de la tête du héros (debout ou à genoux), jamais devant son visage ;
+      // la caméra lui garde la place sous la consigne (CABEZA, plus bas)
+      const y = enUso === e.cubo ? heroe.g.position.y + (heroe.carga ? ROTULO.porta : ROTULO.pinta) : e.cubo.position.y + e.cubo.userData.alto + 0.3;
       const p = aPantalla(v.copy(enUso === e.cubo ? heroe.g.position : e.cubo.position).setY(y), { borde: true });
       ui.colocarRotulo(e.r, p.x, p.y, parte !== 'intro' && !forzada.activa && (!enUso || enUso === e.cubo));
       e.r.el.classList.toggle('cerca', !!q?.coger && q.coger === e.cubo);

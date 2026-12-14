@@ -21,9 +21,9 @@ function cabe(destino, mira, zona) {
 // p : le héros ; incluir : points { x, z, y? } (sans y : posés au sol). Remplit destino (place de la caméra)
 // et mira (point regardé) ; renvoie l'angle de vue vertical retenu. La caméra ne tourne pas sur elle-même :
 // elle se décale, recule, monte, et choisit son inclinaison pour que le point le plus haut et le plus bas tiennent.
-export function encuadrar(destino, mira, aspecto, p, incluir, { dist = 5.2, alto = 2.5 } = {}) {
+export function encuadrar(destino, mira, aspecto, p, incluir, { dist = 5.2, alto = 2.5, cabeza = 1.7 } = {}) {
   puntos.length = 0; let i = 0, x0 = p.x, x1 = p.x, cz = 0;
-  const s = alturaSuelo(p.z); puntos.push(reserva[i++].set(p.x, s, p.z), reserva[i++].set(p.x, s + 1.7, p.z));
+  const s = alturaSuelo(p.z); puntos.push(reserva[i++].set(p.x, s, p.z), reserva[i++].set(p.x, s + cabeza, p.z));   // cabeza : la tête, ou le haut de l'étiquette portée au-dessus
   const n = Math.min(7, incluir.length);
   for (let j = 0; j < n; j++) {
     const q = incluir[j], y = q.y ?? alturaSuelo(q.z); cz += q.z; x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x);
