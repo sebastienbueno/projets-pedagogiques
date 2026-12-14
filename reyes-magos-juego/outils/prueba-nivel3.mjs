@@ -36,18 +36,21 @@ for(let i=0;i<3;i++){
 await hasta(`window.__nivel.estado().parte==='B' && ${libre}`); await dormir(1500); await foto('07-parteB'); e=await E(); console.log('partie B, primeras',e.primeras,'bouton Acción visible',await page.locator('#accion').isVisible(),'| consigne',await page.textContent('#consigna'));
 { const enFace=Object.values(e.reyes).map(r=>Object.entries(e.regalos).find(([,g])=>Math.sign(Math.round(g.x))===Math.sign(Math.round(r.x)))[0]);
   const propio={melchor:'cofre',gaspar:'copa',baltasar:'frasco'}; const mal=Object.keys(e.reyes).filter((id,i)=>enFace[i]===propio[id]); console.log('cadeaux :',Object.entries(e.regalos).map(([id,g])=>id+' x='+g.x).join(', '),'| Roi en face de son propre cadeau :',mal.length?mal.join(','):'aucun'); }
-// Partie B : le Roi de la phrase prend son cadeau avec Acción et l'apporte à Jésus (cercle devant l'étable)
-const accion=()=>page.evaluate('window.__nivel.accion()');
+// Partie B : le Roi de la phrase prend son cadeau en passant à côté (sans bouton) et l'apporte à Jésus (cercle devant Marie)
 for(let i=0;i<3;i++){
   await hasta(`window.__nivel.estado().parte==='B' && window.__nivel.estado().indice===${i} && ${libre} && window.__nivel.estado().reyes[window.__nivel.estado().correcta.rey].estado==='heroe'`); e=await E(); const c=e.correcta;
   console.log('B',i,'|',await page.textContent('#frase'),'| Roi dirigé',e.activo,'(attendu',c.rey+') | cadeau',c.regalo);
   if(i===0){ // deux fois le mauvais cadeau
     const malo=Object.entries(e.regalos).find(([id,g])=>g.estado==='fila' && id!==c.regalo);
-    await ir(malo[1].x,malo[1].z-0.9); await dormir(400); console.log(' près d\'un cadeau : bouton Acción allumé',(await E()).accionPosible);
-    for(let k=0;k<2;k++){ await accion(); await hasta(`window.__nivel.estado().errores===${k+1}`,15000); if(!k) await foto('08-error-cadeau'); await dormir(2200); }
+    for(let k=0;k<2;k++){ await ir(malo[1].x,malo[1].z-0.5); await hasta(`window.__nivel.estado().errores===${k+1}`,15000); if(!k) await foto('08-error-cadeau'); await ir(0,2.2); await hasta('window.__nivel.estado().tocado===null',15000); await dormir(2200); }
     e=await E(); console.log(' aide après 2 erreurs : étiquette dorée',e.regalos[c.regalo].ayuda,'| mauvais cadeau pris ?',e.llevado);
   }
-  const g=e.regalos[c.regalo]; await ir(g.x,g.z-0.9); await dormir(400); await accion(); await hasta(`window.__nivel.estado().llevado==='${c.regalo}'`,15000);
+  const g=e.regalos[c.regalo];
+  if(i===1){ // au clavier : le Roi descend vers son cadeau et le prend tout seul en arrivant dessus
+    await ir(g.x,g.z-2); await page.keyboard.down('ArrowDown'); try{ await page.waitForFunction(r=>window.__nivel.estado().llevado===r,c.regalo,{timeout:90000,polling:200}); }catch{} await page.keyboard.up('ArrowDown');
+    const h=(await E()); console.log(' prise automatique au clavier :',h.llevado===c.regalo?'OK':'ÉCHEC','à',Math.hypot(h.heroe.x-g.x,h.heroe.z-g.z).toFixed(2),'m du cadeau | bouton Acción visible',await page.locator('#accion').isVisible()); }
+  else await ir(g.x,g.z-0.5);
+  await hasta(`window.__nivel.estado().llevado==='${c.regalo}'`,15000);
   if(i===0){ // au clavier, tout droit par le milieu : le Roi de « delante » est sur le chemin, on doit glisser à côté
     await ir(0,4.2); await page.keyboard.down('ArrowUp'); try{ await page.waitForFunction(()=>window.__nivel.estado().heroe.z<1.6,null,{timeout:90000,polling:200}); }catch{} await page.keyboard.up('ArrowUp');
     const h=(await E()).heroe; console.log(' passage par le milieu (Gaspar devant en 0, 2.9) : arrivé en',h.x.toFixed(2),h.z.toFixed(2),h.z<1.6?'OK':'BLOQUÉ'); await foto('09-porte'); }
