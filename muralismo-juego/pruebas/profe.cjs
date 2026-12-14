@@ -1,0 +1,77 @@
+// Mode professeur (#profe) : rien de visible sans lui ; avec lui, tous les niveaux ouverts, « Saltar » et la réponse attendue.
+// Toujours sans les images de Rivera : les captures vont dans le dépôt (pruebas/capturas/profe/).
+// Usage : node pruebas/profe.cjs
+const { abrir } = require('./navegador.cjs'); const path = require('path'), fs = require('fs');
+const DIR = path.join(__dirname, 'capturas/profe'); fs.mkdirSync(DIR, { recursive: true });
+const t0 = Date.now(), log = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(0) + ' s', ...a);
+const fallos = [], comprobar = (ok, texto) => { log(ok ? 'ok  ' : 'ÉCHEC', texto); if (!ok) fallos.push(texto); };
+
+const util = (p) => ({
+  pulsar: (sel) => p.click(sel, { noWaitAfter: true, timeout: 180000 }),
+  pantalla: (n) => p.waitForFunction((n) => window.__juego.estado.pantalla === n, n, { timeout: 400000 }),
+  ver: () => p.evaluate(() => window.__juego.nivel.ver()),
+  libre: (parte) => p.waitForFunction((q) => { const v = window.__juego.nivel?.ver?.(); return v && v.parte === q && !v.pausa; }, parte, { timeout: 400000 }),
+  profe: () => p.evaluate(() => ({ saltar: !!document.querySelector('[data-a=saltar]'), respuesta: document.querySelector('#respuesta')?.textContent ?? null })),
+  foto: (n) => p.screenshot({ path: path.join(DIR, n + '.jpg'), quality: 82 }),
+});
+
+(async () => {
+  // --- Sans #profe : l'élève ne voit rien du mode professeur ---------------------------
+  let s = await abrir({ ancho: 1600, alto: 1068, hash: '#q=0' }), u = util(s.p), e;
+  e = await u.profe(); comprobar(!e.saltar && e.respuesta === null, 'élève, titre : ni « Saltar » ni réponse');
+  await u.pulsar('[data-a=niveles]'); await u.pantalla('niveles'); await s.p.waitForTimeout(1500);
+  e = await s.p.evaluate(() => [document.querySelectorAll('.nivel').length, document.querySelectorAll('.nivel.cerrado').length]);
+  comprobar(e[0] === 4 && e[1] === 3, `élève, « Niveles » : ${e[0]} cartes dont ${e[1]} fermées (attendu 4 et 3)`);
+  await u.foto('1_niveles_alumno');
+  await u.pulsar('.nivel[data-n="2"]'); await s.p.waitForTimeout(1500);
+  comprobar(await s.p.evaluate(() => window.__juego.estado.pantalla) === 'niveles', 'élève : une carte fermée ne lance rien');
+  await u.pulsar('.nivel[data-n="0"]'); await u.pantalla('carton');
+  e = await u.profe(); comprobar(!e.saltar && e.respuesta === null, 'élève, carton : ni « Saltar » ni réponse');
+  await u.pantalla('nivel'); await s.p.waitForTimeout(3000); await s.p.evaluate(() => window.__juego.nivel.saltar()); await u.libre('a');
+  e = await u.profe(); comprobar(!e.saltar && e.respuesta === null, 'élève, niveau 1 : ni « Saltar » ni réponse');
+  if (await s.cerrar()) fallos.push('erreurs de console (élève)');
+
+  // --- Avec #profe ----------------------------------------------------------------------
+  s = await abrir({ ancho: 1600, alto: 1068, hash: '#profe&q=0' }); u = util(s.p);
+  await u.pulsar('[data-a=niveles]'); await u.pantalla('niveles'); await s.p.waitForTimeout(1500);
+  e = await s.p.evaluate(() => [document.querySelectorAll('.nivel').length, document.querySelectorAll('.nivel.cerrado').length]);
+  comprobar(e[0] === 4 && e[1] === 0, `profe, « Niveles » : ${e[0]} cartes dont ${e[1]} fermées (attendu 4 et 0)`);
+  await u.foto('2_niveles_profe');
+  await u.pulsar('.nivel[data-n="0"]'); await u.pantalla('carton');
+  comprobar((await u.profe()).saltar, 'profe, carton : « Saltar » présent');
+  await u.pulsar('[data-a=saltar]'); await u.pantalla('nivel'); log('carton sauté');
+  await s.p.waitForTimeout(2000); await u.pulsar('[data-a=saltar]'); await u.libre('a'); log('présentation sautée');
+
+  // Partie A : la réponse affichée est le bon cartel ; six « Saltar » mènent à la partie B
+  for (let i = 0; i < 6; i++) {
+    const v = await u.ver(), r = (await u.profe()).respuesta, bueno = v.bueno.x < 0 ? 'UN CUADRO' : 'UN MURAL';
+    comprobar(v.parte === 'a' && v.n === i && r === bueno && v.placas === 10 - i, `partie A, item ${i + 1} : réponse « ${r} » (attendu « ${bueno} »), ${v.placas} plaques`);
+    if (i === 0) await u.foto('3_parte_a');
+    await u.pulsar('[data-a=saltar]'); await s.p.waitForTimeout(600);
+  }
+  await u.libre('b'); log('partie B');
+  const BUENAS = ['1921', 'es', 'está', 'todos'];
+  for (let i = 0; i < 4; i++) {
+    const v = await u.ver(), r = (await u.profe()).respuesta;
+    comprobar(v.parte === 'b' && v.n === i && r === BUENAS[i] && v.placas === 4 - i, `partie B, phrase ${i + 1} : réponse « ${r} » (attendu « ${BUENAS[i]} »), ${v.placas} plaques`);
+    if (i === 1) await u.foto('4_parte_b');
+    await u.pulsar('[data-a=saltar]'); await s.p.waitForTimeout(600);
+  }
+  e = await u.ver(); comprobar(e.parte === 'fin' && e.placas === 0, `fin du niveau 1 : partie « ${e.parte} », ${e.placas} plaque restante`);
+  comprobar((await u.profe()).respuesta === null, 'fin du niveau 1 : plus de réponse affichée');
+
+  // « Saltar » enchaîne ensuite cartons et niveaux jusqu'à l'écran final
+  for (let n = 1; n <= 3; n++) {
+    await u.pulsar('[data-a=saltar]'); await u.pantalla('carton');
+    comprobar(await s.p.evaluate(() => window.__juego.estado.nivel) === n, `carton du niveau ${n + 1}`);
+    await u.pulsar('[data-a=saltar]'); await u.pantalla('nivel'); await s.p.waitForTimeout(2500);
+    if (n === 1) await u.foto('5_nivel_2');
+  }
+  await u.pulsar('[data-a=saltar]'); await u.pantalla('final'); log('écran final');
+  e = await u.profe(); comprobar(!e.saltar, 'écran final : plus de « Saltar »');
+  comprobar(await s.p.evaluate(() => { try { return (JSON.parse(localStorage.getItem('muralismo-juego')) || {}).abiertos; } catch (x) { return -1; } }) === 1,
+    'sauvegarde : un seul niveau terminé enregistré (le mode professeur n\'ouvre rien pour les élèves)');
+  if (await s.cerrar()) fallos.push('erreurs de console (profe)');
+  console.log(fallos.length ? 'ÉCHECS\n' + fallos.join('\n') : 'mode professeur : tout est conforme');
+  console.log('FIN', fallos.length ? 1 : 0); process.exit(fallos.length ? 1 : 0);
+})().catch((e) => { console.error(e); console.log('FIN 1'); process.exit(1); });

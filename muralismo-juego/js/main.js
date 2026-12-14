@@ -33,17 +33,30 @@ enCuadro((dt) => figuras.forEach((f) => f.avanzar(dt)));
 function cambiar(pantalla) {
   salirDeNivel?.(); salirDeNivel = null; desconectar();
   figuras.forEach((f) => retablo.escena.remove(f.g)); figuras = [];
-  ui.limpiar(); ui.lluvia(false);
+  ui.limpiar(); ui.lluvia(false); profe.saltar = null; profe.respuesta = '';
   const enPatio = pantalla === 'nivel';
   document.body.classList.toggle('en-patio', enPatio);
   usar(enPatio ? patio : retablo);
   estado.pantalla = pantalla;
 }
-const pie = (extra = {}) => ui.zocalo({ cuentas: estado.cuentas, abiertos: estado.abiertos, actual: estado.nivel, ...extra });
+// Mode professeur (#profe à la fin de l'adresse) : tous les niveaux ouverts, un bouton « Saltar » et la réponse attendue.
+// Sans #profe, rien de tout cela n'existe : « anunciar » vaut null et le soubassement ne reçoit ni bouton ni réponse.
+const PROFE = location.hash.includes('profe');
+const profe = { saltar: null, respuesta: '' };   // ce que propose l'écran ou le niveau en cours
+const abiertos = () => (PROFE ? NIVELES.length - 1 : estado.abiertos);
+const pie = (extra = {}) => ui.zocalo({ cuentas: estado.cuentas, abiertos: abiertos(), actual: estado.nivel, ...(PROFE ? profe : {}), ...extra });
+const anunciar = PROFE ? (respuesta, saltar) => { profe.respuesta = respuesta || ''; profe.saltar = saltar || null; pie(); } : null;
+addEventListener('hashchange', () => location.reload());   // ajouter ou retirer #profe dans l'adresse recharge le jeu
 
 function titulo() {
   cambiar('titulo'); estado.nivel = -1; pie();
-  ui.pantallaTitulo({ jugar: heroes, niveles: () => {}, creditos: () => {} });
+  ui.pantallaTitulo({ jugar: heroes, niveles, creditos: () => {} });
+}
+
+// « Niveles » : un niveau terminé (et le suivant) se rejoue d'ici ; toucher ailleurs ramène au titre
+function niveles() {
+  cambiar('niveles'); estado.nivel = -1; pie();
+  ui.pantallaNiveles({ titulos: NIVELES.map((N) => N.titulo), abiertos: abiertos(), elegir: carton, volver: titulo });
 }
 
 // Choix du héros : les deux apprentis côte à côte, aucun texte
@@ -62,14 +75,14 @@ function heroes() {
 }
 
 function carton(n) {
-  cambiar('carton'); estado.nivel = n; pie();
+  cambiar('carton'); estado.nivel = n; profe.saltar = () => nivel(n); pie();
   ui.pantallaCarton(n + 1, NIVELES[n].titulo);
   setTimeout(() => estado.pantalla === 'carton' && nivel(n), 2000);
 }
 
 function nivel(n) {
   cambiar('nivel'); estado.nivel = n; pie();
-  salirDeNivel = (n === 0 ? nivel1 : paseo.bind(null, n))({ estado, pie, guardar, terminar: () => (n < 3 ? carton(n + 1) : final()) });
+  salirDeNivel = (n === 0 ? nivel1 : paseo.bind(null, n))({ estado, pie, guardar, profe: anunciar, terminar: () => (n < 3 ? carton(n + 1) : final()) });
 }
 
 function final() {
@@ -101,5 +114,5 @@ ui.ajustar();
     setInterval(() => { s.textContent = Math.round(medidas.fps) + ' · ' + calidad.palier + ' · ' + lienzo.width + '×' + lienzo.height + ' · ' + devicePixelRatio.toFixed(2) + ' · ' + Math.round(medidas.peor) + ' · ' + Math.round(medidas.hz) + '/' + medidas.paso; medidas.peor = 0; }, 2000);
   }
   // Accès pour le test automatique
-  window.__patio = patio; window.__juego = { estado, medidas, ui, camara, ambiente, ir: { titulo, heroes, carton, nivel, final }, listo: true };
+  window.__patio = patio; window.__juego = { estado, medidas, ui, camara, ambiente, ir: { titulo, heroes, niveles, carton, nivel, final }, listo: true };
 })().catch((e) => { console.error(e); });

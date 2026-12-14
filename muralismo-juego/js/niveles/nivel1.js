@@ -32,7 +32,7 @@ const HERRAMIENTAS = [['cubo_pintura', 'cubo_pintura', 'cubo_pintura'], ['pigmen
 const SOMBRA = { cubo_pintura: 0.3, brocha: 0.26, pigmentos: 0.36 };
 const VISTA_MURO = { pos: [0, 2.75, -2.1], mira: [0, 2.75, -6.7], fov: 50 };   // la fresque entière, juste devant l'arcade
 
-export function nivel1({ estado, pie, guardar, terminar }) {
+export function nivel1({ estado, pie, guardar, terminar, profe }) {
   const N = NIVELES[0], A = N.a, B = N.b, Y = alturaSuelo(3), c = cine();
   const mundo = new THREE.Group(); patio.escena.add(mundo);
   const [mural] = montarMurales(0), libres = [acotar(LIMITE)], rotulos = [];
@@ -81,6 +81,7 @@ export function nivel1({ estado, pie, guardar, terminar }) {
     const cubo = cubos[0]; cubo.userData.casa.set(SITIOS[0][0], Y, SITIOS[0][1]); cubo.position.copy(cubo.userData.casa);
     marca.position.set(SITIOS[0][0], Y + 0.03, SITIOS[0][1]);
     const tocar = () => c.saltar(); addEventListener('pointerdown', tocar); addEventListener('keydown', tocar);
+    profe?.('', saltarEtapa);
     c.plano({ pos: [0, 7.5, 10.2], mira: [0, 3.2, -6.7], fov: 55 });
     maestra.poner('Talk_Passionately'); heroe.poner('Saluer');
     await c.travelling({ pos: [0, 2.6, 4.5], mira: [0, 2.6, -6.7], fov: 50 }, 3.6);
@@ -117,6 +118,7 @@ export function nivel1({ estado, pie, guardar, terminar }) {
     etiquetas[0].r.el.firstChild.textContent = A.items[ordenA[n]][0];
     carteles.forEach((k) => k.r.el.classList.remove('parpadea'));
     maestra.poner('Talk_Passionately'); ui.consigna(A.consigna, { pregunta: A.pregunta });
+    profe?.(A.carteles[A.items[ordenA[n]][1]], saltarEtapa);
   }
   // Au premier pot porté : un pointillé mène aux deux cartels (il montre le chemin, pas la réponse)
   function mostrarGuia(desde, hacia) {
@@ -148,6 +150,20 @@ export function nivel1({ estado, pie, guardar, terminar }) {
       k.userData.palabra = palabras[i]; etiquetar(k, palabras[i]); cubos.push(k);
     });
     maestra.poner('Talk_Passionately'); ui.frase(frase);
+    profe?.(buena, saltarEtapa);
+  }
+
+  // --- Mode professeur : « Saltar » passe à l'étape suivante, sans compter de réussite ---
+  function saltarEtapa() {
+    if (parte === 'fin') return terminar();
+    if (parte === 'intro') return c.saltar();   // abrège la présentation, comme un toucher
+    if (pausa) return;                          // une réponse est en train d'être montrée
+    quitarGuiaSuelo(); ui.quitarRegla(); ui.quitarGuia(); heroe.carga = null; pintando = null;
+    mural.abrir([placas.shift()]);              // la plaque de cet item tombe sans animation
+    cubos.forEach((k) => k.position.copy(k.userData.casa));
+    n++;
+    if (parte === 'a') { n < ordenA.length ? itemA() : pasarAB(); }
+    else if (n < B.items.length) itemB(); else acabar();
   }
 
   // --- Ce que ferait Acción ici (sert aussi à n'afficher le bouton que lorsqu'il sert) ---
@@ -217,7 +233,7 @@ export function nivel1({ estado, pie, guardar, terminar }) {
     parte = 'fin'; pausa = true; heroe.quieto = true;
     etiquetas.splice(0).forEach((e) => ui.quitarRotulo(e.r));
     document.getElementById('mandos').style.visibility = 'hidden';
-    estado.abiertos = Math.max(estado.abiertos, 1); guardar(); pie();
+    estado.abiertos = Math.max(estado.abiertos, 1); guardar(); pie(); profe?.('', saltarEtapa);
     ui.frase(N.fin); heroe.g.rotation.y = 0; heroe.poner('Victoire'); maestra.poner('Pointer'); ui.lluvia(true);
     c.desdeJuego(); await c.travelling({ pos: [0, 2.2, 0.2], mira: [0, 2.75, -6.7], fov: 52 }, 1.6);
     await c.espera(6.5);

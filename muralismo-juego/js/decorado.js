@@ -24,13 +24,14 @@ export function montarMurales(n, { x3 = MUROS.orozco } = {}) {
 }
 
 // Visite libre d'un niveau (étape 3) : le décor, le héros et la caméra, sans les questions.
-export function paseo(n, { estado }) {
+export function paseo(n, { estado, profe, terminar }) {
   const murales = montarMurales(n, window.__juego?.x3 ? { x3: window.__juego.x3 } : {});
   const heroe = new Jugador(estado.heroe, 0, 5); patio.escena.add(heroe.g);
   conectar(ui.mandos(), { accion() {}, mover() {} });
   const opciones = () => (n === 2 ? { lejos: true, fov: 38 } : {});
   seguir(0, heroe.g.position, { ...opciones(), inmediato: true });
   const quitar = enCuadro((dt) => { heroe.mover(dt, direccion(), n === 2 ? 4.6 : 2.7, n === 2 ? 'Running' : 'Walking'); seguir(dt, heroe.g.position, opciones()); });
+  profe?.('', terminar);   // mode professeur : « Saltar » passe au niveau suivant
   if (window.__juego) window.__juego.nivel = { heroe: heroe.g, murales };
   return () => { quitar(); soltar(); murales.forEach((m) => m.quitar()); patio.escena.remove(heroe.g); };
 }

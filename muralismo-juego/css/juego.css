@@ -25,6 +25,9 @@ html,body{position:fixed;inset:0;overflow:hidden;touch-action:none;-webkit-user-
 .nicho.cerrado b{visibility:hidden}
 #zocalo .boton{position:absolute;right:300px;top:62px;font-size:30px;padding:10px 30px;border-width:5px;box-shadow:7px 7px 0 var(--humo);background:var(--ocre)}
 #zocalo .boton:active{transform:translate(4px,4px);box-shadow:3px 3px 0 var(--humo)}
+/* Mode professeur (#profe) : « Saltar » à gauche des niches, la réponse attendue dans le coin de l'image */
+#zocalo .boton.profe{right:auto;left:300px;background:var(--crema)}
+#respuesta{left:16px;top:16px;background:var(--humo);color:var(--crema);font-weight:700;font-size:26px;line-height:1.2;padding:6px 16px;pointer-events:none}
 
 /* Écrans peints : titre, carton de niveau, final */
 .centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:26px;padding-top:70px}
@@ -35,6 +38,13 @@ html,body{position:fixed;inset:0;overflow:hidden;touch-action:none;-webkit-user-
 .boton{cursor:pointer;white-space:nowrap}
 .boton.menor{font-size:36px;padding:12px 40px;border-width:5px;box-shadow:7px 7px 0 var(--humo)}
 .boton.menor:active{transform:translate(4px,4px);box-shadow:3px 3px 0 var(--humo)}
+/* Écran « Niveles » : une carte par niveau, fermée tant que le niveau précédent n'est pas terminé */
+.fila.niveles{gap:30px;margin-top:44px;align-items:stretch}
+.nivel{display:flex;flex-direction:column;align-items:center;gap:20px;width:320px;padding:26px 16px 30px;background:var(--crema);border:7px solid var(--humo);box-shadow:12px 12px 0 var(--humo);cursor:pointer}
+.nivel b{font-family:Slab;font-weight:400;font-size:28px;letter-spacing:1px;line-height:1.15;text-transform:uppercase;text-align:center}
+.nivel:active{transform:translate(6px,6px);box-shadow:6px 6px 0 var(--humo)}
+.nivel.cerrado{background:var(--siena);box-shadow:none;cursor:default;transform:none}
+.nivel.cerrado .etiqueta{background:var(--siena)!important}.nivel.cerrado b{visibility:hidden}
 
 /* Consigne : un cartel, une seule phrase */
 #consigna{left:0;right:0;top:34px;display:flex;justify-content:center;pointer-events:none}
