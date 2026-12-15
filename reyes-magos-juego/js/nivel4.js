@@ -8,11 +8,11 @@
 //     Al final, fuegos artificiales y las ocho frases juntas, en dos columnas.
 import * as THREE from 'three';
 import { clone as clonarEsqueleto } from 'three/addons/utils/SkeletonUtils.js';
-import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=17';
-import { crearRey } from './personajes.js?v=17';
-import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=17';
-import * as ui from './interfaz.js?v=17';
-import { NIVEL4 } from './textos.js?v=17';
+import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=18';
+import { crearRey } from './personajes.js?v=18';
+import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=18';
+import * as ui from './interfaz.js?v=18';
+import { NIVEL4 } from './textos.js?v=18';
 
 const A = 'assets/';
 const VEL = 1.4, ANCHO = 4.2, COLORES = [0xe63946, 0xf4c65a, 0x2a9d8f, 0xfdf8ea, 0xf28482, 0x4f7cff];
@@ -422,7 +422,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     mira.set(-0.2, 1.7, z - 11).lerp(miraB.set(0, 1, z - 8), kp).lerp(miraB.set(0, 1.4, Z_PODIO), kz).lerp(miraB.set(0, 5.4, z - 11), kf);
     camara.position.copy(ojo); camara.lookAt(mira);
     // en la calle, pantalla estrecha = campo más ancho; en la plaza el campo horizontal es fijo: la fila de pancartas cabe igual en todas las pantallas
-    const campo = Math.min(108, 2 * THREE.MathUtils.radToDeg(Math.atan(THREE.MathUtils.lerp(Math.max(0.5206, 0.66 / camara.aspect), Math.max(0.469, 0.833 / camara.aspect), kp)))) * (1 - 0.14 * kz);
+    const campo = Math.min(108, 2 * THREE.MathUtils.radToDeg(Math.atan(THREE.MathUtils.lerp(Math.max(0.5206, 0.66 / camara.aspect), Math.max(0.469, 0.833 / camara.aspect), kp)))) * (1 - 0.14 * kz * THREE.MathUtils.clamp((camara.aspect - 0.8) / 0.6, 0, 1));      // pantalla vertical: sin acercarse, las tres pancartas ya llenan el ancho
     if (Math.abs(camara.fov - campo) > 0.01) { camara.fov = campo; camara.updateProjectionMatrix(); }
     camara.updateMatrixWorld();
 

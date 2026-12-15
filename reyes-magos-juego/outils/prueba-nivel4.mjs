@@ -1,6 +1,7 @@
 // node outils/prueba-nivel4.mjs <prefijo> [rey] [bc] — joue le niveau 4 de bout en bout (rue, phrase vivante sur l'estrade, place) jusqu'à l'écran de victoire ; « bc » saute la partie A
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path';
 const require = createRequire(import.meta.url); const { chromium } = require('playwright');
+import { NIVEL4 } from '../js/textos.js';
 const racine=path.resolve(import.meta.dirname,'../..'); const out=process.argv[2]; const heroe=process.argv[3]||'baltasar';
 const MIME={'.html':'text/html','.js':'text/javascript','.glb':'model/gltf-binary','.ttf':'font/ttf','.css':'text/css','.jpg':'image/jpeg','.png':'image/png','.json':'application/json'};
 const nav=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
@@ -100,7 +101,7 @@ console.log('exemple terminé : cadre',JSON.stringify(await cadre()),'verte',awa
 
 // phrase 1 : au doigt — même thème que l'exemple, l'autre pays. Mauvais morceau, puis le bon morceau au mauvais moment (l'ordre compte), puis la phrase
 await hasta('window.__nivel.estado().nB===1'); await hasta(EB); e=await E(); noterB(e); await dormir(800); await foto('24-frase1');
-console.log('phrase 1 :',e.paisB,JSON.stringify(e.fraseB),'| même thème que l\'exemple, autre pays',e.fraseB!==ejemplo&&e.fraseB.split(' ')[0]===ejemplo.split(' ')[0],'| Acción visible',await page.locator('#accion').isVisible(),'manette visible',await page.locator('#palanca').isVisible(),'| estrade vide',e.enEstrado===0);
+console.log('phrase 1 :',e.paisB,JSON.stringify(e.fraseB),'| même thème que l\'exemple, autre pays',(i=>i>=0&&NIVEL4.frases[i^1].frase===e.fraseB)(NIVEL4.frases.findIndex(f=>f.frase===ejemplo)),'| Acción visible',await page.locator('#accion').isVisible(),'manette visible',await page.locator('#palanca').isVisible(),'| estrade vide',e.enEstrado===0);
 await tocar('mala',true); await hasta('window.__nivel.estado().erroresB===1'); console.log('mauvais morceau : « No. Leo otra vez. »',await page.locator('#aviso').isVisible(),'| personne ne monte',(await E()).paso===0); await foto('25-error');
 await hasta(EB); await tocar(e.portadores.indexOf(e.trozosB[1]),true); await hasta('window.__nivel.estado().erroresB===2'); e=await E(); console.log('2e morceau lancé en premier : refusé',e.paso===0,'| erreurs',e.erroresB); await dormir(700); await foto('26-ayuda');
 await poser(0,true); await dormir(4000); await foto('27-paso1'); await poser(1,false); await poser(2,true);

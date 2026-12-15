@@ -2,9 +2,9 @@
 // a los lados y delante, los niños saltan con los brazos en alto; fuegos artificiales, confeti y la estrella del camino. Los textos y la puntuación van en la pantalla HTML (#final), encima.
 import * as THREE from 'three';
 import { clone as clonarEsqueleto } from 'three/addons/utils/SkeletonUtils.js';
-import { ajustar, texturaHalo } from './motor.js?v=17';
-import { crearRey } from './personajes.js?v=17';
-import { IDS } from './textos.js?v=17';
+import { ajustar, texturaHalo } from './motor.js?v=18';
+import { crearRey } from './personajes.js?v=18';
+import { IDS } from './textos.js?v=18';
 
 const A = 'assets/';
 const ALTO_ESTRADO = 1.1, ALTO_GRADA = 0.38, N_FUEGO = 720, N_CONFETI = 220, N_BOMBILLAS = 50, N_ESTRELLAS = 260;
@@ -26,7 +26,7 @@ export async function crear({ heroe, cargador }) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
     const e = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xcfd8ff, size: 2.2, sizeAttenuation: false, fog: false, depthWrite: false, transparent: true, opacity: 0.85 })); e.frustumCulled = false; escena.add(e); }
   // la estrella del camino, arriba a la derecha
-  const texEstrella = texturaHalo('255,238,180', 1), estrella = [7.5, 15].map((t, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texEstrella, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: i ? 0.4 : 1 })); sp.position.set(19, 15, -48); sp.scale.setScalar(t); escena.add(sp); return sp; });
+  const texEstrella = texturaHalo('255,238,180', 1), estrella = [4.6, 11].map((t, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texEstrella, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: i ? 0.4 : 1 })); sp.position.set(19, 15, -48); sp.scale.setScalar(t); escena.add(sp); return sp; });
   escena.add(new THREE.HemisphereLight(0xcdd6ff, 0x5a4030, 2.2));
   const foco = new THREE.DirectionalLight(0xffe6c0, 1.9); foco.position.set(2.5, 7, 9); escena.add(foco);
   const cAd = document.createElement('canvas'); cAd.width = cAd.height = 128;
@@ -140,7 +140,7 @@ export async function crear({ heroe, cargador }) {
     }
     // bombillas: los colores corren por las guirnaldas
     const paso = Math.floor(tiempo * 3); if (paso !== bombillas.userData.paso) { bombillas.userData.paso = paso; for (let i = 0; i < N_BOMBILLAS; i++) bombillas.setColorAt(i, color.set(COLORES[(i + paso) % 4])); bombillas.instanceColor.needsUpdate = true; }
-    resplandor.material.opacity = 0.5 + Math.sin(tiempo * 1.7) * 0.08; estrella[1].scale.setScalar(15 + Math.sin(tiempo * 2.1) * 2.2);
+    resplandor.material.opacity = 0.5 + Math.sin(tiempo * 1.7) * 0.08; estrella[1].scale.setScalar(11 + Math.sin(tiempo * 2.1) * 1.8);
     if (tiempo > proximoFuego) { cohete(); proximoFuego = tiempo + 0.28 + Math.random() * 0.4; }
     for (let i = 0; i < N_FUEGO; i++) {
       if (tFuego[i] <= 0) continue;
