@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>El viaje de los Reyes Magos</title>
-<link rel="stylesheet" href="css/juego.css?v=17">
+<link rel="stylesheet" href="css/juego.css?v=18">
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/addons/","spark":"./vendor/spark/spark.module.min.js"}}</script>
 </head>
 <body>
@@ -25,6 +25,7 @@
   </div>
   <p id="contador" hidden><i></i><b>0</b></p>
   <div id="demo" hidden aria-hidden="true"><s class="izq"></s><s class="der"></s><u></u><div class="teclas"><i></i><i></i><i></i><i></i></div><kbd></kbd></div>
+  <div id="mano" hidden aria-hidden="true"><svg viewBox="0 0 64 84"><g fill="#fdf8ea" stroke="#1a1f3d" stroke-width="3.5" stroke-linejoin="round"><rect x="35" y="30" width="12" height="26" rx="6"/><rect x="45" y="35" width="12" height="24" rx="6"/><rect x="5" y="40" width="13" height="26" rx="6.5" transform="rotate(-28 11 53)"/><path d="M12 50Q12 40 22 40L50 40Q58 40 58 50L58 62Q58 80 40 80L30 80Q12 80 12 62Z"/><rect x="22" y="3" width="14" height="50" rx="7"/></g></svg></div>
   <button id="regla" type="button" hidden></button>
   <div id="tabla" hidden><h3></h3><ul></ul></div>
   <div id="mural" hidden></div>
@@ -59,16 +60,13 @@
   <div id="barra"><b></b></div>
 </section>
 
-<section id="final" class="pantalla" hidden>
-  <div class="azulejos"></div>
-  <h1></h1>
-  <ul id="resultados"></ul>
-  <button id="otra-vez" class="boton" type="button"></button>
-  <div class="azulejos"></div>
+<section id="final" class="pantalla transparente" hidden>
+  <div id="felicidad"><p id="muy-bien"></p><h1></h1></div>
+  <div id="logros"><ul id="resultados"></ul><button id="otra-vez" class="boton" type="button"></button></div>
 </section>
 
 <div id="profe" hidden><span id="profe-respuesta"></span><button id="saltar" type="button"></button><button id="al-menu" type="button"></button><button id="de-nuevo" type="button"></button></div>
 <div id="velo"></div>
-<script type="module" src="js/main.js?v=17"></script>
+<script type="module" src="js/main.js?v=18"></script>
 </body>
 </html>

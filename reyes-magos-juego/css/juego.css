@@ -137,6 +137,7 @@ button.tarjeta:hover,button.tarjeta:focus-visible{transform:translateY(-8px)}but
 #hud.con-frase #consigna,#hud.con-frase #glosa{display:none}
 #hud.cine.con-frase #frase{background:none;box-shadow:none;border:0;color:#fff;text-align:center;font-size:clamp(28px,4vw,54px);text-shadow:0 3px 10px #000e;padding:0}
 #hud.sin-accion #accion,#hud.sin-accion .mini-accion{display:none}
+#hud.sin-palanca #palanca{display:none}
 /* Resumen del nivel 4: las ocho frases en dos columnas, una por país */
 #mural{position:absolute;inset:9% 0 0 0;margin:auto;width:min(92vw,930px);height:fit-content;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;padding:16px 18px 18px;
   border-radius:22px;background:#060a1cd1;box-shadow:0 0 0 3px var(--oro),0 18px 50px #000c;animation:llega .5s cubic-bezier(.2,1.3,.4,1)}
@@ -209,3 +210,38 @@ button.tarjeta:hover,button.tarjeta:focus-visible{transform:translateY(-8px)}but
 #profe button{padding:4px 10px;min-height:32px;border-radius:6px}
 #profe{left:50%;right:auto;top:auto;bottom:4px;transform:translateX(-50%);flex-wrap:nowrap;white-space:nowrap}
 body.profe #pictograma{bottom:58px}
+/* la mano del ejemplo (nivel 4): enseña dónde tocar */
+#mano{position:absolute;left:0;top:0;width:clamp(46px,5.6vw,76px);pointer-events:none;z-index:3;filter:drop-shadow(0 6px 8px #000b)}
+#mano svg{display:block;width:100%;height:auto;transform-origin:45% 5%;transition:transform .12s}
+#mano::before{content:"";position:absolute;left:45%;top:5%;width:0;height:0;border-radius:50%;box-shadow:0 0 0 0 #f4c65a00;transition:box-shadow .25s}
+#mano.pulsa svg{transform:scale(.86)}#mano.pulsa::before{box-shadow:0 0 0 20px #f4c65a55,0 0 0 25px #f4c65a}
+/* Pantalla de victoria: los textos y la puntuación, encima de la fiesta en 3D */
+#final.transparente::before{background:linear-gradient(to bottom,#060a1cd9 0,#060a1c70 14%,#060a1c00 30%,#060a1c00 58%,#060a1cc4 80%,#060a1cf0 100%)}
+#felicidad{display:flex;flex-direction:column;align-items:center;margin-top:clamp(6px,2vh,22px);width:100%}
+#muy-bien{margin:0;font-weight:700;font-size:clamp(44px,min(10vw,14.5vh),128px);line-height:1.02;color:var(--oro);opacity:0;
+  background:linear-gradient(#fffbe6 12%,var(--oro) 50%,var(--oro2) 92%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 4px 0 #7a1524) drop-shadow(0 10px 16px #000c)}
+#final h1{margin:clamp(0px,.8vh,8px) 0 0;font-size:clamp(26px,min(5.2vw,7.6vh),68px);opacity:0}
+#final h1::after{margin-top:8px}
+#final.entra #muy-bien{animation:salta .9s cubic-bezier(.2,1.5,.4,1) .35s both,late 1.5s ease-in-out 1.4s infinite alternate}
+#final.entra h1{animation:sube .7s ease-out 1.5s both}
+@keyframes salta{0%{opacity:0;transform:scale(.2) rotate(-8deg)}55%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes late{to{transform:scale(1.05)}}
+@keyframes sube{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+#logros{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2.2vh,22px);margin-bottom:clamp(12px,2.6vh,28px);width:100%}
+#final #resultados{gap:clamp(8px,1.3vw,18px);width:min(96vw,1180px)}
+#resultados li{grid-template-columns:auto 1fr;align-items:center;column-gap:11px;row-gap:3px;padding:8px 12px 9px 10px;border-radius:16px;text-align:left;line-height:1.15;
+  color:var(--tinta);background:var(--blanco);box-shadow:0 0 0 3px var(--oro),0 10px 26px #000b;font-size:clamp(15px,1.75vw,22px);
+  opacity:0;transform:translateY(40px) scale(.9);transition:opacity .35s,transform .45s cubic-bezier(.2,1.4,.4,1)}
+#resultados li.visto{opacity:1;transform:none}
+#resultados b{grid-row:1/3;width:1.9em;height:1.9em;border-radius:12px;display:grid;place-items:center;font-size:1.25em;color:var(--oro);background:var(--granate);box-shadow:0 0 0 2px var(--oro)}
+#resultados span{font-weight:700}
+#resultados i{justify-self:start;font-style:normal;display:flex;align-items:center;gap:7px;font-weight:700;font-size:1.25em;padding:2px 14px 2px 9px;border-radius:999px;background:#e6dfcb;transition:background .25s,box-shadow .25s}
+#resultados i::before{content:"";width:1em;height:1em;flex:none;background:#a59f8e;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);transition:background .25s}
+#resultados u{text-decoration:none;min-width:3.2em;text-align:center}
+#resultados li.hecho i{background:var(--oro);box-shadow:0 0 0 2px var(--granate),0 0 18px #f4d58dcc;animation:llega .4s cubic-bezier(.2,1.5,.4,1)}
+#resultados li.hecho i::before{background:var(--granate)}
+#resultados li.sin i{visibility:hidden}
+#otra-vez{opacity:0;pointer-events:none;transform:translateY(20px);transition:opacity .4s,transform .4s}
+#final.listo #otra-vez{opacity:1;pointer-events:auto;transform:none}
+@media (max-height:620px){#otra-vez{min-height:60px;padding:10px 64px}}
