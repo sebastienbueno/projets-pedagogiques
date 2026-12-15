@@ -137,6 +137,13 @@ button.tarjeta:hover,button.tarjeta:focus-visible{transform:translateY(-8px)}but
 #hud.con-frase #consigna,#hud.con-frase #glosa{display:none}
 #hud.cine.con-frase #frase{background:none;box-shadow:none;border:0;color:#fff;text-align:center;font-size:clamp(28px,4vw,54px);text-shadow:0 3px 10px #000e;padding:0}
 #hud.sin-accion #accion,#hud.sin-accion .mini-accion{display:none}
+/* Resumen del nivel 4: las ocho frases en dos columnas, una por país */
+#mural{position:absolute;inset:9% 0 0 0;margin:auto;width:min(92vw,930px);height:fit-content;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;padding:16px 18px 18px;
+  border-radius:22px;background:#060a1cd1;box-shadow:0 0 0 3px var(--oro),0 18px 50px #000c;animation:llega .5s cubic-bezier(.2,1.3,.4,1)}
+#mural h3{margin:0 auto 2px;padding:2px 24px;border-radius:12px;background:#0a1738;color:#f4c65a;box-shadow:inset 0 0 0 3px #f4c65a;font-size:clamp(20px,2.6vw,32px);letter-spacing:2px}
+#mural p{margin:0;display:flex;align-items:center;padding:8px 14px 8px 12px;border-radius:12px;background:var(--blanco);color:var(--tinta);font-weight:700;font-size:clamp(16px,2vw,24px);line-height:1.25;border-left:10px solid #2f8f3a}
+#hud.cine>#mural{display:grid}
+#hud.cine.seguir>#accion{display:block}
 #regla{position:absolute;right:26px;top:50%;pointer-events:auto;cursor:pointer;font:700 28px "Atkinson Hyperlegible",sans-serif;color:var(--tinta);
   background:var(--blanco);border:0;border-radius:16px;padding:12px 26px;min-height:68px;border-top:12px solid var(--granate);box-shadow:0 0 0 3px var(--oro),0 10px 26px #000b}
 #tabla{position:absolute;inset:0;pointer-events:auto;background:#060a1ce6;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
