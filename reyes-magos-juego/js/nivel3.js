@@ -1,11 +1,11 @@
 // Nivel 3 — « Belén » (alba). El decorado sale de un Gaussian splat, precalculado en imágenes; solo existe visto de frente.
 import * as THREE from 'three';
-import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=18';
-import { crearRey } from './personajes.js?v=18';
-import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=18';
-import * as ui from './interfaz.js?v=18';
-import { REYES, IDS, NIVEL2, NIVEL3 } from './textos.js?v=18';
-import { texturaEstrella } from './desierto.js?v=18';
+import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=19';
+import { crearRey } from './personajes.js?v=19';
+import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=19';
+import * as ui from './interfaz.js?v=19';
+import { REYES, IDS, NIVEL2, NIVEL3 } from './textos.js?v=19';
+import { texturaEstrella } from './desierto.js?v=19';
 
 const A = 'assets/';
 const VEL = 3.9, Z_DELANTE = 4.9, Z_FONDO = -2.9;
