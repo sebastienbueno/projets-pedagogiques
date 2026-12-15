@@ -1,4 +1,4 @@
-// node outils/prueba-nivel4.mjs <prefijo> [rey] [bc] — joue le niveau 4 de bout en bout (rue, phrase vivante sur l'estrade, place) jusqu'à l'écran de victoire ; « bc » saute la partie A
+// node outils/prueba-nivel4.mjs <prefijo> [rey] [bc] — joue le niveau 4 de bout en bout (rue, petit train sur la place piétonne, place) jusqu'à l'écran de victoire ; « bc » saute la partie A
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path';
 const require = createRequire(import.meta.url); const { chromium } = require('playwright');
 import { NIVEL4 } from '../js/textos.js';
@@ -66,81 +66,88 @@ for(;;){
 console.log('phrases revues au bout de la rue',vues,'(attendu 2)');
 }
 
-// ---------- partie B : la phrase vivante, sur la place piétonne ----------
-// Le jeu forme la première phrase (exemple, non noté) ; l'élève forme les quatre suivantes. Aucun enfant ne doit jamais se trouver sur la chaussée.
+// ---------- partie B : le petit train, sur la place piétonne ----------
+// Le jeu forme le premier train (exemple, non noté) ; l'élève forme les quatre suivants. Aucun enfant ne doit jamais se trouver sur la chaussée.
 const EB='(()=>{const e=window.__nivel.estado(); return e.parte==="formar" && !e.demo && e.listoB && !e.lanzando && !e.enVuelo;})()';
 const cadre=()=>page.locator('#frase').textContent(); const PAYS={espana:'ESPAÑA',francia:'FRANCIA'};
 await hasta('window.__nivel.estado().parte==="formar"'); await dormir(900); await foto('20-plaza-llegada');
 console.log('partie B : consigne',JSON.stringify(await page.locator('#consigna').textContent()),'| glose',JSON.stringify(await page.locator('#glosa').textContent()),'| pendant l\'exemple : bouton Acción visible',await page.locator('#accion').isVisible(),'manette visible',await page.locator('#palanca').isVisible(),'(attendu false false)');
-const p0=(await E()).primeras, h0=(await E()).hechas; const vusB=[]; let pireChaussee=0, pireAir=1e9;
+const p0=(await E()).primeras, h0=(await E()).hechas; const vusB=[]; let pireChaussee=0, pireAir=1e9, petiteLettre=1e9;
 const vigie=setInterval(async()=>{ try{ const e=await E(); pireChaussee=Math.max(pireChaussee,e.enCalzada); }catch{} },1000);
-const AIR=6;   // marge minimale, en pixels, entre deux pancartes arrêtées
-const chevauchements=(e,quand)=>{ const l=e.pancartas.filter(p=>p.llegado); let n=0, air=1e9; for(let i=0;i<l.length;i++) for(let j=i+1;j<l.length;j++){ const a=l[i],b=l[j], dx=Math.abs(a.x-b.x)-(a.ancho+b.ancho)/2, dy=Math.abs(a.y-b.y)-(a.alto+b.alto)/2; if(dy<0) air=Math.min(air,dx); if(dx<AIR&&dy<0){ n++; console.log('PROBLÈME pancartes trop serrées',quand,':',a.texto,'/',b.texto,Math.round(dx)+' px'); } }
-  for(const a of l) if(a.x-a.ancho/2<2||a.x+a.ancho/2>1022||a.y-a.alto/2<2) console.log('PROBLÈME pancarte hors écran',quand,':',a.texto,a.x,a.y);
+const AIR=6;   // marge minimale, en pixels, entre deux panneaux à l'arrêt
+const arretes=e=>[...e.vagones.filter(v=>v.modo==='espera'||v.modo==='tren'), ...(e.loco&&e.loco.modo==='tren'?[{texto:PAYS[e.loco.pais],...e.loco}]:[])];
+const chevauchements=(e,quand)=>{ const l=arretes(e); let n=0, air=1e9; for(let i=0;i<l.length;i++) for(let j=i+1;j<l.length;j++){ const a=l[i],b=l[j], dx=Math.abs(a.x-b.x)-(a.ancho+b.ancho)/2, dy=Math.abs(a.y-b.y)-(a.alto+b.alto)/2; if(dy<0) air=Math.min(air,dx); if(dx<AIR&&dy<0){ n++; console.log('PROBLÈME panneaux trop serrés',quand,':',a.texto,'/',b.texto,Math.round(dx)+' px'); } }
+  for(const a of l) if(a.x-a.ancho/2<2||a.x+a.ancho/2>1022||a.y-a.alto/2<2) console.log('PROBLÈME panneau hors écran',quand,':',a.texto,a.x,a.y);
   pireAir=Math.min(pireAir,air); return n; };
 const noterB=e=>{
-  vusB.push(e.paisB+' '+e.fraseB+' | pancartes '+e.portadores.join(', '));
-  if(e.portadores.length>5||e.portadores.length<4||new Set(e.portadores).size!==e.portadores.length) console.log('PROBLÈME pancartes',JSON.stringify(e.portadores));
+  vusB.push(e.paisB+' '+e.fraseB+' | wagons '+e.portadores.join(', '));
+  if(e.portadores.length>5||e.portadores.length<4||new Set(e.portadores).size!==e.portadores.length) console.log('PROBLÈME wagons',JSON.stringify(e.portadores));
   for(const t of e.trozosB) if(!e.portadores.includes(t)) console.log('PROBLÈME morceau absent',t);
-  if(e.paisVisto!==e.paisB) console.log('PROBLÈME drapeau de l\'estrade',e.paisVisto,e.paisB);
-  if(!e.aparcada) console.log('PROBLÈME : la carroza n\'est pas garée'); if(e.enEstrado) console.log('PROBLÈME : estrade pas vide au départ',e.enEstrado);
+  if(e.paisVisto!==e.paisB) console.log('PROBLÈME drapeau de la locomotive',e.paisVisto,e.paisB);
+  if(JSON.stringify(e.tren)!==JSON.stringify([PAYS[e.paisB]])) console.log('PROBLÈME : le train n\'est pas réduit à sa locomotive au départ',JSON.stringify(e.tren));
+  if(!e.aparcada) console.log('PROBLÈME : la carroza n\'est pas garée');
+  if(e.vehiculos!==1+e.portadores.length||e.enVagon!==e.portadores.length) console.log('PROBLÈME : véhicules visibles',e.vehiculos,'enfants en wagon',e.enVagon,'pour',e.portadores.length,'wagons');
+  if(e.vagones.some(v=>v.modo!=='espera'||Math.abs(v.zm-e.vagones[0].zm)>0.01)) console.log('PROBLÈME : wagons pas rangés',JSON.stringify(e.vagones.map(v=>[v.modo,v.zm])));
+  for(const v of e.vagones) petiteLettre=Math.min(petiteLettre,v.letra);
   chevauchements(e,'rangée');
 };
-// la phrase se lit sur l'estrade : les trois enfants, de gauche à droite, portent les trois morceaux dans l'ordre
-const surEstrade=e=>{ const l=e.pancartas.filter(p=>p.puesto>=0).sort((a,b)=>a.x-b.x); return l.map(p=>p.texto).join(' ')===e.trozosB.join(' ') && l.every((p,i)=>p.puesto===i); };
+// la phrase se lit sur le train : la locomotive (le pays) puis les trois wagons, de gauche à droite, dans l'ordre de la phrase, attelés (0,34 m entre deux véhicules)
+const surTrain=e=>{ const w=e.vagones.filter(v=>v.puesto>=0).sort((a,b)=>a.puesto-b.puesto), l=[{xm:e.loco.xm,L:e.loco.L},...w];
+  return JSON.stringify(e.tren)===JSON.stringify([PAYS[e.paisB],...e.trozosB]) && w.length===3 && w.every(v=>v.modo==='tren'&&Math.abs(v.zm-e.loco.zm)<0.01) && l.every((v,i)=>i===0||Math.abs(v.xm-l[i-1].xm-(v.L+l[i-1].L)/2-0.34)<0.03); };
 const poser=async(k,enCartel)=>{ await hasta(EB); await tocar('buena',enCartel); await hasta(`(()=>{const e=window.__nivel.estado(); return e.paso>${k} || e.faseB!=="pregunta";})()`); };
 
-// l'exemple : sans rien toucher, une main montre la pancarte, le Roi lance, l'enfant monte sur l'estrade
-await hasta('(()=>{const e=window.__nivel.estado(); return e.demo && e.faseB==="pregunta" && e.listoB;})()'); e=await E(); noterB(e); const ejemplo=e.fraseB;
-console.log('exemple : carroza garée',e.aparcada,'| drapeau',e.paisVisto,'| phrase',JSON.stringify(e.fraseB),'| pancartes',JSON.stringify(e.portadores),'| cadre de phrase affiché',await page.locator('#frase').isVisible(),'(attendu false : la phrase se lit sur l\'estrade)');
+// l'exemple : sans rien toucher, une main montre le wagon, le Roi lance, le wagon s'attelle derrière le train
+await hasta('(()=>{const e=window.__nivel.estado(); return e.demo && e.faseB==="pregunta" && e.listoB;})()'); e=await E(); noterB(e); const ejemplo=e.fraseB, ordreExemple=e.portadores.join();
+console.log('exemple : carroza garée',e.aparcada,'| locomotive',e.paisVisto,'| phrase',JSON.stringify(e.fraseB),'| wagons',JSON.stringify(e.portadores),'| cadre de phrase affiché',await page.locator('#frase').isVisible(),'(attendu false : la phrase se lit sur le train)');
 await tocar('mala',true); await page.keyboard.press('Space'); await dormir(1500); e=await E(); console.log('toucher et Espace pendant l\'exemple : sans effet',e.erroresB===0&&e.elegido===null||e.demo,'| erreurs',e.erroresB);
 await hasta('window.__nivel.estado().mano.ver'); await dormir(600); await foto('21-ejemplo-mano'); console.log('la main de l\'exemple est visible',await page.locator('#mano').isVisible());
-await hasta('window.__nivel.estado().paso>=1'); await dormir(2500); await foto('22-ejemplo-sube');
+await hasta('window.__nivel.estado().paso>=1'); await dormir(4500); await foto('22-ejemplo-cambia');
 await hasta('window.__nivel.estado().faseB==="hecha"'); await dormir(2500); e=await E(); await foto('23-ejemplo-hecha');
-console.log('exemple terminé : cadre',JSON.stringify(await cadre()),'verte',await page.locator('#frase.bien').count()===1,'| lue sur l\'estrade dans l\'ordre',surEstrade(e),'| enfants sur l\'estrade',e.enEstrado,'| compte pour le score',e.primeras-p0,e.hechas-h0,'(attendu 0 0) | main cachée',!(await page.locator('#mano').isVisible()));
+console.log('exemple terminé : cadre',JSON.stringify(await cadre()),'verte',await page.locator('#frase.bien').count()===1,'| lue sur le train dans l\'ordre, wagons attelés',surTrain(e),JSON.stringify(e.tren),'| enfants bras levés',e.brazos,'| compte pour le score',e.primeras-p0,e.hechas-h0,'(attendu 0 0) | main cachée',!(await page.locator('#mano').isVisible()));
 
 // phrase 1 : au doigt — même thème que l'exemple, l'autre pays. Mauvais morceau, puis le bon morceau au mauvais moment (l'ordre compte), puis la phrase
 await hasta('window.__nivel.estado().nB===1'); await hasta(EB); e=await E(); noterB(e); await dormir(800); await foto('24-frase1');
-console.log('phrase 1 :',e.paisB,JSON.stringify(e.fraseB),'| même thème que l\'exemple, autre pays',(i=>i>=0&&NIVEL4.frases[i^1].frase===e.fraseB)(NIVEL4.frases.findIndex(f=>f.frase===ejemplo)),'| Acción visible',await page.locator('#accion').isVisible(),'manette visible',await page.locator('#palanca').isVisible(),'| estrade vide',e.enEstrado===0);
-await tocar('mala',true); await hasta('window.__nivel.estado().erroresB===1'); console.log('mauvais morceau : « No. Leo otra vez. »',await page.locator('#aviso').isVisible(),'| personne ne monte',(await E()).paso===0); await foto('25-error');
+console.log('phrase 1 :',e.paisB,JSON.stringify(e.fraseB),'| même thème que l\'exemple, autre pays',(i=>i>=0&&NIVEL4.frases[i^1].frase===e.fraseB)(NIVEL4.frases.findIndex(f=>f.frase===ejemplo)),'| wagons rangés autrement que dans l\'exemple',e.portadores.join()!==ordreExemple,'| Acción visible',await page.locator('#accion').isVisible(),'manette visible',await page.locator('#palanca').isVisible(),'| train réduit à la locomotive',e.tren.length===1);
+await tocar('mala',true); await hasta('window.__nivel.estado().erroresB===1'); e=await E(); console.log('mauvais morceau : « No. Leo otra vez. »',await page.locator('#aviso').isVisible(),'| aucun wagon ne part',e.paso===0&&e.vagones.every(v=>v.modo==='espera')); await foto('25-error');
 await hasta(EB); await tocar(e.portadores.indexOf(e.trozosB[1]),true); await hasta('window.__nivel.estado().erroresB===2'); e=await E(); console.log('2e morceau lancé en premier : refusé',e.paso===0,'| erreurs',e.erroresB); await dormir(700); await foto('26-ayuda');
-await poser(0,true); await dormir(4000); await foto('27-paso1'); await poser(1,false); await poser(2,true);
+await poser(0,true); await dormir(4000); await foto('27-cambia'); await hasta('window.__nivel.estado().tren.length===2'); await dormir(600); await foto('27-paso1'); await poser(1,false); await poser(2,true);
 await hasta('window.__nivel.estado().faseB==="hecha"'); await dormir(2500); await foto('28-hecha'); e=await E();
-console.log('phrase 1 formée : cadre',JSON.stringify(await cadre()),'verte',await page.locator('#frase.bien').count()===1,'| lue sur l\'estrade dans l\'ordre',surEstrade(e),'| acquis',e.hechas-h0,'| premières gagnées',e.primeras-p0,'(attendu 0)');
-// phrase 2 : au clavier — Espace sans cible ne lance rien ; les flèches choisissent la pancarte, Espace lance
-await hasta('window.__nivel.estado().nB===2'); await hasta(EB); e=await E(); noterB(e);
+console.log('phrase 1 formée : cadre',JSON.stringify(await cadre()),'verte',await page.locator('#frase.bien').count()===1,'| lue sur le train dans l\'ordre, wagons attelés',surTrain(e),JSON.stringify(e.tren),'| acquis',e.hechas-h0,'| premières gagnées',e.primeras-p0,'(attendu 0)');
+// phrase 2 : au clavier — Espace sans cible ne lance rien ; les flèches choisissent le wagon, Espace lance
+await hasta('window.__nivel.estado().nB===2'); await dormir(5000); await foto('28-salida'); await hasta(EB); e=await E(); noterB(e);
 await page.keyboard.press('Space'); await dormir(600); console.log('phrase 2 : Espace sans cible, lancer ?',(await E()).lanzando,'| Acción possible',await page.evaluate('document.querySelector("#accion").classList.contains("posible")'));
 for(let k=0;k<3;k++){
   await hasta(EB);
   for(let n=0;n<8;n++){
-    e=await E(); const visibles=e.pancartas.filter(p=>p.puesto<0).sort((a,b)=>a.x-b.x), but=visibles.findIndex(p=>p.texto===e.esperado), ici=e.elegido===null?-1:visibles.findIndex(p=>p.texto===e.portadores[e.elegido]);
+    e=await E(); const visibles=e.vagones.filter(p=>p.puesto<0).sort((a,b)=>a.x-b.x), but=visibles.findIndex(p=>p.texto===e.esperado), ici=e.elegido===null?-1:visibles.findIndex(p=>p.texto===e.portadores[e.elegido]);
     if(ici===but) break; const t=ici<0||but>ici?'ArrowRight':'ArrowLeft', avant=e.elegido; await page.keyboard.down(t); await hasta(`window.__nivel.estado().elegido!==${avant}`,20000).catch(()=>{}); await page.keyboard.up(t); await dormir(250);
   }
   if(k===0) await foto('29-teclado');
   await page.keyboard.press('Space'); await hasta(`(()=>{const e=window.__nivel.estado(); return e.paso>${k} || e.faseB!=="pregunta";})()`);
 }
-await hasta('window.__nivel.estado().faseB==="hecha"'); e=await E(); console.log('phrase 2 au clavier : lue sur l\'estrade dans l\'ordre',surEstrade(e),'| premières gagnées',e.primeras-p0,'(attendu 1)');
+await hasta('window.__nivel.estado().faseB==="hecha"'); e=await E(); console.log('phrase 2 au clavier : lue sur le train dans l\'ordre, wagons attelés',surTrain(e),'| premières gagnées',e.primeras-p0,'(attendu 1)');
 // phrase 3 : sans rien toucher, le jeu attend (pas de chrono) ; puis au doigt sur les enfants
 await hasta('window.__nivel.estado().nB===3'); await hasta(EB); e=await E(); noterB(e); await dormir(5000); e=await E();
 console.log('phrase 3 : sans réponse, le jeu attend | morceaux posés',e.paso,'| acquis',e.hechas-h0,'| carroza garée',e.aparcada);
 for(let k=0;k<3;k++) await poser(k,false);
-// phrase 4 : au doigt sur les pancartes
+await hasta('window.__nivel.estado().faseB==="hecha"'); e=await E(); console.log('phrase 3 au doigt sur les enfants : lue sur le train dans l\'ordre, wagons attelés',surTrain(e));
+// phrase 4 : au doigt sur les panneaux
 await hasta('window.__nivel.estado().nB===4'); await hasta(EB); e=await E(); noterB(e); for(let k=0;k<3;k++) await poser(k,true);
-await hasta('window.__nivel.estado().faseB==="hecha" || window.__nivel.estado().parte==="plaza"'); e=await E();
+await hasta('window.__nivel.estado().faseB==="hecha" || window.__nivel.estado().parte==="plaza"'); e=await E(); if(e.parte==='formar') console.log('phrase 4 : lue sur le train dans l\'ordre, wagons attelés',surTrain(e));
 console.log('quatre phrases formées par l\'élève : premières gagnées',e.primeras-p0,'/ 4 (attendu 3)');
 console.log('phrases vues (la première est l\'exemple) :\n  '+vusB.join('\n  '));
 { const pays=vusB.slice(1).map(v=>v.split(' ')[0]); console.log('pays des phrases de l\'élève',pays.join(' '),'| deux de chaque',pays.filter(p=>p==='espana').length===2,'| cinq phrases différentes',new Set(vusB.map(v=>v.split(' | ')[0])).size===5); }
-console.log('plus petit écart entre deux pancartes arrêtées',pireAir,'px | enfants vus sur la chaussée pendant la partie B',pireChaussee,'(attendu 0)');
+console.log('plus petit écart entre deux panneaux à l\'arrêt',pireAir,'px | plus petite lettre sur un wagon de la rangée',petiteLettre,'px | enfants vus sur la chaussée pendant la partie B',pireChaussee,'(attendu 0)');
 
 // ---------- partie C : la place ----------
 await hasta('window.__nivel.estado().parte==="plaza"'); await dormir(1500); e=await E();
-console.log('partie C : consigne',JSON.stringify(await page.locator('#consigna').textContent()),'| phrase affichée',await page.locator('#frase').isVisible(),'| enfants qui courent',e.corredores.filter(c=>c.corre).length,'/',e.corredores.length,'| groupes aux arrêts',JSON.stringify(e.conjuntos));
+console.log('partie C : consigne',JSON.stringify(await page.locator('#consigna').textContent()),'| phrase affichée',await page.locator('#frase').isVisible(),'| enfants qui courent',e.corredores.filter(c=>c.corre).length,'/',e.corredores.length,'| encore en wagon',e.enVagon,'(attendu 0) | public derrière les barrières',e.publico,'| groupes aux arrêts',JSON.stringify(e.conjuntos));
 await hasta('window.__nivel.estado().aparcada'); await foto('30-plaza'); console.log('compteur de la place',await page.locator('#contador').textContent());
 const dites=[]; const lire=async i=>{ const t=await cadre(), c=(await E()).corredores[i]; dites.push(t); if(!t.startsWith(PAYS[c.pais])) console.log('PROBLÈME pays de la phrase',t,c.pais); if(await page.locator('#frase.bien').count()!==1) console.log('PROBLÈME phrase pas verte'); };
 // clavier : flèche puis Espace
 await page.keyboard.press('ArrowRight'); await hasta('window.__nivel.estado().elegido!==null'); const i0=(await E()).elegido; await foto('31-plaza-teclado'); await page.keyboard.press('Space'); await hasta('window.__nivel.estado().dados===1'); await lire(i0); console.log('place au clavier : enfants servis',(await E()).dados,'| cadre',JSON.stringify(dites[0]));
 // au doigt : chaque enfant qui court encore
-for(let n=1;n<8;){ await hasta('(()=>{const e=window.__nivel.estado(); return e.pausa<=0 && !e.lanzando && !e.enVuelo;})()'); e=await E(); const i=e.corredores.findIndex(c=>!c.dado); await tocar(i); try{ await page.waitForFunction(`window.__nivel.estado().dados>${n}`,null,{timeout:60000,polling:100}); n=(await E()).dados; await lire(i); }catch{ console.log('  toucher manqué, nouvel essai'); } if(n===5){ await dormir(1500); await foto('32-plaza-mitad'); } }
+for(let n=1;n<8;){ await hasta('(()=>{const e=window.__nivel.estado(); return e.pausa<=0 && !e.lanzando && !e.enVuelo;})()'); e=await E(); let i=e.corredores.findIndex(c=>!c.dado&&Math.abs(c.x)<8); if(i<0) i=e.corredores.findIndex(c=>!c.dado); await tocar(i); try{ await page.waitForFunction(`window.__nivel.estado().dados>${n}`,null,{timeout:60000,polling:100}); n=(await E()).dados; await lire(i); }catch{ console.log('  toucher manqué, nouvel essai'); } if(n===5){ await dormir(1500); await foto('32-plaza-mitad'); } }
 e=await E(); console.log('huit enfants servis | compteur',await page.locator('#contador').textContent(),'| huit phrases différentes',new Set(dites).size===8,'| sous les banderoles',JSON.stringify(e.banderas));
 await hasta('window.__nivel.estado().terminado'); e=await E(); console.log('fin, premières',e.primeras,'/ 12 | carroza à',e.z.toFixed(1)); await dormir(5000); await foto('10-fiesta');
 console.log('fps (logiciel)',await page.evaluate('window.__juego.fps()'),JSON.stringify(await page.evaluate('window.__juego.info()')));
