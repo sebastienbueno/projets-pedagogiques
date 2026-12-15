@@ -14,7 +14,7 @@ const dato = (f) => `data:${MIME[f.split('.').pop()]};base64,${fs.readFileSync(f
 let version = '';
 try {
   const git = (c) => require('child_process').execSync('git ' + c, { cwd: R }).toString().trim();
-  version = 'v' + git('rev-list --count HEAD') + (git('status --porcelain -- .') ? '+' : '');
+  version = 'v' + git('rev-list --count HEAD') + (git('status --porcelain -- js css assets vendor herramientas index.html') ? '+' : '');   // les captures des tests ne comptent pas
 } catch (e) { /* sans git : pas de numéro */ }
 
 const obras = JSON.parse(fs.readFileSync(path.join(A, 'obras/OBRAS.json')));
