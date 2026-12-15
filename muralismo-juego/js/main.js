@@ -7,6 +7,7 @@ import { Personaje } from './personaje.js';
 import { crear } from './cargador.js';
 import { desconectar } from './controles.js';
 import { nivel1 } from './niveles/nivel1.js';
+import { nivel2 } from './niveles/nivel2.js';
 import { paseo } from './decorado.js';
 import * as camara from './camara.js';
 import { ambiente } from './escena.js';
@@ -83,7 +84,7 @@ function carton(n) {
 
 function nivel(n) {
   cambiar('nivel'); estado.nivel = n; pie();
-  salirDeNivel = (n === 0 ? nivel1 : paseo.bind(null, n))({ estado, pie, guardar, profe: anunciar, terminar: () => (n < 3 ? carton(n + 1) : final()) });
+  salirDeNivel = (n === 0 ? nivel1 : n === 1 ? nivel2 : paseo.bind(null, n))({ estado, pie, guardar, profe: anunciar, terminar: () => (n < 3 ? carton(n + 1) : final()) });
 }
 
 function final() {

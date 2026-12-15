@@ -45,6 +45,7 @@ export function nivel1({ estado, pie, guardar, terminar, profe }) {
   // et son haut, que la caméra garde dans l'image (même valeur dans pruebas/encuadre.mjs)
   const ROTULO = { porta: 1.8, pinta: 1.15 }, CABEZA = 2.25;
   let parte = 'intro', n = 0, errores = 0, pausa = true, primero = true, guia = null, reglaVista = false;
+  estado.cuentas[0] = 0; pie();   // rejouer le niveau repart de zéro
 
   const heroe = new Jugador(estado.heroe, -1.4, 6.2); mundo.add(heroe.g); heroe.quieto = true;
   const maestra = new Personaje('maestra_muralista'); maestra.g.add(sombra(0.55)); mundo.add(maestra.g);

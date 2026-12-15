@@ -60,12 +60,33 @@ const util = (p) => ({
   e = await u.ver(); comprobar(e.parte === 'fin' && e.placas === 0, `fin du niveau 1 : partie « ${e.parte} », ${e.placas} plaque restante`);
   comprobar((await u.profe()).respuesta === null, 'fin du niveau 1 : plus de réponse affichée');
 
+  // Niveau 2 : la réponse affichée est le lieu attendu (partie A), puis le mot attendu (partie B)
+  await u.pulsar('[data-a=saltar]'); await u.pantalla('carton');
+  comprobar(await s.p.evaluate(() => window.__juego.estado.nivel) === 1, 'carton du niveau 2');
+  await u.pulsar('[data-a=saltar]'); await u.pantalla('nivel'); log('carton sauté');
+  await s.p.waitForTimeout(2000); await u.pulsar('[data-a=saltar]'); await u.libre('a'); log('présentation sautée');
+  const LUGARES2 = ['DERECHA', 'IZQUIERDA', 'CENTRO', 'FONDO'];
+  for (let i = 0; i < 4; i++) {
+    const v = await u.ver(), r = (await u.profe()).respuesta;
+    comprobar(v.parte === 'a' && v.n === i && r === LUGARES2[i] && v.placas === 4 - i, `niveau 2, partie A, phrase ${i + 1} : réponse « ${r} » (attendu « ${LUGARES2[i]} »), ${v.placas} plaques`);
+    if (i === 0) await u.foto('5_nivel_2');
+    await u.pulsar('[data-a=saltar]'); await s.p.waitForTimeout(600);
+  }
+  await u.libre('b'); log('niveau 2, partie B');
+  const BUENAS2 = ['enseña', 'protege', 'la educación'];
+  for (let i = 0; i < 3; i++) {
+    const v = await u.ver(), r = (await u.profe()).respuesta;
+    comprobar(v.parte === 'b' && v.n === i && r === BUENAS2[i] && v.placas === 0, `niveau 2, partie B, phrase ${i + 1} : réponse « ${r} » (attendu « ${BUENAS2[i]} »)`);
+    if (i === 0) await u.foto('6_nivel_2_parte_b');
+    await u.pulsar('[data-a=saltar]'); await s.p.waitForTimeout(600);
+  }
+  e = await u.ver(); comprobar(e.parte === 'fin' && e.placas === 0, `fin du niveau 2 : partie « ${e.parte} », ${e.placas} plaque restante`);
+
   // « Saltar » enchaîne ensuite cartons et niveaux jusqu'à l'écran final
-  for (let n = 1; n <= 3; n++) {
+  for (let n = 2; n <= 3; n++) {
     await u.pulsar('[data-a=saltar]'); await u.pantalla('carton');
     comprobar(await s.p.evaluate(() => window.__juego.estado.nivel) === n, `carton du niveau ${n + 1}`);
     await u.pulsar('[data-a=saltar]'); await u.pantalla('nivel'); await s.p.waitForTimeout(2500);
-    if (n === 1) await u.foto('5_nivel_2');
   }
   await u.pulsar('[data-a=saltar]'); await u.pantalla('final'); log('écran final');
   e = await u.profe(); comprobar(!e.saltar, 'écran final : plus de « Saltar »');

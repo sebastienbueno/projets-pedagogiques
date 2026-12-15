@@ -97,16 +97,28 @@ html,body{position:fixed;inset:0;overflow:hidden;touch-action:none;-webkit-user-
 #carga .barra i{display:block;height:100%;width:0;background:var(--rojo);border-right:6px solid var(--humo)}
 .oculto{display:none!important}
 
-/* Écran d'accueil : un grand cartel à gauche, le patio vivant à droite */
-.tablero{position:absolute;left:40px;top:36px;width:670px;display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 30px 30px;background:var(--crema);border:8px solid var(--humo);box-shadow:18px 18px 0 var(--ocre)}
-.titulo.portada{font-size:78px;text-align:center;white-space:nowrap}
-.tablero .fila{gap:22px}
-/* Image fixe de l'accueil, calée à droite : sur un écran plus étroit, c'est sa gauche (sous le tableau) qui est rognée */
-.fondo-portada{position:absolute;inset:0;background:var(--cal) url(../assets/interfaz/portada.jpg) right center/cover no-repeat}
-.mision{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:4px}
-.mision p{font-weight:700;font-size:36px;line-height:1.15}.mision b{color:var(--rojo)}
+/* Écran d'accueil : l'image fixe en vedette. Le titre en haut au centre, la mission et « Jugar » en bas entre les deux apprentis,
+   « Niveles » et « Créditos » dans le soubassement, de part et d'autre des niches.
+   L'image a la hauteur de la zone (910 px) et reste centrée : tout se place par rapport à son milieu, quel que soit l'écran. */
+.fondo-portada{position:absolute;inset:0;background:var(--humo) url(../assets/interfaz/portada.jpg) center/auto 100% no-repeat}
+.cabecera{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center}
+.cabecera .cinta{position:relative;z-index:1;margin-bottom:-44px}
+.cabecera .liston{width:430px;height:auto}
+.cabecera .cartel{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 34px 14px;box-shadow:10px 10px 0 var(--ocre)}
+.titulo.portada{font-size:68px;white-space:nowrap}
+.cabecera .brocha{width:440px;height:14px}
+/* z-index : ces deux blocs débordent sur le soubassement, qui vient après dans la page */
+.base-portada{position:absolute;left:0;right:0;bottom:-28px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:20px;pointer-events:none}
+.base-portada>*{pointer-events:auto}
+.cartel.mision{display:flex;flex-direction:column;align-items:center;padding:12px 34px;border-width:6px;box-shadow:10px 10px 0 var(--ocre);font-size:32px;line-height:1.2}
+.mision b{color:var(--rojo)}
+.base-portada .boton{font-size:46px;padding:14px 64px}
+.pie-portada{position:absolute;left:0;right:0;top:100%;height:var(--zoc);z-index:2;pointer-events:none}
+.pie-portada .boton{position:absolute;top:62px;font-size:30px;padding:10px 30px;pointer-events:auto}
+.pie-portada [data-a=niveles]{right:calc(50% + 300px)}
+.pie-portada [data-a=creditos]{left:calc(50% + 300px)}
 .boton.late{animation:in .55s cubic-bezier(.2,.9,.25,1) both,late 1.4s steps(2) 1.2s infinite;animation-delay:calc(var(--d,0)*1s),1.2s}
-@keyframes late{50%{box-shadow:16px 16px 0 var(--rojo)}}
+@keyframes late{50%{box-shadow:13px 13px 0 var(--rojo)}}
 #accion{animation:none}
 .tallo{position:absolute;left:-2px;top:0;width:4px;background:var(--humo);transform-origin:2px 0}
 /* Outil de l'image d'accueil (#foto-portada) : seule la 3D, sans interface */

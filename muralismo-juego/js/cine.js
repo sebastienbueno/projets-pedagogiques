@@ -71,7 +71,8 @@ export function punteado(a, b, y) {
   for (let i = 1; i < n; i++) {
     const k = i / n, p = new THREE.Mesh(geo, mat), q = new THREE.Mesh(geo, borde);
     q.scale.setScalar(1.3); q.position.z = -0.002; p.add(q);
-    p.rotation.x = -Math.PI / 2; p.position.set(a.x + (b.x - a.x) * k, y + 0.03, a.z + (b.z - a.z) * k); g.add(p);
+    const z = a.z + (b.z - a.z) * k;
+    p.rotation.x = -Math.PI / 2; p.position.set(a.x + (b.x - a.x) * k, Math.max(y, alturaSuelo(z)) + 0.03, z); g.add(p);   // sur le sol réel, galerie comprise
   }
   return g;
 }

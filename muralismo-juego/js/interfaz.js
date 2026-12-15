@@ -41,15 +41,18 @@ const P = () => $('#pantalla');
 export function limpiar() { P().innerHTML = ''; $('#consigna').innerHTML = ''; $('#mandos').innerHTML = ''; $('#etiquetas').innerHTML = ''; rotulos.length = 0; quitarRegla(); }
 
 export function pantallaTitulo({ jugar, niveles, creditos }) {
-  // Fond : image fixe du patio et des personnages (assets/interfaz/portada.jpg, faite par herramientas/portada.cjs)
-  P().innerHTML = `<div class="fondo-portada"></div><div class="tablero in">
-    ${liston(TXT.sesion, 520)}
-    <div class="titulo portada in" style="--d:.15">${TXT.titulo[0]}<br><b>${TXT.titulo[1]}</b></div>
-    <div class="brocha in" style="--d:.25;width:500px"></div>
-    <div class="mision">${TXT.mision.map(([v, r], i) => `<p class="in" style="--d:${0.45 + i * 0.25}"><b>${v}</b> ${r}</p>`).join('')}</div>
-    <span class="boton lleno late in" style="--d:1;margin-top:14px" data-a="jugar">${TXT.jugar}</span>
-    <div class="fila in" style="--d:1.15;margin-top:4px"><span class="boton menor" data-a="niveles">${TXT.niveles}</span><span class="boton menor" data-a="creditos">${TXT.creditos}</span></div>
-  </div>`;
+  // L'image fixe en vedette (assets/interfaz/portada.jpg, faite par herramientas/portada.cjs) : le titre en haut au centre,
+  // la mission et « Jugar » en bas entre les deux apprentis, « Niveles » et « Créditos » dans le soubassement.
+  P().innerHTML = `<div class="fondo-portada"></div>
+  <div class="cabecera">
+    <div class="cinta in">${liston(TXT.sesion, 520)}</div>
+    <div class="cartel in" style="--d:.15"><div class="titulo portada">${TXT.titulo[0]} <b>${TXT.titulo[1]}</b></div><div class="brocha"></div></div>
+  </div>
+  <div class="base-portada">
+    <div class="cartel mision in" style="--d:.4">${TXT.mision.map(([v, r], i) => `<p class="in" style="--d:${0.65 + i * 0.25}"><b>${v}</b> ${r}</p>`).join('')}</div>
+    <span class="boton lleno late in" style="--d:1.4" data-a="jugar">${TXT.jugar}</span>
+  </div>
+  <div class="pie-portada"><span class="boton menor in" style="--d:1.55" data-a="niveles">${TXT.niveles}</span><span class="boton menor in" style="--d:1.55" data-a="creditos">${TXT.creditos}</span></div>`;
   P().onclick = (e) => { const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'jugar') jugar(); if (a === 'niveles') niveles(); if (a === 'creditos') creditos(); };
 }
 

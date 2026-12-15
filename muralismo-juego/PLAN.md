@@ -72,15 +72,19 @@ muralismo-juego/
     (mode professeur)     pas de fichier à part : main.js ne le branche qu'avec #profe (« Niveles » tout ouvert, « Saltar », réponse attendue)
     sonido.js             son court de réussite, synthétisé (aucun fichier)
   herramientas/portada.cjs  rend l'image d'accueil (assets/interfaz/portada.jpg) en double définition
+  herramientas/portada.py   étalonne cette image (appelé par portada.cjs)
   pruebas/
     prueba.mjs            navigateur sans interface : avec et sans Rivera, console sans erreur, niveau joué de bout en bout
     profe.cjs             mode professeur : rien de visible sans #profe ; avec lui, saut d'étape en étape jusqu'à l'écran final
+    nivel2.cjs            joue le niveau 2 en entier (places, erreurs, aides, échafaudage, plateaux, fin)
+    encuadre.mjs          calcul seul : le héros et ses objectifs tiennent à l'écran, niveaux 1 et 2
     capturas/             captures sans Rivera, comparées aux références et aux vues du patio
 ```
 
 Choix à noter :
 
 - **Prise et dépôt automatiques** (demande de l'enseignant, 15 décembre 2026, qui remplace « ramasser avec Acción » du cahier des charges) : le héros prend l'outil en passant à côté et le dépose en entrant dans l'anneau peint au sol ; un mauvais anneau compte comme une erreur. Au niveau 1, le bouton Acción n'est pas affiché.
+- **Niveau 2, « El andamio »** (15 décembre 2026) : même principe automatique qu'au niveau 1, sans bouton Acción. Partie A : trois anneaux au pied du mur (gauche, centre, droite, vus de la caméra) et un quatrième au pied de l'échelle de l'échafaudage ; s'arrêter 0,6 s sur un anneau vaut réponse (un second anneau grandit pendant l'attente), le traverser ne compte pas ; au pied de l'échelle, le héros grimpe tout seul et redescend si la réponse est fausse. L'échafaudage est devant le pilier droit de l'arc central (x = 2,75) : plus à gauche, il passait devant la caméra quand le héros est au pied du mur. Partie B : plateaux de pigments étiquetés, pris en passant et portés au pied du mur ; deux plateaux seulement pour la dernière phrase (point 12) ; après deux erreurs, la bonne étiquette clignote (aide reprise du niveau 1, la section 8 n'en décrit pas pour cette partie).
 - **Deux fichiers clé USB** : `los_muros_hablan_vN.html` pour les élèves, `los_muros_hablan_profe_vN.html` pour l'enseignant (mode professeur actif d'office, aucune progression enregistrée ; il montre les réponses, à ne pas remettre aux élèves).
 - **Essais sur le fichier clé USB uniquement** (décision du 14 décembre 2026) : pas de lien de test en ligne ; le jeu ne passe sur GitHub que le 1er janvier 2028. Chaque fichier remis porte un numéro de version (`los_muros_hablan_vN.html`), rappelé en petit sur l'écran d'accueil.
 
@@ -117,4 +121,4 @@ Choix à noter :
 
 ## 7. Poids
 
-Archive : 14,3 Mo de modèles et d'images. Patio : 27 Mo, chargé à tous les niveaux. Bibliothèques : environ 4 Mo. Triangles par niveau (d'après le manifeste) : niveau 1 ≈ 190 000 au plus (atelier de la partie B : pinceau, pot et plateau de pigments), accueil : une image fixe (assets/interfaz/portada.jpg, 1920 × 910, 270 Ko, rendue par herramientas/portada.cjs avec les vrais modèles et le patio, sans Rivera), aucune 3D, niveau 2 ≈ 190 000, niveau 3 ≈ 80 000, niveau 4 ≈ 160 000 dont 80 000 animés, plus le patio. Mesures réelles à chaque étape.
+Archive : 14,3 Mo de modèles et d'images. Patio : 27 Mo, chargé à tous les niveaux. Bibliothèques : environ 4 Mo. Triangles par niveau (d'après le manifeste) : niveau 1 ≈ 190 000 au plus (atelier de la partie B : pinceau, pot et plateau de pigments), accueil : une image fixe (assets/interfaz/portada.jpg, 2048 × 910, 390 Ko, rendue par herramientas/portada.cjs avec les vrais modèles et le patio, sans Rivera, puis étalonnée par herramientas/portada.py : contraste, saturation, ombres froides et lumières chaudes, sans flou ni halo ; elle garde la hauteur de la zone et reste centrée, le titre, la mission et « Jugar » se placent sur son axe), aucune 3D, niveau 2 ≈ 190 000, niveau 3 ≈ 80 000, niveau 4 ≈ 160 000 dont 80 000 animés, plus le patio. Mesures réelles à chaque étape.
