@@ -107,8 +107,6 @@ html,body{position:fixed;inset:0;overflow:hidden;touch-action:none;-webkit-user-
 .mision p{font-weight:700;font-size:36px;line-height:1.15}.mision b{color:var(--rojo)}
 .boton.late{animation:in .55s cubic-bezier(.2,.9,.25,1) both,late 1.4s steps(2) 1.2s infinite;animation-delay:calc(var(--d,0)*1s),1.2s}
 @keyframes late{50%{box-shadow:16px 16px 0 var(--rojo)}}
-/* L'étiquette du pot que le héros peut prendre */
-.rotulo.cerca>span{background:var(--ocre)}
 #accion{animation:none}
 .tallo{position:absolute;left:-2px;top:0;width:4px;background:var(--humo);transform-origin:2px 0}
 /* Outil de l'image d'accueil (#foto-portada) : seule la 3D, sans interface */

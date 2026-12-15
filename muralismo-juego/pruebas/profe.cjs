@@ -69,8 +69,8 @@ const util = (p) => ({
   }
   await u.pulsar('[data-a=saltar]'); await u.pantalla('final'); log('écran final');
   e = await u.profe(); comprobar(!e.saltar, 'écran final : plus de « Saltar »');
-  comprobar(await s.p.evaluate(() => { try { return (JSON.parse(localStorage.getItem('muralismo-juego')) || {}).abiertos; } catch (x) { return -1; } }) === 1,
-    'sauvegarde : un seul niveau terminé enregistré (le mode professeur n\'ouvre rien pour les élèves)');
+  comprobar(await s.p.evaluate(() => { try { return localStorage.getItem('muralismo-juego'); } catch (x) { return 'erreur'; } }) === null,
+    'sauvegarde : le mode professeur n\'enregistre aucune progression');
   if (await s.cerrar()) fallos.push('erreurs de console (profe)');
   console.log(fallos.length ? 'ÉCHECS\n' + fallos.join('\n') : 'mode professeur : tout est conforme');
   console.log('FIN', fallos.length ? 1 : 0); process.exit(fallos.length ? 1 : 0);

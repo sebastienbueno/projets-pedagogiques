@@ -80,6 +80,8 @@ muralismo-juego/
 
 Choix à noter :
 
+- **Prise et dépôt automatiques** (demande de l'enseignant, 15 décembre 2026, qui remplace « ramasser avec Acción » du cahier des charges) : le héros prend l'outil en passant à côté et le dépose en entrant dans l'anneau peint au sol ; un mauvais anneau compte comme une erreur. Au niveau 1, le bouton Acción n'est pas affiché.
+- **Deux fichiers clé USB** : `los_muros_hablan_vN.html` pour les élèves, `los_muros_hablan_profe_vN.html` pour l'enseignant (mode professeur actif d'office, aucune progression enregistrée ; il montre les réponses, à ne pas remettre aux élèves).
 - **Essais sur le fichier clé USB uniquement** (décision du 14 décembre 2026) : pas de lien de test en ligne ; le jeu ne passe sur GitHub que le 1er janvier 2028. Chaque fichier remis porte un numéro de version (`los_muros_hablan_vN.html`), rappelé en petit sur l'écran d'accueil.
 
 - **Aucune surface de décor fabriquée.** Sol, murs, arcades : uniquement le monde 3D. Le sol de collision, les piliers et les pots de fleurs sont des volumes invisibles.

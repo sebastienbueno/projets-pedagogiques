@@ -1,8 +1,8 @@
 // Fin du niveau 1 et passage au niveau 2, sur la version clé USB, avec un écran tactile émulé.
-// Usage : node pruebas/fin_nivel1.cjs [aprendiz_chica|aprendiz_chico] [capture.jpg]
+// Usage : node pruebas/fin_nivel1.cjs [aprendiz_chica|aprendiz_chico] [capture.jpg] [fichier.html]
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
-  const f = path.resolve(__dirname, '../usb/los_muros_hablan.html'), heroe = process.argv[2] || 'aprendiz_chico';
+  const f = path.resolve(process.argv[4] || path.join(__dirname, '../usb/los_muros_hablan.html')), heroe = process.argv[2] || 'aprendiz_chico';
   const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const ctx = await nav.newContext({ viewport: { width: 1600, height: 1000 }, hasTouch: true, isMobile: true, offline: true });
   const p = await ctx.newPage(); const errores = [];
@@ -17,9 +17,10 @@ const { chromium } = require('playwright'); const path = require('path');
   await p.evaluate(() => window.__juego.nivel.irB(3)); await p.waitForTimeout(2000); log('dernière phrase de la partie B');
   const v = await p.evaluate(() => window.__juego.nivel.ver()), k = v.cubos.find((q) => q.buena);
   const a = (x, z) => p.evaluate(([x, z]) => window.__juego.nivel.heroe.position.set(x, z < -2.75 ? 0.21 : 0.09, z), [x, z]);
-  await a(k.x + 0.6, k.z + 0.6); await p.waitForTimeout(800); await p.tap('#accion', { noWaitAfter: true, timeout: 120000 }); await p.waitForTimeout(800);
-  log('porte un outil :', (await p.evaluate(() => window.__juego.nivel.ver())).carga);
-  await a(0, -4.9); await p.waitForTimeout(800); await p.tap('#accion', { noWaitAfter: true, timeout: 120000 }); log('tape Acción au pied du mur');
+  // prise et dépôt automatiques : le héros est posé à côté de l'outil, puis dans l'anneau au pied du mur
+  await a(k.x + 0.6, k.z + 0.6); await p.waitForFunction(() => window.__juego.nivel.ver().carga, null, { timeout: 120000 });
+  log('porte un outil (sans bouton) | bouton Acción :', await p.evaluate(() => getComputedStyle(document.getElementById('accion')).display));
+  await a(0, -4.9); log('entre dans l\'anneau au pied du mur');
   for (const etapa of ['fin', 'carton', 'nivel']) {
     const ok = await p.waitForFunction((e) => (e === 'fin' ? window.__juego.nivel?.ver?.().parte === 'fin' : window.__juego.estado.pantalla === e), etapa, { timeout: 400000 }).then(() => true, () => false);
     log(etapa, ok ? 'atteint' : 'PAS ATTEINT', '| écran :', await p.evaluate(() => window.__juego.estado.pantalla), '| i/s :', await p.evaluate(() => window.__juego.medidas.fps.toFixed(1)));

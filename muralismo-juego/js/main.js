@@ -11,10 +11,12 @@ import { paseo } from './decorado.js';
 import * as camara from './camara.js';
 import { ambiente } from './escena.js';
 
+// Mode professeur : #profe à la fin de l'adresse, ou le fichier clé USB « profe » (où il est actif d'office).
+const PROFE = !!window.__PROFE || location.hash.includes('profe');
 const CLAVE = 'muralismo-juego';
 const estado = { pantalla: 'carga', heroe: 'aprendiz_chica', cuentas: [0, 0, 0, 0], abiertos: 0, nivel: -1 };
 try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g && g.cuentas) Object.assign(estado, { heroe: g.heroe, abiertos: g.abiertos }); } catch (e) { /* sans sauvegarde */ }
-const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify({ heroe: estado.heroe, abiertos: estado.abiertos, cuentas: estado.cuentas })); } catch (e) { /* sans sauvegarde */ } };
+const guardar = () => { if (PROFE) return; try { localStorage.setItem(CLAVE, JSON.stringify({ heroe: estado.heroe, abiertos: estado.abiertos, cuentas: estado.cuentas })); } catch (e) { /* sans sauvegarde */ } };
 
 // --- Figurines du retablo : x en pixels de scène (négatif = depuis la droite), hauteur en pixels ----
 let figuras = [], salirDeNivel = null;
@@ -39,9 +41,8 @@ function cambiar(pantalla) {
   usar(enPatio ? patio : retablo);
   estado.pantalla = pantalla;
 }
-// Mode professeur (#profe à la fin de l'adresse) : tous les niveaux ouverts, un bouton « Saltar » et la réponse attendue.
-// Sans #profe, rien de tout cela n'existe : « anunciar » vaut null et le soubassement ne reçoit ni bouton ni réponse.
-const PROFE = location.hash.includes('profe');
+// Mode professeur : tous les niveaux ouverts, un bouton « Saltar » et la réponse attendue. Il n'enregistre aucune progression.
+// Hors de ce mode, rien de tout cela n'existe : « anunciar » vaut null et le soubassement ne reçoit ni bouton ni réponse.
 const profe = { saltar: null, respuesta: '' };   // ce que propose l'écran ou le niveau en cours
 const abiertos = () => (PROFE ? NIVELES.length - 1 : estado.abiertos);
 const pie = (extra = {}) => ui.zocalo({ cuentas: estado.cuentas, abiertos: abiertos(), actual: estado.nivel, ...(PROFE ? profe : {}), ...extra });

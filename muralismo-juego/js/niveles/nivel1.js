@@ -1,5 +1,7 @@
 // Niveau 1 « El patio ». Présentation : la caméra descend vers le mur, la maîtresse montre le geste avec un pot sans étiquette.
 // Partie A : porter chaque pot au bon cartel, les deux cartels étant aux deux bouts de la cour.
+// Tout se fait en marchant : le héros prend l'outil en passant à côté et le dépose en entrant dans l'anneau peint au sol
+// (devant un cartel, ou au pied du mur). Le bouton Acción ne sert pas dans ce niveau : il n'est pas affiché.
 // Partie B : l'atelier, trois postes éloignés (échelle, banc, second banc) ; à chaque phrase, d'autres outils
 // (pots, puis plateaux de pigments, puis un de chaque ; le pinceau est unique dans la scène, comme le veut le manifeste). Le héros porte le bon au pied du mur et s'agenouille pour peindre.
 // La caméra garde toujours à l'écran le héros et ce qu'il doit atteindre.
@@ -17,7 +19,8 @@ import { seguir, soltar, forzada } from '../camara.js';
 import { montarMurales } from '../decorado.js';
 import { cine, punteado, sonido } from '../cine.js';
 
-const ANIL = '#2C5C8A', ROJO = '#B5402A', ALCANCE = 1.5;
+const ANIL = '#2C5C8A', ROJO = '#B5402A';
+const TOMA = 1.0, DEJA = 1.1;   // à moins de 1 m d'un outil, le héros le prend ; dans l'anneau (rayon 1,2 m), il le dépose
 const CARTEL = { x: 5.6, z: -0.7 };                    // devant les arcs latéraux
 const SITIOS = [[0, 3.6], [-3.4, 4.4], [3.4, 4.4], [0, 5.0], [-4.4, 2.4], [4.4, 2.4]];   // où apparaissent les pots de la partie A
 const LIMITE = { x: 5.0, z: 6.2 };   // le héros reste là où la caméra peut le cadrer avec ses objectifs (vérifié par pruebas/encuadre.mjs)
@@ -72,7 +75,8 @@ export function nivel1({ estado, pie, guardar, terminar, profe }) {
   const objetivo = [];   // ce que la caméra doit garder à l'écran avec le héros
 
   const mandos = ui.mandos({ guia: true }); document.getElementById('mandos').style.visibility = 'hidden';
-  conectar(mandos, { accion, mover: ui.quitarGuia });
+  mandos.accion.style.display = 'none';
+  conectar(mandos, { accion() {}, mover: ui.quitarGuia });
   const ordenA = A.items.map((_, i) => i).sort(() => Math.random() - 0.5);
   const sitios = SITIOS.slice(1).sort(() => Math.random() - 0.5); sitios.unshift(SITIOS[0]);
 
@@ -166,23 +170,25 @@ export function nivel1({ estado, pie, guardar, terminar, profe }) {
     else if (n < B.items.length) itemB(); else acabar();
   }
 
-  // --- Ce que ferait Acción ici (sert aussi à n'afficher le bouton que lorsqu'il sert) ---
-  function posible() {
-    if (pausa) return null;
-    const p = heroe.g.position, cerca = (o, r = ALCANCE) => Math.hypot(p.x - o.x, p.z - o.z) < r;
-    if (!heroe.carga) { const k = cubos.filter((q) => cerca(q.position)).sort((a, b) => p.distanceTo(a.position) - p.distanceTo(b.position))[0]; return k ? { coger: k } : null; }
-    if (parte === 'a') { const i = carteles.findIndex((k) => cerca(k.zona, 1.5)); return i < 0 ? null : { cartel: i }; }
-    return cerca(PIE, 1.6) ? { pintar: true } : null;
+  // --- Prise et dépôt automatiques, à chaque image ---------------------------------------
+  function automatico() {
+    if (pausa || (parte !== 'a' && parte !== 'b')) return;
+    const p = heroe.g.position, cerca = (o, r) => Math.hypot(p.x - o.x, p.z - o.z) < r;
+    // un outil posé à portée : le héros le prend (en partie B, il rend d'abord celui qu'il portait)
+    const k = cubos.filter((q) => q !== heroe.carga && cerca(q.userData.casa, TOMA)).sort((a, b) => p.distanceTo(a.userData.casa) - p.distanceTo(b.userData.casa))[0];
+    if (k) return coger(k);
+    if (!heroe.carga) return;
+    if (parte === 'a') { const i = carteles.findIndex((q) => cerca(q.zona, DEJA)); if (i >= 0) responder({ cartel: i }); }
+    else if (cerca(PIE, DEJA)) responder({ pintar: true });
+  }
+  function coger(k) {
+    if (heroe.carga) soltarCubo(heroe.carga);
+    heroe.carga = k; ui.quitarGuia();
+    if (n === 0 && errores === 0) mostrarGuia(heroe.g.position, parte === 'a' ? carteles.map((q) => q.zona) : [PIE]);
   }
 
-  async function accion() {
-    const q = posible(); if (!q) return;
-    if (q.coger) {
-      heroe.carga = q.coger; ui.quitarGuia();
-      if (parte === 'a' && n === 0 && errores === 0) mostrarGuia(heroe.g.position, carteles.map((k) => k.zona));
-      if (parte === 'b' && n === 0 && errores === 0) mostrarGuia(heroe.g.position, [PIE]);
-      return;
-    }
+  // Le héros est entré dans un anneau avec son outil : c'est sa réponse
+  async function responder(q) {
     const cubo = heroe.carga; let bien;
     pausa = true;
     if (q.pintar) {   // partie B : le héros s'agenouille au pied du mur
@@ -253,13 +259,14 @@ export function nivel1({ estado, pie, guardar, terminar, profe }) {
       }
     }
     heroe.mover(dt, pausa ? null : direccion());
+    automatico();
     maestra.avanzar(dt);
     if (porta && maestra.mano) { maestra.mano.getWorldPosition(v); porta.position.set(v.x, Math.max(Y, v.y - 0.42), v.z); }
     objetivo.length = 0;
     if (parte === 'a') { if (heroe.carga) for (const k of carteles) objetivo.push(k.zona); else objetivo.push(cubos[0].position); }
     else if (parte === 'b') { if (heroe.carga || pausa) objetivo.push(PIE); else for (const k of cubos) objetivo.push(k.position); }   // à genoux : on reste sur le héros et le mur
     seguir(dt, heroe.g.position, { incluir: objetivo, cabeza: heroe.carga ? CABEZA : 1.7 });
-    const t = performance.now() / 1000, q = posible();
+    const t = performance.now() / 1000;
     for (const k of cubos) {
       const libre = heroe.carga !== k && porta !== k, s = k.userData.sombra, u = Math.min(1, (t - k.userData.nace) / 0.35);
       s.position.set(k.position.x, alturaSuelo(k.position.z) + 0.035, k.position.z); s.visible = libre && k.position.y < Y + 0.2;
@@ -267,7 +274,6 @@ export function nivel1({ estado, pie, guardar, terminar, profe }) {
       k.rotation.y = k.userData.giro + (libre && !pausa && !heroe.carga ? Math.sin(t * 3 + k.position.x) * 0.25 : 0);   // celui qu'on peut prendre se balance
     }
     marca.visible = parte === 'a' && !heroe.carga;
-    mandos.accion.style.visibility = q ? '' : 'hidden';
     for (const r of rotulos) {   // bandeaux des cartels, placés d'abord : les étiquettes s'écartent d'eux
       const p = aPantalla(r.p(), { borde: parte === 'a' });
       r.x = p.x; r.y = Math.max(p.y, techo + (r.alto || 0)); r.visible = p.visible && (parte === 'intro' || !forzada.activa);
@@ -287,14 +293,13 @@ export function nivel1({ estado, pie, guardar, terminar, profe }) {
         if (toca) p.x = r.x + (r.x > vista.w / 2 ? -1 : 1) * ((e.ancho + r.ancho) / 2 + 14);
       }
       ui.colocarRotulo(e.r, p.x, p.y, parte !== 'intro' && !forzada.activa && (!enUso || enUso === e.cubo));
-      e.r.el.classList.toggle('cerca', !!q?.coger && q.coger === e.cubo);
     }
   });
 
   seguir(0, heroe.g.position, { inmediato: true });
   presentar();
   if (window.__juego) window.__juego.nivel = {
-    heroe: heroe.g, mural, murales: [mural], accion, saltar: () => c.saltar(),
+    heroe: heroe.g, mural, murales: [mural], saltar: () => c.saltar(),
     irB: (k) => { if (parte === 'a') prepararB(); n = k; itemB(); },   // test : aller directement à la phrase k de la partie B
     ver: () => ({ parte, n, pausa, carga: !!heroe.carga, placas: placas.length,
       bueno: parte === 'a' ? carteles[A.items[ordenA[n]]?.[1]]?.zona : null, malo: parte === 'a' ? carteles[1 - A.items[ordenA[n]]?.[1]]?.zona : null,
