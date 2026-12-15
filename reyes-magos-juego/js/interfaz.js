@@ -1,11 +1,11 @@
-import { NO } from './textos.js?v=16';
+import { NO } from './textos.js?v=17';
 const $ = id => document.getElementById(id);
 const hud = $('hud'), consigna = $('consigna'), frase = $('frase'), aviso = $('aviso'), velo = $('velo');
 let relojAviso = 0;
 
 export function mostrarPantalla(id) {
   for (const p of document.querySelectorAll('.pantalla')) p.hidden = p.id !== id;
-  hud.hidden = id !== null; if (id !== null) { hud.classList.remove('cine', 'sin-accion', 'con-frase'); ponerGlosa(null); mostrarRegla(false); contador(null); demo(null); }
+  hud.hidden = id !== null; if (id !== null) { hud.classList.remove('cine', 'sin-accion', 'con-frase', 'seguir'); ponerGlosa(null); mostrarRegla(false); contador(null); demo(null); mural(null); }
 }
 // El verbo de la consigna va en mayúsculas en el cuaderno: aquí se destaca en blanco.
 export function ponerConsigna(t) {
@@ -48,6 +48,7 @@ export function sonar(cual) {
     if (cual === 'bien') { nota(660, 0, 0.18, 'triangle'); nota(880, 0.12, 0.2, 'triangle'); nota(1320, 0.24, 0.35, 'triangle'); }
     else if (cual === 'no') { nota(220, 0, 0.22, 'sine', 0.2); nota(175, 0.16, 0.3, 'sine', 0.2); }
     else if (cual === 'toque') nota(520, 0, 0.08, 'triangle', 0.1);
+    else if (cual === 'paso') { nota(660, 0, 0.12, 'triangle', 0.13); nota(990, 0.09, 0.16, 'triangle', 0.13); }
     else if (cual === 'estrella') [523, 659, 784, 1047, 1319].forEach((f, i) => nota(f, i * 0.16, 0.6, 'triangle', 0.13));
   } catch { /* sin sonido */ }
 }
@@ -63,6 +64,15 @@ export function mostrarRegla(si) { $('regla').hidden = !si; if (!si) $('tabla').
 
 // Contador de estrellas recogidas (sin palabras). null lo esconde.
 export function contador(n) { const c = $('contador'); c.hidden = n === null; if (n !== null) c.lastElementChild.textContent = n; }
+
+// Resumen de un nivel (nivel 4): una columna por título, con sus frases en el mismo orden. null lo quita.
+export function mural(columnas) {
+  const m = $('mural'); m.textContent = ''; m.hidden = !columnas; if (!columnas) return;
+  for (const [titulo] of columnas) { const h = document.createElement('h3'); h.textContent = titulo; m.append(h); }
+  columnas[0][1].forEach((_, i) => { for (const [, frases] of columnas) { const p = document.createElement('p'); p.textContent = frases[i]; m.append(p); } });
+}
+// En modo cine: el botón Acción vuelve, para seguir cuando el alumno ha terminado de leer.
+export function seguir(si) { hud.classList.toggle('seguir', si); }
 
 // Demostración de un gesto, la primera vez que hace falta: una sola señal grande (flechas a los lados o arco de salto)
 // y el mando de verdad que hay que usar, que late. tipo: 'tronco', 'arcos', 'aros', 'caravana' o null.
