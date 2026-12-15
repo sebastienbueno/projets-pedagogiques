@@ -13,10 +13,12 @@ export const forzada = { activa: false };   // pour les captures du test : camé
 
 // Suit le héros. « lejos » : vue d'ensemble fixe, pour voir tout le mur (ou les deux murs du niveau 3).
 // incluir : points qui doivent rester à l'écran avec le héros (le pot à prendre, les cartels, le pied du mur…)
-export function seguir(dt, p, { dist = 5.2, alto = 2.5, lado = 0.6, fov = 50, lejos = false, inmediato = false, incluir = null, cabeza = 1.7 } = {}) {
+// fija : vue fixe { pos, mira, fov } (niveau 2, partie A : la fresque et les quatre places dans la même image)
+export function seguir(dt, p, { dist = 5.2, alto = 2.5, lado = 0.6, fov = 50, lejos = false, inmediato = false, incluir = null, cabeza = 1.7, fija = null } = {}) {
   if (forzada.activa) return;
   const cam = patio.camara;
-  if (lejos) { destino.set(0, PATIO.sueloPatio + 1.9, PATIO.camaraZMax - 0.4); mira.set(0, 2.5, PATIO.muroFondo); }
+  if (fija) { destino.set(...fija.pos); mira.set(...fija.mira); fov = fija.fov; }
+  else if (lejos) { destino.set(0, PATIO.sueloPatio + 1.9, PATIO.camaraZMax - 0.4); mira.set(0, 2.5, PATIO.muroFondo); }
   else if (incluir?.length) fov = encuadrar(destino, mira, cam.aspect, p, incluir, { dist, alto, cabeza });
   else {
     destino.set(THREE.MathUtils.clamp(p.x * lado, -4.5, 4.5), alturaSuelo(p.z) + alto, Math.min(PATIO.camaraZMax, p.z + dist));

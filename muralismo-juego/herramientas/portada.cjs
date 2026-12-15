@@ -15,6 +15,9 @@ const { abrir } = require('../pruebas/navegador.cjs');
 // tombe en gravats), la maîtresse qui la montre, l'échafaudage. La galerie du fond est dans l'ombre : la fresque en ressort.
 // L'axe de l'image reste libre en haut (titre) et en bas (mission, « Jugar ») : voir .fondo-portada dans css/juego.css.
 const M = Math.PI / 2;
+// La main se ferme : les trois phalanges des quatre doigts, par leur angle dans le repère de la main
+// (0 : doigt tendu ; M : il sort de la paume ; 2 M : il revient vers le poignet).
+const puno = (lado, angulos) => angulos.map((a, i) => ({ hueso: `${lado}Hand(Index|Middle|Ring|Pinky)${i + 1}`, hacia: [0, +Math.cos(a).toFixed(3), +Math.sin(a).toFixed(3)], en: `${lado}Hand` }));
 const CFG = {
   cam: { pos: [0, 0.6, 4.2], mira: [0, 2.33, -5.8], fov: 40.5 },
   bruma: false, tinte: '#FFE6C2',
@@ -32,10 +35,18 @@ const CFG = {
   ],
   personajes: [
     { n: 'maestra_muralista', x: -1.75, z: -2.75, r: 1.15, clip: 'Pointer', t: 1.2 },
+    // elle court, le bras gauche tendu vers le bas et un peu écarté : le pot pend sous son poing fermé, à côté de la jambe
     { n: 'aprendiz_chica', x: -1.42, z: 1.25, r: 0.3, clip: 'Running', t: 0.2, sol: true, sombra: 0.4,
-      mano: { hueso: 'LeftHand', objeto: 'cubo_pintura', giro: 0.3 } },
+      pose: [{ hueso: 'LeftArm', hacia: [0.53, -0.84, -0.1] }, { hueso: 'LeftForeArm', hacia: [0.45, -0.89, 0] }, ...puno('Left', [1.4, 2.9, 3.8])],
+      mano: { hueso: 'LeftHand', objeto: 'cubo_pintura', alto: 0.32, giro: 0.3, dy: -0.05 } },
+    // il lève le bras gauche en V et serre le manche dans son poing (les doigts par-dessus, le pouce en travers), les poils en haut :
+    // le manche est couché en travers de la paume (« pos »), tenu vers son milieu (« agarre »), incliné de 18° sur la ligne des jointures (« rot »)
     { n: 'aprendiz_chico', x: 1.38, z: 1.2, r: -0.3, clip: 'Victoire', t: 1.2, sol: true, sombra: 0.4,
-      mano: { hueso: 'LeftHand', objeto: 'brocha', alto: 0.07, rot: [-M, 0, 0], pos: [0, 0.15, 0], inclina: -0.5 } },
+      pose: [{ hueso: 'LeftArm', hacia: [0.326, 0.946, 0] }, { hueso: 'LeftForeArm', hacia: [0.515, 0.857, 0] }, { hueso: 'LeftHand', gira: [0, 0, -0.6] },
+        ...puno('Left', [1.3, 2.3, 3.2]),
+        { hueso: 'LeftHandThumb1', hacia: [-0.2, -0.25, 0.95], en: 'LeftHand' }, { hueso: 'LeftHandThumb2', hacia: [0.6, 0.6, 0.35], en: 'LeftHand' },
+        { hueso: 'LeftHandThumb3', hacia: [0.8, 0.5, -0.2], en: 'LeftHand' }],
+      mano: { hueso: 'LeftHand', objeto: 'brocha', alto: 0.058, rot: [-M, -1.2566, -2 * M], pos: [0, 0.064, 0.022], agarre: [0, 0.0226, -0.174] } },
   ],
 };
 

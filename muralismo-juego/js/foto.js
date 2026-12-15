@@ -22,7 +22,9 @@ export function fotoPortada() {
   //         zonas: [{ tipo: 'box' | 'sphere' | 'ellipsoid', pos, tam, color: [r, v, b], borde, radio, fuera }]   ombre et lumière du décor,
   //         mural: { col, fil, alto, abajo, x, dz, tono: [r, v, b] }, cubiertas: [plaques encore couvertes], grieta: [plaque, 0..1],
   //         cae: [plaque, part tombée 0..1]   une plaque en train de tomber, figée,
-  //         personajes: [{ n, x, z, y, r, clip, t, alto, sombra, mano: { hueso, objeto, giro, dx, dz } | { hueso, objeto, rot: [x, y, z], pos: [x, y, z], inclina } }],
+  //         personajes: [{ n, x, z, y, r, clip, t, alto, sombra, pose: [retouches du clip, voir posar()],
+  //                        mano: { hueso, objeto, giro, dx, dy, dz }   pendu sous la main
+  //                            | { hueso, objeto, rot: [x, y, z], pos: [x, y, z], agarre: [x, y, z], inclina } }],   tenu dans la main
   //         objetos: [{ n, x, z, y, r, sombra }] }
   function componer(cfg) {
     mundo.clear(); mural?.quitar();
@@ -64,6 +66,7 @@ export function fotoPortada() {
       const a = k.acciones[p.clip]; a.reset(); a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; a.play();
       k.mixer.setTime(p.t || 0);
       k.g.position.set(p.x, p.y ?? alturaSuelo(p.z), p.z); k.g.rotation.y = p.r || 0;
+      if (p.pose) posar(k.g, p.pose);
       if (p.sombra !== 0) k.g.add(sombra(p.sombra || 0.55));
       const G = new THREE.Group(); G.userData.suelo = k.g.position.y; G.add(k.g); mundo.add(G);   // le personnage et ce qu'il tient
       if (p.sol && cfg.sol) alSol.push(G);
@@ -76,8 +79,10 @@ export function fotoPortada() {
           if (m.inclina) q.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), m.inclina));   // penché, face à l'objectif
           o.quaternion.copy(q).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...m.rot)));
           o.position.copy(v).add(new THREE.Vector3(...(m.pos || [0, 0, 0])).applyQuaternion(q));
+          // « agarre » : le point de l'objet (dans son propre repère, en mètres) qui vient à cet endroit de la main, le manche par exemple
+          if (m.agarre) o.position.sub(new THREE.Vector3(...m.agarre).applyQuaternion(o.quaternion));
         } else {       // pendu à la main (le pot par son anse) : reste droit
-          o.position.set(v.x + (m.dx || 0), Math.max(k.g.position.y, v.y - o.userData.alto - 0.07), v.z + (m.dz || 0));
+          o.position.set(v.x + (m.dx || 0), Math.max(k.g.position.y, v.y - o.userData.alto - 0.07 + (m.dy || 0)), v.z + (m.dz || 0));
           o.rotation.y = m.giro || 0;
         }
         G.add(o);
@@ -91,6 +96,30 @@ export function fotoPortada() {
     // décalage de l'image : le point visé passe à droite (ou à gauche si « desvio » est négatif)
     if (cfg.desvio) cam.setViewOffset(w, h, -w * cfg.desvio, 0, w, h); else cam.clearViewOffset();
     cam.updateProjectionMatrix();
+  }
+
+  // Retouche de la pose d'un clip, os par os et dans l'ordre donné (l'épaule avant le coude, le coude avant la main) :
+  //   { hueso: 'LeftArm', hacia: [x, y, z] }   l'os pointe par là, dans le repère du personnage (x : sa gauche, y : le haut, z : devant lui)
+  //   { hueso: 'LeftHandThumb1', hacia: [x, y, z], en: 'LeftHand' }   ou dans le repère d'un autre os (la main : y vers les doigts, z hors de la paume)
+  //   { hueso: 'LeftHand', gira: [x, y, z] }   l'os tourne encore sur ses propres axes (radians) ; s'ajoute à la pose du clip
+  //   { hueso: 'LeftHand(Index|Middle|Ring|Pinky)1', ... }   une expression vaut pour tous les os qu'elle désigne (ici : la première phalange des quatre doigts)
+  function posar(g, pose) {
+    const buscar = (nombre) => { const re = new RegExp('(?:^|:|rig)(?:' + nombre + ')$'), huesos = []; g.traverse((o) => { if (o.isBone && re.test(o.name)) huesos.push(o); }); return huesos; };
+    for (const e of pose) {
+      for (const h of buscar(e.hueso)) {
+        if (e.hacia) {
+          g.updateMatrixWorld(true);
+          const hijo = h.children.find((c) => c.isBone);   // l'os va vers son premier enfant ; le dernier d'un doigt, le long de son axe y
+          const ahora = hijo ? hijo.getWorldPosition(new THREE.Vector3()).sub(h.getWorldPosition(new THREE.Vector3())).normalize() : new THREE.Vector3(0, 1, 0).applyQuaternion(h.getWorldQuaternion(new THREE.Quaternion()));
+          const marco = (e.en ? buscar(e.en)[0] : g).getWorldQuaternion(new THREE.Quaternion());
+          const giro = new THREE.Quaternion().setFromUnitVectors(ahora, new THREE.Vector3(...e.hacia).normalize().applyQuaternion(marco));
+          const padre = h.parent.getWorldQuaternion(new THREE.Quaternion());
+          h.quaternion.premultiply(padre.clone().invert().multiply(giro).multiply(padre));
+        }
+        if (e.gira) h.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...e.gira)));
+      }
+    }
+    g.updateMatrixWorld(true);
   }
 
   // Une plaque en train de tomber, figée : ses morceaux du bas se sont détachés et tombent devant la fresque, en gravats.

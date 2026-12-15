@@ -133,6 +133,40 @@ export class Mural {
     });
   }
 
+  // Entoure une partie de la fresque d'un cadre ocre à liseré sombre, tracé vers l'intérieur. rects : [[x0, y0, x1, y1], …] en
+  // fractions de l'image (par défaut la zone de ce nom dans OBRAS.json) ; leur réunion donne un seul contour.
+  // Une couche à part : l'image n'est pas touchée. marcar(null) efface le cadre.
+  marcar(nombre, rects = nombre && this.obra.zonas?.[nombre]) {
+    const W = this.cw, H = this.ch;
+    if (!this.marca) {
+      const k = document.createElement('canvas'); k.width = W; k.height = H;
+      this.texMarca = new THREE.CanvasTexture(k); this.texMarca.colorSpace = THREE.SRGBColorSpace; this.texMarca.anisotropy = 4;
+      this.marca = new THREE.Mesh(this.capa.geometry, new THREE.MeshBasicMaterial({ map: this.texMarca, transparent: true, depthWrite: false }));
+      this.marca.position.z = 0.009; this.marca.renderOrder = 3; this.grupo.add(this.marca);
+    }
+    const c = this.texMarca.image.getContext('2d');
+    c.clearRect(0, 0, W, H); this.marcada = nombre || null; this.marca.visible = !!nombre; this.texMarca.needsUpdate = true;
+    if (!nombre || !rects) return;
+    const lienzo = () => { const k = document.createElement('canvas'); k.width = W; k.height = H; return k; };
+    // la forme rognée de d pixels sur tout son bord (y compris au bord de l'image)
+    const forma = (d) => {
+      const k = lienzo(), x = k.getContext('2d'); x.fillStyle = '#fff';
+      for (const [x0, y0, x1, y1] of rects) x.fillRect(Math.round(x0 * W), Math.round(y0 * H), Math.round((x1 - x0) * W), Math.round((y1 - y0) * H));
+      if (!d) return k;
+      const r = lienzo(), y = r.getContext('2d'); y.drawImage(k, 0, 0); y.globalCompositeOperation = 'destination-in';
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) y.drawImage(k, dx * d, dy * d);
+      return r;
+    };
+    const banda = (d0, d1, color) => {   // la bande comprise entre deux rognages, d'une seule couleur
+      const k = forma(d0), x = k.getContext('2d');
+      x.globalCompositeOperation = 'destination-out'; x.drawImage(forma(d1), 0, 0);
+      x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, W, H);
+      return k;
+    };
+    const g = Math.round(W * 0.016), l = Math.max(2, Math.round(W * 0.004));   // épaisseur du cadre et de son liseré
+    c.drawImage(banda(0, g + 2 * l, '#261D18'), 0, 0); c.drawImage(banda(l, l + g, '#D9962B'), 0, 0);
+  }
+
   // Plaques déjà tombées, sans animation (l'accueil montre une fresque à moitié restaurée).
   abrir(nombres) { for (const n of nombres) { this.cubiertas.delete(n); this.trozos[n] = []; } this.pintar(); }
 

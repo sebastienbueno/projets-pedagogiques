@@ -24,7 +24,8 @@ export const ponerObstaculo = (o) => { obstaculos.push(o); return () => obstacul
 // Un niveau peut tenir le héros dans une partie de la cour (là où la caméra peut le cadrer avec ses objectifs).
 let cerca = null;
 export const acotar = (limite) => { cerca = limite; return () => { cerca = null; }; };
-const libre = (x, z) => dentro(x, z) && !(cerca && (Math.abs(x) > cerca.x || z > cerca.z)) && !obstaculos.some((o) => Math.hypot(x - o.x, z - o.z) < o.r);
+// limite : { x, z } (|x| ≤ x, z ≤ z) ; x0 et z0, facultatifs, donnent le bord gauche et le bord du fond
+const libre = (x, z) => dentro(x, z) && !(cerca && (x > cerca.x || x < (cerca.x0 ?? -cerca.x) || z > cerca.z || z < (cerca.z0 ?? -Infinity))) && !obstaculos.some((o) => Math.hypot(x - o.x, z - o.z) < o.r);
 
 // Déplace une position en glissant le long des limites.
 export function andar(p, dx, dz) {

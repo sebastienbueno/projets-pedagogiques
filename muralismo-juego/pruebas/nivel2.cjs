@@ -1,5 +1,6 @@
 // Joue le niveau 2 en entier (présentation, parties A et B, erreurs et aides, échafaudage, fin) et prend les captures.
-// Tout est automatique, sans bouton Acción : le héros bouge (une touche), puis il est posé sur une place et s'y arrête ;
+// Partie A : fresque entière, phrase à trou, quatre places étiquetées. Tout est automatique, sans bouton Acción :
+// le héros bouge (une touche), puis il est posé sur une place et s'y arrête ;
 // en partie B, il est posé à côté d'un plateau puis dans l'anneau du pied du mur.
 // Usage : node pruebas/nivel2.cjs [dossier] [con-rivera]   (« con-rivera » : contrôle privé, jamais dans le dépôt)
 // DESDE=b ou DESDE=fin devant la commande : essai partiel (partie B seule, ou sa dernière phrase et la fin)
@@ -40,34 +41,38 @@ fs.mkdirSync(SALIDA, { recursive: true });
   comprobar(await p.evaluate(() => getComputedStyle(document.getElementById('accion')).display) === 'none', 'le bouton Acción n\'est pas affiché');
   await foto('1_presentacion_camara', 2500);
   await p.waitForFunction(() => /VOY/.test(document.querySelector('#consigna')?.textContent || ''), null, { timeout: 300000 });
-  await foto('2_presentacion_la_maestra_muestra', 6000);
-  await p.evaluate(() => window.__juego.nivel.saltar()); await espera("v.parte === 'a' && !v.pausa");
+  await p.waitForFunction(() => /está ____/.test(document.querySelector('#consigna')?.textContent || ''), null, { timeout: 300000 });
+  await fotoQuieta('2_parte_a_el_mural_y_la_frase');   // le plan sur la fresque, avec la première phrase
+  await espera("v.parte === 'a' && !v.pausa");
   await fotoQuieta('3_parte_a_inicio');
   let v = await ver();
   if (!SOLO_B) {
-  comprobar(v.placas === 4, `quatre plaques au départ (${v.placas})`);
-  comprobar(/La maestra está a la derecha\./.test(await texto()), 'première phrase : ' + await texto());
+  comprobar(/La maestra está ____\./.test(await texto()) && /VOY al lugar correcto\./.test(await texto()), 'première phrase et consigne : ' + await texto());
+  const rotulos = await p.evaluate(() => [...document.querySelectorAll('.rotulo.abajo')].filter((r) => r.style.display !== 'none').map((r) => r.innerText.replace(/\s+/g, ' ').trim()));
+  comprobar(rotulos.join(' | ') === 'a la izquierda | en el centro | a la derecha | al fondo', 'les quatre places portent leur étiquette : ' + rotulos.join(' | '));
+  comprobar(await p.evaluate(() => window.__juego.nivel.mural.cubiertas.size) === 0, 'la fresque est entière dès le début (aucune plaque)');
 
   // Traverser une place sans s'y arrêter ne compte pas : le héros marche à travers l'anneau du centre
-  await a(0, -4.3); await p.keyboard.down('ArrowUp');
-  await espera('h.z < -5.8 || v.pausa', 120000); await p.keyboard.up('ArrowUp');
-  await p.waitForTimeout(4000); v = await ver(); comprobar(!v.pausa && v.errores === 0 && v.n === 0, `traverser l'anneau du centre sans s'arrêter ne répond pas (z = ${v.z.toFixed(2)})`);
+  await a(-0.9, 0.45); await p.keyboard.down('ArrowRight');
+  await espera('h.x > 0.9 || v.pausa', 120000); await p.keyboard.up('ArrowRight');
+  await p.waitForTimeout(4000); v = await ver(); comprobar(!v.pausa && v.errores === 0 && v.n === 0, `traverser l'anneau du centre sans s'arrêter ne répond pas (x = ${v.x.toFixed(2)})`);
 
-  // Phrase 1 (à droite) : bonne réponse du premier coup
+  // Phrase 1 (à droite) : bonne réponse du premier coup ; un cadre entoure la zone sur la fresque
   await ir('derecha'); await foto('4_parte_a_de_rodillas', 600);
-  await espera('v.placas === 3'); await foto('5_parte_a_la_placa_cae', 300);
+  await espera("v.marca === 'derecha_maestra'"); await fotoQuieta('5_parte_a_acierto');
+  comprobar(/La maestra está a la derecha\./.test(await texto()), 'phrase complète à la réussite : ' + await texto());
   await espera("v.n === 1 && !v.pausa"); v = await ver();
-  comprobar(v.placas === 3 && v.lugar === 'izquierda', 'phrase 2 attendue à gauche, 3 plaques : ' + await texto());
+  comprobar(v.marca === null && v.lugar === 'izquierda' && /El soldado está ____\./.test(await texto()), 'phrase 2 attendue à gauche, cadre retiré : ' + await texto());
 
-  // Phrase 2 (à gauche) : deux erreurs au centre, puis l'aide (le mot à l'endroit attendu)
+  // Phrase 2 (à gauche) : deux erreurs au centre, puis l'aide (la bonne étiquette clignote)
   await ir('centro'); await p.waitForFunction(() => /No\. Leo otra vez\./.test(document.querySelector('#consigna')?.textContent || ''), null, { timeout: 300000 });
   await foto('6_parte_a_error', 300);
   await espera('!v.pausa'); v = await ver(); comprobar(v.errores === 1 && v.ayuda === '', 'une erreur : pas encore d\'aide');
   await ir('centro'); await espera('!v.pausa'); v = await ver();
-  comprobar(v.errores === 2 && v.ayuda === 'IZQUIERDA', `deux erreurs : l'aide affiche « ${v.ayuda} »`);
+  comprobar(v.errores === 2 && v.ayuda === 'izquierda', `deux erreurs : l'étiquette qui clignote est « ${v.ayuda} »`);
   await fotoQuieta('7_parte_a_ayuda');
   await ir('izquierda'); await espera("v.n === 2 && !v.pausa"); v = await ver();
-  comprobar(v.placas === 2 && v.ayuda === '', 'phrase 3 : 2 plaques, aide retirée');
+  comprobar(v.ayuda === '' && v.lugar === 'centro', 'phrase 3 attendue au centre, aide retirée');
 
   // Phrase 3 (au centre) : une erreur en montant sur l'échafaudage (il redescend), puis la bonne place
   await ir('fondo'); await espera('h.y > 1.0'); await foto('8_parte_a_sube_al_andamio', 100);
@@ -75,10 +80,10 @@ fs.mkdirSync(SALIDA, { recursive: true });
   await espera('!v.pausa'); v = await ver();
   comprobar(v.errores === 1 && !v.arriba && v.y < 0.2, `mauvaise réponse sur l'échafaudage : il est redescendu (y = ${v.y.toFixed(2)})`);
   await ir('centro'); await espera("v.n === 3 && !v.pausa"); v = await ver();
-  comprobar(v.placas === 1 && v.lugar === 'fondo', 'phrase 4 attendue au fond, 1 plaque : ' + await texto());
+  comprobar(v.lugar === 'fondo' && /Los campesinos están ____\./.test(await texto()), 'phrase 4 attendue au fond : ' + await texto());
 
   // Phrase 4 (au fond) : sur l'échafaudage
-  await ir('fondo'); await espera('v.arriba'); await espera('v.placas === 0'); await foto('10_parte_a_la_ultima_placa', 300);
+  await ir('fondo'); await espera('v.arriba'); await espera("v.marca === 'fondo_campesinos'"); await fotoQuieta('10_parte_a_al_fondo');
   await espera("v.parte === 'b'"); await foto('11_parte_b_la_consigna', 2500);
   await espera("v.parte === 'b' && !v.pausa"); v = await ver();
   comprobar(v.y < 0.2 && v.cubos.length === 3, `partie B : le héros est redescendu, ${v.cubos.length} plateaux`);

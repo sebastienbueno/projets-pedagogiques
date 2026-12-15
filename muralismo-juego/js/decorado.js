@@ -1,7 +1,6 @@
 // Ce qui est posé dans le patio pour chaque niveau : les fresques sur le mur réel, l'ambiance, le héros.
 import * as ui from './interfaz.js';
 import { NIVELES } from './datos.js';
-import { recursos } from './cargador.js';
 import { ambiente, enCuadro, patio } from './escena.js';
 import { Mural, rejilla } from './mural.js';
 import { Jugador } from './jugador.js';
@@ -12,11 +11,10 @@ import { conectar, direccion } from './controles.js';
 export const MUROS = { centro: 0, rivera: -7.3, orozco: 7.3 };
 
 export function montarMurales(n, { x3 = MUROS.orozco } = {}) {
-  const N = NIVELES[n], zonas = recursos.obras.obras.rivera_la_maestra_rural.zonas;
-  const cuatro = { izquierda_soldado: zonas.izquierda_soldado, fondo_campesinos: zonas.fondo_campesinos, derecha_maestra: zonas.derecha_maestra, centro_alumnos: zonas.centro_alumnos };
+  const N = NIVELES[n];
   ambiente(N.cielo);
   if (n === 0) return [new Mural({ id: N.obra, x: MUROS.centro, piezas: rejilla(2, 5) })];
-  if (n === 1) return [new Mural({ id: N.obra, x: MUROS.centro, piezas: cuatro })];
+  if (n === 1) return [new Mural({ id: N.obra, x: MUROS.centro })];   // fresque entière dès le début : on l'observe pour répondre
   if (n === 2) return [
     new Mural({ id: N.obras[0], x: -x3, alto: 3.2, abajo: 1.1, piezas: rejilla(2, 2) }),
     new Mural({ id: N.obras[1], x: x3, alto: 3.2, abajo: 1.1, piezas: rejilla(2, 2) })];

@@ -38,13 +38,21 @@ export const NIVELES = [
     titulo: 'El andamio', cielo: 'dia', obra: 'rivera_la_maestra_rural',
     a: {
       consigna: ['VOY', 'al lugar correcto.'],
+      // [phrase à trou, réponse, place, zone de la fresque (OBRAS.json)] : la phrase complète est celle de la section 8
       items: [
-        ['La maestra está a la derecha.', 'derecha', 'derecha_maestra'],
-        ['El soldado está a la izquierda.', 'izquierda', 'izquierda_soldado'],
-        ['Los alumnos están en el centro.', 'centro', 'centro_alumnos'],
-        ['Los campesinos están al fondo.', 'fondo', 'fondo_campesinos'],
+        ['La maestra está ____.', 'a la derecha', 'derecha', 'derecha_maestra'],
+        ['El soldado está ____.', 'a la izquierda', 'izquierda', 'izquierda_soldado'],
+        ['Los alumnos están ____.', 'en el centro', 'centro', 'centro_alumnos'],
+        ['Los campesinos están ____.', 'al fondo', 'fondo', 'fondo_campesinos'],
       ],
-      ayuda: { izquierda: 'IZQUIERDA', centro: 'CENTRO', derecha: 'DERECHA', fondo: 'FONDO' },
+      lugares: { izquierda: 'a la izquierda', centro: 'en el centro', derecha: 'a la derecha', fondo: 'al fondo' },   // étiquettes des quatre places
+      // Le cadre tracé sur la fresque à la réussite : [x0, y0, x1, y1] en fractions de l'image, autour des personnages de la phrase
+      marcos: {
+        derecha_maestra: [[0.63, 0.32, 0.90, 0.68]],
+        izquierda_soldado: [[0.03, 0.03, 0.44, 0.70]],
+        centro_alumnos: [[0.20, 0.40, 0.61, 0.94], [0.61, 0.52, 1.0, 0.94]],
+        fondo_campesinos: [[0.36, 0.02, 0.97, 0.38]],
+      },
     },
     b: {
       consigna: ['ELIJO', 'la palabra correcta.'],

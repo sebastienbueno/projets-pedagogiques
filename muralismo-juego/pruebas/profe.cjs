@@ -65,10 +65,11 @@ const util = (p) => ({
   comprobar(await s.p.evaluate(() => window.__juego.estado.nivel) === 1, 'carton du niveau 2');
   await u.pulsar('[data-a=saltar]'); await u.pantalla('nivel'); log('carton sauté');
   await s.p.waitForTimeout(2000); await u.pulsar('[data-a=saltar]'); await u.libre('a'); log('présentation sautée');
-  const LUGARES2 = ['DERECHA', 'IZQUIERDA', 'CENTRO', 'FONDO'];
+  const LUGARES2 = ['a la derecha', 'a la izquierda', 'en el centro', 'al fondo'];
   for (let i = 0; i < 4; i++) {
+    await u.libre('a');   // après le plan sur la fresque
     const v = await u.ver(), r = (await u.profe()).respuesta;
-    comprobar(v.parte === 'a' && v.n === i && r === LUGARES2[i] && v.placas === 4 - i, `niveau 2, partie A, phrase ${i + 1} : réponse « ${r} » (attendu « ${LUGARES2[i]} »), ${v.placas} plaques`);
+    comprobar(v.parte === 'a' && v.n === i && r === LUGARES2[i], `niveau 2, partie A, phrase ${i + 1} : réponse « ${r} » (attendu « ${LUGARES2[i]} »)`);
     if (i === 0) await u.foto('5_nivel_2');
     await u.pulsar('[data-a=saltar]'); await s.p.waitForTimeout(600);
   }
@@ -76,11 +77,11 @@ const util = (p) => ({
   const BUENAS2 = ['enseña', 'protege', 'la educación'];
   for (let i = 0; i < 3; i++) {
     const v = await u.ver(), r = (await u.profe()).respuesta;
-    comprobar(v.parte === 'b' && v.n === i && r === BUENAS2[i] && v.placas === 0, `niveau 2, partie B, phrase ${i + 1} : réponse « ${r} » (attendu « ${BUENAS2[i]} »)`);
+    comprobar(v.parte === 'b' && v.n === i && r === BUENAS2[i], `niveau 2, partie B, phrase ${i + 1} : réponse « ${r} » (attendu « ${BUENAS2[i]} »)`);
     if (i === 0) await u.foto('6_nivel_2_parte_b');
     await u.pulsar('[data-a=saltar]'); await s.p.waitForTimeout(600);
   }
-  e = await u.ver(); comprobar(e.parte === 'fin' && e.placas === 0, `fin du niveau 2 : partie « ${e.parte} », ${e.placas} plaque restante`);
+  e = await u.ver(); comprobar(e.parte === 'fin', `fin du niveau 2 : partie « ${e.parte} »`);
 
   // « Saltar » enchaîne ensuite cartons et niveaux jusqu'à l'écran final
   for (let n = 2; n <= 3; n++) {

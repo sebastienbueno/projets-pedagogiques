@@ -34,7 +34,7 @@
    "publicable_desde": "2028-01-01",
    "proporcion_ancho_alto": 1.0,
    "zonas": {
-    "comentario": "Rectangles en fractions de l'image [x0,y0,x1,y1], origine en haut à gauche. Chaque zone est recouverte d'une plaque d'enduit au début du niveau 2.",
+    "comentario": "Rectangles en fractions de l'image [x0,y0,x1,y1], origine en haut à gauche. Les quatre parties de la fresque nommées par les phrases du niveau 2 (la fresque y est entière dès le début ; les cadres tracés à la réussite sont dans js/datos.js).",
     "izquierda_soldado": [
      [
       0,
