@@ -119,6 +119,7 @@ export const NIVEL4 = {
     ['El 6 de enero', 'comen', 'la galette des Rois.'],
   ],
 };
-export const FINAL = { titulo: '¡Felices Reyes!', otraVez: 'Jugar otra vez' };
+// « ¡Muy bien! »: elegido por el profesor para felicitar al alumno en la pantalla de victoria
+export const FINAL = { felicidad: '¡Muy bien!', titulo: '¡Felices Reyes!', otraVez: 'Jugar otra vez' };
 export const NO_CARGA = 'No carga. Toca para probar otra vez.';
 export const PROFE = { saltar: 'Saltar', menu: 'Menú', deNuevo: 'Empezar de nuevo' };

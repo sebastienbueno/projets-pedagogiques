@@ -1,4 +1,4 @@
-// node outils/prueba-nivel4.mjs <prefijo> [rey] [bc] — joue le niveau 4 de bout en bout (rue, phrases à former, place) jusqu'à l'écran final ; « bc » saute la partie A
+// node outils/prueba-nivel4.mjs <prefijo> [rey] [bc] — joue le niveau 4 de bout en bout (rue, phrase vivante sur l'estrade, place) jusqu'à l'écran de victoire ; « bc » saute la partie A
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path';
 const require = createRequire(import.meta.url); const { chromium } = require('playwright');
 const racine=path.resolve(import.meta.dirname,'../..'); const out=process.argv[2]; const heroe=process.argv[3]||'baltasar';
@@ -10,7 +10,7 @@ page.on('console',m=>{if(m.type()==='error'){erreurs++;console.error('Console:',
 page.on('request',r=>{ if(!/^(http:\/\/depot\/|blob:|data:)/.test(r.url())) ext.push(r.url()); });
 await page.route('http://depot/**',r=>{const f=path.join(racine,decodeURIComponent(new URL(r.request().url()).pathname)); if(fs.existsSync(f)){const b=fs.readFileSync(f); vus.set(f,b.length); r.fulfill({body:b,contentType:MIME[path.extname(f)]||'application/octet-stream'})} else {console.error('404',f); r.fulfill({status:404,body:''})}});
 const foto=n=>page.screenshot({path:`${out}-${n}.png`}); const E=()=>page.evaluate('window.__nivel.estado()'); const dormir=ms=>page.waitForTimeout(ms);
-const hasta=async(f,ms=240000)=>{try{await page.waitForFunction(f,null,{timeout:ms,polling:100})}catch(x){console.log('BLOQUÉ sur',f,JSON.stringify(await E())); await foto('bloque'); throw x}};
+const hasta=async(f,ms=420000)=>{try{await page.waitForFunction(f,null,{timeout:ms,polling:100})}catch(x){console.log('BLOQUÉ sur',f,JSON.stringify(await E())); await foto('bloque'); throw x}};
 const tocar=async(que,enCartel=false)=>{const p=await page.evaluate(([q,c])=>window.__nivel.tocar(q,c),[que,enCartel]); await page.mouse.click(p.x,p.y);};
 const pregunta=async n=>{ await hasta(`(()=>{const e=window.__nivel.estado(); return e.listo && !e.lanzando && !e.enVuelo && (${n}<0 || e.hechas===${n});})()`); return E(); };
 const cotes=[]; const noter=e=>{ cotes.push(e.ladoBueno); if(e.lados[0]===e.lados[1]||!e.lados.includes('espana')||!e.lados.includes('francia')) console.log('PROBLÈME banderoles',JSON.stringify(e.lados)); if(e.lados[e.ladoBueno]!==e.buena) console.log('PROBLÈME côté',JSON.stringify(e)); };
@@ -65,60 +65,76 @@ for(;;){
 console.log('phrases revues au bout de la rue',vues,'(attendu 2)');
 }
 
-// ---------- partie B : former la phrase ----------
-const EB='(()=>{const e=window.__nivel.estado(); return e.parte==="formar" && e.listoB && !e.lanzando && !e.enVuelo;})()';
-const enParada='(()=>{const e=window.__nivel.estado(); return Math.abs(e.z-e.metaB)<0.01;})()';
+// ---------- partie B : la phrase vivante, sur la place piétonne ----------
+// Le jeu forme la première phrase (exemple, non noté) ; l'élève forme les quatre suivantes. Aucun enfant ne doit jamais se trouver sur la chaussée.
+const EB='(()=>{const e=window.__nivel.estado(); return e.parte==="formar" && !e.demo && e.listoB && !e.lanzando && !e.enVuelo;})()';
 const cadre=()=>page.locator('#frase').textContent(); const PAYS={espana:'ESPAÑA',francia:'FRANCIA'};
-await hasta('window.__nivel.estado().parte==="formar"'); await dormir(900); await foto('20-formar-inicio');
-console.log('partie B : consigne',JSON.stringify(await page.locator('#consigna').textContent()),'| glose',JSON.stringify(await page.locator('#glosa').textContent()),'| bouton Acción visible',await page.locator('#accion').isVisible(),'| compteur visible',await page.locator('#contador').isVisible());
-const p0=(await E()).primeras, h0=(await E()).hechas; const vusB=[];
-const noterB=async e=>{
+await hasta('window.__nivel.estado().parte==="formar"'); await dormir(900); await foto('20-plaza-llegada');
+console.log('partie B : consigne',JSON.stringify(await page.locator('#consigna').textContent()),'| glose',JSON.stringify(await page.locator('#glosa').textContent()),'| pendant l\'exemple : bouton Acción visible',await page.locator('#accion').isVisible(),'manette visible',await page.locator('#palanca').isVisible(),'(attendu false false)');
+const p0=(await E()).primeras, h0=(await E()).hechas; const vusB=[]; let pireChaussee=0, pireAir=1e9;
+const vigie=setInterval(async()=>{ try{ const e=await E(); pireChaussee=Math.max(pireChaussee,e.enCalzada); }catch{} },1000);
+const AIR=6;   // marge minimale, en pixels, entre deux pancartes arrêtées
+const chevauchements=(e,quand)=>{ const l=e.pancartas.filter(p=>p.llegado); let n=0, air=1e9; for(let i=0;i<l.length;i++) for(let j=i+1;j<l.length;j++){ const a=l[i],b=l[j], dx=Math.abs(a.x-b.x)-(a.ancho+b.ancho)/2, dy=Math.abs(a.y-b.y)-(a.alto+b.alto)/2; if(dy<0) air=Math.min(air,dx); if(dx<AIR&&dy<0){ n++; console.log('PROBLÈME pancartes trop serrées',quand,':',a.texto,'/',b.texto,Math.round(dx)+' px'); } }
+  for(const a of l) if(a.x-a.ancho/2<2||a.x+a.ancho/2>1022||a.y-a.alto/2<2) console.log('PROBLÈME pancarte hors écran',quand,':',a.texto,a.x,a.y);
+  pireAir=Math.min(pireAir,air); return n; };
+const noterB=e=>{
   vusB.push(e.paisB+' '+e.fraseB+' | pancartes '+e.portadores.join(', '));
-  const t=await cadre(); if(t!==PAYS[e.paisB]+'____ ____ ____.') console.log('PROBLÈME cadre de départ',JSON.stringify(t));
-  if(e.portadores.length>5||new Set(e.portadores).size!==e.portadores.length) console.log('PROBLÈME pancartes',JSON.stringify(e.portadores));
+  if(e.portadores.length>5||e.portadores.length<4||new Set(e.portadores).size!==e.portadores.length) console.log('PROBLÈME pancartes',JSON.stringify(e.portadores));
   for(const t of e.trozosB) if(!e.portadores.includes(t)) console.log('PROBLÈME morceau absent',t);
-  chevauchements(e,'en approche');
+  if(e.paisVisto!==e.paisB) console.log('PROBLÈME drapeau de l\'estrade',e.paisVisto,e.paisB);
+  if(!e.aparcada) console.log('PROBLÈME : la carroza n\'est pas garée'); if(e.enEstrado) console.log('PROBLÈME : estrade pas vide au départ',e.enEstrado);
+  chevauchements(e,'rangée');
 };
-const AIR=6;   // marge minimale, en pixels, entre deux pancartes voisines
-const chevauchements=(e,quand)=>{ const l=e.pancartas; let n=0, air=1e9; for(let i=0;i<l.length;i++) for(let j=i+1;j<l.length;j++){ const a=l[i],b=l[j], dx=Math.abs(a.x-b.x)-(a.ancho+b.ancho)/2, dy=Math.abs(a.y-b.y)-(a.alto+b.alto)/2; if(dy<0) air=Math.min(air,dx); if(dx<AIR&&dy<0){ n++; console.log('PROBLÈME pancartes trop serrées',quand,':',a.texto,'/',b.texto,Math.round(dx)+' px'); } } e.air=Math.round(air); return n; };
-const aLArret=async j=>{ await hasta(enParada); const e=await E(); console.log(`  arrêt ${j} : ${e.pancartas.filter(p=>!p.usado).length} pancartes à l'arrêt, hauteur ${Math.max(...e.pancartas.map(p=>p.alto))} px, trop serrées ${chevauchements(e,"à l'arrêt")}, plus petit écart ${e.air} px`); };
+// la phrase se lit sur l'estrade : les trois enfants, de gauche à droite, portent les trois morceaux dans l'ordre
+const surEstrade=e=>{ const l=e.pancartas.filter(p=>p.puesto>=0).sort((a,b)=>a.x-b.x); return l.map(p=>p.texto).join(' ')===e.trozosB.join(' ') && l.every((p,i)=>p.puesto===i); };
 const poser=async(k,enCartel)=>{ await hasta(EB); await tocar('buena',enCartel); await hasta(`(()=>{const e=window.__nivel.estado(); return e.paso>${k} || e.faseB!=="pregunta";})()`); };
-// arrêt 0 : au doigt — mauvais morceau, puis le bon morceau au mauvais moment (l'ordre compte), puis la phrase
-await hasta(EB); e=await E(); await noterB(e); await foto('20b-formar-llegando'); await aLArret(0); e=await E(); await foto('21-formar-parada'); console.log('arrêt 0 :',e.paisB,JSON.stringify(e.fraseB),'| pancartes',JSON.stringify(e.portadores));
-await tocar('mala',true); await hasta('window.__nivel.estado().erroresB===1'); console.log('mauvais morceau : « No. Leo otra vez. »',await page.locator('#aviso').isVisible(),'| cadre inchangé',await cadre()===PAYS[e.paisB]+'____ ____ ____.'); await foto('22-formar-error');
-await hasta(EB); await tocar(e.portadores.indexOf(e.trozosB[1]),true); await hasta('window.__nivel.estado().erroresB===2'); e=await E(); console.log('2e morceau lancé en premier : refusé',e.paso===0,'| erreurs',e.erroresB); await dormir(700); await foto('23-formar-ayuda');
-await poser(0,true); console.log('1er morceau : cadre',JSON.stringify(await cadre())); await dormir(300); await foto('24-formar-paso1');
-await poser(1,false); console.log('2e morceau : cadre',JSON.stringify(await cadre()));
-await poser(2,true); await hasta('window.__nivel.estado().faseB==="hecha"'); await dormir(300); await foto('25-formar-hecha'); e=await E();
-console.log('phrase formée : cadre',JSON.stringify(await cadre()),'verte',await page.locator('#frase.bien').count()===1,'| acquis',e.hechas-h0,'| premières gagnées',e.primeras-p0,'(attendu 0)');
-// arrêt 1 : au clavier — Espace sans cible ne lance rien ; les flèches choisissent la pancarte, Espace lance
-await hasta(`window.__nivel.estado().nB===1`); await hasta(EB); e=await E(); await noterB(e);
-await page.keyboard.press('Space'); await dormir(600); console.log('arrêt 1 : Espace sans cible, lancer ?',(await E()).lanzando,'| Acción possible',await page.evaluate('document.querySelector("#accion").classList.contains("posible")'));
+
+// l'exemple : sans rien toucher, une main montre la pancarte, le Roi lance, l'enfant monte sur l'estrade
+await hasta('(()=>{const e=window.__nivel.estado(); return e.demo && e.faseB==="pregunta" && e.listoB;})()'); e=await E(); noterB(e); const ejemplo=e.fraseB;
+console.log('exemple : carroza garée',e.aparcada,'| drapeau',e.paisVisto,'| phrase',JSON.stringify(e.fraseB),'| pancartes',JSON.stringify(e.portadores),'| cadre de phrase affiché',await page.locator('#frase').isVisible(),'(attendu false : la phrase se lit sur l\'estrade)');
+await tocar('mala',true); await page.keyboard.press('Space'); await dormir(1500); e=await E(); console.log('toucher et Espace pendant l\'exemple : sans effet',e.erroresB===0&&e.elegido===null||e.demo,'| erreurs',e.erroresB);
+await hasta('window.__nivel.estado().mano.ver'); await dormir(600); await foto('21-ejemplo-mano'); console.log('la main de l\'exemple est visible',await page.locator('#mano').isVisible());
+await hasta('window.__nivel.estado().paso>=1'); await dormir(2500); await foto('22-ejemplo-sube');
+await hasta('window.__nivel.estado().faseB==="hecha"'); await dormir(2500); e=await E(); await foto('23-ejemplo-hecha');
+console.log('exemple terminé : cadre',JSON.stringify(await cadre()),'verte',await page.locator('#frase.bien').count()===1,'| lue sur l\'estrade dans l\'ordre',surEstrade(e),'| enfants sur l\'estrade',e.enEstrado,'| compte pour le score',e.primeras-p0,e.hechas-h0,'(attendu 0 0) | main cachée',!(await page.locator('#mano').isVisible()));
+
+// phrase 1 : au doigt — même thème que l'exemple, l'autre pays. Mauvais morceau, puis le bon morceau au mauvais moment (l'ordre compte), puis la phrase
+await hasta('window.__nivel.estado().nB===1'); await hasta(EB); e=await E(); noterB(e); await dormir(800); await foto('24-frase1');
+console.log('phrase 1 :',e.paisB,JSON.stringify(e.fraseB),'| même thème que l\'exemple, autre pays',e.fraseB!==ejemplo&&e.fraseB.split(' ')[0]===ejemplo.split(' ')[0],'| Acción visible',await page.locator('#accion').isVisible(),'manette visible',await page.locator('#palanca').isVisible(),'| estrade vide',e.enEstrado===0);
+await tocar('mala',true); await hasta('window.__nivel.estado().erroresB===1'); console.log('mauvais morceau : « No. Leo otra vez. »',await page.locator('#aviso').isVisible(),'| personne ne monte',(await E()).paso===0); await foto('25-error');
+await hasta(EB); await tocar(e.portadores.indexOf(e.trozosB[1]),true); await hasta('window.__nivel.estado().erroresB===2'); e=await E(); console.log('2e morceau lancé en premier : refusé',e.paso===0,'| erreurs',e.erroresB); await dormir(700); await foto('26-ayuda');
+await poser(0,true); await dormir(4000); await foto('27-paso1'); await poser(1,false); await poser(2,true);
+await hasta('window.__nivel.estado().faseB==="hecha"'); await dormir(2500); await foto('28-hecha'); e=await E();
+console.log('phrase 1 formée : cadre',JSON.stringify(await cadre()),'verte',await page.locator('#frase.bien').count()===1,'| lue sur l\'estrade dans l\'ordre',surEstrade(e),'| acquis',e.hechas-h0,'| premières gagnées',e.primeras-p0,'(attendu 0)');
+// phrase 2 : au clavier — Espace sans cible ne lance rien ; les flèches choisissent la pancarte, Espace lance
+await hasta('window.__nivel.estado().nB===2'); await hasta(EB); e=await E(); noterB(e);
+await page.keyboard.press('Space'); await dormir(600); console.log('phrase 2 : Espace sans cible, lancer ?',(await E()).lanzando,'| Acción possible',await page.evaluate('document.querySelector("#accion").classList.contains("posible")'));
 for(let k=0;k<3;k++){
   await hasta(EB);
   for(let n=0;n<8;n++){
-    e=await E(); const visibles=e.pancartas.filter(p=>!p.usado).sort((a,b)=>a.x-b.x), but=visibles.findIndex(p=>p.texto===e.esperado), ici=e.elegido===null?-1:visibles.findIndex(p=>p.texto===e.portadores[e.elegido]);
+    e=await E(); const visibles=e.pancartas.filter(p=>p.puesto<0).sort((a,b)=>a.x-b.x), but=visibles.findIndex(p=>p.texto===e.esperado), ici=e.elegido===null?-1:visibles.findIndex(p=>p.texto===e.portadores[e.elegido]);
     if(ici===but) break; const t=ici<0||but>ici?'ArrowRight':'ArrowLeft', avant=e.elegido; await page.keyboard.down(t); await hasta(`window.__nivel.estado().elegido!==${avant}`,20000).catch(()=>{}); await page.keyboard.up(t); await dormir(250);
   }
-  if(k===0) await foto('26-formar-teclado');
+  if(k===0) await foto('29-teclado');
   await page.keyboard.press('Space'); await hasta(`(()=>{const e=window.__nivel.estado(); return e.paso>${k} || e.faseB!=="pregunta";})()`);
 }
-await hasta('window.__nivel.estado().faseB==="hecha"'); console.log('arrêt 1 au clavier : premières gagnées',(await E()).primeras-p0,'(attendu 1)');
-// arrêt 2 : sans rien toucher, la carroza attend ; puis au doigt sur les enfants
-await hasta(`window.__nivel.estado().nB===2`); await hasta(EB); e=await E(); await noterB(e); await aLArret(2); await dormir(5000); e=await E();
-console.log('arrêt 2 : sans réponse, la carroza attend à',e.z.toFixed(2),'(arrêt',e.metaB.toFixed(2)+') | morceaux posés',e.paso,'| acquis',e.hechas-h0); await foto('27-formar-espera');
+await hasta('window.__nivel.estado().faseB==="hecha"'); e=await E(); console.log('phrase 2 au clavier : lue sur l\'estrade dans l\'ordre',surEstrade(e),'| premières gagnées',e.primeras-p0,'(attendu 1)');
+// phrase 3 : sans rien toucher, le jeu attend (pas de chrono) ; puis au doigt sur les enfants
+await hasta('window.__nivel.estado().nB===3'); await hasta(EB); e=await E(); noterB(e); await dormir(5000); e=await E();
+console.log('phrase 3 : sans réponse, le jeu attend | morceaux posés',e.paso,'| acquis',e.hechas-h0,'| carroza garée',e.aparcada);
 for(let k=0;k<3;k++) await poser(k,false);
-// arrêt 3 : au doigt sur les pancartes
-await hasta(`window.__nivel.estado().nB===3`); await hasta(EB); e=await E(); await noterB(e); await aLArret(3); for(let k=0;k<3;k++) await poser(k,true);
+// phrase 4 : au doigt sur les pancartes
+await hasta('window.__nivel.estado().nB===4'); await hasta(EB); e=await E(); noterB(e); for(let k=0;k<3;k++) await poser(k,true);
 await hasta('window.__nivel.estado().faseB==="hecha" || window.__nivel.estado().parte==="plaza"'); e=await E();
-console.log('quatre phrases formées : premières gagnées',e.primeras-p0,'/ 4 (attendu 3)');
-console.log('phrases vues :\n  '+vusB.join('\n  '));
-{ const pays=vusB.map(v=>v.split(' ')[0]); console.log('pays',pays.join(' '),'| deux de chaque',pays.filter(p=>p==='espana').length===2); }
+console.log('quatre phrases formées par l\'élève : premières gagnées',e.primeras-p0,'/ 4 (attendu 3)');
+console.log('phrases vues (la première est l\'exemple) :\n  '+vusB.join('\n  '));
+{ const pays=vusB.slice(1).map(v=>v.split(' ')[0]); console.log('pays des phrases de l\'élève',pays.join(' '),'| deux de chaque',pays.filter(p=>p==='espana').length===2,'| cinq phrases différentes',new Set(vusB.map(v=>v.split(' | ')[0])).size===5); }
+console.log('plus petit écart entre deux pancartes arrêtées',pireAir,'px | enfants vus sur la chaussée pendant la partie B',pireChaussee,'(attendu 0)');
 
 // ---------- partie C : la place ----------
 await hasta('window.__nivel.estado().parte==="plaza"'); await dormir(1500); e=await E();
 console.log('partie C : consigne',JSON.stringify(await page.locator('#consigna').textContent()),'| phrase affichée',await page.locator('#frase').isVisible(),'| enfants qui courent',e.corredores.filter(c=>c.corre).length,'/',e.corredores.length,'| groupes aux arrêts',JSON.stringify(e.conjuntos));
-await hasta('(()=>{const e=window.__nivel.estado(); return Math.abs(e.z+86.75)<0.05;})()'); await foto('30-plaza'); console.log('compteur de la place',await page.locator('#contador').textContent());
+await hasta('window.__nivel.estado().aparcada'); await foto('30-plaza'); console.log('compteur de la place',await page.locator('#contador').textContent());
 const dites=[]; const lire=async i=>{ const t=await cadre(), c=(await E()).corredores[i]; dites.push(t); if(!t.startsWith(PAYS[c.pais])) console.log('PROBLÈME pays de la phrase',t,c.pais); if(await page.locator('#frase.bien').count()!==1) console.log('PROBLÈME phrase pas verte'); };
 // clavier : flèche puis Espace
 await page.keyboard.press('ArrowRight'); await hasta('window.__nivel.estado().elegido!==null'); const i0=(await E()).elegido; await foto('31-plaza-teclado'); await page.keyboard.press('Space'); await hasta('window.__nivel.estado().dados===1'); await lire(i0); console.log('place au clavier : enfants servis',(await E()).dados,'| cadre',JSON.stringify(dites[0]));
@@ -132,10 +148,13 @@ await page.evaluate('window.__nivel.avanzar(4)'); await hasta('window.__nivel.es
 console.log('bilan :',(await page.locator('#mural h3').allTextContents()).join(' | '),'→',(await page.locator('#mural p').allTextContents()).join(' / '),'| Acción visible',await page.locator('#accion').isVisible());
 await page.keyboard.press('Space'); await dormir(1500); console.log('Espace trop tôt : écran final ?',await page.locator('#final').isVisible());
 await page.evaluate('window.__nivel.avanzar(5)'); await hasta('window.__nivel.estado().seguir'); await dormir(800); console.log('ensuite : Acción visible',await page.locator('#accion').isVisible(),'allumé',await page.evaluate('document.querySelector("#accion").classList.contains("posible")')); await foto('12-seguir');
-await page.keyboard.press('Space'); await page.waitForSelector('#final:not([hidden])',{timeout:120000}); await dormir(800); await foto('13-final');
-console.log('écran final',await page.locator('#final h1').textContent(),'|',(await page.locator('#resultados li').allTextContents()).join(' ; '),'|',await page.locator('#otra-vez').textContent(),'| panneau du bilan encore là',await page.locator('#mural').isVisible());
+clearInterval(vigie); console.log('enfants vus sur la chaussée jusqu\'à la fin',Math.max(pireChaussee,(await E()).enCalzada),'(attendu 0)');
+await page.keyboard.press('Space'); await page.waitForSelector('#final:not([hidden])',{timeout:300000}); await dormir(1200); await foto('13-victoria');
+e=await E(); console.log('écran de victoire : scène 3D',e.fiesta===true,'| Rois',e.orden.join(', '),'| le héros au centre',e.orden[1]===heroe,'| ils saluent',JSON.stringify(e.saludan),'| enfants',e.ninos,'| panneau du bilan encore là',await page.locator('#mural').isVisible(),'| HUD caché',await page.locator('#hud').isHidden());
+await hasta('document.querySelector("#final").classList.contains("listo")',120000); await page.evaluate('window.__nivel.avanzar(4)'); await dormir(1500); await foto('14-victoria-cuenta');
+console.log('textes :',JSON.stringify(await page.locator('#muy-bien').textContent()),JSON.stringify(await page.locator('#final h1').textContent()),'|',(await page.locator('#resultados li').allInnerTexts()).map(t=>t.replace(/\n/g,' ')).join(' ; '),'| bouton',JSON.stringify(await page.locator('#otra-vez').textContent()),'visible',await page.locator('#otra-vez').isVisible());
 console.log('sauvegarde',await page.evaluate('localStorage.getItem("reyes-magos-juego")'));
-await page.click('#otra-vez'); await page.waitForSelector('#heroes:not([hidden])',{timeout:120000}); console.log('Jugar otra vez → choix du héros : oui');
+await page.click('#otra-vez'); await page.waitForSelector('#heroes:not([hidden])',{timeout:120000}); console.log('Jugar otra vez → choix du héros : oui | écran de victoire caché',await page.locator('#final').isHidden());
 console.log('erreurs console',erreurs,'requêtes externes',ext.length, ext.slice(0,3));
 let poids=0; for(const [f,n] of vus) if(!avant.has(f)) poids+=n; console.log('poids des fichiers propres au niveau 4',(poids/1e6).toFixed(1),'Mo');
 await nav.close();

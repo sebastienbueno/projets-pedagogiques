@@ -5,7 +5,7 @@ let relojAviso = 0;
 
 export function mostrarPantalla(id) {
   for (const p of document.querySelectorAll('.pantalla')) p.hidden = p.id !== id;
-  hud.hidden = id !== null; if (id !== null) { hud.classList.remove('cine', 'sin-accion', 'con-frase', 'seguir'); ponerGlosa(null); mostrarRegla(false); contador(null); demo(null); mural(null); }
+  hud.hidden = id !== null; if (id !== null) { hud.classList.remove('cine', 'sin-accion', 'sin-palanca', 'con-frase', 'seguir'); ponerGlosa(null); mostrarRegla(false); contador(null); demo(null); mural(null); mano(null); }
 }
 // El verbo de la consigna va en mayúsculas en el cuaderno: aquí se destaca en blanco.
 export function ponerConsigna(t) {
@@ -27,6 +27,7 @@ export function decirNo() {
   relojAviso = setTimeout(() => { aviso.hidden = true; }, 1900); sonar('no');
 }
 export function sinAccion(si) { hud.classList.toggle('sin-accion', si); }
+export function sinPalanca(si) { hud.classList.toggle('sin-palanca', si); }
 export function modoCine(si) { hud.classList.toggle('cine', si); }
 export function pictograma(si, soloLados = false) { const p = $('pictograma'); p.hidden = !si; p.classList.toggle('lados', soloLados); p.classList.remove('solo-accion', 'sin-salto'); }
 export function progreso(p) { $('barra').firstElementChild.style.width = Math.round(p * 100) + '%'; }
@@ -50,6 +51,11 @@ export function sonar(cual) {
     else if (cual === 'toque') nota(520, 0, 0.08, 'triangle', 0.1);
     else if (cual === 'paso') { nota(660, 0, 0.12, 'triangle', 0.13); nota(990, 0.09, 0.16, 'triangle', 0.13); }
     else if (cual === 'estrella') [523, 659, 784, 1047, 1319].forEach((f, i) => nota(f, i * 0.16, 0.6, 'triangle', 0.13));
+    else if (cual === 'cuenta') nota(880, 0, 0.07, 'triangle', 0.08);
+    else if (cual === 'fanfarria') {                               // la victoria: una llamada de trompetas, corta
+      const toque = [[392, 0, 0.16], [523, 0.15, 0.16], [659, 0.3, 0.16], [784, 0.45, 0.5], [659, 0.92, 0.15], [784, 1.07, 0.15], [1047, 1.22, 1.3]];
+      for (const [f, t, d] of toque) { nota(f, t, d, 'triangle', 0.13); nota(f, t, d * 0.9, 'sawtooth', 0.035); if (d > 0.4) { nota(f * 0.75, t, d, 'triangle', 0.07); nota(f * 0.5, t, d, 'sine', 0.09); } }
+    }
   } catch { /* sin sonido */ }
 }
 
@@ -73,6 +79,12 @@ export function mural(columnas) {
 }
 // En modo cine: el botón Acción vuelve, para seguir cuando el alumno ha terminado de leer.
 export function seguir(si) { hud.classList.toggle('seguir', si); }
+
+// Una mano que enseña dónde tocar (el ejemplo del nivel 4): la punta del dedo en (x, y); pulsa = el dedo aprieta. null la quita.
+export function mano(x, y = 0, pulsa = false) {
+  const m = $('mano'); if (x === null) { m.hidden = true; return; }
+  m.hidden = false; m.classList.toggle('pulsa', pulsa); const w = m.offsetWidth; m.style.transform = `translate(${Math.round(x - w * 0.45)}px,${Math.round(y - w * 0.05)}px)`;
+}
 
 // Demostración de un gesto, la primera vez que hace falta: una sola señal grande (flechas a los lados o arco de salto)
 // y el mando de verdad que hay que usar, que late. tipo: 'tronco', 'arcos', 'aros', 'caravana' o null.

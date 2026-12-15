@@ -105,19 +105,46 @@ async function empezar(n) {
 async function terminar(n, resultado) {
   partida.hechos[n] = true; partida.primeras[n] = resultado.primeras; partida.totales[n] = resultado.total; guardar();
   await ui.fundido(true);
-  if (n + 1 < NIVELES_LISTOS) await empezar(n + 1); else final();
+  if (n + 1 < NIVELES_LISTOS) await empezar(n + 1); else await final();
   await ui.fundido(false);
 }
 
-// ---------- pantalla final ----------
-function final() {
-  soltar();
-  const p = document.getElementById('final'), lista = document.getElementById('resultados'); lista.textContent = '';
-  p.querySelector('h1').textContent = FINAL.titulo; document.getElementById('otra-vez').textContent = FINAL.otraVez;
-  NIVELES.forEach((t, i) => { const li = document.createElement('li'); li.append(tarjeta(i, 'div')); lista.append(li); });
-  ui.mostrarPantalla('final');
+// ---------- pantalla final: la fiesta ----------
+// Los tres Reyes juntos en 3D (victoria.js); encima, « ¡Muy bien! », « ¡Felices Reyes! » y los aciertos a la primera, que se cuentan nivel por nivel.
+let turnoFinal = 0;
+async function final() {
+  soltar(); const turno = ++turnoFinal;
+  const numero = document.getElementById('carton-numero'); ui.carton('', ''); numero.hidden = true;
+  const { crear } = await import('./victoria.js?v=17');
+  const fiesta = await crear({ heroe: partida.heroe, cargador: crearCargador(ui.progreso) });
+  numero.hidden = false; if (turno !== turnoFinal) { liberar(fiesta.escena); return; }
+  const p = document.getElementById('final'), lista = document.getElementById('resultados'); lista.textContent = ''; p.classList.remove('entra', 'listo');
+  document.getElementById('muy-bien').textContent = FINAL.felicidad; p.querySelector('h1').textContent = FINAL.titulo; document.getElementById('otra-vez').textContent = FINAL.otraVez;
+  const logros = NIVELES.map((t, i) => {
+    const li = document.createElement('li'), num = document.createElement('b'), nombre = document.createElement('span'), nota = document.createElement('i'), cifra = document.createElement('u');
+    num.textContent = i + 1; nombre.textContent = t; nota.append(cifra); li.append(num, nombre, nota); lista.append(li);
+    return { li, cifra, n: partida.hechos[i] ? partida.primeras[i] : null, total: partida.totales[i] };
+  });
+  fiesta.colocar(); fiesta.actualizar(0); actual = fiesta; window.__nivel = fiesta.prueba; verProfe();
+  ui.mostrarPantalla('final'); document.getElementById('hud').hidden = true; void p.offsetWidth; p.classList.add('entra');
+  contarFinal(p, logros, () => turno === turnoFinal && actual === fiesta);
 }
-document.getElementById('otra-vez').addEventListener('click', () => { ui.despertarAudio(); pendiente = null; elegirHeroe(); });
+// la cuenta: un nivel tras otro; después, el botón
+async function contarFinal(p, logros, sigue) {
+  await ui.esperar(900); if (!sigue()) return; ui.sonar('fanfarria');
+  await ui.esperar(2600);
+  for (const l of logros) {
+    if (!sigue()) return; l.li.classList.add('visto');
+    if (l.n === null) { l.li.classList.add('sin'); await ui.esperar(350); continue; }                 // nivel no jugado (modo profesor): sin puntuación
+    for (let k = 0; k <= l.n; k++) { if (!sigue()) return; l.cifra.textContent = `${k} / ${l.total}`; if (k) ui.sonar('cuenta'); await ui.esperar(Math.min(110, 700 / Math.max(1, l.n))); }
+    l.li.classList.add('hecho'); ui.sonar('paso'); await ui.esperar(420);
+  }
+  if (!sigue()) return; ui.sonar('estrella'); p.classList.add('listo');
+}
+document.getElementById('otra-vez').addEventListener('click', async () => {
+  if (saliendo) return; saliendo = true; ui.despertarAudio(); turnoFinal++; pendiente = null;
+  await ui.fundido(true); soltar(); await elegirHeroe(); await ui.fundido(false); saliendo = false;
+});
 
 // ---------- menú de niveles ----------
 // Tarjeta de un nivel: imagen, número, título y, si está hecho, las respuestas correctas a la primera.
@@ -147,5 +174,5 @@ function noCarga() {
 }
 addEventListener('unhandledrejection', () => { if (!document.getElementById('carton').hidden) noCarga(); });   // solo durante una carga
 renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); noCarga(); });
-window.__juego = { partida, fps: () => fps.valor, info: () => renderer.info.render, menu, profe: () => actual?.profe };
+window.__juego = { partida, fps: () => fps.valor, info: () => renderer.info.render, menu, final, profe: () => actual?.profe };
 document.fonts.load('700 40px "Atkinson Hyperlegible"').catch(() => {}).finally(() => { MODO_PROFE || partida.hechos.some(Boolean) ? menu() : titulo(); window.__listo = true; });
