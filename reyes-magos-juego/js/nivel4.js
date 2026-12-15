@@ -1,26 +1,30 @@
 // Nivel 4 — « La cabalgata » (ciudad española, noche del 5 de enero). Tres partes:
 //  A. La calle: en cada parada esperan dos grupos de niños, uno bajo ESPAÑA y otro bajo FRANCIA (lados al azar);
 //     el alumno lee la frase y lanza el caramelo al grupo correcto. Las frases falladas vuelven al final de la calle.
-//  B. Los arcos de luces: la frase tiene un hueco y lleva su país delante; el alumno lleva la carroza bajo el arco correcto.
-//  C. La plaza: caramelos para los niños que corren (momento de puro juego) y lluvia de caramelos.
+//  B. Formar la frase: la cabalgata vuelve a pasar. En cada parada unos niños cortan el paso, cada uno con una pancarta (un trozo de frase).
+//     El país va delante de la frase vacía; el alumno lanza los caramelos en orden para formar la frase verdadera de ese país.
+//  C. La plaza, sin error posible: cada niño que recibe un caramelo trae una frase y corre bajo la banderola de su país.
+//     Al final, fuegos artificiales y las ocho frases juntas, en dos columnas.
 import * as THREE from 'three';
 import { clone as clonarEsqueleto } from 'three/addons/utils/SkeletonUtils.js';
-import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=16';
-import { crearRey } from './personajes.js?v=16';
-import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=16';
-import * as ui from './interfaz.js?v=16';
-import { NIVEL4 } from './textos.js?v=16';
+import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=17';
+import { crearRey } from './personajes.js?v=17';
+import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=17';
+import * as ui from './interfaz.js?v=17';
+import { NIVEL4 } from './textos.js?v=17';
 
 const A = 'assets/';
-const VEL = 1.4, VEL_B = 1.6, ANCHO = 4.2, Z_FONDO = -106, COLORES = [0xe63946, 0xf4c65a, 0x2a9d8f, 0xfdf8ea, 0xf28482, 0x4f7cff];
+const VEL = 1.4, ANCHO = 4.2, Z_FONDO = -106, COLORES = [0xe63946, 0xf4c65a, 0x2a9d8f, 0xfdf8ea, 0xf28482, 0x4f7cff];
 const PARADAS = 8, PASO = 7.25, Z_GRUPO0 = -35.75, DELANTE = 7;        // cada parada cae entre dos farolas; la n.º 8 es la plaza
 const zGrupo = k => Z_GRUPO0 - k * PASO, zParada = k => zGrupo(k) + DELANTE, Z_PLAZA = zParada(PARADAS);
 const CONJUNTOS = 3, X_GRUPO = 5.6, SITIOS = [[-0.8, 0.3], [0, -0.35], [0.8, 0.15]], Y_CARTEL = 3.3, ALTO_CARTEL = 0.85;
 const OTRO = { espana: 'francia', francia: 'espana' };
-const ARCOS = 8, PASO_ARCO = 8, Z_ARCO0 = -26, CARRIL = ANCHO / 2, Z_INICIO_B = -13.5, ANTE_ARCO = 2.9, TRAS_ARCO = 2.6;   // parte B
-const zArco = g => Z_ARCO0 - g * PASO_ARCO;
-const N_BOMB = 13, Y_ARCO = 3.6, RY_ARCO = 1.9, Y_ROTULO = 4.32, ANCHO_ROTULO = 3.0, ALTO_ROTULO = ANCHO_ROTULO * 250 / 560;
-const CORREDORES = 10;                                                             // parte C
+// parte B: cuatro paradas. Los niños esperan en la acera y, cuando la carroza se acerca, cortan el paso en media luna, cada uno con su pancarta
+const FRASES_B = 4, PASO_B = 14.5, Z_B0 = -36, VER_B = 5, CORTE_B = 13, MAX_TROZOS = 5, Y_PANCARTA = 2.55;
+const zB = j => Z_B0 - j * PASO_B, zConjB = j => j < FRASES_B ? zB(j) - 8.8 : Z_PLAZA - 6.5;        // el conjunto n.º 4 es el público de la plaza
+const rotulo = t => t.replace(/\.$/, '').toUpperCase();
+// parte C
+const CORREDORES = 8, X_BANDERA = 4.5, Z_BANDERA = Z_PLAZA - 12.6, N_FUEGO = 640;
 
 export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(55, 1, 0.3, 400);
@@ -89,17 +93,17 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     return n;
   }
   const geoPalo = new THREE.CylinderGeometry(0.05, 0.06, Y_CARTEL + 0.45, 8), matPalo = new THREE.MeshLambertMaterial({ color: 0x8a6a3a });
-  const conjuntos = Array.from({ length: CONJUNTOS }, (_, c) => ({ parada: -1, aparece: 1, lados: [-1, 1].map((s, l) => {
+  const conjuntos = Array.from({ length: CONJUNTOS }, (_, c) => ({ parada: -1, aparece: 1, portadores: [], corta: false, lados: [-1, 1].map((s, l) => {
     const grupo = new THREE.Group(); grupo.position.set(s * X_GRUPO, 0.16, 0); escena.add(grupo);
-    const ninos = SITIOS.map(([dx, dz], j) => { const n = crearNino(c * 6 + l * 3 + j); n.caja.position.set(dx, 0, dz); grupo.add(n.caja); return n; });
+    const ninos = SITIOS.map(([dx, dz], j) => { const n = crearNino(c * 6 + l * 3 + j); n.sitio = [dx, dz]; n.caja.position.set(dx, 0, dz); grupo.add(n.caja); return n; });
     const poste = new THREE.Group(), carteles = {}; let ancho = 0;                      // la banderola: los dos países, uno solo visible
     for (const id of ['espana', 'francia']) { const sp = cartel(NIVEL4.paises[id], { alto: ALTO_CARTEL }); sp.position.y = Y_CARTEL; sp.visible = false; sp.userData.base = sp.scale.clone(); ancho = Math.max(ancho, sp.scale.x); poste.add(sp); carteles[id] = sp; }
     for (const dx of [-1, 1]) { const p = new THREE.Mesh(geoPalo, matPalo); p.position.set(dx * (ancho / 2 + 0.02), (Y_CARTEL + 0.45) / 2, -0.05); poste.add(p); }
     poste.position.set(s * X_GRUPO, 0.16, 0); poste.visible = false; escena.add(poste);
     return { s, grupo, ninos, poste, carteles, pais: null, mostrado: null, cambio: false, k: 0, festeja: false, duda: 0, punto: new THREE.Vector3(), puntoCartel: new THREE.Vector3() };
   }) }));
-  function colocar(c, k, suave) {
-    c.parada = k; c.aparece = suave ? 0 : 1; const zg = zGrupo(k);
+  function colocar(c, k, suave, zg = zGrupo(k)) {
+    c.parada = k; c.aparece = suave ? 0 : 1;
     for (const b of c.lados) {
       b.grupo.position.z = b.poste.position.z = zg; b.pais = b.mostrado = null; b.cambio = false; b.k = 0; b.festeja = false; b.duda = 0;
       b.punto.set(b.s * X_GRUPO, 1.35, zg); b.puntoCartel.set(b.s * X_GRUPO, Y_CARTEL + 0.16, zg);
@@ -124,57 +128,74 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   const marca = new THREE.Sprite(new THREE.SpriteMaterial({ map: texturaHalo('255,224,138', 0.9), transparent: true, depthTest: false, depthWrite: false, fog: false })); marca.renderOrder = 8; escena.add(marca);
   const aro = new THREE.Mesh(new THREE.RingGeometry(1.5, 1.68, 44), new THREE.MeshBasicMaterial({ color: 0xffd76a, transparent: true, opacity: 0.9, depthWrite: false, fog: false })); aro.rotation.x = -Math.PI / 2; aro.visible = false; escena.add(aro);   // grupo elegido
 
-  // ---------- parte B: arcos de luces sobre la calzada, uno por carril (ocultos durante la parte A) ----------
-  const ORO = new THREE.Color(0xffd76a), BLANCO = new THREE.Color(0xfff3d0), ROJO = new THREE.Color(0xff4a3a), FIESTA = COLORES.map(c => new THREE.Color(c));
-  const bombillas = new THREE.InstancedMesh(new THREE.SphereGeometry(0.085, 8, 6), new THREE.MeshBasicMaterial({ fog: false }), ARCOS * 2 * N_BOMB);
-  const postes = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.08, Y_ARCO, 8), new THREE.MeshLambertMaterial({ color: 0x1f5a36 }), ARCOS * 3);
-  const curvaArco = new THREE.CatmullRomCurve3(Array.from({ length: 21 }, (_, j) => new THREE.Vector3(Math.cos(Math.PI * j / 20) * CARRIL, Y_ARCO + Math.sin(Math.PI * j / 20) * RY_ARCO, 0)));
-  const guirnaldas = new THREE.InstancedMesh(new THREE.TubeGeometry(curvaArco, 20, 0.03, 5), postes.material, ARCOS * 2);
-  const escArco = new Float32Array(ARCOS), centro = new THREE.Vector3(), o3 = new THREE.Vector3(), s3 = new THREE.Vector3(), qI = new THREE.Quaternion();
-  function ponerArco(g, k) {                                       // k = 1: arco entero; k = 0: desaparecido (se encoge hacia su centro)
-    const zA = zArco(g); escArco[g] = k; centro.set(0, Y_ARCO + 1, zA); s3.setScalar(Math.max(k, 1e-4));
-    const pon = (malla, i, x, y) => { o3.set(x, y, zA).sub(centro).multiplyScalar(k).add(centro); malla.setMatrixAt(i, m4.compose(o3, qI, s3)); };
-    [-ANCHO, 0, ANCHO].forEach((x, j) => pon(postes, g * 3 + j, x, Y_ARCO / 2));
-    for (let l = 0; l < 2; l++) {
-      const cx = (l ? 1 : -1) * CARRIL; pon(guirnaldas, g * 2 + l, cx, 0);
-      for (let j = 0; j < N_BOMB; j++) { const a = Math.PI * (j + 0.5) / N_BOMB; pon(bombillas, (g * 2 + l) * N_BOMB + j, cx + Math.cos(a) * CARRIL, Y_ARCO + Math.sin(a) * RY_ARCO); }
-    }
-    postes.instanceMatrix.needsUpdate = guirnaldas.instanceMatrix.needsUpdate = bombillas.instanceMatrix.needsUpdate = true;
+
+  // ---------- parte B: una pancarta por trozo de frase (seis como mucho a la vez), papel crema y tinta como la frase de arriba ----------
+  function partir(t) {                                             // dos líneas si el trozo es largo
+    if (t.length <= 10 || !t.includes(' ')) return [t];
+    let c = -1; for (let i = 0; i < t.length; i++) if (t[i] === ' ' && (c < 0 || Math.abs(i - t.length / 2) < Math.abs(c - t.length / 2))) c = i;
+    return [t.slice(0, c), t.slice(c + 1)];
   }
-  for (let g = 0; g < ARCOS; g++) { ponerArco(g, 1); for (let i = 0; i < 2 * N_BOMB; i++) bombillas.setColorAt(g * 2 * N_BOMB + i, i % N_BOMB % 2 ? ORO : BLANCO); }
-  for (const o of [bombillas, postes, guirnaldas]) { o.frustumCulled = false; o.visible = false; escena.add(o); }
-  function texturaRotulo(lineas) {                                 // rótulo de dos líneas, del mismo estilo que las banderolas
-    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 560; c.height = 250;
-    g.fillStyle = '#0a1738'; g.strokeStyle = '#f4c65a'; g.lineWidth = 10; g.beginPath(); g.roundRect(5, 5, 550, 240, 30); g.fill(); g.stroke();
-    g.font = '700 92px "Atkinson Hyperlegible", Verdana, sans-serif'; g.fillStyle = '#f4c65a'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    lineas.forEach((t, i) => g.fillText(t, 280, 130 + (i - (lineas.length - 1) / 2) * 104, 500));
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  function texturaTrozo(texto) {
+    const lineas = partir(texto), fuente = '700 92px "Atkinson Hyperlegible", Verdana, sans-serif', c = document.createElement('canvas'), g = c.getContext('2d');
+    g.font = fuente; const w = Math.ceil(Math.max(...lineas.map(l => g.measureText(l).width))) + 84, h = lineas.length > 1 ? 250 : 150; c.width = w; c.height = h;
+    g.fillStyle = '#fbf6ea'; g.strokeStyle = '#d9a441'; g.lineWidth = 10; g.beginPath(); g.roundRect(5, 5, w - 10, h - 10, 28); g.fill(); g.stroke();
+    g.font = fuente; g.fillStyle = '#1a1f3d'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    lineas.forEach((l, i) => g.fillText(l, w / 2, h / 2 + 6 + (i - (lineas.length - 1) / 2) * 104));
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return { t, w, h };
   }
-  const texRotulo = Object.fromEntries(Object.entries(NIVEL4.etiquetas).map(([id, lineas]) => [id, texturaRotulo(lineas)]));
-  const rotulos = [-1, 1].map(s => {                                // los dos rótulos del arco de la pregunta
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texRotulo.e6, depthTest: false, transparent: true, fog: false })); sp.renderOrder = 10; sp.visible = false; escena.add(sp);
-    return { s, sp, id: null, k: 0, ver: false, rojo: 0, punto: new THREE.Vector3() };
+  const texTrozo = new Map();
+  for (const trozos of NIVEL4.trozos) for (const t of trozos) if (!texTrozo.has(rotulo(t))) texTrozo.set(rotulo(t), texturaTrozo(rotulo(t)));
+  const geoAsta = new THREE.CylinderGeometry(0.03, 0.03, 1, 6); geoAsta.translate(0, 0.5, 0);
+  const pancartas = Array.from({ length: 6 }, () => {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texTrozo.values().next().value.t, depthTest: false, transparent: true, fog: false })); sp.renderOrder = 10; sp.visible = false;
+    const asta = new THREE.Mesh(geoAsta, matPalo); asta.visible = false; escena.add(sp, asta);
+    return { sp, asta, a: null, texto: '', tex: null, k: 0, ver: false, usado: false, rojo: 0, punto: new THREE.Vector3() };
   });
+
+  // ---------- parte C: las dos banderolas de la plaza y los fuegos artificiales ----------
+  const banderas = ['espana', 'francia'].map((id, i) => {
+    const s = i ? 1 : -1, g = new THREE.Group(), sp = cartel(NIVEL4.paises[id], { alto: 1.05 }), alto = 4.4; sp.position.y = 3.95; g.add(sp);
+    for (const dx of [-1, 1]) { const p = new THREE.Mesh(geoPalo, matPalo); p.scale.y = alto / (Y_CARTEL + 0.45); p.position.set(dx * (sp.scale.x / 2 + 0.02), alto / 2, -0.05); g.add(p); }
+    g.position.set(s * X_BANDERA, 0, Z_BANDERA); g.visible = false; escena.add(g);
+    return { id, s, g, sitios: 0 };
+  });
+  const pFuego = new Float32Array(N_FUEGO * 3), cFuego = new Float32Array(N_FUEGO * 3), vFuego = new Float32Array(N_FUEGO * 3), bFuego = new Float32Array(N_FUEGO * 3), tFuego = new Float32Array(N_FUEGO);
+  const geoFuego = new THREE.BufferGeometry(); geoFuego.setAttribute('position', new THREE.BufferAttribute(pFuego, 3)); geoFuego.setAttribute('color', new THREE.BufferAttribute(cFuego, 3));
+  const fuegos = new THREE.Points(geoFuego, new THREE.PointsMaterial({ size: 0.75, map: texturaHalo('255,255,255', 1), vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  fuegos.frustumCulled = false; fuegos.visible = false; escena.add(fuegos);
+  let iFuego = 0, proximoFuego = 0;
+  function cohete() {                                              // un estallido: ochenta chispas del mismo color
+    const cx = (Math.random() * 2 - 1) * 14, cy = 11.5 + Math.random() * 6, cz = Z_PLAZA - 20 - Math.random() * 10; color.set(COLORES[Math.floor(Math.random() * COLORES.length)]);
+    for (let j = 0; j < 80; j++) {
+      const i = iFuego * 3, u = Math.random() * 2 - 1, a = Math.random() * 6.283, r = Math.sqrt(1 - u * u), v = 5 + Math.random() * 4;
+      pFuego[i] = cx; pFuego[i + 1] = cy; pFuego[i + 2] = cz; vFuego[i] = r * Math.cos(a) * v; vFuego[i + 1] = u * v; vFuego[i + 2] = r * Math.sin(a) * v;
+      bFuego[i] = color.r; bFuego[i + 1] = color.g; bFuego[i + 2] = color.b; tFuego[iFuego] = 1.4 + Math.random() * 0.7; iFuego = (iFuego + 1) % N_FUEGO;
+    }
+  }
 
   // ---------- estado del juego ----------
   const barajar = n => Array.from({ length: n }, (_, i) => i).sort(() => Math.random() - 0.5);
-  let parte = 'calle', z = zParada(0) + 6.5, tiempo = 0, pausa = 0, alAcabarPausa = null, terminado = false, movido = false, fuera = false;
+  const mezclar = l => { for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+  let parte = 'calle', z = zParada(0) + 6.5, tiempo = 0, pausa = 0, alAcabarPausa = null, terminado = false, movido = false, fuera = false, miraY = 1.7;
   let hechas = 0, primeras = 0, ladoAnterior = -1, racha = 0, fiesta = 0;
   // parte A
   let parada = 0, errores = 0, actual = null, activo = null, enRepaso = false, serie = 0, ladoBueno = 0;
   let elegido = null, lanzando = null, enVuelo = null, tLanzar = 0, ladoAntes = 0, lluvia = 0;
   const cola = barajar(PARADAS), repaso = [];
-  // parte B
-  let arco = 0, itemB = null, faseB = '', carril = 0, xC = 0, giroC = 0, ladoB = 0, falloCarril = 0, erroresB = 0, palancaLibre = true, luces = null, finDemo = 0, encoge = -1;
-  const colaB = barajar(ARCOS);
+  // parte B: un tema por parada (quién trae, cuándo, a quién escriben, la fiesta), dos de España y dos de Francia
+  let nB = 0, faseB = '', paso = 0, erroresB = 0, activoB = null;
+  const itemsB = (() => { const pais = mezclar([0, 0, 1, 1]); return mezclar([0, 1, 2, 3]).map((t, i) => t * 2 + pais[i]); })();
+  const libres = [];                                               // niños que han salido de su grupo (coordenadas del mundo)
   // parte C
-  let corredores = [], dados = 0;
-  const avance = () => { if (parte === 'plaza') ui.contador(`${dados} / ${CORREDORES}`); };      // solo en la plaza: caramelos dados
+  let corredores = [], dados = 0, kBandera = 0, muralVisto = false, puedeSeguir = false;
+  const avance = () => ui.contador(parte === 'plaza' ? `${dados} / ${CORREDORES}` : null);      // solo en la plaza: caramelos dados
   ui.ponerConsigna(NIVEL4.consignaB); ui.ponerGlosa(NIVEL4.glosaA); ui.pictograma(true, true); ui.sinAccion(false);
 
   const listo = () => parte === 'calle' && actual !== null && pausa <= 0 && activo.lados.every(b => !b.cambio && b.mostrado === b.pais && b.k >= 1);
+  const listoB = () => parte === 'formar' && faseB === 'pregunta' && pausa <= 0 && pancartas.every(p => !p.a || p.usado || p.k >= 1);
   const enPantalla = (() => { const v = new THREE.Vector3(); return p => { v.copy(p).project(camara); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, delante: v.z < 1 }; }; })();
   const distancia = (p3, e) => { const p = enPantalla(p3); return p.delante ? Math.hypot(p.x - e.clientX, p.y - e.clientY) : 1e9; };
+  const altoPancarta = () => THREE.MathUtils.clamp(Math.min(innerHeight * 0.09, innerWidth * 0.07), 46, 120);      // alto en pantalla de una pancarta de dos líneas
   function sortear() {                                              // lado de la respuesta correcta: al azar, nunca tres veces seguidas el mismo
     let l = Math.random() < 0.5 ? 0 : 1; if (racha >= 2 && l === ladoAnterior) l = 1 - l;
     racha = l === ladoAnterior ? racha + 1 : 1; ladoAnterior = l; return l;
@@ -191,7 +212,8 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     ui.ponerFrase(item.frase);
   }
   function lanzar(blanco) {
-    if (!blanco || lanzando || enVuelo || terminado || pausa > 0 || (parte === 'calle' ? !listo() : parte !== 'plaza' || blanco.dado)) return;
+    if (!blanco || lanzando || enVuelo || terminado || pausa > 0) return;
+    if (parte === 'calle' ? !listo() : parte === 'formar' ? !listoB() || !blanco.p || blanco.p.usado : parte !== 'plaza' || blanco.dado) return;
     if (!movido) { movido = true; ui.pictograma(false); ui.despertarAudio(); }
     lanzando = blanco; tLanzar = 0; rey.nombre = ''; rey.jugar('Lancer', { una: true, ritmo: 1.7 }); ui.sonar('toque');
   }
@@ -199,6 +221,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   function alLlegar(b) {
     if (terminado) return;
     if (parte === 'plaza') { dar(b); return; }
+    if (parte === 'formar') { recibir(b); return; }
     if (parte !== 'calle' || actual === null) return;
     if (b.pais !== NIVEL4.frases[actual].pais) { errores++; if (!enRepaso && errores === 1) repaso.push(actual); b.duda = 0.6; elegido = null; ui.decirNo(); return; }     // hay que elegir otra vez
     acertar(b);
@@ -216,64 +239,107 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     };
   }
 
-  // ----- parte B: la carroza pasa bajo el arco correcto -----
-  async function pasarAB() {                                       // fundido: la cabalgata sigue por otra calle
+  // ----- niños sueltos (partes B y C): salen de su grupo y se mueven por la calle -----
+  function tomar(n, b, c) {
+    const a = { n, b, c, x: b.grupo.position.x + n.caja.position.x, z: b.grupo.position.z + n.caja.position.z, mx: 0, mz: 0, vel: 2.3 + Math.random() * 0.6,
+      anda: false, vaga: false, salta: 0, duda: 0, espera: 0, punto: new THREE.Vector3(), p: null, texto: '', fx: 0, fz: 0, dado: false, frase: -1 };
+    n.corredor = true; libres.push(a); return a;
+  }
+  function devolver(c) {                                           // los niños del conjunto vuelven a su sitio en la acera
+    for (let i = libres.length - 1; i >= 0; i--) {
+      const a = libres[i]; if (a.c !== c) continue;
+      a.n.corredor = false; a.n.correr(false); a.n.caja.position.set(a.n.sitio[0], 0, a.n.sitio[1]); if (a.p && a.p.a === a) { a.p.a = null; a.p.ver = false; a.p.k = 0; }
+      libres.splice(i, 1);
+    }
+    c.portadores = []; c.corta = false;
+  }
+
+  // ----- parte B: formar la frase, trozo a trozo -----
+  function ponerB(c, j, suave) { devolver(c); colocar(c, j, suave, zConjB(j)); if (j < FRASES_B) formar(c, j); }
+  function formar(c, j) {                                          // cada niño recibe un trozo y su sitio en la media luna de la parada j
+    const f = itemsB[j], propios = NIVEL4.trozos[f].map(rotulo), ajenos = NIVEL4.trozos[f ^ 1].map(rotulo).filter(t => !propios.includes(t));     // los trozos de la frase y los de la frase del otro país
+    while (propios.length + ajenos.length > MAX_TROZOS) ajenos.splice(1 + Math.floor(Math.random() * (ajenos.length - 1)), 1);              // como mucho cinco: el primero de la otra frase se queda siempre
+    const t = [...propios, ...ajenos].sort((a, b) => texTrozo.get(b).w - texTrozo.get(a).w), n = t.length, lado = n >> 1;
+    // las dos pancartas más anchas van a los extremos (a un lado o al otro, al azar) y, junto a la más ancha, la más estrecha: así queda aire entre todas
+    const textos = n === 5 ? [t[0], t[4], t[2], t[3], t[1]] : n === 4 ? [t[0], t[3], t[2], t[1]] : [...t]; if (Math.random() < 0.5) textos.reverse();
+    const fila = b => [b.ninos[0], b.ninos[2], b.ninos[1]].map(nino => [nino, b]), izq = fila(c.lados[0]), der = fila(c.lados[1]), ancho = n === 5 ? 6.4 : 6.2;
+    c.portadores = textos.map((texto, i) => {                      // cada niño, en su lado de la calle
+      const [nino, b] = i < lado ? izq[i] : i >= n - lado ? der[n - 1 - i] : (Math.random() < 0.5 ? izq : der)[2], a = tomar(nino, b, c), k = n > 1 ? i / (n - 1) * 2 - 1 : 0;
+      a.fx = k * ancho; a.fz = zB(j) - 9.4 + 2 * k * k; a.texto = texto; return a;
+    });
+  }
+  const paisB = () => NIVEL4.paises[NIVEL4.frases[itemsB[nB]].pais];
+  const fraseB = () => NIVEL4.trozos[itemsB[nB]].map((t, i, l) => i < paso ? t : i === l.length - 1 ? '____.' : '____').join(' ');
+  const esperado = () => parte === 'formar' && faseB === 'pregunta' ? rotulo(NIVEL4.trozos[itemsB[nB]][paso]) : null;
+  async function pasarAB() {                                       // fundido: la cabalgata vuelve a pasar por la calle
     parte = 'cambio'; ui.ponerFrase(null); marcarAccionPosible(false); elegido = null;
     await ui.fundido(true); if (fuera) return;
-    z = Z_INICIO_B; conjuntos.forEach((c, i) => colocar(c, i - 2, false));
-    for (const o of [bombillas, postes, guirnaldas]) o.visible = true;
-    ui.ponerConsigna(NIVEL4.consignaArcos); ui.ponerGlosa(NIVEL4.glosaArcos); ui.sinAccion(true); ui.pictograma(false);
-    parte = 'arcos'; arco = 0; preguntarB();
-    if (!window.__sinDemo) { ui.demo('arcos'); finDemo = performance.now() + 3000; }
+    z = zB(0) + 9; conjuntos.forEach((c, i) => ponerB(c, i, false));
+    ui.ponerConsigna(NIVEL4.consignaFormar); ui.ponerGlosa(NIVEL4.glosaFormar); ui.pictograma(false);
+    parte = 'formar'; faseB = 'viaje'; nB = 0;
     await ui.fundido(false);
   }
-  function preguntarB() {
-    itemB = colaB[arco]; faseB = 'pregunta'; erroresB = 0; falloCarril = 0; carril = 0; palancaLibre = false; ladoB = sortear();
-    const [hueco, buena, otras] = NIVEL4.huecos[itemB], otra = otras[Math.floor(Math.random() * otras.length)], zA = zArco(arco);
-    rotulos.forEach((r, l) => { r.id = l === ladoB ? buena : otra; r.sp.material.map = texRotulo[r.id]; r.ver = true; r.k = 0; r.rojo = 0; r.punto.set(r.s * CARRIL, Y_ROTULO, zA); r.sp.position.copy(r.punto); });
-    ui.ponerFrase(hueco, false, NIVEL4.paises[NIVEL4.frases[itemB].pais]);
+  function levantar() {                                            // la carroza llega: los niños levantan sus pancartas y aparece la frase vacía, con su país
+    activoB = conjuntos.find(c => c.parada === nB);
+    if (!activoB) { activoB = conjuntos.reduce((a, b) => a.parada < b.parada ? a : b); ponerB(activoB, nB, false); }
+    faseB = 'pregunta'; paso = 0; erroresB = 0; elegido = null; serie++;
+    pancartas.forEach((p, i) => {
+      const a = activoB.portadores[i]; p.a = a || null; p.ver = !!a; p.k = 0; p.usado = false; p.rojo = 0;
+      if (a) { a.p = p; p.texto = a.texto; p.tex = texTrozo.get(a.texto); p.sp.material.map = p.tex.t; }
+    });
+    ui.ponerFrase(fraseB(), false, paisB());
   }
-  function elegirCarril(c) {
-    if (carril === c) return;
-    carril = c; ui.sonar('toque'); if (!movido) { movido = true; ui.despertarAudio(); }
-    if (finDemo) { finDemo = 0; ui.demo(null); }
+  function recibir(a) {                                            // el caramelo llega a un niño: ¿lleva el trozo que sigue?
+    if (faseB !== 'pregunta' || !a.p || a.p.usado) return;
+    if (a.texto !== esperado()) { erroresB++; a.p.rojo = 0.7; a.duda = 0.6; elegido = null; ui.decirNo(); return; }
+    a.p.usado = true; a.p.ver = false; a.salta = 1.4; paso++; elegido = null; chispas(a.punto, 3, 1.2);
+    if (paso < NIVEL4.trozos[itemsB[nB]].length) { ui.ponerFrase(fraseB(), false, paisB()); ui.sonar('paso'); } else acertarB();
   }
-  function colorear(L, apagar) {                                   // bombillas de un arco: fiesta, rojo o de vuelta a su color
-    const base = (L.g * 2 + L.l) * N_BOMB;
-    for (let j = 0; j < N_BOMB; j++) bombillas.setColorAt(base + j, apagar ? (j % 2 ? ORO : BLANCO) : L.rojo ? ROJO : FIESTA[(j + Math.floor(L.t * 8)) % FIESTA.length]);
-    bombillas.instanceColor.needsUpdate = true;
-  }
-  function iluminar(g, l, rojo) { if (luces) colorear(luces, true); luces = { g, l, rojo, t: 0 }; }
-  function acertarB() {
-    const item = NIVEL4.frases[itemB];
+  function acertarB() {                                            // frase formada: los niños saltan y dejan pasar la carroza
+    const item = NIVEL4.frases[itemsB[nB]], c = activoB;
     if (erroresB === 0) primeras++; hechas++;
-    faseB = 'pasa'; itemB = null; rotulos[1 - ladoB].ver = false; iluminar(arco, ladoB, false); fiesta = 2.5;
-    ui.ponerFrase(item.frase, true, NIVEL4.paises[item.pais]); ui.ponerGlosa(null); ui.sonar('bien'); pausa = 2; alAcabarPausa = null;
+    faseB = 'hecha'; fiesta = 2; elegido = null; for (const p of pancartas) p.ver = false; for (const a of c.portadores) a.salta = 2;
+    ui.ponerFrase(item.frase, true, NIVEL4.paises[item.pais]); ui.ponerGlosa(null); ui.sonar('bien'); pausa = 2;
+    alAcabarPausa = () => {
+      nB++; ui.ponerFrase(null);
+      if (nB < FRASES_B) { faseB = 'viaje'; for (const a of c.portadores) { const s = a.x > 0.3 ? 1 : a.x < -0.3 ? -1 : Math.random() < 0.5 ? 1 : -1; a.mx = s * (5.1 + Math.random() * 1.3); a.mz = a.z + (Math.random() - 0.5) * 1.5; a.anda = true; a.vaga = false; } }
+      else empezarC();
+    };
   }
 
-  // ----- parte C: caramelos para los niños que corren por la plaza -----
-  const nuevaMeta = r => { r.mx = (Math.random() * 2 - 1) * 6.2; r.mz = Z_PLAZA - 3.4 - Math.random() * 8; };      // siempre delante de la carroza
+  // ----- parte C: la plaza. Cada niño que recibe un caramelo trae una frase y va bajo su país; no hay error posible -----
+  const enPlaza = a => { a.mx = (Math.random() * 2 - 1) * 4.4; a.mz = Z_PLAZA - 3.6 - Math.random() * 5.6; };      // siempre delante de la carroza
   function empezarC() {
-    parte = 'plaza'; faseB = ''; carril = 0; elegido = null; ui.ponerFrase(null); ui.ponerConsigna(NIVEL4.consignaA); ui.ponerGlosa(NIVEL4.glosaA); ui.sinAccion(false);
-    const orden = [...conjuntos].sort((a, b) => b.parada - a.parada);         // el más lejano primero: paradas 9, 8 y 7
-    orden.forEach((c, i) => { if (c.parada !== PARADAS + 1 - i) colocar(c, PARADAS + 1 - i, false); });
-    corredores = [...orden[1].lados, ...orden[0].lados].flatMap(b => b.ninos.map(n => ({ n, b }))).slice(0, CORREDORES).map(({ n, b }) => {
-      const r = { n, b, x: b.grupo.position.x + n.caja.position.x, z: b.grupo.position.z + n.caja.position.z, mx: 0, mz: 0, vel: 2 + Math.random() * 0.7, dado: false, punto: new THREE.Vector3() };
-      n.corredor = true; nuevaMeta(r); return r;
-    });
+    parte = 'plaza'; faseB = ''; elegido = null; ui.ponerFrase(null); ui.ponerConsigna(NIVEL4.consignaA); ui.ponerGlosa(NIVEL4.glosaA);
+    const ultimo = conjuntos.find(c => c.parada === FRASES_B - 1) ?? conjuntos[0];                   // los niños de la última parada corren a la plaza delante de la carroza
+    let publico = conjuntos.find(c => c.parada === FRASES_B);
+    if (!publico) { publico = conjuntos.filter(c => c !== ultimo).reduce((a, b) => a.parada < b.parada ? a : b); ponerB(publico, FRASES_B, true); }
+    for (const b of ultimo.lados) for (const n of b.ninos) if (!n.corredor) tomar(n, b, ultimo);
+    for (const b of publico.lados) tomar(b.ninos[1], b, publico);
+    const orden = barajar(PARADAS);
+    corredores = libres.filter(a => a.c === ultimo || a.c === publico).slice(0, CORREDORES);
+    corredores.forEach((a, i) => { a.frase = orden[i]; a.dado = false; a.anda = a.vaga = true; a.salta = 0; a.vel = 2 + Math.random() * 0.7; enPlaza(a); });
+    for (const bd of banderas) { bd.g.visible = true; bd.sitios = 0; } kBandera = 0;
     avance();
   }
-  function dar(r) {
-    if (r.dado) return;
-    r.dado = true; dados++; avance(); chispas(r.punto, 3, 1.2); fiesta = 1.2; ui.sonar('bien'); if (elegido === r) elegido = null;
-    if (dados === CORREDORES) { ui.ponerGlosa(null); pausa = 1.4; alAcabarPausa = final; }
+  function dar(a) {
+    if (a.dado) return;
+    const item = NIVEL4.frases[a.frase], bd = banderas[item.pais === 'espana' ? 0 : 1], i = bd.sitios++;
+    a.dado = true; dados++; avance(); chispas(a.punto, 3, 1.2); if (elegido === a) elegido = null;
+    a.salta = 99; a.espera = 0.9; a.vaga = false; a.anda = true; a.vel = 2.8; a.mx = bd.s * X_BANDERA + (i - 1.5) * 0.85; a.mz = Z_BANDERA + 1 + (i % 2) * 0.6;      // un saltito y corre bajo su banderola
+    ui.ponerFrase(item.frase, true, NIVEL4.paises[item.pais]); ui.ponerGlosa(null); ui.sonar('bien'); pausa = 2;
+    alAcabarPausa = dados === CORREDORES ? final : () => ui.ponerFrase(null);
   }
-  function final() {
-    parte = 'fin'; terminado = true; tiempo = 0; elegido = null; ui.ponerFrase(null); ui.modoCine(true); ui.sonar('estrella'); marcarAccionPosible(false); rey.jugar('Saluer');
-    for (const c of conjuntos) for (const b of c.lados) { b.festeja = true; b.pais = null; }
+  function final() {                                               // fiesta: fuegos artificiales, lluvia de caramelos y, enseguida, las ocho frases juntas
+    parte = 'fin'; terminado = true; tiempo = 0; elegido = null; fiesta = 1e9; ui.ponerFrase(null); ui.contador(null); ui.modoCine(true); ui.sonar('estrella'); marcarAccionPosible(false); rey.jugar('Saluer');
+    fuegos.visible = true; for (const c of conjuntos) for (const b of c.lados) { b.festeja = true; b.pais = null; }
+  }
+  function salir() {
+    if (parte !== 'fin') return;
+    parte = 'salida'; marcarAccionPosible(false); ui.seguir(false); ui.mural(null); alTerminar({ primeras, total: PARADAS + FRASES_B });
   }
 
-  // tocar o hacer clic: un grupo o su banderola (A), un rótulo de arco (B), un niño que corre (C)
+  // tocar o hacer clic: un grupo o su banderola (A), un niño o su pancarta (B), un niño que corre (C)
   const lienzo = renderer.domElement;
   function alTocar(e) {
     const cerca = Math.max(110, innerHeight * 0.2);
@@ -281,57 +347,46 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
       if (!listo()) return;
       const d = activo.lados.map(b => Math.min(distancia(b.punto, e), distancia(b.puntoCartel, e))), l = d[0] < d[1] ? 0 : 1;
       if (d[l] < cerca && d[1 - l] - d[l] > 24) { elegido = activo.lados[l]; lanzar(elegido); }
-    } else if (parte === 'arcos') {
-      if (faseB !== 'pregunta' || rotulos.some(r => r.k < 1)) return;
-      const d = rotulos.map(r => distancia(r.punto, e)), l = d[0] < d[1] ? 0 : 1;
-      if (d[l] < cerca * 1.3) elegirCarril(l ? 1 : -1);
-    } else if (parte === 'plaza') {
+    } else if (parte === 'formar' || parte === 'plaza') {
+      if (parte === 'formar' && !listoB()) return;
       let mejor = null, d0 = cerca * 0.8;
-      for (const r of corredores) { if (r.dado) continue; const d = distancia(r.punto, e); if (d < d0) { d0 = d; mejor = r; } }
+      for (const a of parte === 'plaza' ? corredores : activoB.portadores) {
+        if (parte === 'plaza' ? a.dado : !a.p || a.p.usado) continue;
+        const d = Math.min(distancia(a.punto, e), a.p ? distancia(a.p.punto, e) : 1e9); if (d < d0) { d0 = d; mejor = a; }
+      }
       if (mejor) { elegido = mejor; lanzar(mejor); }
     }
   }
   lienzo.addEventListener('pointerdown', alTocar);
-  escena.userData.soltar = () => { fuera = true; lienzo.removeEventListener('pointerdown', alTocar); marcarAccionPosible(false); ui.demo(null); ui.contador(null); ui.fundido(false); };
+  escena.userData.soltar = () => {
+    fuera = true; lienzo.removeEventListener('pointerdown', alTocar); marcarAccionPosible(false); ui.contador(null); ui.seguir(false); ui.mural(null); ui.fundido(false);
+    for (const { t } of texTrozo.values()) t.dispose();
+  };
 
   const girar = (meta, k) => { const d = meta - rey.objeto.rotation.y; rey.objeto.rotation.y += Math.atan2(Math.sin(d), Math.cos(d)) * Math.min(1, k); };   // por el camino más corto
-  const origen = new THREE.Vector3(), aux = new THREE.Vector3(), aux2 = new THREE.Vector3(), m = new THREE.Matrix4(), e3 = new THREE.Euler(), uno = new THREE.Vector3(1, 1, 1);
+  const origen = new THREE.Vector3(), aux = new THREE.Vector3(), dirCam = new THREE.Vector3(), m = new THREE.Matrix4(), e3 = new THREE.Euler(), uno = new THREE.Vector3(1, 1, 1);
   const suave = k => k * k * (3 - 2 * k);
   function actualizar(dt) {
     tiempo += dt; if (fiesta > 0) fiesta -= dt;
     if (pausa > 0) { pausa -= dt; if (pausa <= 0) { const f = alAcabarPausa; alAcabarPausa = null; f?.(); } }
-    if (finDemo && performance.now() > finDemo) { finDemo = 0; ui.demo(null); }
-    const mando = leerMando();
+    const mando = leerMando(), accion = tomarAccion();
 
-    // la carroza avanza sola y espera la respuesta (sin reloj): en la parada (A), ante el arco (B), en la plaza (C)
-    let limite = z, vel = VEL;
-    if (parte === 'calle') limite = zParada(parada);
-    else if (parte === 'plaza') limite = Z_PLAZA;
-    else if (parte === 'arcos') {
-      const zA = zArco(Math.min(arco, ARCOS - 1)), tope = zA + ANTE_ARCO, enCarril = carril !== 0 && Math.abs(xC - carril * CARRIL) < 0.25;
-      vel = VEL_B; limite = faseB === 'pasa' ? zA - TRAS_ARCO - 1 : arco < ARCOS ? zArco(arco) + ANTE_ARCO : Z_PLAZA;
-      if (Math.abs(mando.x) < 0.3) palancaLibre = true;
-      if (faseB === 'pregunta' && palancaLibre && Math.abs(mando.x) > 0.5 && rotulos.every(r => r.k >= 1)) elegirCarril(mando.x > 0 ? 1 : -1);
-      if (faseB === 'pregunta' && z <= tope + 0.02 && enCarril) {
-        if (carril === (ladoB ? 1 : -1)) acertarB();                                            // pasa bajo el arco
-        else if (falloCarril !== carril) { falloCarril = carril; erroresB++; rotulos[1 - ladoB].rojo = 1.2; iluminar(arco, 1 - ladoB, true); ui.decirNo(); }      // el arco no deja pasar
-      }
-      if (faseB === 'pasa' && encoge < 0 && escArco[arco] === 1 && z < zA - 0.2) { encoge = arco; rotulos[ladoB].ver = false; chispas(aux2.set(xC, Y_ARCO + RY_ARCO, zA), 8, 3.2); }     // el Rey ya pasó: el arco se deshace en caramelos
-      if (faseB === 'pasa' && z < zA - TRAS_ARCO) { faseB = 'libre'; rotulos[ladoB].ver = false; if (escArco[arco] > 0) { ponerArco(arco, 0); encoge = -1; } arco++; }
-      if (faseB === 'libre' && pausa <= 0) { if (arco < ARCOS) preguntarB(); else empezarC(); }
-    }
-    if (z > limite && !terminado && parte !== 'cambio') z = Math.max(limite, z - vel * dt);
-    const xAntes = xC; if (faseB !== 'pasa') xC += THREE.MathUtils.clamp(carril * CARRIL - xC, -3.2 * dt, 3.2 * dt);
-    giroC += (-(xC - xAntes) / Math.max(dt, 1e-3) * 0.055 - giroC) * Math.min(1, dt * 6);
-    carroza.position.set(xC, Math.sin(tiempo * 4.1) * 0.012, z); carroza.rotation.z = Math.sin(tiempo * 2.3) * 0.008; carroza.rotation.y = giroC;
-    camara.position.set(1.6 + xC * 0.55, 6.3, z + 6.2); camara.lookAt(-0.2 + xC * 0.55, 1.7, z - 11);       // por encima del respaldo del trono
+    // la carroza avanza sola y espera la respuesta (sin reloj): en la parada (A y B) y en la plaza (C)
+    const limite = parte === 'calle' ? zParada(parada) : parte === 'formar' ? (faseB === 'hecha' ? z : zB(nB)) : parte === 'plaza' ? Z_PLAZA : z;
+    if (z > limite && !terminado && parte !== 'cambio') z = Math.max(limite, z - VEL * dt);
+    if (parte === 'formar') for (const c of conjuntos) if (!c.corta && c.parada < FRASES_B && z <= zB(c.parada) + CORTE_B) { c.corta = true; for (const a of c.portadores) { a.mx = a.fx; a.mz = a.fz; a.anda = true; } }
+    if (parte === 'formar' && faseB === 'viaje' && z <= zB(nB) + VER_B) levantar();
+    carroza.position.set(0, Math.sin(tiempo * 4.1) * 0.012, z); carroza.rotation.z = Math.sin(tiempo * 2.3) * 0.008;
+    miraY += ((terminado ? 4.6 : 1.7) - miraY) * Math.min(1, dt * 1.1);                              // al final la cámara sube hacia el cielo: los fuegos
+    camara.position.set(1.6, 6.3, z + 6.2); camara.lookAt(-0.2, miraY, z - 11);                      // por encima del respaldo del trono
     const campo = Math.min(100, 2 * THREE.MathUtils.radToDeg(Math.atan(Math.max(0.5206, 0.66 / camara.aspect))));      // pantalla estrecha: campo más ancho, los dos grupos caben
     if (Math.abs(camara.fov - campo) > 0.01) { camara.fov = campo; camara.updateProjectionMatrix(); }
 
     // los grupos: el que queda detrás de la cámara pasa tres paradas más adelante
-    const parpadeo = Math.sin(tiempo * 9), ultima = parte === 'calle' ? PARADAS : parte === 'arcos' ? PARADAS + 1 : -99;
+    const parpadeo = Math.sin(tiempo * 9);
     for (const c of conjuntos) {
-      if (c.parada + CONJUNTOS <= ultima && z < zGrupo(c.parada) - 3) colocar(c, c.parada + CONJUNTOS, true);
+      if (parte === 'calle' && c.parada + CONJUNTOS <= PARADAS && z < zGrupo(c.parada) - 3) colocar(c, c.parada + CONJUNTOS, true);
+      else if (parte === 'formar' && c.parada + CONJUNTOS <= FRASES_B && z < zB(c.parada) - 14.6) ponerB(c, c.parada + CONJUNTOS, true);
       if (c.aparece < 1) c.aparece = Math.min(1, c.aparece + dt * 2);
       for (const b of c.lados) {
         if (b.cambio || b.mostrado !== b.pais) { b.k = Math.max(0, b.k - dt * 5); if (b.k <= 0) { b.mostrado = b.pais; b.cambio = false; for (const id in b.carteles) b.carteles[id].visible = id === b.mostrado; } }
@@ -344,49 +399,62 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
           if (n.corredor) continue;
           n.caja.scale.setScalar(Math.max(0.01, suave(c.aparece)));
           n.modelo.position.y = n.y0 + (b.festeja || fiesta > 0 ? Math.abs(Math.sin(tiempo * 7 + n.fase)) * 0.3 : 0);        // con caramelo: saltitos
-          n.caja.rotation.y = Math.atan2(xC - b.grupo.position.x - n.caja.position.x, z - 1 - b.grupo.position.z - n.caja.position.z)      // miran al Rey
+          n.caja.rotation.y = Math.atan2(-b.grupo.position.x - n.caja.position.x, z - 1 - b.grupo.position.z - n.caja.position.z)      // miran al Rey
             + (b.duda > 0 ? Math.sin(tiempo * 24) * 0.45 * b.duda / 0.6 : 0);                                                     // « no »
         }
       }
     }
-    // los rótulos del arco y sus bombillas
-    for (const r of rotulos) {
-      r.k = THREE.MathUtils.clamp(r.k + (r.ver ? dt * 3.5 : -dt * 5), 0, 1); r.sp.visible = r.k > 0.01; if (r.rojo > 0) r.rojo -= dt;
-      const e = suave(r.k) * (faseB === 'pregunta' && carril === r.s ? 1.1 : 1);
-      r.sp.scale.set(ANCHO_ROTULO * e, ALTO_ROTULO * e, 1); r.sp.position.x = r.punto.x + (r.rojo > 0 ? Math.sin(tiempo * 40) * 0.1 : 0); r.sp.material.color.set(r.rojo > 0 ? 0xff9a8a : 0xffffff);
-    }
-    if (encoge >= 0) { const k = Math.max(0, escArco[encoge] - dt * 3); ponerArco(encoge, k); if (k === 0) encoge = -1; }
-    if (luces) { luces.t += dt; const fin = luces.t > (luces.rojo ? 1.2 : 3.4); colorear(luces, fin); if (fin) luces = null; }
-    // los niños que corren: el que va a recibir el caramelo se para y mira al Rey
-    for (const r of corredores) {
-      const n = r.n, quieto = r.dado || r === lanzando || r === enVuelo; let rumbo;
-      if (quieto) { n.correr(false); rumbo = Math.atan2(-r.x, z - 1 - r.z); }
-      else {
-        const dx = r.mx - r.x, dz = r.mz - r.z, d = Math.hypot(dx, dz);
-        if (d < 0.3) nuevaMeta(r); else { r.x += dx / d * r.vel * dt; r.z += dz / d * r.vel * dt; }
-        rumbo = Math.atan2(dx, dz); n.correr(true); n.mixer.update(dt * r.vel / 2.3);
+    // los niños sueltos: van a su meta corriendo; quietos, miran al Rey. El que va a recibir el caramelo se para
+    for (const a of libres) {
+      const n = a.n; let rumbo = 0, corre = false;
+      if (a.espera > 0) a.espera -= dt;
+      else if (a.anda && a !== lanzando && a !== enVuelo) {
+        const dx = a.mx - a.x, dz = a.mz - a.z, d = Math.hypot(dx, dz);
+        if (d < 0.3) { if (a.vaga) enPlaza(a); else { a.anda = false; if (a.dado) a.salta = 0; } }
+        else { a.x += dx / d * a.vel * dt; a.z += dz / d * a.vel * dt; rumbo = Math.atan2(dx, dz); corre = true; }
       }
+      if (!corre) rumbo = Math.atan2(-a.x, z - 1 - a.z) + (a.duda > 0 ? Math.sin(tiempo * 24) * 0.45 * a.duda / 0.6 : 0);
+      if (a.duda > 0) a.duda -= dt; if (a.salta > 0) a.salta -= dt;
+      n.correr(corre); if (corre) n.mixer.update(dt * a.vel / 2.3);
       const dg = rumbo - n.caja.rotation.y; n.caja.rotation.y += Math.atan2(Math.sin(dg), Math.cos(dg)) * Math.min(1, dt * 9);
-      n.caja.scale.setScalar(1); n.caja.position.set(r.x - r.b.grupo.position.x, Math.abs(r.x) > ANCHO ? 0 : -0.16, r.z - r.b.grupo.position.z);
-      n.modelo.position.y = n.y0 + (r.dado ? Math.abs(Math.sin(tiempo * 7 + n.fase)) * 0.3 : 0); r.punto.set(r.x, 1.2, r.z);
+      n.caja.scale.setScalar(Math.max(0.01, suave(a.c.aparece))); n.caja.position.set(a.x - a.b.grupo.position.x, Math.abs(a.x) > ANCHO ? 0 : -0.16, a.z - a.b.grupo.position.z);
+      n.modelo.position.y = n.y0 + (!corre && (a.salta > 0 || fiesta > 0) ? Math.abs(Math.sin(tiempo * 7 + n.fase)) * 0.3 : 0); a.punto.set(a.x, 1.2, a.z);
     }
+    // las pancartas: el mismo tamaño en pantalla en todas las paradas (crecen mientras la carroza se acerca, para no pisarse de lejos); la que toca parpadea tras dos errores
+    camara.getWorldDirection(dirCam);
+    const porPunto = altoPancarta() / 250 * 2 * Math.tan(THREE.MathUtils.degToRad(camara.fov) / 2) / innerHeight, bueno = erroresB >= 2 ? esperado() : null;
+    for (const p of pancartas) {
+      p.k = THREE.MathUtils.clamp(p.k + (p.ver ? dt * 3.5 : -dt * 5), 0, 1); const a = p.a; p.sp.visible = p.asta.visible = !!a && p.k > 0.01; if (!p.sp.visible) continue;
+      if (p.rojo > 0) p.rojo -= dt;
+      const ayuda = !p.usado && a.texto === bueno, suelo = Math.abs(a.x) > ANCHO ? 0.16 : 0;
+      p.punto.set(a.x + (p.rojo > 0 ? Math.sin(tiempo * 40) * 0.1 : 0), Y_PANCARTA + suelo, a.z);
+      const hondo = aux.copy(p.punto).sub(camara.position).dot(dirCam), falta = Math.max(0, z - zB(Math.min(a.c.parada, FRASES_B - 1)));
+      p.cerca = Math.max(0.4, (hondo + falta * dirCam.z) / hondo);                                    // 1 con la carroza parada; menos mientras llega
+      const u = porPunto * hondo * p.cerca * suave(p.k) * (ayuda ? 1 + parpadeo * 0.12 : a === elegido ? 1.1 : 1);
+      p.sp.position.copy(p.punto); p.sp.scale.set(p.tex.w * u, p.tex.h * u, 1); p.sp.material.color.set(p.rojo > 0 ? 0xff9a8a : 0xffffff); p.sp.material.opacity = ayuda && parpadeo < -0.3 ? 0.55 : 1;
+      p.asta.position.set(a.x, 0.95 + suelo, a.z); p.asta.scale.y = Math.max(0.01, (Y_PANCARTA - 0.95) * suave(p.k));
+    }
+    if (parte === 'plaza' || terminado) { kBandera = Math.min(1, kBandera + dt * 2); for (const bd of banderas) bd.g.scale.y = Math.max(0.01, suave(kBandera)); }
 
     // elegir el blanco con el teclado o la palanca (izquierda / derecha) y lanzar con Acción
     const lado = mando.x > 0.5 ? 1 : mando.x < -0.5 ? -1 : 0;
     if (parte === 'calle') {
       if (!listo()) elegido = null;
       else if (lado && elegido !== activo.lados[lado > 0 ? 1 : 0]) { elegido = activo.lados[lado > 0 ? 1 : 0]; ui.sonar('toque'); }
-    } else if (parte === 'plaza') {
-      if (elegido?.dado) elegido = null;
-      const libres = corredores.filter(r => !r.dado).map(r => ({ r, x: enPantalla(r.punto).x })).sort((a, b) => a.x - b.x);
-      if (lado && lado !== ladoAntes && libres.length) { const i = libres.findIndex(o => o.r === elegido); elegido = libres[i < 0 ? Math.floor(libres.length / 2) : THREE.MathUtils.clamp(i + lado, 0, libres.length - 1)].r; ui.sonar('toque'); }
+    } else if (parte === 'formar' || parte === 'plaza') {
+      const posibles = parte === 'plaza' ? corredores.filter(a => !a.dado) : listoB() ? activoB.portadores.filter(a => a.p && !a.p.usado) : [];
+      if (elegido && !posibles.includes(elegido)) elegido = null;
+      if (lado && lado !== ladoAntes && posibles.length) {
+        const orden = posibles.map(a => ({ a, x: enPantalla(a.punto).x })).sort((p, q) => p.x - q.x), i = orden.findIndex(o => o.a === elegido);
+        elegido = orden[i < 0 ? Math.floor(orden.length / 2) : THREE.MathUtils.clamp(i + lado, 0, orden.length - 1)].a; ui.sonar('toque');
+      }
     } else elegido = null;
     ladoAntes = lado;
-    if (tomarAccion()) lanzar(elegido);
+    if (accion) lanzar(elegido);
     marcarAccionPosible(!!elegido && !lanzando && !enVuelo && pausa <= 0);
     marca.visible = aro.visible = !!elegido;
     if (elegido) {
-      const talla = parte === 'plaza' ? 0.42 : 1;                  // un niño solo o un grupo
+      const talla = parte === 'calle' ? 1 : 0.42;                  // un grupo o un niño solo
       marca.position.copy(elegido.punto); marca.position.y -= 0.35; marca.scale.setScalar(5.2 * talla * (1 + Math.sin(tiempo * 6) * 0.1)); marca.material.opacity = 0.5;
       aro.position.set(elegido.punto.x, 0.24, elegido.punto.z); aro.scale.setScalar(talla * (1 + Math.sin(tiempo * 6) * 0.05));
     }
@@ -394,7 +462,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     // el gesto: el caramelo sale de la mano a mitad del clip; entre dos lanzamientos el Rey saluda
     if (lanzando) {
       const antes = tLanzar; tLanzar += dt;
-      girar(Math.atan2(lanzando.punto.x - xC, lanzando.punto.z - (z - 1)), dt * 8);
+      girar(Math.atan2(lanzando.punto.x, lanzando.punto.z - (z - 1)), dt * 8);
       if (antes < 0.55 && tLanzar >= 0.55) {
         const b = lanzando, s = serie; escena.updateMatrixWorld(true); if (mano) mano.getWorldPosition(origen); else origen.set(0.4, 2.9, z - 1);
         const d = origen.distanceTo(b.punto); enVuelo = b;
@@ -404,11 +472,25 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     } else if (!terminado) { girar(Math.PI, dt * 3); if (!rey.nombre) rey.jugar('Saluer'); }
     rey.actualizar(dt);
 
-    // final: lluvia de caramelos
+    // final: lluvia de caramelos y fuegos; después, las ocho frases en dos columnas. Se sigue con Acción (un toque en la pantalla no basta: el alumno lee a su ritmo)
     if (terminado) {
-      lluvia += dt * 26;
+      lluvia += dt * 18;
       while (lluvia >= 1) { lluvia--; aux.set((Math.random() - 0.5) * 13, 8 + Math.random() * 3, z + 1 - Math.random() * 13); soltarCaramelo(aux, new THREE.Vector3(aux.x + (Math.random() - 0.5) * 2, 0.12, aux.z), 1.5 + Math.random() * 0.6, 0, null); }
-      if (tiempo > 6 && parte === 'fin') { parte = 'salida'; alTerminar({ primeras, total: PARADAS + ARCOS }); }
+      escena.backgroundIntensity = Math.max(0.14, escena.backgroundIntensity - dt * 0.9);           // el cielo se oscurece: los fuegos se ven
+      if (tiempo > proximoFuego) { cohete(); proximoFuego = tiempo + 0.3 + Math.random() * 0.45; }
+      for (let i = 0; i < N_FUEGO; i++) {
+        if (tFuego[i] <= 0) continue;
+        const j = i * 3, freno = Math.max(0, 1 - 1.5 * dt); tFuego[i] -= dt; vFuego[j] *= freno; vFuego[j + 1] = vFuego[j + 1] * freno - 2 * dt; vFuego[j + 2] *= freno;
+        pFuego[j] += vFuego[j] * dt; pFuego[j + 1] += vFuego[j + 1] * dt; pFuego[j + 2] += vFuego[j + 2] * dt;
+        const luz = Math.max(0, Math.min(1, tFuego[i] / 0.9)); cFuego[j] = bFuego[j] * luz; cFuego[j + 1] = bFuego[j + 1] * luz; cFuego[j + 2] = bFuego[j + 2] * luz;
+      }
+      geoFuego.attributes.position.needsUpdate = geoFuego.attributes.color.needsUpdate = true;
+      if (parte === 'fin') {
+        if (!muralVisto && tiempo > 3.2) { muralVisto = true; ui.mural(['espana', 'francia'].map(id => [NIVEL4.paises[id], NIVEL4.frases.filter(f => f.pais === id).map(f => f.frase)])); }
+        if (!puedeSeguir && tiempo > 7.5) { puedeSeguir = true; ui.seguir(true); }
+        marcarAccionPosible(puedeSeguir);
+        if (tiempo > 45 || (puedeSeguir && accion)) salir();
+      }
     }
     let cambio = false;
     for (let i = 0; i < MAX; i++) {
@@ -422,45 +504,54 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   }
 
   preguntar(cola[0]);
-  const respuestaB = () => NIVEL4.etiquetas[NIVEL4.huecos[itemB][1]].join(' ');
   return {
     escena, camara, actualizar,
     profe: {
-      respuesta: () => parte === 'calle' && actual !== null ? NIVEL4.paises[NIVEL4.frases[actual].pais] : parte === 'arcos' && itemB !== null ? respuestaB() : '',
+      respuesta: () => parte === 'calle' && actual !== null ? NIVEL4.paises[NIVEL4.frases[actual].pais] : parte === 'formar' && faseB === 'pregunta' ? NIVEL4.frases[itemsB[nB]].frase : '',
       saltar() {
-        if (terminado || parte === 'cambio') return;
-        if (pausa > 0) { pausa = 0.001; if (parte === 'arcos' && faseB === 'pasa') z = Math.min(z, zArco(arco) - TRAS_ARCO - 0.01); return; }
+        if (parte === 'cambio' || parte === 'salida') return;
+        if (parte === 'fin') { salir(); return; }
+        if (pausa > 0) { pausa = 0.001; return; }
         if (parte === 'calle') { if (actual !== null) { errores = Math.max(errores, 1); z = Math.min(z, zParada(parada) + 1); acertar(activo.lados[ladoBueno]); } else z = Math.min(z, zParada(parada)); }
-        else if (parte === 'arcos') {
-          if (faseB === 'pregunta') { erroresB = Math.max(erroresB, 1); carril = ladoB ? 1 : -1; xC = carril * CARRIL; z = Math.min(z, zArco(arco) + ANTE_ARCO); }
-          else z = Math.min(z, zArco(Math.min(arco, ARCOS - 1)) - TRAS_ARCO - 0.01);
-        } else if (parte === 'plaza') { z = Z_PLAZA; const r = corredores.find(r => !r.dado); if (r) dar(r); }
+        else if (parte === 'formar') {
+          if (faseB === 'viaje') z = Math.min(z, zB(nB) + VER_B - 0.1);
+          else if (faseB === 'pregunta') { erroresB = Math.max(erroresB, 1); paso = NIVEL4.trozos[itemsB[nB]].length; z = Math.min(z, zB(nB) + 1); acertarB(); }
+        } else if (parte === 'plaza') { z = Z_PLAZA; const a = corredores.find(a => !a.dado); if (a) dar(a); }
       },
     },
     prueba: {
       tocar(que, enCartel = false) {
         let p3;
-        if (parte === 'arcos') p3 = rotulos[que === 'buena' ? ladoB : que === 'mala' ? 1 - ladoB : que].punto;
-        else if (parte === 'plaza') p3 = corredores[que].punto;
+        if (parte === 'formar') {
+          const libresB = activoB.portadores.filter(a => a.p && !a.p.usado), a = que === 'buena' ? libresB.find(a => a.texto === esperado()) : que === 'mala' ? libresB.find(a => a.texto !== esperado()) : activoB.portadores[que];
+          p3 = enCartel ? a.p.punto : a.punto;
+        } else if (parte === 'plaza') p3 = corredores[que].punto;
         else { const b = activo.lados[que === 'buena' ? ladoBueno : que === 'mala' ? 1 - ladoBueno : que]; p3 = enCartel ? b.puntoCartel : b.punto; }
         const p = enPantalla(p3); return { x: p.x, y: p.y };
       },
       avanzar(s) { tiempo += s; },
       ir(a) {                                                      // atajos de las pruebas
-        if (a === 'arcos' && parte === 'calle') { hechas = PARADAS; actual = null; elegido = null; pausa = 0; alAcabarPausa = null; for (const b of activo.lados) b.pais = null; pasarAB(); }
-        if (a === 'plaza' && parte === 'arcos') { hechas = PARADAS + ARCOS; arco = ARCOS; itemB = null; faseB = 'libre'; pausa = 0; carril = 0; z = zArco(ARCOS - 1) - 3; for (const r of rotulos) r.ver = false; for (let g = 0; g < ARCOS; g++) ponerArco(g, 0); }
+        if (a === 'formar' && parte === 'calle') { hechas = PARADAS; actual = null; elegido = null; pausa = 0; alAcabarPausa = null; for (const b of activo.lados) b.pais = null; pasarAB(); }
+        if (a === 'plaza' && parte === 'formar') {
+          hechas = PARADAS + FRASES_B; nB = FRASES_B; pausa = 0; alAcabarPausa = null; z = zB(FRASES_B - 1); for (const p of pancartas) { p.ver = false; p.k = 0; }
+          ponerB(conjuntos[0], FRASES_B - 1, false); ponerB(conjuntos[1], FRASES_B, false); ui.ponerFrase(null); empezarC();
+        }
       },
-      acercar() { if (parte === 'arcos' && faseB === 'pregunta') z = Math.min(z, zArco(arco) + ANTE_ARCO + 1.5); },
+      acercar() { if (parte === 'formar' && faseB === 'viaje') z = Math.min(z, zB(nB) + VER_B + 0.4); },
       estado: () => ({ parte, z, hechas, primeras, pausa, terminado, lanzando: !!lanzando, enVuelo: !!enVuelo, anim: rey.nombre,
         // parte A
         parada, meta: zParada(parada), errores, repaso: repaso.length, enRepaso, listo: listo(),
         frase: actual === null ? null : NIVEL4.frases[actual].frase, buena: actual === null ? null : NIVEL4.frases[actual].pais, ladoBueno, lados: activo.lados.map(b => b.mostrado),
-        elegido: !elegido ? null : parte === 'plaza' ? corredores.indexOf(elegido) : activo.lados.indexOf(elegido), conjuntos: conjuntos.map(c => c.parada), festejan: conjuntos.map(c => c.lados.map(b => b.festeja)),
+        elegido: !elegido ? null : parte === 'plaza' ? corredores.indexOf(elegido) : parte === 'formar' ? activoB.portadores.indexOf(elegido) : activo.lados.indexOf(elegido),
+        conjuntos: conjuntos.map(c => c.parada), festejan: conjuntos.map(c => c.lados.map(b => b.festeja)),
         // parte B
-        arco, faseB, carril, xC, ladoB, erroresB, tope: zArco(Math.min(arco, ARCOS - 1)) + ANTE_ARCO, listoB: faseB === 'pregunta' && rotulos.every(r => r.k >= 1),
-        hueco: itemB === null ? null : NIVEL4.huecos[itemB][0], pais: itemB === null ? null : NIVEL4.frases[itemB].pais, respuesta: itemB === null ? null : respuestaB(), rotulos: rotulos.map(r => r.ver ? r.id : null),
+        nB, faseB, paso, erroresB, listoB: listoB(), metaB: zB(Math.min(nB, FRASES_B - 1)), esperado: esperado(),
+        fraseB: parte === 'formar' && nB < FRASES_B ? NIVEL4.frases[itemsB[nB]].frase : null, paisB: parte === 'formar' && nB < FRASES_B ? NIVEL4.frases[itemsB[nB]].pais : null,
+        pancartas: pancartas.filter(p => p.a && (p.ver || p.usado)).map(p => { const e = enPantalla(p.punto), r = altoPancarta() / 250 * (p.cerca || 1); return { texto: p.texto, usado: p.usado, x: Math.round(e.x), y: Math.round(e.y), ancho: Math.round(p.tex.w * r), alto: Math.round(p.tex.h * r) }; }),
+        portadores: parte === 'formar' && activoB ? activoB.portadores.map(a => a.texto) : [], trozosB: parte === 'formar' && nB < FRASES_B ? NIVEL4.trozos[itemsB[nB]].map(rotulo) : [], libres: libres.length,
         // parte C
-        dados, corredores: corredores.map(r => ({ dado: r.dado, x: +r.x.toFixed(2), z: +r.z.toFixed(2), corre: r.n.corre })) }),
+        dados, mural: muralVisto, seguir: puedeSeguir, banderas: banderas.map(b => b.sitios),
+        corredores: corredores.map(a => ({ dado: a.dado, x: +a.x.toFixed(2), z: +a.z.toFixed(2), corre: a.n.corre, pais: NIVEL4.frases[a.frase].pais })) }),
     },
   };
 }

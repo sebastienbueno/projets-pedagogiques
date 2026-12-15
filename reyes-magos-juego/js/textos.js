@@ -87,15 +87,15 @@ export const NIVEL3 = {
   },
 };
 
-// Tres partes. A: las ocho frases, una por parada (¿España o Francia?). B: las mismas frases con un hueco, bajo los arcos de luces.
-// C: caramelos para los niños de la plaza, sin texto que leer.
-// Nada nuevo: los huecos y las etiquetas salen palabra por palabra de las ocho frases; la consigna de los arcos es la del nivel 2.
+// Tres partes. A: las ocho frases, una por parada (¿España o Francia?). B: cuatro frases que hay que formar, trozo a trozo,
+// con las pancartas de los niños. C: en la plaza, cada niño que recibe un caramelo trae una frase y va bajo su país; al final, las ocho frases juntas.
+// Nada nuevo salvo la consigna de B, validada por el profesor: los trozos salen palabra por palabra de las ocho frases.
 export const NIVEL4 = {
   consignaA: 'LANZO caramelos a los niños.',
   consignaB: '¿España o Francia? LANZO un caramelo.',
-  consignaArcos: 'PASO por el arco correcto.',
+  consignaFormar: 'FORMO la frase.',
   glosaA: [['lanzo', 'je lance']],
-  glosaArcos: [['paso por', 'je passe par'], ['el arco', "l'arche"]],
+  glosaFormar: [['formo', 'je forme']],
   paises: { espana: 'ESPAÑA', francia: 'FRANCIA' },
   frases: [
     { frase: 'Los Reyes Magos traen los regalos.', pais: 'espana' },
@@ -107,18 +107,16 @@ export const NIVEL4 = {
     { frase: 'El 5 de enero hay una cabalgata.', pais: 'espana' },
     { frase: 'El 6 de enero comen la galette des Rois.', pais: 'francia' },
   ],
-  // rótulos de los arcos, en dos líneas
-  etiquetas: { reyes: ['LOS REYES', 'MAGOS'], noel: ['PAPÁ', 'NOEL'], e5: ['5 DE', 'ENERO'], e6: ['6 DE', 'ENERO'], d25: ['25 DE', 'DICIEMBRE'] },
-  // mismo orden que frases: [frase con hueco, etiqueta correcta, otras etiquetas posibles]
-  huecos: [
-    ['____ traen los regalos.', 'reyes', ['noel']],
-    ['____ trae los regalos.', 'noel', ['reyes']],
-    ['Los regalos llegan el ____.', 'e6', ['d25', 'e5']],
-    ['Los regalos llegan el ____.', 'd25', ['e6', 'e5']],
-    ['Los niños escriben a ____.', 'reyes', ['noel']],
-    ['Los niños escriben a ____.', 'noel', ['reyes']],
-    ['El ____ hay una cabalgata.', 'e5', ['e6', 'd25']],
-    ['El ____ comen la galette des Rois.', 'e6', ['e5', 'd25']],
+  // mismo orden que frases: los tres trozos de cada una. Las frases van por parejas (España, Francia) sobre el mismo tema.
+  trozos: [
+    ['Los Reyes Magos', 'traen', 'los regalos.'],
+    ['Papá Noel', 'trae', 'los regalos.'],
+    ['Los regalos', 'llegan', 'el 6 de enero.'],
+    ['Los regalos', 'llegan', 'el 25 de diciembre.'],
+    ['Los niños', 'escriben', 'a los Reyes Magos.'],
+    ['Los niños', 'escriben', 'a Papá Noel.'],
+    ['El 5 de enero', 'hay', 'una cabalgata.'],
+    ['El 6 de enero', 'comen', 'la galette des Rois.'],
   ],
 };
 export const FINAL = { titulo: '¡Felices Reyes!', otraVez: 'Jugar otra vez' };
