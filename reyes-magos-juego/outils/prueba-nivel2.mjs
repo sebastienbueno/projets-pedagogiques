@@ -47,7 +47,7 @@ while(true){
   }
   await hasta('window.__nivel.estado().modo==="bien" || window.__nivel.estado().modo==="alba"',120000); if(premier){ await dormir(500); await foto('09-bien-'+clef); }
 }
-await page.keyboard.up('ArrowUp'); e=await E(); console.log('scènes jouées',n,'; premières réponses justes',e.primeras,'/ 10 ; erreurs',e.errores); await dormir(4000); await foto('10-alba');
+await page.keyboard.up('ArrowUp'); e=await E(); console.log('étoiles :', JSON.stringify((await page.locator('#contador').textContent()).trim()), '| classe', await page.locator('#contador').getAttribute('class'), '| visible', await page.locator('#contador').isVisible()); console.log('scènes jouées',n,'; premières réponses justes',e.primeras,'/ 10 ; erreurs',e.errores); await dormir(4000); await foto('10-alba');
 await page.waitForFunction('document.querySelector("#carton-numero").textContent==="3" && !document.querySelector("#carton").hidden',null,{timeout:300000}); console.log('enchaînement vers le niveau 3 : oui');
 console.log('sauvegarde',await page.evaluate('localStorage.getItem("reyes-magos-juego")'));
 console.log('erreurs console',erreurs,'requêtes externes',ext.length);

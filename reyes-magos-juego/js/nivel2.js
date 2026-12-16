@@ -4,12 +4,12 @@
 // arcos, aros (saltando) o camellos mensajeros; primero dos opciones, luego tres, y al final se elige el sujeto.
 // Un error no da la respuesta: el camello rebota, la opción se marca en rojo y se vuelve a elegir.
 import * as THREE from 'three';
-import { asentar, texturaHalo } from './motor.js?v=24';
-import { crearRey, crearCamello, tenir } from './personajes.js?v=24';
-import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=24';
-import * as ui from './interfaz.js?v=24';
-import { REYES, NIVEL2 } from './textos.js?v=24';
-import { texturaEstrella } from './desierto.js?v=24';
+import { asentar, texturaHalo } from './motor.js?v=25';
+import { crearRey, crearCamello, tenir } from './personajes.js?v=25';
+import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=25';
+import * as ui from './interfaz.js?v=25';
+import { REYES, NIVEL2 } from './textos.js?v=25';
+import { texturaEstrella } from './desierto.js?v=25';
 
 const A = 'assets/';
 const CARRIL = 5.7, ANCHO_PISTA = 8.6, LEJOS = 50, PASO = 3, LADO = 76;      // malla del terreno: LADO × LADO casillas de PASO metros
@@ -168,6 +168,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     ui.ponerGlosa([...m.glosa, ...NIVEL2.glosaFrase.filter(([es]) => frase && frase.includes(es.replace(/^la /, '')))]);
   }
   // La primera vez que hace falta un gesto, el juego se detiene un momento y lo enseña con un dibujo animado.
+  ui.contador(0, PLAN.length);                                     // una estrella por frase lograda
   function demo(cual) { if (vistas.has(cual) || window.__sinDemo) return; vistas.add(cual); ui.demo(cual); finDemo = performance.now() + 3000; }
   anunciar('paseo'); ui.ponerFrase(null); ui.pictograma(true); ui.sinAccion(false);
   ui.prepararRegla(NIVEL2.regla, NIVEL2.verbo, NIVEL2.formas, abierta => { enPausa = abierta; });
@@ -213,7 +214,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     anunciar(plan.sujeto ? 'sujeto' : tipo, texto); ui.ponerFrase(texto); modo = 'corre'; demo(tipo);
   }
   function acertar(o) {
-    o.letrero.escribir(o.forma, '#bfeaa8'); if (!fallo) primeras++; numero++;
+    o.letrero.escribir(o.forma, '#bfeaa8'); if (!fallo) primeras++; numero++; ui.contador(numero, PLAN.length);
     ui.ponerFrase(completa(NIVEL2.frases[actual]), true); ui.sonar('bien'); modo = 'bien'; reloj = 2;
   }
   // Error: no se da la respuesta. El camello rebota hacia atrás, la opción queda en rojo y se vuelve a elegir.
@@ -381,7 +382,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
       ir(d) { desvio = THREE.MathUtils.clamp(d, -ANCHO_PISTA, ANCHO_PISTA); },
       poner(zz) { z = zAntes = zz; },
       saltar() { if (salto <= 0) { vSalto = V_SALTO; salto = 0.001; } },
-      alba() { numero = PLAN.length; [...arcos, ...aros].forEach(o => { o.grupo.visible = false; }); muro.visible = false; seguir(); },
+      alba() { numero = PLAN.length; ui.contador(numero, PLAN.length); [...arcos, ...aros].forEach(o => { o.grupo.visible = false; }); muro.visible = false; seguir(); },
       estado: () => ({ modo, tipo, numero, actual, zPaseo, errores, primeras, desvio, z, vel, salto, rebote, zReto, distancia: z - zReto, demo: finDemo > 0, sujeto: !!plan?.sujeto,
         opciones: opciones.map(o => ({ forma: o.forma, desvio: o.desvio, fallado: !!o.fallado })), rocas: datosRoca.filter(r => r.z < 1e8).map(r => ({ x: r.x - centro(r.z), z: r.z })),
         troncos: troncos.filter(t => t.visible && t.userData.z < 1e8).map(t => t.userData.z), buena }),

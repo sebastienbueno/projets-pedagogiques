@@ -1,12 +1,13 @@
 import * as THREE from 'three';
-import { renderer, ajustar, crearCargador, liberar, texturaHalo } from './motor.js?v=24';
-import { crearRey } from './personajes.js?v=24';
-import * as ui from './interfaz.js?v=24';
-import { NIVELES, IDS, REYES, FINAL, PROFE, NO_CARGA, CUADERNO } from './textos.js?v=24';
+import { renderer, ajustar, crearCargador, liberar, texturaHalo } from './motor.js?v=25';
+import { crearRey } from './personajes.js?v=25';
+import * as ui from './interfaz.js?v=25';
+import { NIVELES, IDS, REYES, FINAL, PROFE, NO_CARGA, CUADERNO } from './textos.js?v=25';
 
 const CLAVE = 'reyes-magos-juego';
 const NIVELES_LISTOS = 4;                 // niveles ya construidos
-const fabricas = [() => import('./nivel1.js?v=24'), () => import('./nivel2.js?v=24'), () => import('./nivel3.js?v=24'), () => import('./nivel4.js?v=24')];
+const ESTRELLAS = [6, 10, 13, 20];        // estrellas de cada nivel: una por frase lograda. Nivel terminado = todas (no es una nota).
+const fabricas = [() => import('./nivel1.js?v=25'), () => import('./nivel2.js?v=25'), () => import('./nivel3.js?v=25'), () => import('./nivel4.js?v=25')];
 const partida = { heroe: null, hechos: [false, false, false, false], primeras: [null, null, null, null], totales: [null, null, null, null] };
 const MODO_PROFE = location.hash === '#profe' || new URLSearchParams(location.search).has('profe');         // todos los niveles abiertos, botón « Saltar » y respuesta esperada
 try { Object.assign(partida, JSON.parse(localStorage.getItem(CLAVE)) || {}); } catch { /* sin almacenamiento: se juega igual */ }
@@ -52,7 +53,7 @@ document.getElementById('jugar').addEventListener('click', () => { ui.despertarA
 async function intro() {
   ui.ambientar('tema');
   const numero = document.getElementById('carton-numero'); ui.carton('', ''); numero.hidden = true;
-  const { crear } = await import('./intro.js?v=24');
+  const { crear } = await import('./intro.js?v=25');
   let fin = false;
   const terminar = async () => {
     if (fin) return; fin = true; removeEventListener('pointerdown', terminar); removeEventListener('keydown', terminar);
@@ -106,7 +107,8 @@ async function empezar(n) {
   ui.mostrarPantalla(null);
 }
 async function terminar(n, resultado) {
-  partida.hechos[n] = true; partida.primeras[n] = resultado.primeras; partida.totales[n] = resultado.total; guardar();
+  partida.hechos[n] = true; partida.primeras[n] = resultado.primeras; partida.totales[n] = resultado.total; guardar();      // primeras (aciertos a la primera) se guarda pero ya no se enseña
+  if (resultado.total !== ESTRELLAS[n]) console.error(`Estrellas del nivel ${n + 1}: ${resultado.total} en el nivel, ${ESTRELLAS[n]} en el menú.`);
   await ui.fundido(true);
   if (n + 1 < NIVELES_LISTOS) await empezar(n + 1); else await final();
   await ui.fundido(false);
@@ -114,13 +116,13 @@ async function terminar(n, resultado) {
 
 // ---------- pantalla final: la felicitación de los Reyes ----------
 // Los tres Reyes en 3D (victoria.js): la estrella baja, el telón se abre, los Reyes salen, saludan al jugador y le lanzan caramelos.
-// Encima, en HTML: « ¡Muy bien! », « ¡Felices Reyes! » y los aciertos a la primera, nivel por nivel. La escena avisa de cada momento.
+// Encima, en HTML: « ¡Muy bien! », « ¡Felices Reyes! » y las estrellas ganadas, nivel por nivel. La escena avisa de cada momento.
 // La primera vez se ve entera; después (partida.fiesta), un toque en la pantalla o una tecla pasa directamente a la puntuación.
 let turnoFinal = 0, fiestaActual = null, inicioFinal = 0, deGolpe = false;
 async function final() {
   soltar(); const turno = ++turnoFinal; ui.ambientar('fiesta', 'calle');
   const numero = document.getElementById('carton-numero'); ui.carton('', ''); numero.hidden = true;
-  const { crear } = await import('./victoria.js?v=24');
+  const { crear } = await import('./victoria.js?v=25');
   const fiesta = await crear({ heroe: partida.heroe, cargador: crearCargador(ui.progreso) });
   numero.hidden = false; if (turno !== turnoFinal) { liberar(fiesta.escena); return; }
   const p = document.getElementById('final'), lista = document.getElementById('resultados'), muyBien = document.getElementById('muy-bien'); lista.textContent = ''; p.classList.remove('titulo', 'felices', 'cuenta', 'listo');
@@ -129,7 +131,7 @@ async function final() {
   const logros = NIVELES.map((t, i) => {
     const li = document.createElement('li'), num = document.createElement('b'), nombre = document.createElement('span'), nota = document.createElement('i'), cifra = document.createElement('u');
     num.textContent = i + 1; nombre.textContent = t; nota.append(cifra); li.append(num, nombre, nota); lista.append(li);
-    return { li, cifra, n: partida.hechos[i] ? partida.primeras[i] : null, total: partida.totales[i] };
+    return { li, cifra, n: partida.hechos[i] ? ESTRELLAS[i] : null, total: ESTRELLAS[i] };                // nivel terminado: todas sus estrellas
   });
   const sigue = () => turno === turnoFinal && actual === fiesta;
   fiesta.alMomento = m => {
@@ -148,7 +150,7 @@ async function contarFinal(p, logros, sigue) {
   for (const l of logros) {
     if (!sigue()) return; l.li.classList.add('visto');
     if (l.n === null) { l.li.classList.add('sin'); await ui.esperar(350); continue; }                 // nivel no jugado (modo profesor): sin puntuación
-    for (let k = 0; k <= l.n; k++) { if (!sigue()) return; l.cifra.textContent = l.total != null ? `${k} / ${l.total}` : String(k); if (k) ui.sonar('cuenta'); await ui.esperar(Math.min(110, 700 / Math.max(1, l.n))); }
+    for (let k = 0; k <= l.n; k++) { if (!sigue()) return; l.cifra.textContent = `${k} / ${l.total}`; if (k) ui.sonar('cuenta'); await ui.esperar(Math.min(110, 700 / Math.max(1, l.n))); }
     l.li.classList.add('hecho'); ui.sonar('paso'); await ui.esperar(420);
   }
   if (!sigue()) return; ui.sonar('estrella'); p.classList.add('listo');
@@ -223,11 +225,11 @@ for (const id of ['al-cuaderno', 'menu-cuaderno']) document.getElementById(id).a
 document.getElementById('cuaderno-menu').addEventListener('click', e => { e.currentTarget.blur(); alMenu(); });
 
 // ---------- menú de niveles ----------
-// Tarjeta de un nivel: imagen, número, título y, si está hecho, las respuestas correctas a la primera.
+// Tarjeta de un nivel: imagen, número, título y, si está hecho, sus estrellas (todas).
 function tarjeta(i, etiqueta) {
   const t = document.createElement(etiqueta), foto = document.createElement('img'), num = document.createElement('b'), nombre = document.createElement('span'), nota = document.createElement('i');
   t.className = 'tarjeta'; foto.src = `assets/interfaz/nivel${i + 1}.jpg`; foto.alt = ''; foto.draggable = false; num.textContent = i + 1; nombre.textContent = NIVELES[i];
-  if (partida.hechos[i] && partida.primeras[i] != null) { t.classList.add('hecho'); nota.textContent = partida.totales[i] != null ? `${partida.primeras[i]} / ${partida.totales[i]}` : String(partida.primeras[i]); }
+  if (partida.hechos[i]) { t.classList.add('hecho'); nota.textContent = `${ESTRELLAS[i]} / ${ESTRELLAS[i]}`; }
   t.append(foto, num, nombre, nota); return t;
 }
 function menu() {
