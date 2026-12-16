@@ -1,4 +1,4 @@
-import { NO } from './textos.js?v=19';
+import { NO } from './textos.js?v=20';
 const $ = id => document.getElementById(id);
 const hud = $('hud'), consigna = $('consigna'), frase = $('frase'), aviso = $('aviso'), velo = $('velo');
 let relojAviso = 0;
@@ -51,7 +51,6 @@ export function sonar(cual) {
     else if (cual === 'toque') nota(520, 0, 0.08, 'triangle', 0.1);
     else if (cual === 'paso') { nota(660, 0, 0.12, 'triangle', 0.13); nota(990, 0.09, 0.16, 'triangle', 0.13); }
     else if (cual === 'estrella') [523, 659, 784, 1047, 1319].forEach((f, i) => nota(f, i * 0.16, 0.6, 'triangle', 0.13));
-    else if (cual === 'silbato') { for (const f of [988, 1245]) { nota(f, 0, 0.13, 'triangle', 0.07); nota(f, 0.19, 0.42, 'triangle', 0.07); } }      // el tren se va: tu-tuuu
     else if (cual === 'cuenta') nota(880, 0, 0.07, 'triangle', 0.08);
     else if (cual === 'fanfarria') {                               // la victoria: una llamada de trompetas, corta
       const toque = [[392, 0, 0.16], [523, 0.15, 0.16], [659, 0.3, 0.16], [784, 0.45, 0.5], [659, 0.92, 0.15], [784, 1.07, 0.15], [1047, 1.22, 1.3]];
