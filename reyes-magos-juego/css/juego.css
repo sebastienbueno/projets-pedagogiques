@@ -159,6 +159,8 @@ button.tarjeta:hover,button.tarjeta:focus-visible{transform:translateY(-8px)}but
   background:var(--blanco);border-radius:999px;padding:6px 22px 6px 14px;box-shadow:0 0 0 3px var(--oro),0 8px 22px #000a}
 #contador i{width:34px;height:34px;background:var(--oro2);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
 #hud.cine #contador{display:flex}
+#contador.bajo{top:auto;bottom:204px}
+@media (max-height:520px){#contador.bajo{bottom:170px}}
 
 #profe{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:12px;background:#060a1cd9;border:2px solid #8892ad;border-radius:12px;padding:6px 10px;font:700 18px "Atkinson Hyperlegible",sans-serif;color:var(--blanco)}
 #profe button{font:inherit;color:var(--tinta);background:var(--blanco);border:0;border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}

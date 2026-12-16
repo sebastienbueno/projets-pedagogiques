@@ -1,4 +1,4 @@
-import { NO } from './textos.js?v=20';
+import { NO } from './textos.js?v=21';
 const $ = id => document.getElementById(id);
 const hud = $('hud'), consigna = $('consigna'), frase = $('frase'), aviso = $('aviso'), velo = $('velo');
 let relojAviso = 0;
@@ -69,7 +69,8 @@ export function prepararRegla(texto, verbo, formas, alAbrir) {
 export function mostrarRegla(si) { $('regla').hidden = !si; if (!si) $('tabla').hidden = true; }
 
 // Contador de estrellas recogidas (sin palabras). null lo esconde.
-export function contador(n) { const c = $('contador'); c.hidden = n === null; if (n !== null) c.lastElementChild.textContent = n; }
+// bajo: encima de la palanca, y no a media altura (nivel 4, parte C: por el medio de la pantalla pasan los rótulos)
+export function contador(n, bajo = false) { const c = $('contador'); c.hidden = n === null; c.classList.toggle('bajo', bajo); if (n !== null) c.lastElementChild.textContent = n; }
 
 // Resumen de un nivel (nivel 4): una columna por título, con sus frases en el mismo orden. null lo quita.
 export function mural(columnas) {
