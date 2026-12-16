@@ -210,7 +210,9 @@ button.tarjeta:hover,button.tarjeta:focus-visible{transform:translateY(-8px)}but
 #salir::before{left:10px;top:9px;width:24px;height:23px}
 #profe{right:6px;top:6px;gap:6px;padding:4px 6px;font-size:14px;background:#060a1c99;border-width:1px;opacity:.9}
 #profe button{padding:4px 10px;min-height:32px;border-radius:6px}
-#profe{left:50%;right:auto;top:auto;bottom:4px;transform:translateX(-50%);flex-wrap:nowrap;white-space:nowrap}
+#profe{left:50%;right:auto;top:auto;bottom:4px;transform:translateX(-50%);flex-wrap:nowrap;white-space:nowrap;width:max-content;max-width:96vw;justify-content:center}
+#profe-respuesta{flex:0 1 auto;min-width:0;white-space:normal;text-align:right;line-height:1.15}
+#profe button{flex:none}
 body.profe #pictograma{bottom:58px}
 /* la mano del ejemplo (nivel 4): enseña dónde tocar */
 #mano{position:absolute;left:0;top:0;width:clamp(46px,5.6vw,76px);pointer-events:none;z-index:3;filter:drop-shadow(0 6px 8px #000b)}
@@ -250,7 +252,7 @@ body.profe #pictograma{bottom:58px}
 #resultados li.hecho i::before{background:var(--granate);animation:gira .5s ease-out}
 @keyframes gira{from{transform:scale(2.6) rotate(-140deg)}}
 #resultados li.sin i{visibility:hidden}
-/* los dos botones del final: « Mi cuaderno », el grande; « Jugar otra vez », más pequeño */
+/* el botón del final: « Mi cuaderno ». « Jugar otra vez » solo se propone al final del cuaderno */
 #botones-final{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(14px,3vw,38px);opacity:0;pointer-events:none;transform:translateY(20px);transition:opacity .4s,transform .4s}
 #final.listo #botones-final{opacity:1;pointer-events:auto;transform:none}
 .boton.menor{font-size:clamp(20px,2.6vw,32px);padding:10px 40px;min-height:64px;animation:none;background:linear-gradient(#fdf8ea,#e9dfc4);box-shadow:inset 0 0 0 3px #fff8,0 0 0 3px var(--granate),0 0 0 6px var(--oro),0 7px 0 6px #0007}
@@ -277,12 +279,13 @@ body.profe #pictograma{bottom:58px}
 #hoja .orden{margin:0 0 clamp(4px,1vh,10px);font-size:.92em}
 #hoja .orden b,#hoja .verbo{font-weight:700}
 #hoja .orden b{display:inline-block;padding:0 9px;border:2px solid var(--tinta);border-radius:6px;letter-spacing:.5px}
-.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,2.4vw,34px);align-items:start}
-#hoja.uno{font-size:clamp(19px,2.5vw,34px)}#hoja.uno .frases{gap:clamp(8px,2.4vh,24px)}#hoja.uno .ayuda{margin-top:clamp(10px,3vh,30px)}
+.dos{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:0 clamp(12px,2.4vw,34px);align-items:start}
+.dos>.izq{grid-column:1;grid-row:1}.dos>.der{grid-column:2;grid-row:1/3}.dos>.ayuda{grid-column:1;grid-row:2}
+#hoja{font-size:clamp(19px,2.5vw,34px)}#hoja .frases{gap:clamp(8px,2.4vh,24px)}#hoja .ayuda{margin-top:clamp(10px,3vh,30px)}
 .reyes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1vw,14px)}
 .reyes button{display:flex;flex-direction:column;padding:0;border:0;border-radius:12px;overflow:hidden;cursor:pointer;background:#fff;color:var(--tinta);font:700 .82em "Atkinson Hyperlegible",sans-serif;
   box-shadow:0 0 0 2px #1a1f3d55,0 5px 12px #0004;transition:transform .15s,box-shadow .15s,opacity .15s}
-.reyes img{display:block;width:100%;aspect-ratio:54/70;object-fit:cover;object-position:50% 20%;max-height:46vh}
+.reyes img{display:block;width:100%;aspect-ratio:54/70;object-fit:cover;object-position:50% 20%;max-height:34vh}
 .reyes span{padding:5px 2px 6px;display:flex;align-items:center;justify-content:center;gap:7px}
 .reyes span::before{content:"";width:.95em;height:.95em;border:2px solid var(--tinta);border-radius:4px;background:#fff;flex:none}
 .reyes button.elegido{box-shadow:0 0 0 4px var(--granate),0 0 0 7px var(--oro2),0 8px 18px #0006;transform:translateY(-3px)}
@@ -296,10 +299,11 @@ body.profe #pictograma{bottom:58px}
 .verbo{font-size:.72em;color:var(--granate);margin-right:.3em}
 .ayuda{margin:clamp(8px,1.6vh,16px) 0 0;padding:6px 12px;border-left:5px solid var(--granate);background:#f4d58d55;border-radius:0 10px 10px 0;font-size:.82em;line-height:1.4}
 .ayuda b{margin-right:8px}.ayuda i{font-style:normal;display:inline-block;white-space:nowrap;margin-right:.35em}.ayuda i+i::before{content:"·";margin-right:.45em;color:var(--granate);font-weight:700}
-.momentos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1.1vw,16px);margin:0 0 clamp(8px,1.6vh,16px)}
-.momentos figure{margin:0;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 0 0 2px #1a1f3d55,0 5px 12px #0004}
-.momentos img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;max-height:22vh}
-.momentos figcaption{display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 4px 5px;font-weight:700;font-size:.74em;line-height:1.1}
+/* parte 2: cada grupo de frases bajo el cartel de su país, como en la calle de la cabalgata */
+.paises{display:grid;gap:clamp(10px,2.6vh,26px)}
+.paises>div{display:grid;gap:clamp(6px,1.6vh,16px);justify-items:start}
+.paises .frases{width:100%}
+.pais{display:inline-block;padding:.12em 1.1em .16em;border-radius:10px;background:var(--tinta);color:var(--oro);font-size:.86em;letter-spacing:3px;box-shadow:inset 0 0 0 2px var(--tinta),inset 0 0 0 4px var(--oro2),0 4px 10px #0005}
 #cuaderno-pie{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:min(100%,1280px)}
 #cuaderno-menu{position:relative;justify-self:start;width:58px;height:58px;border:0;border-radius:50%;cursor:pointer;background:#060a1cb8;box-shadow:inset 0 0 0 3px var(--oro),0 6px 16px #000a}
 #cuaderno-menu::before{content:"";position:absolute;left:13px;top:12px;width:32px;height:30px;background:var(--oro);clip-path:polygon(50% 0,100% 45%,86% 45%,86% 100%,60% 100%,60% 64%,40% 64%,40% 100%,14% 100%,14% 45%,0 45%)}
@@ -311,6 +315,9 @@ body.profe #pictograma{bottom:58px}
 #cuaderno-paginas button.flecha.sig::before{transform:scaleX(-1)}
 #cuaderno-paginas button:disabled{opacity:.3;cursor:default}
 #cuaderno-paginas button:active,#cuaderno-menu:active{transform:scale(.93)}
-@media (max-aspect-ratio:1/1){#hoja,#hoja.uno{font-size:clamp(18px,3.3vw,30px)}.dos{grid-template-columns:1fr}.reyes{max-width:520px}.momentos{grid-template-columns:repeat(2,minmax(0,1fr))}.momentos img{max-height:17vh}.hueco{width:4.4em}}
-@media (max-height:700px) and (min-aspect-ratio:1/1){.momentos img{max-height:19vh}}
+#otra-vez{justify-self:end;border:0;border-radius:999px;cursor:pointer;padding:8px 22px;min-height:50px;font:700 clamp(16px,1.9vw,22px) "Atkinson Hyperlegible",sans-serif;color:var(--tinta);background:linear-gradient(#fdf8ea,#e9dfc4);box-shadow:0 0 0 2px var(--granate),0 0 0 4px var(--oro),0 6px 16px #000a}
+#otra-vez.no{visibility:hidden}
+#otra-vez:active{transform:scale(.95)}
+@media (max-aspect-ratio:1/1){#hoja{font-size:clamp(18px,3.3vw,30px)}.dos{grid-template-columns:1fr}.dos>*{grid-column:1!important;grid-row:auto!important}.reyes{max-width:520px}.hueco{width:4.4em}}
+@media (max-height:700px) and (min-aspect-ratio:1/1){.reyes img{max-height:22vh}}
 @media (max-height:620px){#cuaderno-menu{width:50px;height:50px}#cuaderno-menu::before{left:11px;top:10px;width:28px;height:26px}#cuaderno-paginas button{min-width:56px;height:52px;font-size:26px}}
