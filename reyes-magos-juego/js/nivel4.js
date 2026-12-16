@@ -11,11 +11,11 @@
 import * as THREE from 'three';
 import { clone as clonarEsqueleto } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries as unir } from 'three/addons/utils/BufferGeometryUtils.js';
-import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=23';
-import { crearRey } from './personajes.js?v=23';
-import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=23';
-import * as ui from './interfaz.js?v=23';
-import { NIVEL4 } from './textos.js?v=23';
+import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=24';
+import { crearRey } from './personajes.js?v=24';
+import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=24';
+import * as ui from './interfaz.js?v=24';
+import { NIVEL4 } from './textos.js?v=24';
 
 const A = 'assets/';
 const VEL = 1.4, ANCHO = 4.2, COLORES = [0xe63946, 0xf4c65a, 0x2a9d8f, 0xfdf8ea, 0xf28482, 0x4f7cff];
@@ -369,7 +369,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     if (!blanco || lanzando || enVuelo || terminado || pausa > 0) return;
     if (parte === 'calle' ? !listo() : !listoB() || !apuntable(blanco)) return;
     if (!movido) { movido = true; ui.pictograma(false); ui.despertarAudio(); }
-    lanzando = blanco; tLanzar = 0; rey.nombre = ''; rey.jugar('Lancer', { una: true, ritmo: 1.7 }); ui.sonar('toque');
+    lanzando = blanco; tLanzar = 0; rey.nombre = ''; rey.jugar('Lancer', { una: true, ritmo: 1.7 }); ui.sonar('lanzar');
   }
   function chispas(punto, n, radio) { for (let j = 0; j < n; j++) { aux.set(punto.x + (Math.random() - 0.5) * radio, punto.y - 0.9, punto.z + (Math.random() - 0.5) * radio); soltarCaramelo(punto, aux, 0.7 + Math.random() * 0.3, 1.4, null); } }
   function alLlegar(b) {
@@ -460,7 +460,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     paso++; if (c || paso === puestos.length) faseB = 'subida';
   }
   function colgar(r) {                                             // el rótulo llega a la guirnalda: clac, el cable cede, el rótulo se balancea y los demás tiemblan
-    r.modo = 'colgado'; r.tPeso = 0; r.vaiven = 0.14; ui.sonar('paso'); destellos.estallar(r.x, r.y + r.h * r.esc1 / 2 + 0.3, Z_GUIRNALDA + 0.1, 14, 2.6, color.set(BOMBILLAS[r.orden % 4]), 0.55);
+    r.modo = 'colgado'; r.tPeso = 0; r.vaiven = 0.14; ui.sonar('luz'); destellos.estallar(r.x, r.y + r.h * r.esc1 / 2 + 0.3, Z_GUIRNALDA + 0.1, 14, 2.6, color.set(BOMBILLAS[r.orden % 4]), 0.55);
     for (const o of rotulos3d) if (o.modo === 'colgado' && o !== r) o.vaiven = Math.max(o.vaiven, 0.05);
   }
   const apagar = (r, retraso = 0) => { if (r.modo !== 'fuera' && r.modo !== 'apaga') { r.modo = 'apaga'; r.t = -retraso; r.alLlegar = null; } };
@@ -520,7 +520,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     alAcabarPausa = () => { ui.ponerFrase(null); recoger(); if (nC < FRASES_C) repartirC(0.6); else final(); };
   }
   function final() {                                               // fiesta: fuegos artificiales, lluvia de caramelos y, enseguida, las ocho frases juntas
-    parte = 'fin'; faseB = ''; terminado = true; tiempo = 0; elegido = null; fiesta = 1e9; ui.ponerFrase(null); ui.contador(null); ui.modoCine(true); ui.sonar('estrella'); marcarAccionPosible(false); rey.jugar('Saluer');
+    parte = 'fin'; faseB = ''; terminado = true; tiempo = 0; elegido = null; fiesta = 1e9; ui.ponerFrase(null); ui.contador(null); ui.modoCine(true); ui.sonar('estrella'); ui.sonar('ninos'); ui.sonar('cohete'); marcarAccionPosible(false); rey.jugar('Saluer');
     for (const c of conjuntos) for (const b of c.lados) { b.festeja = true; b.pais = null; }
   }
   function salir() {

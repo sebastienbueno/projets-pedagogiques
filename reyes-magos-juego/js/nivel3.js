@@ -1,11 +1,11 @@
 // Nivel 3 — « Belén » (alba). El decorado sale de un Gaussian splat, precalculado en imágenes; solo existe visto de frente.
 import * as THREE from 'three';
-import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=23';
-import { crearRey } from './personajes.js?v=23';
-import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=23';
-import * as ui from './interfaz.js?v=23';
-import { REYES, IDS, NIVEL2, NIVEL3 } from './textos.js?v=23';
-import { texturaEstrella } from './desierto.js?v=23';
+import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=24';
+import { crearRey } from './personajes.js?v=24';
+import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=24';
+import * as ui from './interfaz.js?v=24';
+import { REYES, IDS, NIVEL2, NIVEL3 } from './textos.js?v=24';
+import { texturaEstrella } from './desierto.js?v=24';
 
 const A = 'assets/';
 const VEL = 3.9, Z_DELANTE = 4.9, Z_FONDO = -2.9;
@@ -215,7 +215,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     if (!llevado) {
       const g = regaloCerca(); if (g === tocado) return; tocado = g; if (!g || pausa > 0) return;        // cuenta una vez, al llegar junto al regalo
       if (g.id !== item.regalo) { errores++; fallos++; ui.decirNo(); if (fallos >= 2) regalos[item.regalo].letrero.material.color.set(0xffe08a); return; }
-      llevado = g; tocado = null; g.estado = 'llevado'; g.letrero.visible = false; ui.sonar('toque'); aroJesus.visible = true;
+      llevado = g; tocado = null; g.estado = 'llevado'; g.letrero.visible = false; ui.sonar('coger'); aroJesus.visible = true;
     } else if (pausa <= 0 && dist(activo, ANTE) < 0.85) {
       const g = llevado; llevado = null; aroJesus.visible = false; fallos = 0; ofrecer(g, activo, true);
       activo.estado = 'ofrece'; activo.desde = tiempo; activo.mirarA(SAGRADA.x, SAGRADA.z); activo.jugar('Kneeling', { una: true, hasta: activo.id === 'gaspar' ? 0.4 : 0.8 });
@@ -277,7 +277,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     for (const id of IDS) { const r = reyes[id], m = r.marca; r.objeto.position.set(m.x, 0, m.z); r.objeto.rotation.y = Math.atan2(SAGRADA.x - m.x, SAGRADA.z - m.z); r.jugar('Kneeling', { una: true, hasta: id === 'gaspar' ? 0.4 : 1 }); }
     vistaPrueba = null; camara.position.set(0, 3.4, 7.6); camara.lookAt(0, 0.9, -1.2);
     ui.modoCine(true); document.getElementById('hud').classList.add('con-frase'); ui.ponerFrase(NIVEL3.final.cierre, true);
-    await ui.fundido(false); ui.sonar('estrella'); tiempo = 0; terminado = true;
+    await ui.fundido(false); ui.sonar('estrella'); ui.sonar('coro'); tiempo = 0; terminado = true;
   }
 
   // La cámara no se mueve: alta y un poco inclinada, enseña todo el patio en profundidad, de los regalos (delante) a
