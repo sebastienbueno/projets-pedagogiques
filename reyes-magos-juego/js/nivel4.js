@@ -383,7 +383,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     const item = NIVEL4.frases[actual], anterior = activo;
     if (!enRepaso) { if (errores === 0) primeras++; hechas++; }
     b.festeja = true; chispas(b.punto, 6, 2);
-    actual = null; elegido = null; ui.ponerFrase(item.frase, true); ui.ponerGlosa(null); ui.sonar('bien'); ui.sonar('ninos'); pausa = 2;
+    actual = null; elegido = null; ui.ponerFrase(item.frase, true); ui.ponerGlosa(null); ui.sonar('bien'); pausa = 2;
     if (!enRepaso && hechas < PARADAS) parada++; else if (!enRepaso) { parada = PARADAS; enRepaso = true; }
     alAcabarPausa = () => {
       const i = enRepaso ? repaso.shift() : cola[hechas];

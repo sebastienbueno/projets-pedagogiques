@@ -3,13 +3,15 @@
 // El botón #sonido (un altavoz, arriba a la derecha) lo apaga todo; la elección se guarda en el aparato.
 const CARPETA = new URL('../assets/audio/', import.meta.url), VERSION = new URL(import.meta.url).search;
 const CLAVE = 'reyes-magos-juego-sonido';
-const VOL = { musica: 0.26, ambiente: 0.28, efectos: 0.8 };
+const VOL = { musica: 0.26, ambiente: 0.07, efectos: 0.8 };                 // el ambiente, muy por debajo de todo lo demás
 // Efectos con archivo: nombre → volumen.
 const EFECTOS = { bien: 0.9, no: 0.8, toque: 0.55, paso: 0.75, estrella: 0.85, cuenta: 0.45, fanfarria: 0.9, lanzar: 0.7, salto: 0.6, coger: 0.75, luz: 0.75,
-  ninos: 0.6, coro: 0.8, camello: 0.7, telon: 0.8, cohete: 0.7, confeti: 0.7 };
+  ninos: 0.5, coro: 0.8, camello: 0.7, telon: 0.8, cohete: 0.7, confeti: 0.7 };
+const BAJAR = { fanfarria: 3, coro: 2.9 };                                                                // efectos con melodía: la música baja mientras suenan (segundos)
 const DE_RESERVA = { lanzar: 'toque', salto: 'toque', coger: 'toque', luz: 'paso', telon: 'paso' };     // sin archivo: el sonido sintetizado más parecido
-// Músicas que existen (mus_*.mp3): nombre → segundos de una vuelta, a compás (el tema: 25 compases a 100 pulsaciones por minuto). Una música que falta se sustituye por el tema.
-const MUSICAS = { tema: 60 }, AMBIENTES = ['desierto', 'aldea', 'calle'];                                 // ambientes: amb_*.mp3
+// Músicas (mus_*.mp3): nombre → segundos de una vuelta, a compás (medido en cada archivo: tema, 25 compases a 100 pulsaciones por minuto; desierto, 24 a 96;
+// belen, 20 a 80; cabalgata, 28 a 116: su compás 29 es el acorde final, que cae sobre el principio de la vuelta siguiente; fiesta, 30 a 120). Una música que falta se sustituye por el tema.
+const MUSICAS = { tema: 60, desierto: 59.99, belen: 60, cabalgata: 57.93, fiesta: 60 }, AMBIENTES = ['calle'];                                                      // ambientes: amb_*.mp3 (solo el murmullo de la calle; el viento del desierto y de Belén molestaba con cascos)
 const SOLAPE = 1.2;                                                                                       // ambientes: segundos de fundido entre el final y el principio (un MP3 no enlaza solo)
 
 let ctx = null, maestro = null, canales = null, bucles = null, mudo = false;
@@ -57,7 +59,7 @@ function crearBucle(canal, tipo) {
 
 function aplicar() {
   if (!ctx || mudo) return;
-  canales.musica.gain.setTargetAtTime(VOL.musica * pedido.nivel, ctx.currentTime, 0.35);
+  canales.musica.gain.cancelScheduledValues(ctx.currentTime); canales.musica.gain.setTargetAtTime(VOL.musica * pedido.nivel, ctx.currentTime, 0.35);
   for (const tipo of ['musica', 'ambiente']) {
     const quiero = pedido[tipo]; if (quiero === puesto[tipo]) continue;
     puesto[tipo] = quiero; bucles[tipo].quitar(); if (!quiero) continue;
@@ -74,7 +76,7 @@ export function ambientar(musica, ambiente = null, nivel = 1) {
 
 // El navegador solo deja sonar después de un gesto: se llama en el primer toque o la primera tecla, y al volver a la pestaña.
 export function despertarAudio() {
-  if (mudo) return;
+  if (mudo || ctx?.state === 'running') return;
   try {
     if (!ctx) {
       ctx = new (window.AudioContext || window.webkitAudioContext)(); maestro = ctx.createGain(); maestro.connect(ctx.destination);
@@ -90,14 +92,14 @@ function apagar(si) {
   mudo = si; try { localStorage.setItem(CLAVE, si ? '0' : '1'); } catch { /* nada */ }
   pintar();
   if (si) { if (ctx) { maestro.gain.setTargetAtTime(0, ctx.currentTime, 0.04); setTimeout(() => { if (mudo) ctx.suspend(); }, 250); } }
-  else { despertarAudio(); if (ctx) maestro.gain.setTargetAtTime(1, ctx.currentTime, 0.08); }
+  else { despertarAudio(); if (ctx) { maestro.gain.setTargetAtTime(1, ctx.currentTime, 0.08); cargarEfectos(); aplicar(); } }
 }
 if (boton) {
   boton.addEventListener('pointerdown', e => e.stopPropagation());   // un toque en el altavoz no salta la introducción ni la fiesta
   boton.addEventListener('click', e => { e.currentTarget.blur(); apagar(!mudo); });
 }
 pintar();
-addEventListener('pointerdown', despertarAudio, true); addEventListener('keydown', despertarAudio, true);
+for (const gesto of ['pointerdown', 'pointerup', 'keydown']) addEventListener(gesto, despertarAudio, true);              // pointerup: en iPad, el sonido solo se desbloquea al levantar el dedo
 document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (!mudo) ctx.resume(); });
 
 // Efectos sintetizados: los de antes de tener archivos; sirven de reserva si un archivo falta.
@@ -125,6 +127,7 @@ export function sonar(cual) {
     const buf = listos.get(cual); if (!buf) { sintetizar(DE_RESERVA[cual] || cual); return; }
     const f = ctx.createBufferSource(), g = ctx.createGain(); f.buffer = buf; g.gain.value = EFECTOS[cual]; f.connect(g).connect(canales.efectos); f.start();
     f.onended = () => { f.disconnect(); g.disconnect(); };
+    if (BAJAR[cual]) { const m = canales.musica.gain, t = ctx.currentTime, v = VOL.musica * pedido.nivel; m.cancelScheduledValues(t); m.setTargetAtTime(v * 0.3, t, 0.06); m.setTargetAtTime(v, t + BAJAR[cual], 0.5); }
   } catch { /* sin sonido */ }
 }
 // Para las pruebas automáticas.

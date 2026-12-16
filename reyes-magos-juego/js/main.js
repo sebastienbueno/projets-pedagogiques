@@ -95,7 +95,7 @@ for (const b of document.querySelectorAll('#heroes button')) b.addEventListener(
 });
 
 // ---------- niveles ----------
-const MUSICAS = ['desierto', 'desierto', 'belen', 'cabalgata'], AMBIENTES = ['desierto', 'desierto', 'aldea', 'calle'];     // música y ambiente de cada nivel (sonido.js)
+const MUSICAS = ['desierto', 'desierto', 'belen', 'cabalgata'], AMBIENTES = [null, null, null, 'calle'];     // música y ambiente de cada nivel (sonido.js)
 async function empezar(n) {
   soltar(); ui.carton(String(n + 1), NIVELES[n]); ui.ambientar(MUSICAS[n], AMBIENTES[n]);
   const inicio = performance.now();
