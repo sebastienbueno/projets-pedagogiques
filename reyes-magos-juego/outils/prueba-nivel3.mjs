@@ -70,7 +70,7 @@ for(let q=0;q<total;q++){
   if(c.verbo){ const malo=e.verbos.find(v=>v.forma!==c.correcta); for(let k=0;k<2;k++){ await ir(malo.x,malo.z); await page.waitForSelector('#aviso:not([hidden])'); await ir(0,1.6); await dormir(2600); } console.log(' aide après 2 erreurs : regla',(await E()).regla); }
   const cible=c.verbo?e.verbos.find(v=>v.forma===c.correcta):e.reyes[c.rey]; await ir(cible.x,cible.z); await hasta('window.__nivel.estado().pausa>0 || window.__nivel.estado().terminado'); await dormir(500);
 }
-await hasta('window.__nivel.estado().terminado'); await dormir(2500); await foto('15-final'); e=await E(); console.log('fin',e.terminado,'primeras',e.primeras,'/',e.hechas, JSON.stringify(Object.fromEntries(Object.entries(e.reyes).map(([k,v])=>[k,v.anim]))));
+await hasta('window.__nivel.estado().terminado'); await dormir(2500); await foto('15-final'); console.log('étoiles :', JSON.stringify((await page.locator('#contador').textContent()).trim()), '| classe', await page.locator('#contador').getAttribute('class'), '| visible', await page.locator('#contador').isVisible());  e=await E(); console.log('fin',e.terminado,'primeras',e.primeras,'/',e.hechas, JSON.stringify(Object.fromEntries(Object.entries(e.reyes).map(([k,v])=>[k,v.anim]))));
 await dormir(5000); await foto('16-estrella');
 console.log('fps (logiciel, non significatif)',await page.evaluate('window.__juego.fps()'),JSON.stringify(await page.evaluate('window.__juego.info()')));
 await page.waitForSelector('#menu:not([hidden]), #carton:not([hidden])',{timeout:240000}); await dormir(800); await foto('17-menu');

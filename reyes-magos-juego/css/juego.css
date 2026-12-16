@@ -155,12 +155,14 @@ button.tarjeta:hover,button.tarjeta:focus-visible{transform:translateY(-8px)}but
 #pictograma.lados .teclas i:nth-child(2){animation:tecla 2.4s infinite}
 #pictograma.lados .mini-palanca b{animation-name:palanca-lados}
 @keyframes palanca-lados{0%,100%{transform:none}25%{transform:translateX(-22px)}70%{transform:translateX(22px)}}
-#contador{position:absolute;left:26px;top:50%;margin:0;display:flex;align-items:center;gap:10px;font-weight:700;font-size:34px;color:var(--tinta);
+#contador{position:absolute;left:26px;bottom:204px;margin:0;display:flex;align-items:center;gap:10px;font-weight:700;font-size:34px;color:var(--tinta);
   background:var(--blanco);border-radius:999px;padding:6px 22px 6px 14px;box-shadow:0 0 0 3px var(--oro),0 8px 22px #000a}
 #contador i{width:34px;height:34px;background:var(--oro2);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
 #hud.cine #contador{display:flex}
-#contador.bajo{top:auto;bottom:204px}
-@media (max-height:520px){#contador.bajo{bottom:170px}}
+@media (max-height:520px){#contador{bottom:170px}}
+@keyframes salta{40%{transform:scale(1.22)}}
+#contador.gana{animation:salta .45s ease-out}#contador.gana i{animation:gira .5s ease-out}
+#contador.todas{background:var(--oro);box-shadow:0 0 0 3px var(--granate),0 0 18px #f4d58dcc}#contador.todas i{background:var(--granate)}
 
 #profe{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:12px;background:#060a1cd9;border:2px solid #8892ad;border-radius:12px;padding:6px 10px;font:700 18px "Atkinson Hyperlegible",sans-serif;color:var(--blanco)}
 #profe button{font:inherit;color:var(--tinta);background:var(--blanco);border:0;border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}
@@ -194,7 +196,7 @@ button.tarjeta:hover,button.tarjeta:focus-visible{transform:translateY(-8px)}but
 @keyframes demo-palanca{0%,50%,100%{transform:none}20%{transform:translateX(-42px)}70%{transform:translateX(42px)}}
 /* con teclado: las teclas, encima de cada mando */
 #demo .teclas,#demo kbd{display:none;position:absolute;bottom:204px}
-#demo .teclas{left:36px}#demo .teclas i:nth-child(1),#demo .teclas i:nth-child(3){visibility:hidden}#demo .teclas i{animation:none!important;background:#060a1cb3}
+#demo .teclas{left:36px;bottom:262px}#demo .teclas i:nth-child(1),#demo .teclas i:nth-child(3){visibility:hidden}#demo .teclas i{animation:none!important;background:#060a1cb3}
 #demo kbd{right:26px;width:150px;height:44px;border:3px solid var(--blanco);border-radius:8px;background:#060a1cb3}
 @media (pointer:fine){#demo.arcos .teclas,#demo.caravana .teclas,#demo.aros .teclas{display:grid}#demo.tronco kbd,#demo.aros kbd{display:block}}
 

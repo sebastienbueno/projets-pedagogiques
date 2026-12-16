@@ -1,5 +1,5 @@
-import { NO } from './textos.js?v=24';
-import { sonar, despertarAudio, ambientar } from './sonido.js?v=24';
+import { NO } from './textos.js?v=25';
+import { sonar, despertarAudio, ambientar } from './sonido.js?v=25';
 const $ = id => document.getElementById(id);
 const hud = $('hud'), consigna = $('consigna'), frase = $('frase'), aviso = $('aviso'), velo = $('velo');
 let relojAviso = 0;
@@ -50,7 +50,15 @@ export function mostrarRegla(si) { $('regla').hidden = !si; if (!si) $('tabla').
 
 // Contador de estrellas recogidas (sin palabras). null lo esconde.
 // bajo: encima de la palanca, y no a media altura (nivel 4, parte C: por el medio de la pantalla pasan los rótulos)
-export function contador(n, bajo = false) { const c = $('contador'); c.hidden = n === null; c.classList.toggle('bajo', bajo); if (n !== null) c.lastElementChild.textContent = n; }
+// Las estrellas del nivel, siempre a la vista: una por frase lograda (los errores de antes no quitan ninguna); nivel terminado = todas las estrellas.
+// No es una nota: es un premio que se va llenando. null quita el contador.
+export function contador(ganadas, total) {
+  const c = $('contador'); c.hidden = ganadas === null;
+  if (ganadas === null) { delete c.dataset.n; c.classList.remove('gana', 'todas'); return; }
+  const antes = c.dataset.n === undefined ? null : +c.dataset.n; if (antes === ganadas) return;
+  c.dataset.n = ganadas; c.lastElementChild.textContent = `${ganadas} / ${total}`; c.classList.toggle('todas', ganadas >= total);
+  if (antes !== null && ganadas > antes) { c.classList.remove('gana'); void c.offsetWidth; c.classList.add('gana'); }       // la estrella que se acaba de ganar da un salto
+}
 
 // Resumen de un nivel (nivel 4): una columna por título, con sus frases en el mismo orden. null lo quita.
 export function mural(columnas) {
