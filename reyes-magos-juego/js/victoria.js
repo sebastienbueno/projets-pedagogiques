@@ -2,9 +2,9 @@
 // a los lados y delante, los niños saltan con los brazos en alto; fuegos artificiales, confeti y la estrella del camino. Los textos y la puntuación van en la pantalla HTML (#final), encima.
 import * as THREE from 'three';
 import { clone as clonarEsqueleto } from 'three/addons/utils/SkeletonUtils.js';
-import { ajustar, texturaHalo } from './motor.js?v=20';
-import { crearRey } from './personajes.js?v=20';
-import { IDS } from './textos.js?v=20';
+import { ajustar, texturaHalo } from './motor.js?v=21';
+import { crearRey } from './personajes.js?v=21';
+import { IDS } from './textos.js?v=21';
 
 const A = 'assets/';
 const ALTO_ESTRADO = 1.1, ALTO_GRADA = 0.38, N_FUEGO = 720, N_CONFETI = 220, N_BOMBILLAS = 50, N_ESTRELLAS = 260;
