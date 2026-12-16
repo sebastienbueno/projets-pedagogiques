@@ -51,4 +51,5 @@ await page.keyboard.up('ArrowUp'); e=await E(); console.log('scènes jouées',n,
 await page.waitForFunction('document.querySelector("#carton-numero").textContent==="3" && !document.querySelector("#carton").hidden',null,{timeout:300000}); console.log('enchaînement vers le niveau 3 : oui');
 console.log('sauvegarde',await page.evaluate('localStorage.getItem("reyes-magos-juego")'));
 console.log('erreurs console',erreurs,'requêtes externes',ext.length);
+console.log('son :', JSON.stringify(await page.evaluate(() => { const e = window.__sonido.estado(); return { contexte: e.contexto, musique: e.musica, ambiance: e.ambiente, manquants: e.fallos, joues: e.sonados }; })));
 await nav.close();

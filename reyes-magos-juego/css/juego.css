@@ -321,3 +321,12 @@ body.profe #pictograma{bottom:58px}
 @media (max-aspect-ratio:1/1){#hoja{font-size:clamp(18px,3.3vw,30px)}.dos{grid-template-columns:1fr}.dos>*{grid-column:1!important;grid-row:auto!important}.reyes{max-width:520px}.hueco{width:4.4em}}
 @media (max-height:700px) and (min-aspect-ratio:1/1){.reyes img{max-height:22vh}}
 @media (max-height:620px){#cuaderno-menu{width:50px;height:50px}#cuaderno-menu::before{left:11px;top:10px;width:28px;height:26px}#cuaderno-paginas button{min-width:56px;height:52px;font-size:26px}}
+
+/* el altavoz: apaga o enciende todo el sonido; arriba a la derecha, en todas las pantallas */
+#sonido{position:fixed;right:10px;top:10px;z-index:7;width:44px;height:44px;padding:0;border:0;border-radius:50%;cursor:pointer;background:#060a1c80;box-shadow:inset 0 0 0 2px #f4d58dcc;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#sonido svg{display:block;width:26px;height:26px;margin:9px;fill:none;stroke:var(--oro);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#sonido .caja{fill:var(--oro)}
+#sonido .tacha{display:none}
+#sonido.mudo .ondas{display:none}#sonido.mudo .tacha{display:block}
+#sonido.mudo svg{opacity:.75}
+#sonido:active{transform:scale(.92)}

@@ -25,4 +25,5 @@ while(!(await page.locator('#final').isVisible())){
   await page.waitForTimeout(700);
 }
 console.log('écran final atteint après',n,'clics sur Saltar ; erreurs console',erreurs,'| plus grand débordement de la barre',peor,'(attendu ≤ 0)'); await page.screenshot({path:out+'-final.png'});
+console.log('son :', JSON.stringify(await page.evaluate(() => { const e = window.__sonido.estado(); return { contexte: e.contexto, musique: e.musica, ambiance: e.ambiente, manquants: e.fallos, joues: e.sonados }; })));
 await nav.close();

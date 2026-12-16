@@ -234,4 +234,5 @@ await page.click('#al-cuaderno'); await page.waitForSelector('#cuaderno:not([hid
 await page.click('#otra-vez'); await page.waitForSelector('#heroes:not([hidden])',{timeout:120000}); console.log('Jugar otra vez (fin du cahier) → choix du héros : oui | cahier caché',await page.locator('#cuaderno').isHidden());
 console.log('erreurs console',erreurs,'requêtes externes',ext.length, ext.slice(0,3));
 let poids=0; for(const [f,n] of vus) if(!avant.has(f)) poids+=n; console.log('poids des fichiers propres au niveau 4',(poids/1e6).toFixed(1),'Mo');
+console.log('son :', JSON.stringify(await page.evaluate(() => { const e = window.__sonido.estado(); return { contexte: e.contexto, musique: e.musica, ambiance: e.ambiente, manquants: e.fallos, joues: e.sonados }; })));
 await nav.close();

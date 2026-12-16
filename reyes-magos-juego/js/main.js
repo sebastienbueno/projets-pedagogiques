@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import { renderer, ajustar, crearCargador, liberar, texturaHalo } from './motor.js?v=23';
-import { crearRey } from './personajes.js?v=23';
-import * as ui from './interfaz.js?v=23';
-import { NIVELES, IDS, REYES, FINAL, PROFE, NO_CARGA, CUADERNO } from './textos.js?v=23';
+import { renderer, ajustar, crearCargador, liberar, texturaHalo } from './motor.js?v=24';
+import { crearRey } from './personajes.js?v=24';
+import * as ui from './interfaz.js?v=24';
+import { NIVELES, IDS, REYES, FINAL, PROFE, NO_CARGA, CUADERNO } from './textos.js?v=24';
 
 const CLAVE = 'reyes-magos-juego';
 const NIVELES_LISTOS = 4;                 // niveles ya construidos
-const fabricas = [() => import('./nivel1.js?v=23'), () => import('./nivel2.js?v=23'), () => import('./nivel3.js?v=23'), () => import('./nivel4.js?v=23')];
+const fabricas = [() => import('./nivel1.js?v=24'), () => import('./nivel2.js?v=24'), () => import('./nivel3.js?v=24'), () => import('./nivel4.js?v=24')];
 const partida = { heroe: null, hechos: [false, false, false, false], primeras: [null, null, null, null], totales: [null, null, null, null] };
 const MODO_PROFE = location.hash === '#profe' || new URLSearchParams(location.search).has('profe');         // todos los niveles abiertos, botón « Saltar » y respuesta esperada
 try { Object.assign(partida, JSON.parse(localStorage.getItem(CLAVE)) || {}); } catch { /* sin almacenamiento: se juega igual */ }
@@ -45,13 +45,14 @@ renderer.setAnimationLoop(() => {
 addEventListener('resize', () => actual && ajustar(actual.camara));
 
 // ---------- pantalla de título ----------
-function titulo() { soltar(); ui.mostrarPantalla('titulo'); }
+function titulo() { soltar(); ui.ambientar('tema'); ui.mostrarPantalla('titulo'); }
 document.getElementById('jugar').addEventListener('click', () => { ui.despertarAudio(); window.__sinIntro ? elegirHeroe() : intro(); });
 
 // ---------- introducción (se salta con un toque o una tecla) ----------
 async function intro() {
+  ui.ambientar('tema');
   const numero = document.getElementById('carton-numero'); ui.carton('', ''); numero.hidden = true;
-  const { crear } = await import('./intro.js?v=23');
+  const { crear } = await import('./intro.js?v=24');
   let fin = false;
   const terminar = async () => {
     if (fin) return; fin = true; removeEventListener('pointerdown', terminar); removeEventListener('keydown', terminar);
@@ -64,6 +65,7 @@ async function intro() {
 
 // ---------- elección del héroe ----------
 async function elegirHeroe() {
+  ui.ambientar('tema');
   ui.carton('', ''); document.getElementById('carton-numero').hidden = true;
   const cargador = crearCargador(ui.progreso);
   const [cielo, arena, ...glbs] = await Promise.all([cargador.textura('assets/cielos/cielo_desierto_noche_3072x1536.jpg'), cargador.textura('assets/cielos/arena.jpg'),
@@ -93,8 +95,9 @@ for (const b of document.querySelectorAll('#heroes button')) b.addEventListener(
 });
 
 // ---------- niveles ----------
+const MUSICAS = ['desierto', 'desierto', 'belen', 'cabalgata'], AMBIENTES = ['desierto', 'desierto', 'aldea', 'calle'];     // música y ambiente de cada nivel (sonido.js)
 async function empezar(n) {
-  soltar(); ui.carton(String(n + 1), NIVELES[n]);
+  soltar(); ui.carton(String(n + 1), NIVELES[n]); ui.ambientar(MUSICAS[n], AMBIENTES[n]);
   const inicio = performance.now();
   const { crear } = await fabricas[n]();
   const nivel = await crear({ heroe: partida.heroe, cargador: crearCargador(ui.progreso), alTerminar: r => terminar(n, r) });
@@ -115,9 +118,9 @@ async function terminar(n, resultado) {
 // La primera vez se ve entera; después (partida.fiesta), un toque en la pantalla o una tecla pasa directamente a la puntuación.
 let turnoFinal = 0, fiestaActual = null, inicioFinal = 0, deGolpe = false;
 async function final() {
-  soltar(); const turno = ++turnoFinal;
+  soltar(); const turno = ++turnoFinal; ui.ambientar('fiesta', 'calle');
   const numero = document.getElementById('carton-numero'); ui.carton('', ''); numero.hidden = true;
-  const { crear } = await import('./victoria.js?v=23');
+  const { crear } = await import('./victoria.js?v=24');
   const fiesta = await crear({ heroe: partida.heroe, cargador: crearCargador(ui.progreso) });
   numero.hidden = false; if (turno !== turnoFinal) { liberar(fiesta.escena); return; }
   const p = document.getElementById('final'), lista = document.getElementById('resultados'), muyBien = document.getElementById('muy-bien'); lista.textContent = ''; p.classList.remove('titulo', 'felices', 'cuenta', 'listo');
@@ -131,10 +134,10 @@ async function final() {
   const sigue = () => turno === turnoFinal && actual === fiesta;
   fiesta.alMomento = m => {
     if (!sigue()) return;
-    if (m === 'titulo') { p.classList.add('titulo'); ui.sonar('fanfarria'); }
-    else if (m === 'felices') { p.classList.add('felices'); if (!deGolpe) ui.sonar('bien'); }
+    if (m === 'titulo') { p.classList.add('titulo'); ui.sonar('fanfarria'); if (!deGolpe) { ui.sonar('cohete'); ui.sonar('confeti'); } }
+    else if (m === 'felices') { p.classList.add('felices'); if (!deGolpe) ui.sonar('ninos'); }
     else if (m === 'cuenta') { p.classList.add('cuenta'); partida.fiesta = true; guardar(); contarFinal(p, logros, sigue); }
-    else if (!deGolpe) ui.sonar(m === 'luces' ? 'estrella' : m === 'telon' ? 'paso' : 'toque');
+    else if (!deGolpe) ui.sonar(m === 'luces' ? 'estrella' : m === 'telon' ? 'telon' : 'lanzar');
   };
   fiesta.colocar(); fiesta.actualizar(0); actual = fiesta; fiestaActual = fiesta; inicioFinal = performance.now(); window.__nivel = fiesta.prueba; verProfe();
   ui.mostrarPantalla('final'); document.getElementById('hud').hidden = true;
@@ -210,7 +213,7 @@ function pintarCuaderno(n) {
 }
 async function cuaderno() {
   if (saliendo) return; saliendo = true; ui.despertarAudio(); turnoFinal++;
-  await ui.fundido(true); soltar();
+  await ui.fundido(true); soltar(); ui.ambientar('tema', null, 0.55);
   const c = document.getElementById('cuaderno-consigna'), g = document.getElementById('cuaderno-glosa'); c.textContent = ''; g.textContent = '';
   for (const trozo of CUADERNO.consigna.split(/(\p{Lu}{2,})/u)) { if (/^\p{Lu}{2,}$/u.test(trozo)) { const b = document.createElement('b'); b.textContent = trozo; c.append(b); } else c.append(trozo); }
   for (const [es, fr] of CUADERNO.glosa) { const b = document.createElement('b'); b.textContent = es; g.append(b, ' = ' + fr); }
@@ -228,7 +231,7 @@ function tarjeta(i, etiqueta) {
   t.append(foto, num, nombre, nota); return t;
 }
 function menu() {
-  soltar();
+  soltar(); ui.ambientar('tema');
   const caja = document.getElementById('niveles'); caja.textContent = '';
   NIVELES.forEach((t, i) => {
     const b = tarjeta(i, 'button'); b.type = 'button';

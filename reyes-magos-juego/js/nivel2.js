@@ -4,12 +4,12 @@
 // arcos, aros (saltando) o camellos mensajeros; primero dos opciones, luego tres, y al final se elige el sujeto.
 // Un error no da la respuesta: el camello rebota, la opción se marca en rojo y se vuelve a elegir.
 import * as THREE from 'three';
-import { asentar, texturaHalo } from './motor.js?v=23';
-import { crearRey, crearCamello, tenir } from './personajes.js?v=23';
-import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=23';
-import * as ui from './interfaz.js?v=23';
-import { REYES, NIVEL2 } from './textos.js?v=23';
-import { texturaEstrella } from './desierto.js?v=23';
+import { asentar, texturaHalo } from './motor.js?v=24';
+import { crearRey, crearCamello, tenir } from './personajes.js?v=24';
+import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=24';
+import * as ui from './interfaz.js?v=24';
+import { REYES, NIVEL2 } from './textos.js?v=24';
+import { texturaEstrella } from './desierto.js?v=24';
 
 const A = 'assets/';
 const CARRIL = 5.7, ANCHO_PISTA = 8.6, LEJOS = 50, PASO = 3, LADO = 76;      // malla del terreno: LADO × LADO casillas de PASO metros
@@ -265,7 +265,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
       if (modo === 'corre' && tipo !== 'caravana' && z - zReto < 5 && z > zReto && Math.abs(mando.x) < 0.25) { const c = masCercano().desvio; desvio += (c - desvio) * Math.min(1, dt * 6); }
       const meta = mando.y > 0.15 ? 3.5 + mando.y * 6 : mando.y < -0.3 ? -3 : 0;
       vel += (meta - vel) * Math.min(1, dt * 5);
-      if (quiereSaltar && salto <= 0) { vSalto = V_SALTO; salto = 0.001; ui.sonar('toque'); }
+      if (quiereSaltar && salto <= 0) { vSalto = V_SALTO; salto = 0.001; ui.sonar('salto'); }
       z -= (salto > 0 ? Math.max(vel, 7.5) : vel) * dt;                    // el salto siempre lleva hacia delante
     }
     if (salto > 0) { salto += vSalto * dt; vSalto -= 19 * dt; if (salto <= 0) { salto = 0; vSalto = 0; } }

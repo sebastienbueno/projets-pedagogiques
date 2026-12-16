@@ -1,11 +1,11 @@
 // Nivel 1 — « Los tres Reyes » (desierto, noche).
 import * as THREE from 'three';
-import { asentar, cartel, texturaHalo } from './motor.js?v=23';
-import { Figura, crearRey, crearCamello, tenir } from './personajes.js?v=23';
-import { leerMando, tomarAccion } from './controles.js?v=23';
-import * as ui from './interfaz.js?v=23';
-import { REYES, IDS, NIVEL1 } from './textos.js?v=23';
-import { crearSuelo, texturaEstrella } from './desierto.js?v=23';
+import { asentar, cartel, texturaHalo } from './motor.js?v=24';
+import { Figura, crearRey, crearCamello, tenir } from './personajes.js?v=24';
+import { leerMando, tomarAccion } from './controles.js?v=24';
+import * as ui from './interfaz.js?v=24';
+import { REYES, IDS, NIVEL1 } from './textos.js?v=24';
+import { crearSuelo, texturaEstrella } from './desierto.js?v=24';
 
 const A = 'assets/';
 const VEL = 4.3, RADIO_MUNDO = 27, ALCANCE = 2.7;
@@ -159,7 +159,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     camara.position.set(0, 2.2, 21.5); camara.lookAt(0, 4.3, 12);
     estrella.position.set(0, 17, -22); ui.modoCine(true);
     await ui.fundido(false);
-    ui.sonar('estrella'); tiempo = 0; terminado = true;
+    ui.sonar('estrella'); ui.sonar('camello'); tiempo = 0; terminado = true;
   }
 
   function empujar(p, radio) {
