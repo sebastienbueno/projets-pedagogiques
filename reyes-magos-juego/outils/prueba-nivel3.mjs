@@ -77,4 +77,5 @@ await page.waitForSelector('#menu:not([hidden]), #carton:not([hidden])',{timeout
 console.log('sauvegarde',await page.evaluate('localStorage.getItem("reyes-magos-juego")'));
 console.log('erreurs console',erreurs,'requêtes externes',ext.length, ext.slice(0,3));
 let poids=0; for(const [f,n] of vus) if(!avant.has(f)) poids+=n; console.log('poids des fichiers propres au niveau 3',(poids/1e6).toFixed(1),'Mo');
+console.log('son :', JSON.stringify(await page.evaluate(() => { const e = window.__sonido.estado(); return { contexte: e.contexto, musique: e.musica, ambiance: e.ambiente, manquants: e.fallos, joues: e.sonados }; })));
 await nav.close();

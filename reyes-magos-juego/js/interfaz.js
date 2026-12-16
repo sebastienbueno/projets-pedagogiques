@@ -1,4 +1,5 @@
-import { NO } from './textos.js?v=23';
+import { NO } from './textos.js?v=24';
+import { sonar, despertarAudio, ambientar } from './sonido.js?v=24';
 const $ = id => document.getElementById(id);
 const hud = $('hud'), consigna = $('consigna'), frase = $('frase'), aviso = $('aviso'), velo = $('velo');
 let relojAviso = 0;
@@ -35,29 +36,8 @@ export function carton(numero, titulo) { $('carton-numero').textContent = numero
 export const esperar = ms => new Promise(r => setTimeout(r, ms));
 export async function fundido(negro) { velo.classList.toggle('negro', negro); await esperar(480); }
 
-// Sonidos cortos, sintetizados (ningún archivo).
-let audio = null;
-export function despertarAudio() { try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch { /* sin sonido */ } }
-function nota(frec, inicio, dur, tipo = 'sine', vol = 0.16) {
-  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + inicio;
-  o.type = tipo; o.frequency.value = frec; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.02);
-  g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + dur + 0.05);
-}
-export function sonar(cual) {
-  if (!audio) return;
-  try {
-    if (cual === 'bien') { nota(660, 0, 0.18, 'triangle'); nota(880, 0.12, 0.2, 'triangle'); nota(1320, 0.24, 0.35, 'triangle'); }
-    else if (cual === 'no') { nota(220, 0, 0.22, 'sine', 0.2); nota(175, 0.16, 0.3, 'sine', 0.2); }
-    else if (cual === 'toque') nota(520, 0, 0.08, 'triangle', 0.1);
-    else if (cual === 'paso') { nota(660, 0, 0.12, 'triangle', 0.13); nota(990, 0.09, 0.16, 'triangle', 0.13); }
-    else if (cual === 'estrella') [523, 659, 784, 1047, 1319].forEach((f, i) => nota(f, i * 0.16, 0.6, 'triangle', 0.13));
-    else if (cual === 'cuenta') nota(880, 0, 0.07, 'triangle', 0.08);
-    else if (cual === 'fanfarria') {                               // la victoria: una llamada de trompetas, corta
-      const toque = [[392, 0, 0.16], [523, 0.15, 0.16], [659, 0.3, 0.16], [784, 0.45, 0.5], [659, 0.92, 0.15], [784, 1.07, 0.15], [1047, 1.22, 1.3]];
-      for (const [f, t, d] of toque) { nota(f, t, d, 'triangle', 0.13); nota(f, t, d * 0.9, 'sawtooth', 0.035); if (d > 0.4) { nota(f * 0.75, t, d, 'triangle', 0.07); nota(f * 0.5, t, d, 'sine', 0.09); } }
-    }
-  } catch { /* sin sonido */ }
-}
+// El sonido (música, ambiente, efectos y altavoz) está en sonido.js.
+export { sonar, despertarAudio, ambientar };
 
 // Botón de ayuda y tabla de conjugación (nivel 2). alAbrir(true/false) avisa al nivel para la pausa.
 export function prepararRegla(texto, verbo, formas, alAbrir) {
