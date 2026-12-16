@@ -52,7 +52,7 @@ for(let k=3;k<8;k++){
   if(k===4){ await dormir(300); await foto('08-calle'); }
   console.log('arrêt',k,'ok | groupes placés aux arrêts',JSON.stringify((await E()).conjuntos));
 }
-e=await E(); console.log('fin de la rue : premières',e.primeras,'/8 | phrases à revoir',e.repaso+(e.frase?1:0));
+e=await E(); console.log('étoiles :', JSON.stringify((await page.locator('#contador').textContent()).trim()), '| classe', await page.locator('#contador').getAttribute('class'), '| visible', await page.locator('#contador').isVisible()); console.log('fin de la rue : premières',e.primeras,'/8 | phrases à revoir',e.repaso+(e.frase?1:0));
 console.log('côté de la bonne réponse, arrêt par arrêt',cotes.join(''),'| trois fois de suite du même côté',/000|111/.test(cotes.join('')));
 
 // la place : les phrases ratées reviennent
@@ -165,7 +165,7 @@ for(let i=0;i<8;i++){
   if(!e.hueco) console.log('PROBLÈME : pas de place vide'); else { const g=fixes.slice().sort((a,b)=>a.x-b.x); if(k===0?!(e.hueco.x>e.cartelPais.x&&e.hueco.x<g[0].x):!(e.hueco.x>g[g.length-1].x)) console.log('PROBLÈME : place vide mal placée',JSON.stringify(e.hueco)); }
   if(e.faroles!==3) console.log('PROBLÈME lanternes',e.faroles); if(e.delante!==0) console.log('PROBLÈME : enfants devant les barrières',e.delante);
   if(await page.locator('#frase').isVisible()) console.log('PROBLÈME : la phrase complète est affichée avant la réponse');
-  if((await page.locator('#contador').textContent()).trim()!==`${i} / 8`) console.log('PROBLÈME compteur',await page.locator('#contador').textContent());
+  if((await page.locator('#contador').textContent()).trim()!==`${12+i} / 20`) console.log('PROBLÈME compteur',await page.locator('#contador').textContent());
   for(const v of cand) lettreC=Math.min(lettreC,v.letra); chevauchements(e,'partie C');
   if(i===0){
     // les enseignes bougent ; sans réponse, le jeu attend (pas de chrono)

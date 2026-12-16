@@ -31,7 +31,7 @@ for(let t=0;t<3;t++){
   if(t===1){ const malo=IDS.find(i=>i!==rey); for(let k=0;k<2;k++){ await ir(e.zonas[malo].x,e.zonas[malo].z); await page.waitForSelector('#aviso:not([hidden])'); if(k==0) await foto('07-error'); await ir(0,9); await dormir(2600);} e=await E(); console.log('aide affichée',e.reyes[rey].ayuda); await foto('08-ayuda'); }
   await ir(e.zonas[rey].x,e.zonas[rey].z); await hasta('window.__nivel.estado().pausa>0'); await dormir(700); await foto('09-exito-A-'+t);
 }
-await hasta('window.__nivel.estado().parte==="B" && !window.__nivel.estado().cambiando'); e=await E(); console.log('partie',e.parte,'primeras',e.primeras,'actif',e.activo); await dormir(700); await foto('11-parteB');
+await hasta('window.__nivel.estado().parte==="B" && !window.__nivel.estado().cambiando'); console.log('étoiles :', JSON.stringify((await page.locator('#contador').textContent()).trim()), '| classe', await page.locator('#contador').getAttribute('class'), '| visible', await page.locator('#contador').isVisible());  e=await E(); console.log('partie',e.parte,'primeras',e.primeras,'actif',e.activo); await dormir(700); await foto('11-parteB');
 const orden=['melchor','baltasar','gaspar'];   // un camello cada vez: se maneja hasta la jaima de su Rey
 for(const [i,c] of orden.entries()){
   await hasta(`window.__nivel.estado().indice===${i} && !window.__nivel.estado().cambiando && window.__nivel.estado().pausa<=0`); e=await E(); console.log('chameau dirigé',e.activo); await dormir(700); await foto('12-camello-'+i);
@@ -39,7 +39,7 @@ for(const [i,c] of orden.entries()){
     const malo=orden[1]; for(let k=0;k<2;k++){ await ir(e.zonas[malo].x,e.zonas[malo].z); await page.waitForSelector('#aviso:not([hidden])'); if(k==0) await foto('13-error-camello'); await ir(0,9); await dormir(2600);} await foto('13-ayuda-camello'); }
   await ir(e.zonas[c].x,e.zonas[c].z); await hasta('window.__nivel.estado().pausa>0'); await dormir(700); await foto('14-exito-B-'+i);
 }
-await hasta('window.__nivel.estado().terminado'); await dormir(1500); await foto('15-final'); await dormir(5000); await foto('16-estrella'); e=await E(); console.log('fin',e.terminado,'primeras',e.primeras);
+await hasta('window.__nivel.estado().terminado'); await dormir(1500); await foto('15-final'); console.log('étoiles :', JSON.stringify((await page.locator('#contador').textContent()).trim()), '| classe', await page.locator('#contador').getAttribute('class'), '| visible', await page.locator('#contador').isVisible());  await dormir(5000); await foto('16-estrella'); e=await E(); console.log('fin',e.terminado,'primeras',e.primeras);
 console.log('fps',await page.evaluate('window.__juego.fps()'),JSON.stringify(await page.evaluate('window.__juego.info()')));
 await page.waitForFunction('document.querySelector("#carton-numero").textContent==="2" && !document.querySelector("#carton").hidden',null,{timeout:120000}); await dormir(600); await foto('17-carton-nivel2'); console.log('enchaînement vers le niveau 2 : oui');
 console.log('sauvegarde',await page.evaluate('localStorage.getItem("reyes-magos-juego")'));

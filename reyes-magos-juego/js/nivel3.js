@@ -1,11 +1,11 @@
 // Nivel 3 — « Belén » (alba). El decorado sale de un Gaussian splat, precalculado en imágenes; solo existe visto de frente.
 import * as THREE from 'three';
-import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=24';
-import { crearRey } from './personajes.js?v=24';
-import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=24';
-import * as ui from './interfaz.js?v=24';
-import { REYES, IDS, NIVEL2, NIVEL3 } from './textos.js?v=24';
-import { texturaEstrella } from './desierto.js?v=24';
+import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=25';
+import { crearRey } from './personajes.js?v=25';
+import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=25';
+import * as ui from './interfaz.js?v=25';
+import { REYES, IDS, NIVEL2, NIVEL3 } from './textos.js?v=25';
+import { texturaEstrella } from './desierto.js?v=25';
 
 const A = 'assets/';
 const VEL = 3.9, Z_DELANTE = 4.9, Z_FONDO = -2.9;
@@ -165,10 +165,10 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
 
   function nombreSobre(rey, y = 2.35) { if (rey.ayuda) return; const s = cartel(REYES[rey.id].nombre, { alto: 0.4, fondo: '#fdf8ea', tinta: '#0a1738' }); s.position.y = y; rey.objeto.add(s); rey.ayuda = s; ayudas.push(rey); }
   function quitarNombre(rey) { if (rey.ayuda) { rey.objeto.remove(rey.ayuda); rey.ayuda.material.map.dispose(); rey.ayuda.material.dispose(); rey.ayuda = null; } }
-  const TOTAL = NIVEL3.lugares.length + NIVEL3.entregas.length + 6 + 1; let hechas = 0; ui.contador(`0 / ${TOTAL}`);      // avance del nivel, siempre a la vista
+  const TOTAL = NIVEL3.lugares.length + NIVEL3.entregas.length + 6 + 1; let hechas = 0; ui.contador(0, TOTAL);      // una estrella por frase lograda, siempre a la vista
   let movimiento = 0;
   const ponerseEnSuLugar = () => { for (const id of IDS) { const r = reyes[id]; r.estado = 'colocado'; r.desde = tiempo; r.jugar('Idle'); r.objeto.position.set(r.marca.x, 0, r.marca.z); r.objeto.rotation.y = Math.atan2(SAGRADA.x - r.x, SAGRADA.z - r.z); } };
-  function exito(frase, despues) { if (errores === 0) primeras++; errores = 0; ui.contador(`${++hechas} / ${TOTAL}`); ui.ponerFrase(frase, true); ui.sonar('bien'); pausa = 2; alAcabarPausa = despues; }
+  function exito(frase, despues) { if (errores === 0) primeras++; errores = 0; ui.contador(++hechas, TOTAL); ui.ponerFrase(frase, true); ui.sonar('bien'); pausa = 2; alAcabarPausa = despues; }
 
   // Parte A: se maneja al Rey de la frase hasta su marca.
   function evaluarA() {
@@ -358,7 +358,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
         for (const l of NIVEL3.lugares) { const r = reyes[l.rey], m = marcas[l.lado]; m.rey = r; r.marca = m; r.estado = 'colocado'; r.objeto.position.set(m.x, 0, m.z); }
         pausa = 0; alAcabarPausa = null; errores = 0; llevado = null;
         if (a === 'C') for (const en of NIVEL3.entregas) if (regalos[en.regalo].estado !== 'entregado') ofrecer(regalos[en.regalo], reyes[en.rey]);
-        hechas = a === 'C' ? NIVEL3.lugares.length + NIVEL3.entregas.length : NIVEL3.lugares.length; ui.contador(`${hechas} / ${TOTAL}`);
+        hechas = a === 'C' ? NIVEL3.lugares.length + NIVEL3.entregas.length : NIVEL3.lugares.length; ui.contador(hechas, TOTAL);
         await (a === 'C' ? empezarC() : empezarB());
       },
       accion() { document.getElementById('accion').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); },

@@ -11,11 +11,11 @@
 import * as THREE from 'three';
 import { clone as clonarEsqueleto } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries as unir } from 'three/addons/utils/BufferGeometryUtils.js';
-import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=24';
-import { crearRey } from './personajes.js?v=24';
-import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=24';
-import * as ui from './interfaz.js?v=24';
-import { NIVEL4 } from './textos.js?v=24';
+import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=25';
+import { crearRey } from './personajes.js?v=25';
+import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=25';
+import * as ui from './interfaz.js?v=25';
+import { NIVEL4 } from './textos.js?v=25';
 
 const A = 'assets/';
 const VEL = 1.4, ANCHO = 4.2, COLORES = [0xe63946, 0xf4c65a, 0x2a9d8f, 0xfdf8ea, 0xf28482, 0x4f7cff];
@@ -337,7 +337,8 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   const itemsC = barajar(NIVEL4.frases.length); if (itemsC[0] === itemsB[FRASES_B]) itemsC.push(itemsC.shift());
   const enFrases = () => parte === 'formar' || parte === 'completar';
   const apuntable = r => r.puesto < 0 && (r.modo === 'espera' || (r.modo === 'flota' && Math.abs(r.x) + r.w * r.esc0 / 2 < X_VISTA));      // en la parte C, solo el rótulo que se ve entero
-  const avance = () => ui.contador(parte === 'completar' ? `${nC} / ${FRASES_C}` : null, true);      // solo en la parte C: frases completadas
+  const TOTAL = PARADAS + FRASES_B + FRASES_C;
+  const avance = () => ui.contador(hechas, TOTAL);      // las estrellas del nivel: una por frase lograda, en las tres partes
   ui.ponerConsigna(NIVEL4.consignaB); ui.ponerGlosa(NIVEL4.glosaA); ui.pictograma(true, true); ui.sinAccion(false); ui.sinPalanca(false); ui.mano(null);
 
   const listo = () => parte === 'calle' && actual !== null && pausa <= 0 && activo.lados.every(b => !b.cambio && b.mostrado === b.pais && b.k >= 1);
@@ -525,7 +526,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   }
   function salir() {
     if (parte !== 'fin') return;
-    parte = 'salida'; marcarAccionPosible(false); ui.seguir(false); ui.mural(null); alTerminar({ primeras, total: PARADAS + FRASES_B + FRASES_C });
+    parte = 'salida'; marcarAccionPosible(false); ui.seguir(false); ui.mural(null); alTerminar({ primeras, total: TOTAL });
   }
   // tocar o hacer clic: un grupo o su banderola (A), un rótulo apagado (B: de pie en la alfombra; C: el que cruza la plaza)
   const lienzo = renderer.domElement;
@@ -613,6 +614,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   }
   function actualizar(dt) {
     tiempo += dt; if (fiesta > 0) fiesta -= dt;
+    if (!terminado && !fuera) avance();
     if (pausa > 0) { pausa -= dt; if (pausa <= 0) { const f = alAcabarPausa; alAcabarPausa = null; f?.(); } }
     const mando = leerMando(), accion = tomarAccion(), enLaPlaza = enFrases() || terminado;
 

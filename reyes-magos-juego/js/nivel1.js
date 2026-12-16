@@ -1,11 +1,11 @@
 // Nivel 1 — « Los tres Reyes » (desierto, noche).
 import * as THREE from 'three';
-import { asentar, cartel, texturaHalo } from './motor.js?v=24';
-import { Figura, crearRey, crearCamello, tenir } from './personajes.js?v=24';
-import { leerMando, tomarAccion } from './controles.js?v=24';
-import * as ui from './interfaz.js?v=24';
-import { REYES, IDS, NIVEL1 } from './textos.js?v=24';
-import { crearSuelo, texturaEstrella } from './desierto.js?v=24';
+import { asentar, cartel, texturaHalo } from './motor.js?v=25';
+import { Figura, crearRey, crearCamello, tenir } from './personajes.js?v=25';
+import { leerMando, tomarAccion } from './controles.js?v=25';
+import * as ui from './interfaz.js?v=25';
+import { REYES, IDS, NIVEL1 } from './textos.js?v=25';
+import { crearSuelo, texturaEstrella } from './desierto.js?v=25';
 
 const A = 'assets/';
 const VEL = 4.3, RADIO_MUNDO = 27, ALCANCE = 2.7;
@@ -100,8 +100,9 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
   }
   function quitarAyuda(figura) { if (figura.ayuda) { figura.objeto.remove(figura.ayuda); figura.ayuda.material.map.dispose(); figura.ayuda.material.dispose(); figura.ayuda = null; } }
 
+  const TOTAL = IDS.length + NIVEL1.camellos.length; let hechas = 0; ui.contador(0, TOTAL);      // una estrella por frase lograda
   function exito(frase, sinErrores, despues) {
-    if (sinErrores) primeras++;
+    if (sinErrores) primeras++; ui.contador(++hechas, TOTAL);
     ui.ponerFrase(frase, true); ui.sonar('bien'); pausa = 2; alAcabarPausa = despues;
   }
   function tomarCamello() {
@@ -177,7 +178,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     if (terminado) {
       const k = Math.min(1, tiempo / 2.2); estrella.material.opacity = k; estrella.scale.setScalar(3 + k * 11 + Math.sin(tiempo * 3) * 0.7); estrella.material.rotation = Math.sin(tiempo * 0.8) * 0.08;
       for (const id of IDS) { reyes[id].actualizar(dt); camellos[id].actualizar(dt); }
-      if (tiempo > 6.5 && parte === 'fin') { parte = 'salida'; alTerminar({ primeras, total: 6 }); }
+      if (tiempo > 6.5 && parte === 'fin') { parte = 'salida'; alTerminar({ primeras, total: TOTAL }); }
       return;
     }
     if (parte === 'fin') return;
@@ -227,7 +228,7 @@ export async function crear({ heroe: idHeroe, cargador, alTerminar }) {
     prueba: {
       ir(x, z) { activo.objeto.position.set(x, 0, z); },
       avanzar(t) { tiempo += t; },
-      estado: () => ({ parte, turno, activo: activo.id, indice, pausa, primeras, cambiando,  terminado,
+      estado: () => ({ parte, turno, activo: activo.id, indice, pausa, primeras, hechas, cambiando,  terminado,
         reyes: Object.fromEntries(IDS.map(id => [id, { x: reyes[id].x, z: reyes[id].z, estado: reyes[id].estado, ayuda: !!reyes[id].ayuda }])),
         colores: Object.fromEntries(IDS.map(id => [id, colorDe[id].color])),
         camellos: Object.fromEntries(IDS.map(id => [id, { x: camellos[id].x, z: camellos[id].z, estado: camellos[id].estado }])),

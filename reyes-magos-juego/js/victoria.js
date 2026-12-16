@@ -7,9 +7,9 @@
 // Los textos y la puntuación van en la pantalla HTML (#final), encima: esta escena avisa de cada momento con alMomento(nombre).
 import * as THREE from 'three';
 import { clone as clonarEsqueleto } from 'three/addons/utils/SkeletonUtils.js';
-import { ajustar, texturaHalo } from './motor.js?v=24';
-import { crearRey } from './personajes.js?v=24';
-import { IDS } from './textos.js?v=24';
+import { ajustar, texturaHalo } from './motor.js?v=25';
+import { crearRey } from './personajes.js?v=25';
+import { IDS } from './textos.js?v=25';
 
 const A = 'assets/';
 const ALTO_ESTRADO = 1.1, PISO = ALTO_ESTRADO + 0.05, ALTO_GRADA = 0.38, Z_TELON = -1.3, Z_FONDO = -3.2, ALTO_TELON = 2.9, MEDIO_TELON = 3.75;
