@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import { renderer, ajustar, crearCargador, liberar, texturaHalo } from './motor.js?v=19';
-import { crearRey } from './personajes.js?v=19';
-import * as ui from './interfaz.js?v=19';
-import { NIVELES, IDS, FINAL, PROFE, NO_CARGA } from './textos.js?v=19';
+import { renderer, ajustar, crearCargador, liberar, texturaHalo } from './motor.js?v=20';
+import { crearRey } from './personajes.js?v=20';
+import * as ui from './interfaz.js?v=20';
+import { NIVELES, IDS, FINAL, PROFE, NO_CARGA } from './textos.js?v=20';
 
 const CLAVE = 'reyes-magos-juego';
 const NIVELES_LISTOS = 4;                 // niveles ya construidos
-const fabricas = [() => import('./nivel1.js?v=19'), () => import('./nivel2.js?v=19'), () => import('./nivel3.js?v=19'), () => import('./nivel4.js?v=19')];
+const fabricas = [() => import('./nivel1.js?v=20'), () => import('./nivel2.js?v=20'), () => import('./nivel3.js?v=20'), () => import('./nivel4.js?v=20')];
 const partida = { heroe: null, hechos: [false, false, false, false], primeras: [null, null, null, null], totales: [null, null, null, null] };
 const MODO_PROFE = location.hash === '#profe' || new URLSearchParams(location.search).has('profe');         // todos los niveles abiertos, botón « Saltar » y respuesta esperada
 try { Object.assign(partida, JSON.parse(localStorage.getItem(CLAVE)) || {}); } catch { /* sin almacenamiento: se juega igual */ }
@@ -51,7 +51,7 @@ document.getElementById('jugar').addEventListener('click', () => { ui.despertarA
 // ---------- introducción (se salta con un toque o una tecla) ----------
 async function intro() {
   const numero = document.getElementById('carton-numero'); ui.carton('', ''); numero.hidden = true;
-  const { crear } = await import('./intro.js?v=19');
+  const { crear } = await import('./intro.js?v=20');
   let fin = false;
   const terminar = async () => {
     if (fin) return; fin = true; removeEventListener('pointerdown', terminar); removeEventListener('keydown', terminar);
@@ -115,7 +115,7 @@ let turnoFinal = 0;
 async function final() {
   soltar(); const turno = ++turnoFinal;
   const numero = document.getElementById('carton-numero'); ui.carton('', ''); numero.hidden = true;
-  const { crear } = await import('./victoria.js?v=19');
+  const { crear } = await import('./victoria.js?v=20');
   const fiesta = await crear({ heroe: partida.heroe, cargador: crearCargador(ui.progreso) });
   numero.hidden = false; if (turno !== turnoFinal) { liberar(fiesta.escena); return; }
   const p = document.getElementById('final'), lista = document.getElementById('resultados'); lista.textContent = ''; p.classList.remove('entra', 'listo');
