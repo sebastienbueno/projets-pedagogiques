@@ -83,7 +83,7 @@ const util = (p) => ({
   }
   e = await u.ver(); comprobar(e.parte === 'fin', `fin du niveau 2 : partie « ${e.parte} »`);
 
-  // Niveau 3 : la réponse affichée est le mur attendu (partie A), puis le verbe et le mur (partie B)
+  // Niveau 3 : la réponse affichée est le mur attendu (partie A), puis le verbe attendu, devant le mur de son peintre (partie B)
   await u.pulsar('[data-a=saltar]'); await u.pantalla('carton');
   comprobar(await s.p.evaluate(() => window.__juego.estado.nivel) === 2, 'carton du niveau 3');
   await u.pulsar('[data-a=saltar]'); await u.pantalla('nivel'); log('carton sauté');
@@ -91,16 +91,16 @@ const util = (p) => ({
   for (let i = 0; i < 8; i++) {
     await u.libre('a');
     const v = await u.ver(), r = (await u.profe()).respuesta, bueno = ['RIVERA', 'OROZCO'][v.bueno];
-    comprobar(v.parte === 'a' && v.n === i && r === bueno && v.placas[0] + v.placas[1] === 8 - i, `niveau 3, partie A, carte ${i + 1} (« ${v.carta} ») : réponse « ${r} » (attendu « ${bueno} »), ${v.placas[0] + v.placas[1]} plaques`);
+    comprobar(v.parte === 'a' && v.n === i && r === bueno && v.espera === 'muro' && v.placas[0] + v.placas[1] === 8 - i, `niveau 3, partie A, carte ${i + 1} (« ${v.carta} ») : réponse « ${r} » (attendu « ${bueno} »), ${v.placas[0] + v.placas[1]} plaques`);
     if (i === 0) await u.foto('7_nivel_3');
     await u.pulsar('[data-a=saltar]'); await s.p.waitForTimeout(600);
   }
   await u.libre('b'); log('niveau 3, partie B');
-  const BUENAS3 = ['nació · OROZCO', 'vivió · OROZCO', 'pintó · OROZCO', 'pintó · RIVERA'];
+  const BUENAS3 = ['nació', 'vivió', 'pintó', 'pintó'], MUROS3 = [1, 1, 1, 0];
   for (let i = 0; i < 4; i++) {
     await u.libre('b');
     const v = await u.ver(), r = (await u.profe()).respuesta;
-    comprobar(v.parte === 'b' && v.n === i && r === BUENAS3[i] && v.placas.join() === '0,0', `niveau 3, partie B, phrase ${i + 1} : réponse « ${r} » (attendu « ${BUENAS3[i]} »)`);
+    comprobar(v.parte === 'b' && v.n === i && r === BUENAS3[i] && v.placas.join() === '0,0' && v.espera === 'bote' && Math.sign(v.heroe.x) === (MUROS3[i] ? 1 : -1), `niveau 3, partie B, phrase ${i + 1} : réponse « ${r} » (attendu « ${BUENAS3[i]} »), devant le mur de ${['RIVERA', 'OROZCO'][MUROS3[i]]}`);
     if (i === 0) await u.foto('8_nivel_3_parte_b');
     await u.pulsar('[data-a=saltar]'); await s.p.waitForTimeout(600);
   }

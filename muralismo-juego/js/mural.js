@@ -11,11 +11,48 @@ const RES = 768;
 // Générateur pseudo-aléatoire à graine : les bords d'une plaque sont toujours les mêmes
 const azar = (s) => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 
+// Une photo prise de biais montre la fresque en trapèze, avec un peu de mur autour. Si OBRAS.json donne les quatre coins de la
+// fresque dans la photo (« fresco_en_foto », en pixels du fichier : haut gauche, haut droite, bas droite, bas gauche), on
+// l'affiche redressée : la même photo, ramenée au rectangle, sans l'agrandir. Le fichier n'est pas touché. Fait une fois.
+const rectas = new WeakMap();
+function recta(obra, img) {
+  const q = obra.fresco_en_foto;
+  if (!img || !q) return img;
+  if (rectas.has(img)) return rectas.get(img);
+  const W = img.naturalWidth, H = img.naturalHeight, k = document.createElement('canvas'); k.width = W; k.height = H;
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q;
+  const dx1 = x1 - x2, dx2 = x3 - x2, sx = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, sy = y0 - y1 + y2 - y3;
+  const det = dx1 * dy2 - dy1 * dx2, g = (sx * dy2 - sy * dx2) / det, h = (dx1 * sy - dy1 * sx) / det;
+  const foto = (u, v) => { const w = g * u + h * v + 1; return [((x1 - x0 + g * x1) * u + (x3 - x0 + h * x3) * v + x0) / w, ((y1 - y0 + g * y1) * u + (y3 - y0 + h * y3) * v + y0) / w]; };
+  const c = k.getContext('2d'), N = 40;
+  // par petits triangles : chacun reçoit son morceau de photo par une transformation affine (un rien élargi, pour ne laisser aucune couture)
+  const triangulo = (d, s) => {
+    const mx = (d[0][0] + d[1][0] + d[2][0]) / 3, my = (d[0][1] + d[1][1] + d[2][1]) / 3;
+    c.save(); c.beginPath();
+    d.forEach(([x, y], i) => { const l = Math.hypot(x - mx, y - my) || 1, X = x + (x - mx) / l * 1.2, Y = y + (y - my) / l * 1.2; if (i) c.lineTo(X, Y); else c.moveTo(X, Y); });
+    c.closePath(); c.clip();
+    const den = (s[0][0] - s[2][0]) * (s[1][1] - s[2][1]) - (s[1][0] - s[2][0]) * (s[0][1] - s[2][1]);
+    const eje = (j) => {
+      const a = ((d[0][j] - d[2][j]) * (s[1][1] - s[2][1]) - (d[1][j] - d[2][j]) * (s[0][1] - s[2][1])) / den;
+      const b = ((d[1][j] - d[2][j]) * (s[0][0] - s[2][0]) - (d[0][j] - d[2][j]) * (s[1][0] - s[2][0])) / den;
+      return [a, b, d[2][j] - a * s[2][0] - b * s[2][1]];
+    };
+    const X = eje(0), Y = eje(1);
+    c.transform(X[0], Y[0], X[1], Y[1], X[2], Y[2]); c.drawImage(img, 0, 0); c.restore();
+  };
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const u0 = i / N, u1 = (i + 1) / N, v0 = j / N, v1 = (j + 1) / N;
+    const D = [[u0 * W, v0 * H], [u1 * W, v0 * H], [u1 * W, v1 * H], [u0 * W, v1 * H]], S = [foto(u0, v0), foto(u1, v0), foto(u1, v1), foto(u0, v1)];
+    triangulo([D[0], D[1], D[2]], [S[0], S[1], S[2]]); triangulo([D[0], D[2], D[3]], [S[0], S[2], S[3]]);
+  }
+  rectas.set(img, k); return k;
+}
+
 export class Mural {
   // piezas : { nom de la plaque : [[x0, y0, x1, y1], …] } en fractions de l'image, origine en haut à gauche
   // z : la profondeur du plan de la fresque (par défaut 9 cm devant l'enduit du fond)
   constructor({ id, x, abajo = 1.05, alto = 3.4, piezas = {}, z = PATIO.muroFondo + 0.09 }) {
-    const obra = recursos.obras.obras[id], img = recursos.imagenes[id];
+    const obra = recursos.obras.obras[id], img = recta(obra, recursos.imagenes[id]);
     this.obra = obra; this.alto = alto; this.ancho = alto * obra.proporcion_ancho_alto;
     this.x = x; this.z = z; this.abajo = abajo; this.piezas = piezas; this.cubiertas = new Set(Object.keys(piezas));
     this.trozos = {};      // éclats restants de chaque plaque
@@ -27,6 +64,7 @@ export class Mural {
     this.cw = RES; this.ch = Math.round(RES / obra.proporcion_ancho_alto);
     if (img) {
       this.mascara = lienzo(this.cw, this.ch); this.texMascara = new THREE.CanvasTexture(this.mascara);
+      this.rascado = lienzo(this.cw, this.ch);   // ce que le pinceau a déjà dégagé sous les plaques encore en place (niveau 3)
       if (NETO) {
         // L'image nette est dans la page, sous le canvas (js/neto.js) ; ici, le rendu 3D laisse un trou transparent là où la
         // fresque est découverte. Dessiné avant le monde 3D (renderOrder −1) : la brume et ce qui passe devant restent devant.
@@ -36,7 +74,7 @@ export class Mural {
           fragmentShader: 'uniform sampler2D mascara; varying vec2 vUv; void main() { if (texture2D(mascara, vUv).g < 0.5) discard; gl_FragColor = vec4(0.0); }',
         }));
         this.fresco.renderOrder = -1;
-        this.imagen = img; this.hoja = lienzo(img.naturalWidth, img.naturalHeight);   // l'image telle quelle, à sa taille, seulement éclairée
+        this.imagen = img; this.hoja = lienzo(img.naturalWidth || img.width, img.naturalHeight || img.height);   // l'image à sa taille, seulement éclairée
         const x0 = x - this.ancho / 2, x1 = x + this.ancho / 2, y1 = abajo + alto;
         const esquinas = [new THREE.Vector3(x0, y1, z), new THREE.Vector3(x1, y1, z), new THREE.Vector3(x1, abajo, z), new THREE.Vector3(x0, abajo, z)];
         this.neto = pegar(this.hoja, this.hoja.width, this.hoja.height, () => esquinas);
@@ -108,6 +146,7 @@ export class Mural {
       const c = this.mascara.getContext('2d');
       c.fillStyle = '#fff'; c.fillRect(0, 0, this.cw, this.ch); c.fillStyle = '#000';
       for (const n of Object.keys(this.trozos)) for (const t of this.trozos[n]) { this.camino(c, t, 1, 0.004); c.fill(); }
+      c.drawImage(this.rascado, 0, 0);
       this.texMascara.needsUpdate = true;
     }
     const c = this.trazos.getContext('2d'), W = this.trazos.width, H = this.trazos.height;
@@ -154,7 +193,7 @@ export class Mural {
   }
 
   // Entoure une partie de la fresque d'un cadre ocre à liseré sombre, tracé vers l'intérieur. rects : [[x0, y0, x1, y1], …] en
-  // fractions de l'image (par défaut la zone de ce nom dans OBRAS.json) ; leur réunion donne un seul contour.
+  // fractions de la fresque affichée (par défaut la zone de ce nom dans OBRAS.json) ; leur réunion donne un seul contour.
   // Une couche à part : l'image n'est pas touchée. marcar(null) efface le cadre.
   marcar(nombre, rects = nombre && this.obra.zonas?.[nombre]) {
     const W = this.cw, H = this.ch;
@@ -185,6 +224,36 @@ export class Mural {
     };
     const g = Math.round(W * 0.016), l = Math.max(2, Math.round(W * 0.004));   // épaisseur du cadre et de son liseré
     c.drawImage(banda(0, g + 2 * l, '#261D18'), 0, 0); c.drawImage(banda(l, l + g, '#D9962B'), 0, 0);
+  }
+
+  // Le pinceau frotte une plaque encore en place (niveau 3) : l'enduit s'en va là où il passe, la fresque apparaît dessous.
+  // u, v : le point frotté, en fractions de l'image ; radio : en mètres. Renvoie la part de la plaque déjà dégagée (0 à 1).
+  frotar(nombre, u, v, radio) {
+    const [x0, y0, x1, y1] = this.piezas[nombre][0], W = this.cw, H = this.ch, G = 10;
+    const f = (this.frotes ||= {})[nombre] ||= { celdas: new Uint8Array(G * G), hechas: 0, grieta: 0, polvo: 0 };
+    const ru = radio / this.ancho, rv = radio / this.alto;
+    if (!this.cubiertas.has(nombre) || u < x0 - ru || u > x1 + ru || v < y0 - rv || v > y1 + rv) return f.hechas / (G * G);
+    if (this.mascara) {
+      for (const k of [this.rascado, this.mascara]) {
+        const c = k.getContext('2d'); c.save(); c.beginPath(); c.rect(x0 * W, y0 * H, (x1 - x0) * W, (y1 - y0) * H); c.clip();
+        c.fillStyle = '#fff'; c.beginPath(); c.arc(u * W, v * H, ru * W, 0, 7); c.fill(); c.restore();
+      }
+      this.texMascara.needsUpdate = true;
+    }
+    for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
+      if (f.celdas[j * G + i]) continue;
+      const cu = x0 + (x1 - x0) * (i + 0.5) / G, cv = y0 + (y1 - y0) * (j + 0.5) / G;
+      if (Math.hypot((cu - u) * this.ancho, (cv - v) * this.alto) < radio) { f.celdas[j * G + i] = 1; f.hechas++; }
+    }
+    const k = f.hechas / (G * G), t = performance.now();
+    if (t - f.polvo > 90 && u > x0 && u < x1 && v > y0 && v < y1) { f.polvo = t; this.polvo({ p: [[u, v], 0, [u, v]], s: (Math.random() * 1e6) | 0 }); }   // la poussière tombe sous le pinceau
+    if (k - f.grieta >= 0.2) { f.grieta = k; this.grietas[nombre] = Math.min(1, 0.35 + k); this.pintar(); }   // les fissures gagnent le reste de la plaque
+    return k;
+  }
+  // Le centre d'une plaque, dans le patio
+  centro(nombre, destino = new THREE.Vector3()) {
+    const [x0, y0, x1, y1] = this.piezas[nombre][0];
+    return destino.set(this.x + ((x0 + x1) / 2 - 0.5) * this.ancho, this.abajo + (1 - (y0 + y1) / 2) * this.alto, this.z);
   }
 
   // Plaques déjà tombées, sans animation (l'accueil montre une fresque à moitié restaurée).

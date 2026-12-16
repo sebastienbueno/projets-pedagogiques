@@ -66,7 +66,7 @@ export async function montarPatio() {
 const bruma = { color: dyno.dynoVec3(new THREE.Vector3(0.937, 0.902, 0.816)), fuerza: dyno.dynoFloat(0.2) };
 // Niveau 3 : devant le mur de gauche, le monde 3D garde des points épars en suspension dans la galerie (mesurés dans le fichier .spz),
 // qui voilent la fresque. Ces points-là, et eux seuls, ne sont pas affichés tant que la fresque de gauche est en place.
-export const VELO = { x: [-9.3, -5.3], y: [0.9, 4.8], z: [-6.46, -3.9] };
+export const VELO = { x: [-8.6, -5.0], y: [0.9, 4.45], z: [-6.46, -3.9] };
 // Sauf la retombée de la voûte, qui passe devant le coin haut gauche de la fresque comme elle le fait à droite : c'est le décor, on n'y touche pas.
 const VELO_SALVO = { x: [-10, -8.5], y: [3.9, 5], z: [-7, -3.8] };
 const despeje = dyno.dynoFloat(0);

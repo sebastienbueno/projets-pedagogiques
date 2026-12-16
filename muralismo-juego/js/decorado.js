@@ -3,11 +3,12 @@ import { NIVELES } from './datos.js';
 import { ambiente, despejar, VELO } from './escena.js';
 import { Mural, rejilla } from './mural.js';
 
-// Emplacement des fresques. Niveau 3 : décalées vers l'extérieur pour paraître centrées dans leur arc depuis le milieu de la cour.
-export const MUROS = { centro: 0, rivera: -7.3, orozco: 7.3 };
+// Emplacement des fresques. Niveau 3 : derrière les arcs latéraux, là où rien du décor ne passe devant, ni du milieu de la cour
+// ni de près (mesuré dans le fichier .spz : les arcs doubleaux de la galerie coupent le mur au-delà de |x| = 8,45 m au-dessus de 4,3 m).
+export const MUROS = { centro: 0, rivera: -6.78, orozco: 6.72 };
 
-// Niveau 3 : les deux fresques, aussi hautes que le laissent voir les arcs latéraux depuis le milieu de la cour
-export const DOS = { alto: 3.7, abajo: 1.0 };
+// Niveau 3 : les deux fresques, de même hauteur, entières dans leur arc
+export const DOS = { alto: 3.25, abajo: 1.05 };
 
 export function montarMurales(n) {
   const N = NIVELES[n];

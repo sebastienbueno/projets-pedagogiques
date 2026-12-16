@@ -46,12 +46,12 @@ export const NIVELES = [
         ['Los campesinos están ____.', 'al fondo', 'fondo', 'fondo_campesinos'],
       ],
       lugares: { izquierda: 'a la izquierda', centro: 'en el centro', derecha: 'a la derecha', fondo: 'al fondo' },   // étiquettes des quatre places
-      // Le cadre tracé sur la fresque à la réussite : [x0, y0, x1, y1] en fractions de l'image, autour des personnages de la phrase
+      // Le cadre tracé sur la fresque à la réussite : [x0, y0, x1, y1] en fractions de la fresque affichée (redressée), autour des personnages de la phrase
       marcos: {
-        derecha_maestra: [[0.63, 0.32, 0.90, 0.68]],
-        izquierda_soldado: [[0.03, 0.03, 0.44, 0.70]],
-        centro_alumnos: [[0.20, 0.40, 0.61, 0.94], [0.61, 0.52, 1.0, 0.94]],
-        fondo_campesinos: [[0.36, 0.02, 0.97, 0.38]],
+        derecha_maestra: [[0.64, 0.38, 0.94, 0.75]],
+        izquierda_soldado: [[0.02, 0.04, 0.43, 0.77]],
+        centro_alumnos: [[0.18, 0.47, 0.615, 0.97], [0.615, 0.59, 0.99, 0.97]],
+        fondo_campesinos: [[0.33, 0.03, 0.98, 0.45]],
       },
     },
     b: {

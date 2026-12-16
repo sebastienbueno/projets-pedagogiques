@@ -33,8 +33,10 @@
    "publicable": false,
    "publicable_desde": "2028-01-01",
    "proporcion_ancho_alto": 1.0,
+   "fresco_en_foto": [[80, 0], [725, 0], [800, 768], [0, 768]],
+   "fresco_en_foto_comentario": "La photo est prise de biais : pierre sculptée aux deux coins du haut, bande de mur en bas. Ces quatre points (pixels du fichier : haut gauche, haut droite, bas droite, bas gauche) ne contiennent que la fresque ; le jeu l'affiche redressée, sans agrandir ni modifier le fichier.",
    "zonas": {
-    "comentario": "Rectangles en fractions de l'image [x0,y0,x1,y1], origine en haut à gauche. Les quatre parties de la fresque nommées par les phrases du niveau 2 (la fresque y est entière dès le début ; les cadres tracés à la réussite sont dans js/datos.js).",
+    "comentario": "Rectangles en fractions de la photo [x0,y0,x1,y1], origine en haut à gauche. Les quatre parties de la fresque nommées par les phrases du niveau 2 (la fresque y est entière dès le début ; les cadres tracés à la réussite sont dans js/datos.js).",
     "izquierda_soldado": [
      [
       0,
