@@ -217,20 +217,25 @@ body.profe #pictograma{bottom:58px}
 #mano svg{display:block;width:100%;height:auto;transform-origin:45% 5%;transition:transform .12s}
 #mano::before{content:"";position:absolute;left:45%;top:5%;width:0;height:0;border-radius:50%;box-shadow:0 0 0 0 #f4c65a00;transition:box-shadow .25s}
 #mano.pulsa svg{transform:scale(.86)}#mano.pulsa::before{box-shadow:0 0 0 20px #f4c65a55,0 0 0 25px #f4c65a}
-/* Pantalla de victoria: los textos y la puntuación, encima de la fiesta en 3D */
-#final.transparente::before{background:linear-gradient(to bottom,#060a1cd9 0,#060a1c70 14%,#060a1c00 30%,#060a1c00 58%,#060a1cc4 80%,#060a1cf0 100%)}
-#felicidad{display:flex;flex-direction:column;align-items:center;margin-top:clamp(6px,2vh,22px);width:100%}
-#muy-bien{margin:0;font-weight:700;font-size:clamp(44px,min(10vw,14.5vh),128px);line-height:1.02;color:var(--oro);opacity:0;
-  background:linear-gradient(#fffbe6 12%,var(--oro) 50%,var(--oro2) 92%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+/* Pantalla de victoria: los textos y la puntuación, encima de la felicitación en 3D. Cada cosa entra cuando la escena lo dice:
+   .titulo (« ¡Muy bien! », letra a letra), .felices (« ¡Felices Reyes! »), .cuenta (los aciertos), .listo (los botones) */
+#final.transparente::before{background:linear-gradient(to bottom,#060a1cd9 0,#060a1c70 14%,#060a1c00 30%);opacity:0;transition:opacity .6s}
+#final::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,#060a1c00 58%,#060a1cc4 80%,#060a1cf0 100%);opacity:0;transition:opacity .9s}
+#final.titulo::before,#final.cuenta::after{opacity:1}
+#felicidad{display:flex;flex-direction:column;align-items:center;margin-top:clamp(6px,2vh,22px);width:100%;z-index:1}
+#muy-bien{margin:0;font-weight:700;font-size:clamp(44px,min(10vw,14.5vh),128px);line-height:1.02;color:var(--oro);white-space:pre;
   filter:drop-shadow(0 4px 0 #7a1524) drop-shadow(0 10px 16px #000c)}
+#muy-bien span{display:inline-block;opacity:0;background:linear-gradient(#fffbe6 12%,var(--oro) 50%,var(--oro2) 92%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 #final h1{margin:clamp(0px,.8vh,8px) 0 0;font-size:clamp(26px,min(5.2vw,7.6vh),68px);opacity:0}
 #final h1::after{margin-top:8px}
-#final.entra #muy-bien{animation:salta .9s cubic-bezier(.2,1.5,.4,1) .35s both,late 1.5s ease-in-out 1.4s infinite alternate}
-#final.entra h1{animation:sube .7s ease-out 1.5s both}
-@keyframes salta{0%{opacity:0;transform:scale(.2) rotate(-8deg)}55%{opacity:1}100%{opacity:1;transform:none}}
+#final.titulo #muy-bien{animation:late 1.5s ease-in-out 1.6s infinite alternate}
+#final.titulo #muy-bien span{animation:letra .62s cubic-bezier(.2,1.5,.4,1) calc(var(--i)*65ms) both}
+#final.felices h1{animation:sube .7s ease-out both}
+@keyframes letra{0%{opacity:0;transform:translateY(-70%) scale(2.3) rotate(-14deg)}60%{opacity:1}100%{opacity:1;transform:none}}
 @keyframes late{to{transform:scale(1.05)}}
 @keyframes sube{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-#logros{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2.2vh,22px);margin-bottom:clamp(12px,2.6vh,28px);width:100%}
+#logros{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2.2vh,22px);margin-bottom:clamp(12px,2.6vh,28px);width:100%;z-index:1;visibility:hidden}
+#final.cuenta #logros{visibility:visible}
 #final #resultados{gap:clamp(8px,1.3vw,18px);width:min(96vw,1180px)}
 #resultados li{grid-template-columns:auto 1fr;align-items:center;column-gap:11px;row-gap:3px;padding:8px 12px 9px 10px;border-radius:16px;text-align:left;line-height:1.15;
   color:var(--tinta);background:var(--blanco);box-shadow:0 0 0 3px var(--oro),0 10px 26px #000b;font-size:clamp(15px,1.75vw,22px);
@@ -242,8 +247,69 @@ body.profe #pictograma{bottom:58px}
 #resultados i::before{content:"";width:1em;height:1em;flex:none;background:#a59f8e;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);transition:background .25s}
 #resultados u{text-decoration:none;min-width:3.2em;text-align:center}
 #resultados li.hecho i{background:var(--oro);box-shadow:0 0 0 2px var(--granate),0 0 18px #f4d58dcc;animation:llega .4s cubic-bezier(.2,1.5,.4,1)}
-#resultados li.hecho i::before{background:var(--granate)}
+#resultados li.hecho i::before{background:var(--granate);animation:gira .5s ease-out}
+@keyframes gira{from{transform:scale(2.6) rotate(-140deg)}}
 #resultados li.sin i{visibility:hidden}
-#otra-vez{opacity:0;pointer-events:none;transform:translateY(20px);transition:opacity .4s,transform .4s}
-#final.listo #otra-vez{opacity:1;pointer-events:auto;transform:none}
-@media (max-height:620px){#otra-vez{min-height:60px;padding:10px 64px}}
+/* los dos botones del final: « Mi cuaderno », el grande; « Jugar otra vez », más pequeño */
+#botones-final{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(14px,3vw,38px);opacity:0;pointer-events:none;transform:translateY(20px);transition:opacity .4s,transform .4s}
+#final.listo #botones-final{opacity:1;pointer-events:auto;transform:none}
+.boton.menor{font-size:clamp(20px,2.6vw,32px);padding:10px 40px;min-height:64px;animation:none;background:linear-gradient(#fdf8ea,#e9dfc4);box-shadow:inset 0 0 0 3px #fff8,0 0 0 3px var(--granate),0 0 0 6px var(--oro),0 7px 0 6px #0007}
+#al-cuaderno{padding-left:64px;padding-right:64px}
+@media (max-height:620px){#botones-final .boton{min-height:58px;padding-top:8px;padding-bottom:8px}}
+#menu-cuaderno{margin:clamp(6px,1.6vh,18px) 0}
+
+/* « Mi cuaderno »: la expresión escrita, en una hoja de cuaderno. Una parte por página. */
+#cuaderno{justify-content:flex-start;gap:clamp(6px,1.4vh,14px);padding:clamp(8px,1.6vh,16px) clamp(8px,1.6vw,22px) clamp(8px,1.4vh,14px)}
+#cuaderno::before{background:#060a1cd0}
+#cuaderno-cabeza{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 22px;width:100%}
+#cuaderno-consigna{margin:0;font-weight:700;font-size:clamp(22px,3vw,38px);color:var(--oro);line-height:1.2;text-shadow:0 3px 10px #000e}
+#cuaderno-consigna b{color:#fff;letter-spacing:1px}
+#cuaderno-glosa{margin:0;font-size:clamp(16px,1.9vw,23px);background:#060a1cb8;border-radius:999px;padding:4px 16px;box-shadow:inset 0 0 0 1.5px #f4d58d99;font-style:italic}
+#cuaderno-glosa b{font-style:normal;color:var(--oro)}
+#hoja{flex:1;min-height:0;width:min(100%,1280px);overflow-y:auto;touch-action:pan-y;text-align:left;color:var(--tinta);border-radius:18px;
+  padding:clamp(10px,2vh,22px) clamp(14px,2.2vw,30px) clamp(10px,2vh,20px) clamp(44px,5.4vw,74px);
+  background:radial-gradient(circle at 50% 50%,#1a1f3d 0 6px,#0000 6.6px) clamp(8px,1.3vw,20px) 6px/22px 46px repeat-y,
+    linear-gradient(to right,#0000 clamp(36px,4.4vw,60px),#d8707c clamp(36px,4.4vw,60px) calc(clamp(36px,4.4vw,60px) + 2px),#0000 0),var(--blanco);
+  box-shadow:0 0 0 3px var(--oro),0 14px 40px #000c;font-size:clamp(18px,2.25vw,30px);line-height:1.25;animation:llega .35s cubic-bezier(.2,1.3,.4,1)}
+#hoja h2{display:flex;align-items:center;gap:12px;margin:0 0 clamp(4px,1vh,10px);font-size:1.05em;color:var(--tinta);text-shadow:none;letter-spacing:.5px}
+.num{flex:none;display:inline-grid;place-items:center;width:1.55em;height:1.55em;border-radius:8px;background:var(--tinta);color:var(--blanco);font-weight:700;font-size:.82em;line-height:1}
+#hoja h2 .num{background:var(--granate);color:var(--oro);font-size:1em;box-shadow:0 0 0 2px var(--oro2)}
+#hoja .orden{margin:0 0 clamp(4px,1vh,10px);font-size:.92em}
+#hoja .orden b,#hoja .verbo{font-weight:700}
+#hoja .orden b{display:inline-block;padding:0 9px;border:2px solid var(--tinta);border-radius:6px;letter-spacing:.5px}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,2.4vw,34px);align-items:start}
+#hoja.uno{font-size:clamp(19px,2.5vw,34px)}#hoja.uno .frases{gap:clamp(8px,2.4vh,24px)}#hoja.uno .ayuda{margin-top:clamp(10px,3vh,30px)}
+.reyes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1vw,14px)}
+.reyes button{display:flex;flex-direction:column;padding:0;border:0;border-radius:12px;overflow:hidden;cursor:pointer;background:#fff;color:var(--tinta);font:700 .82em "Atkinson Hyperlegible",sans-serif;
+  box-shadow:0 0 0 2px #1a1f3d55,0 5px 12px #0004;transition:transform .15s,box-shadow .15s,opacity .15s}
+.reyes img{display:block;width:100%;aspect-ratio:54/70;object-fit:cover;object-position:50% 20%;max-height:46vh}
+.reyes span{padding:5px 2px 6px;display:flex;align-items:center;justify-content:center;gap:7px}
+.reyes span::before{content:"";width:.95em;height:.95em;border:2px solid var(--tinta);border-radius:4px;background:#fff;flex:none}
+.reyes button.elegido{box-shadow:0 0 0 4px var(--granate),0 0 0 7px var(--oro2),0 8px 18px #0006;transform:translateY(-3px)}
+.reyes button.elegido span::before{background:var(--granate);box-shadow:inset 0 0 0 2px #fff}
+.reyes.con-elegido button:not(.elegido){opacity:.55}
+.frases{list-style:none;margin:0;padding:0;display:grid;gap:clamp(6px,1.5vh,15px)}
+.frases li{display:flex;align-items:baseline;gap:10px}
+.frases p{margin:0;flex:1;line-height:1.55}
+.hueco{display:inline-block;width:5.6em;max-width:28vw;border-bottom:3px solid var(--tinta);margin:0 .3em;transform:translateY(.12em)}
+.hueco.corto{width:4.2em}
+.verbo{font-size:.72em;color:var(--granate);margin-right:.3em}
+.ayuda{margin:clamp(8px,1.6vh,16px) 0 0;padding:6px 12px;border-left:5px solid var(--granate);background:#f4d58d55;border-radius:0 10px 10px 0;font-size:.82em;line-height:1.4}
+.ayuda b{margin-right:8px}.ayuda i{font-style:normal;display:inline-block;white-space:nowrap;margin-right:.35em}.ayuda i+i::before{content:"·";margin-right:.45em;color:var(--granate);font-weight:700}
+.momentos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1.1vw,16px);margin:0 0 clamp(8px,1.6vh,16px)}
+.momentos figure{margin:0;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 0 0 2px #1a1f3d55,0 5px 12px #0004}
+.momentos img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;max-height:24vh}
+.momentos figcaption{display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 4px 5px;font-weight:700;font-size:.74em;line-height:1.1}
+#cuaderno-pie{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:min(100%,1280px)}
+#cuaderno-menu{position:relative;justify-self:start;width:58px;height:58px;border:0;border-radius:50%;cursor:pointer;background:#060a1cb8;box-shadow:inset 0 0 0 3px var(--oro),0 6px 16px #000a}
+#cuaderno-menu::before{content:"";position:absolute;left:13px;top:12px;width:32px;height:30px;background:var(--oro);clip-path:polygon(50% 0,100% 45%,86% 45%,86% 100%,60% 100%,60% 64%,40% 64%,40% 100%,14% 100%,14% 45%,0 45%)}
+#cuaderno-paginas{display:flex;align-items:center;gap:clamp(10px,1.6vw,20px)}
+#cuaderno-paginas button{min-width:64px;height:64px;border:0;border-radius:16px;cursor:pointer;font:700 30px "Atkinson Hyperlegible",sans-serif;color:var(--oro);background:#0a1738;box-shadow:inset 0 0 0 3px #f4d58d88,0 6px 16px #000a}
+#cuaderno-paginas button.aqui{color:var(--tinta);background:linear-gradient(#fff3c9,var(--oro) 42%,var(--oro2));box-shadow:inset 0 0 0 3px #fff8,0 0 0 3px var(--granate),0 6px 16px #000a}
+#cuaderno-paginas button.flecha{border-radius:50%;background:#060a1cb8}
+#cuaderno-paginas button.flecha::before{content:"";display:block;width:22px;height:26px;margin:0 auto;background:var(--oro);clip-path:polygon(0 50%,100% 0,100% 100%)}
+#cuaderno-paginas button.flecha.sig::before{transform:scaleX(-1)}
+#cuaderno-paginas button:disabled{opacity:.3;cursor:default}
+#cuaderno-paginas button:active,#cuaderno-menu:active{transform:scale(.93)}
+@media (max-aspect-ratio:1/1){#hoja,#hoja.uno{font-size:clamp(18px,3.3vw,30px)}.dos{grid-template-columns:1fr}.reyes{max-width:520px}.momentos{grid-template-columns:repeat(2,minmax(0,1fr))}.momentos img{max-height:17vh}.hueco{width:4.4em}}
+@media (max-height:620px){#cuaderno-menu{width:50px;height:50px}#cuaderno-menu::before{left:11px;top:10px;width:28px;height:26px}#cuaderno-paginas button{min-width:56px;height:52px;font-size:26px}}
