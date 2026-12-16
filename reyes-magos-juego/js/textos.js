@@ -141,3 +141,18 @@ export const NIVEL4 = {
 export const FINAL = { felicidad: '¡Muy bien!', titulo: '¡Felices Reyes!', otraVez: 'Jugar otra vez' };
 export const NO_CARGA = 'No carga. Toca para probar otra vez.';
 export const PROFE = { saltar: 'Saltar', menu: 'Menú', deNuevo: 'Empezar de nuevo' };
+
+// « Mi cuaderno »: la expresión escrita que el alumno hace en su cuaderno después del juego (o en casa). Botón y consigna validados por el profesor.
+// Las dos partes vienen, palabra por palabra, de la evaluación de la secuencia. En las frases: un texto, null = hueco, [infinitivo] = hueco con el verbo que hay que conjugar.
+export const CUADERNO = {
+  boton: 'Mi cuaderno', consigna: 'ESCRIBO en mi cuaderno.', glosa: [['mi cuaderno', 'mon cahier']], ayuda: 'Ayuda:',
+  partes: [
+    { titulo: 'PRESENTO A UN REY MAGO', elijo: 'Elijo un Rey:', reyes: ['melchor', 'gaspar', 'baltasar'], consigna: 'COMPLETO las cinco frases sobre mi Rey.',
+      frases: [['Mi Rey se llama', null, '.'], ['Tiene la barba', null, '.'], ['Lleva', null, '.'], ['Viene de', null, '.'], ['Viaja para', null, 'a Jesús.']],
+      ayuda: ['blanca', 'castaña', 'negra', 'una capa azul', 'una capa roja', 'un turbante', 'Europa', 'Asia', 'África', 'adorar'] },
+    { titulo: 'LA TRADICIÓN EN ESPAÑA', consigna: 'COMPLETO una frase para cada imagen. Conjugo el verbo.',
+      imagenes: ['la carta', 'el 5 de enero', 'la noche del 5 al 6', 'el 6 de enero'],
+      frases: [['Los niños', ['escribir'], 'una', null, 'a los Reyes Magos.'], ['El 5 de enero hay una', null, '. Los Reyes', ['lanzar'], 'caramelos.'], ['Por la noche, los Reyes', ['traer'], 'los', null, '.'], ['El 6 de enero no hay', null, '.']],
+      ayuda: [['la carta', 'la lettre'], ['la cabalgata', 'le défilé'], ['los regalos', 'les cadeaux'], ['el colegio', 'le collège']] },
+  ],
+};
