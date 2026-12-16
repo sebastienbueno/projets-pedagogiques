@@ -1,4 +1,4 @@
-// node outils/prueba-nivel4.mjs <prefijo> [rey] [bc] — joue le niveau 4 de bout en bout (rue, lumières de Noël sur la place piétonne, place) jusqu'à l'écran de victoire ; « bc » saute la partie A
+// node outils/prueba-nivel4.mjs <prefijo> [rey] [bc] — joue le niveau 4 de bout en bout (rue, lumières de Noël sur la place piétonne, phrases à compléter) jusqu'à l'écran de victoire ; « bc » saute la partie A
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path';
 const require = createRequire(import.meta.url); const { chromium } = require('playwright');
 import { NIVEL4 } from '../js/textos.js';
@@ -13,6 +13,7 @@ await page.route('http://depot/**',r=>{const f=path.join(racine,decodeURICompone
 const foto=n=>page.screenshot({path:`${out}-${n}.png`}); const E=()=>page.evaluate('window.__nivel.estado()'); const dormir=ms=>page.waitForTimeout(ms);
 const hasta=async(f,ms=420000)=>{try{await page.waitForFunction(f,null,{timeout:ms,polling:100})}catch(x){console.log('BLOQUÉ sur',f,JSON.stringify(await E())); await foto('bloque'); throw x}};
 const tocar=async(que,enCartel=false)=>{const p=await page.evaluate(([q,c])=>window.__nivel.tocar(q,c),[que,enCartel]); await page.mouse.click(p.x,p.y);};
+const R=t=>t.replace(/\.$/,'').toUpperCase();
 const pregunta=async n=>{ await hasta(`(()=>{const e=window.__nivel.estado(); return e.listo && !e.lanzando && !e.enVuelo && (${n}<0 || e.hechas===${n});})()`); return E(); };
 const cotes=[]; const noter=e=>{ cotes.push(e.ladoBueno); if(e.lados[0]===e.lados[1]||!e.lados.includes('espana')||!e.lados.includes('francia')) console.log('PROBLÈME banderoles',JSON.stringify(e.lados)); if(e.lados[e.ladoBueno]!==e.buena) console.log('PROBLÈME côté',JSON.stringify(e)); };
 await page.addInitScript(([h])=>{ if(!localStorage.getItem('reyes-magos-juego')) localStorage.setItem('reyes-magos-juego',JSON.stringify({heroe:h,hechos:[true,true,true,false],primeras:[6,9,7,null],totales:[6,10,7,null]})); },[heroe]);
@@ -67,22 +68,24 @@ console.log('phrases revues au bout de la rue',vues,'(attendu 2)');
 }
 
 // ---------- partie B : les lumières de Noël, sur la place piétonne ----------
-// Le jeu forme la première phrase (exemple, non noté) ; l'élève forme les quatre suivantes. Aucun enfant sur la chaussée, aucun enfant devant les barrières du fond.
+// Le jeu forme la première phrase (exemple, non noté) ; l'élève forme les quatre suivantes (les deux dernières en quatre morceaux). Aucun enfant sur la chaussée, aucun enfant devant les barrières du fond.
 const EB='(()=>{const e=window.__nivel.estado(); return e.parte==="formar" && !e.demo && e.listoB && !e.lanzando && !e.enVuelo;})()';
 const cadre=()=>page.locator('#frase').textContent(); const PAYS={espana:'ESPAÑA',francia:'FRANCIA'};
 await hasta('window.__nivel.estado().parte==="formar"'); await dormir(900); await foto('20-plaza-llegada');
 console.log('partie B : consigne',JSON.stringify(await page.locator('#consigna').textContent()),'| glose',JSON.stringify(await page.locator('#glosa').textContent()),'| pendant l\'exemple : bouton Acción visible',await page.locator('#accion').isVisible(),'manette visible',await page.locator('#palanca').isVisible(),'(attendu false false)');
 const p0=(await E()).primeras, h0=(await E()).hechas; const vusB=[]; let pireChaussee=0, pireDevant=0, pireAir=1e9, petiteLettre=1e9;
-const vigie=setInterval(async()=>{ try{ const e=await E(); pireChaussee=Math.max(pireChaussee,e.enCalzada); if(e.parte==='formar') pireDevant=Math.max(pireDevant,e.delante); }catch{} },1000);
+const vigie=setInterval(async()=>{ try{ const e=await E(); pireChaussee=Math.max(pireChaussee,e.enCalzada); if(e.parte==='formar'||e.parte==='completar') pireDevant=Math.max(pireDevant,e.delante); }catch{} },1000);
 const AIR=6;   // marge minimale, en pixels, entre deux panneaux à l'arrêt
-const arretes=e=>[...e.rotulos.filter(v=>v.modo==='espera'||v.modo==='colgado'), ...(e.cartelPais?[{texto:PAYS[e.cartelPais.pais],...e.cartelPais}]:[])];
+const arretes=e=>[...e.rotulos.filter(v=>v.modo==='espera'||v.modo==='colgado'), ...(e.cartelPais?[{texto:PAYS[e.cartelPais.pais],...e.cartelPais}]:[]), ...(e.hueco?[{texto:'(place vide)',...e.hueco}]:[])];
 const chevauchements=(e,quand)=>{ const l=arretes(e); let n=0, air=1e9; for(let i=0;i<l.length;i++) for(let j=i+1;j<l.length;j++){ const a=l[i],b=l[j], dx=Math.abs(a.x-b.x)-(a.ancho+b.ancho)/2, dy=Math.abs(a.y-b.y)-(a.alto+b.alto)/2; if(dy<0) air=Math.min(air,dx); if(dx<AIR&&dy<0){ n++; console.log('PROBLÈME panneaux trop serrés',quand,':',a.texto,'/',b.texto,Math.round(dx)+' px'); } }
   for(const a of l) if(a.x-a.ancho/2<2||a.x+a.ancho/2>1022||a.y-a.alto/2<2) console.log('PROBLÈME panneau hors écran',quand,':',a.texto,a.x,a.y);
   pireAir=Math.min(pireAir,air); return n; };
 const noterB=e=>{
   vusB.push(e.paisB+' '+e.fraseB+' | enseignes '+e.fila.join(', '));
-  if(e.fila.length>5||e.fila.length<4||new Set(e.fila).size!==e.fila.length) console.log('PROBLÈME enseignes',JSON.stringify(e.fila));
+  if(e.fila.length>6||e.fila.length<4||new Set(e.fila).size!==e.fila.length) console.log('PROBLÈME enseignes',JSON.stringify(e.fila));
   for(const t of e.trozosB) if(!e.fila.includes(t)) console.log('PROBLÈME morceau absent',t);
+  if(e.trozosB.length!==(e.nB>=3?4:3)||e.trozosB.join(' ')!==R(e.fraseB)) console.log('PROBLÈME découpage',e.nB,JSON.stringify(e.trozosB),e.fraseB);
+  { const i=NIVEL4.frases.findIndex(f=>f.frase===e.fraseB), autres=(e.nB>=3?NIVEL4.trozosFinos:NIVEL4.trozos)[i^1].map(R); for(const t of e.fila) if(!e.trozosB.includes(t)&&!autres.includes(t)) console.log('PROBLÈME : enseigne en trop qui ne vient pas de la phrase jumelle',t); if(e.fila.length===e.trozosB.length) console.log('PROBLÈME : aucune enseigne en trop'); }
   if(e.paisVisto!==e.paisB) console.log('PROBLÈME pays sur la guirlande',e.paisVisto,e.paisB);
   if(JSON.stringify(e.guirnalda)!==JSON.stringify([PAYS[e.paisB]])) console.log('PROBLÈME : la guirlande ne porte pas que le pays au départ',JSON.stringify(e.guirnalda));
   if(!e.aparcada) console.log('PROBLÈME : la carroza n\'est pas garée');
@@ -92,9 +95,9 @@ const noterB=e=>{
   for(const v of e.rotulos) petiteLettre=Math.min(petiteLettre,v.letra);
   chevauchements(e,'rangée');
 };
-// la phrase se lit sur la guirlande : le pays puis les trois enseignes allumées, de gauche à droite, dans l'ordre de la phrase, à la même hauteur et sans se toucher
+// la phrase se lit sur la guirlande : le pays puis les enseignes allumées (trois ou quatre), de gauche à droite, dans l'ordre de la phrase, à la même hauteur et sans se toucher
 const surTrain=e=>{ const w=e.rotulos.filter(v=>v.puesto>=0).sort((a,b)=>a.puesto-b.puesto), l=[e.cartelPais,...w];
-  return JSON.stringify(e.guirnalda)===JSON.stringify([PAYS[e.paisB],...e.trozosB]) && w.length===3 && w.every(v=>v.modo==='colgado'&&v.luz===1&&Math.abs(v.ym-e.cartelPais.ym)<0.25) && l.every((v,i)=>i===0||(d=>d>0.1&&d<0.5)(v.xm-l[i-1].xm-(v.L+l[i-1].L)/2))
+  return JSON.stringify(e.guirnalda)===JSON.stringify([PAYS[e.paisB],...e.trozosB]) && w.length===e.trozosB.length && w.every(v=>v.modo==='colgado'&&v.luz===1&&Math.abs(v.ym-e.cartelPais.ym)<0.25) && l.every((v,i)=>i===0||(d=>d>0.1&&d<0.5)(v.xm-l[i-1].xm-(v.L+l[i-1].L)/2))
     && e.rotulos.filter(v=>v.puesto<0).every(v=>v.modo==='fuera'||v.modo==='apaga'||v.luz===0); };
 const poser=async(k,enCartel)=>{ await hasta(EB); await tocar('buena',enCartel); await hasta(`(()=>{const e=window.__nivel.estado(); return e.paso>${k} || e.faseB!=="pregunta";})()`); };
 
@@ -112,7 +115,7 @@ await hasta('window.__nivel.estado().nB===1'); await hasta(EB); e=await E(); not
 console.log('phrase 1 :',e.paisB,JSON.stringify(e.fraseB),'| même thème que l\'exemple, autre pays',(i=>i>=0&&NIVEL4.frases[i^1].frase===e.fraseB)(NIVEL4.frases.findIndex(f=>f.frase===ejemplo)),'| enseignes rangées autrement que dans l\'exemple',e.fila.join()!==ordreExemple,'| Acción visible',await page.locator('#accion').isVisible(),'manette visible',await page.locator('#palanca').isVisible(),'| la guirlande ne porte que le pays',e.guirnalda.length===1);
 await tocar('mala',true); await hasta('window.__nivel.estado().erroresB===1'); e=await E(); console.log('mauvais morceau : « No. Leo otra vez. »',await page.locator('#aviso').isVisible(),'| aucune enseigne ne s\'allume',e.paso===0&&e.rotulos.every(v=>v.modo==='espera'&&v.luz===0)); await foto('25-error');
 await hasta(EB); await tocar(e.fila.indexOf(e.trozosB[1]),true); await hasta('window.__nivel.estado().erroresB===2'); e=await E(); console.log('2e morceau lancé en premier : refusé',e.paso===0,'| erreurs',e.erroresB); await dormir(700); await foto('26-ayuda');
-await poser(0,true); await dormir(4000); await foto('27-cambia'); await hasta('window.__nivel.estado().guirnalda.length===2'); await dormir(600); await foto('27-paso1'); await poser(1,false); await poser(2,true);
+await poser(0,true); await dormir(2500); await foto('27-cambia'); await hasta('window.__nivel.estado().guirnalda.length===2'); e=await E(); console.log('1er morceau accroché : allumé',e.rotulos.find(v=>v.puesto===0).luz===1,'| le câble cède sous les enseignes',e.cable<4.07,e.cable); await dormir(600); await foto('27-paso1'); await poser(1,false); await poser(2,true);
 await hasta('window.__nivel.estado().faseB==="hecha"'); await dormir(2500); await foto('28-hecha'); e=await E();
 console.log('phrase 1 formée : cadre',JSON.stringify(await cadre()),'verte',await page.locator('#frase.bien').count()===1,'| lue sur la guirlande dans l\'ordre, enseignes allumées',surTrain(e),JSON.stringify(e.guirnalda),'| acquis',e.hechas-h0,'| premières gagnées',e.primeras-p0,'(attendu 0)');
 // phrase 2 : au clavier — Espace sans cible ne lance rien ; les flèches choisissent l'enseigne, Espace lance
@@ -128,30 +131,76 @@ for(let k=0;k<3;k++){
   await page.keyboard.press('Space'); await hasta(`(()=>{const e=window.__nivel.estado(); return e.paso>${k} || e.faseB!=="pregunta";})()`);
 }
 await hasta('window.__nivel.estado().faseB==="hecha"'); e=await E(); console.log('phrase 2 au clavier : lue sur la guirlande dans l\'ordre, enseignes allumées',surTrain(e),'| premières gagnées',e.primeras-p0,'(attendu 1)');
-// phrase 3 : sans rien toucher, le jeu attend (pas de chrono) ; puis au doigt
+// phrase 3 : quatre morceaux. Sans rien toucher, le jeu attend (pas de chrono) ; puis au doigt
 await hasta('window.__nivel.estado().nB===3'); await hasta(EB); e=await E(); noterB(e); await dormir(5000); e=await E();
-console.log('phrase 3 : sans réponse, le jeu attend | morceaux posés',e.paso,'| acquis',e.hechas-h0,'| carroza garée',e.aparcada);
-for(let k=0;k<3;k++) await poser(k,false);
-await hasta('window.__nivel.estado().faseB==="hecha"'); e=await E(); console.log('phrase 3 au doigt : lue sur la guirlande dans l\'ordre, enseignes allumées',surTrain(e));
+console.log('phrase 3 : découpée en',e.trozosB.length,'morceaux',JSON.stringify(e.trozosB),'| enseignes',e.fila.length,'| sans réponse, le jeu attend | morceaux posés',e.paso,'| acquis',e.hechas-h0,'| carroza garée',e.aparcada); await foto('29-frase3');
+for(let k=0;k<e.trozosB.length;k++) await poser(k,false);
+await hasta('window.__nivel.estado().faseB==="hecha"'); e=await E(); console.log('phrase 3 au doigt : lue sur la guirlande dans l\'ordre, enseignes allumées',surTrain(e),JSON.stringify(e.guirnalda)); await dormir(2500); await foto('29-frase3-hecha');
 // phrase 4 : au doigt
-await hasta('window.__nivel.estado().nB===4'); await hasta(EB); e=await E(); noterB(e); for(let k=0;k<3;k++) await poser(k,true);
-await hasta('window.__nivel.estado().faseB==="hecha" || window.__nivel.estado().parte==="plaza"'); e=await E(); if(e.parte==='formar') console.log('phrase 4 : lue sur la guirlande dans l\'ordre, enseignes allumées',surTrain(e));
+await hasta('window.__nivel.estado().nB===4'); await hasta(EB); e=await E(); noterB(e); console.log('phrase 4 : découpée en',e.trozosB.length,'morceaux',JSON.stringify(e.trozosB),'| enseignes',e.fila.length); for(let k=0;k<e.trozosB.length;k++) await poser(k,true);
+await hasta('window.__nivel.estado().faseB==="hecha" || window.__nivel.estado().parte==="completar"'); e=await E(); if(e.parte==='formar') console.log('phrase 4 : lue sur la guirlande dans l\'ordre, enseignes allumées',surTrain(e));
 console.log('quatre phrases formées par l\'élève : premières gagnées',e.primeras-p0,'/ 4 (attendu 3)');
 console.log('phrases vues (la première est l\'exemple) :\n  '+vusB.join('\n  '));
 { const pays=vusB.slice(1).map(v=>v.split(' ')[0]); console.log('pays des phrases de l\'élève',pays.join(' '),'| deux de chaque',pays.filter(p=>p==='espana').length===2,'| cinq phrases différentes',new Set(vusB.map(v=>v.split(' | ')[0])).size===5); }
 console.log('plus petit écart entre deux panneaux à l\'arrêt',pireAir,'px | plus petite lettre sur une enseigne de la rangée',petiteLettre,'px | enfants vus sur la chaussée pendant la partie B',pireChaussee,'(attendu 0) | enfants vus devant les barrières du fond pendant la partie B',pireDevant,'(attendu 0)');
 
-// ---------- partie C : la place ----------
-await hasta('window.__nivel.estado().parte==="plaza"'); await dormir(1500); e=await E();
-console.log('partie C : consigne',JSON.stringify(await page.locator('#consigna').textContent()),'| phrase affichée',await page.locator('#frase').isVisible(),'| enfants qui courent',e.corredores.filter(c=>c.corre).length,'/',e.corredores.length,'| enseignes encore visibles',e.visibles,'(attendu 0) | enfants entrés sur la place',e.delante,'sur',e.publico,'| groupes aux arrêts',JSON.stringify(e.conjuntos));
-await hasta('window.__nivel.estado().aparcada'); await foto('30-plaza'); console.log('compteur de la place',await page.locator('#contador').textContent());
-const dites=[]; const lire=async i=>{ const t=await cadre(), c=(await E()).corredores[i]; dites.push(t); if(!t.startsWith(PAYS[c.pais])) console.log('PROBLÈME pays de la phrase',t,c.pais); if(await page.locator('#frase.bien').count()!==1) console.log('PROBLÈME phrase pas verte'); };
-// clavier : flèche puis Espace
-await page.keyboard.press('ArrowRight'); await hasta('window.__nivel.estado().elegido!==null'); const i0=(await E()).elegido; await foto('31-plaza-teclado'); await page.keyboard.press('Space'); await hasta('window.__nivel.estado().dados===1'); await lire(i0); console.log('place au clavier : enfants servis',(await E()).dados,'| cadre',JSON.stringify(dites[0]));
-// au doigt : chaque enfant qui court encore
-for(let n=1;n<8;){ await hasta('(()=>{const e=window.__nivel.estado(); return e.pausa<=0 && !e.lanzando && !e.enVuelo;})()'); e=await E(); let i=e.corredores.findIndex(c=>!c.dado&&Math.abs(c.x)<8); if(i<0) i=e.corredores.findIndex(c=>!c.dado); await tocar(i); try{ await page.waitForFunction(`window.__nivel.estado().dados>${n}`,null,{timeout:60000,polling:100}); n=(await E()).dados; await lire(i); }catch{ console.log('  toucher manqué, nouvel essai'); } if(n===5){ await dormir(1500); await foto('32-plaza-mitad'); } }
-e=await E(); console.log('huit enfants servis | compteur',await page.locator('#contador').textContent(),'| huit phrases différentes',new Set(dites).size===8,'| sous les banderoles',JSON.stringify(e.banderas));
-await hasta('window.__nivel.estado().terminado'); e=await E(); console.log('fin, premières',e.primeras,'/ 12 | carroza à',e.z.toFixed(1)); await dormir(5000); await foto('10-fiesta');
+// ---------- partie C : compléter la phrase ----------
+// La guirlande montre le pays et la phrase avec une place vide ; trois enseignes traversent la place sous leur lanterne ; l'élève lance l'étoile à celle qui manque. Huit phrases, notées.
+await hasta('window.__nivel.estado().parte==="completar"'); await dormir(1500);
+console.log('partie C : consigne',JSON.stringify(await page.locator('#consigna').textContent()),'| glose',JSON.stringify(await page.locator('#glosa').textContent()),'| Acción visible',await page.locator('#accion').isVisible(),'manette visible',await page.locator('#palanca').isVisible(),'| compteur',await page.locator('#contador').textContent());
+const EC='(()=>{const e=window.__nivel.estado(); return e.parte==="completar" && e.listoB && !e.lanzando && !e.enVuelo;})()';
+// viser une enseigne qui passe : il faut qu'elle soit entièrement à l'écran
+const viser=async que=>{ for(let n=0;n<600;n++){ const p=await page.evaluate(q=>window.__nivel.tocar(q),que); if(p&&p.ok){ await page.mouse.click(p.x,p.y); return true; } await dormir(250); } console.log('PROBLÈME : cible jamais visible',que); return false; };
+const pC=(await E()).primeras, hC=(await E()).hechas, vuesC=[]; let lettreC=1e9;
+for(let i=0;i<8;i++){
+  await hasta(`window.__nivel.estado().nC===${i}`); await hasta(EC); e=await E();
+  const f=NIVEL4.frases.findIndex(x=>x.frase===e.fraseB), tr=NIVEL4.trozos[f].map(R), k=NIVEL4.huecos[f>>1], [tf,tk]=NIVEL4.terceros[f>>1], attendues=[tr[k],R(NIVEL4.trozos[f^1][k]),R(NIVEL4.trozos[tf][tk])];
+  vuesC.push(e.paisB+' '+e.fraseB+' | manque '+e.buenaC+' | proposées '+e.fila.join(', '));
+  if(e.buenaC!==tr[k]||e.esperado!==tr[k]) console.log('PROBLÈME morceau manquant',e.buenaC,tr[k]);
+  if(JSON.stringify(e.fijos)!==JSON.stringify(tr.filter((_,j)=>j!==k))) console.log('PROBLÈME morceaux fixes',JSON.stringify(e.fijos));
+  if(new Set(e.fila).size!==3||attendues.some(t=>!e.fila.includes(t))) console.log('PROBLÈME enseignes proposées',JSON.stringify(e.fila),JSON.stringify(attendues));
+  if(JSON.stringify(e.guirnalda)!==JSON.stringify([PAYS[e.paisB],...e.fijos])||e.paisVisto!==e.paisB) console.log('PROBLÈME guirlande au départ',JSON.stringify(e.guirnalda),e.paisVisto);
+  const fixes=e.rotulos.filter(v=>v.fijo), cand=e.rotulos.filter(v=>!v.fijo);
+  if(fixes.some(v=>v.modo!=='colgado'||v.luz!==1)||cand.some(v=>v.modo!=='flota'||v.luz!==0)) console.log('PROBLÈME état des enseignes',JSON.stringify(e.rotulos.map(v=>[v.texto,v.modo,v.luz])));
+  if(!e.hueco) console.log('PROBLÈME : pas de place vide'); else { const g=fixes.slice().sort((a,b)=>a.x-b.x); if(k===0?!(e.hueco.x>e.cartelPais.x&&e.hueco.x<g[0].x):!(e.hueco.x>g[g.length-1].x)) console.log('PROBLÈME : place vide mal placée',JSON.stringify(e.hueco)); }
+  if(e.faroles!==3) console.log('PROBLÈME lanternes',e.faroles); if(e.delante!==0) console.log('PROBLÈME : enfants devant les barrières',e.delante);
+  if(await page.locator('#frase').isVisible()) console.log('PROBLÈME : la phrase complète est affichée avant la réponse');
+  if((await page.locator('#contador').textContent()).trim()!==`${i} / 8`) console.log('PROBLÈME compteur',await page.locator('#contador').textContent());
+  for(const v of cand) lettreC=Math.min(lettreC,v.letra); chevauchements(e,'partie C');
+  if(i===0){
+    // les enseignes bougent ; sans réponse, le jeu attend (pas de chrono)
+    await foto('30-completar'); const x0=cand.map(v=>v.x); await dormir(5000); const e2=await E(), x1=e2.rotulos.filter(v=>!v.fijo).map(v=>v.x);
+    console.log('phrase C1 :',e.paisB,JSON.stringify(e.fraseB),'| manque',e.buenaC,'| proposées',JSON.stringify(e.fila),'| les enseignes se déplacent',x0.some((x,j)=>Math.abs(x-x1[j])>4),'| sans réponse, le jeu attend',e2.nC===0&&e2.erroresB===0&&e2.listoB,'| glose visible',await page.locator('#glosa').isVisible());
+    // mauvaise enseigne au doigt : rien ne s'allume, la phrase reste ; deux erreurs : l'aide
+    await viser('mala'); await hasta('window.__nivel.estado().erroresB===1'); e=await E(); console.log('mauvaise enseigne : « No. Leo otra vez. »',await page.locator('#aviso').isVisible(),'| rien ne s\'allume',e.encendidos===2&&e.guirnalda.length===3,'| on rejoue la même phrase',e.nC===0); await dormir(500); await foto('31-completar-error');
+    await hasta(EC); await viser('mala'); await hasta('window.__nivel.estado().erroresB===2'); await dormir(900); await foto('32-completar-ayuda');
+    await hasta(EC); await viser('buena');
+  } else if(i===1){
+    // clavier : Espace sans cible ne lance rien ; les flèches choisissent parmi les enseignes entièrement visibles, Espace lance
+    await page.keyboard.press('Space'); await dormir(600); console.log('phrase C2 : Espace sans cible, lancer ?',(await E()).lanzando);
+    for(let essai=0;essai<12&&(await E()).nC===i&&(await E()).faseB==='pregunta';essai++){
+      await hasta(EC,60000).catch(()=>{}); if((await E()).faseB!=='pregunta') break;
+      for(let n=0;n<40;n++){
+        e=await E(); const vis=e.rotulos.filter(p=>!p.fijo&&p.ok).sort((a,b)=>a.x-b.x), but=vis.findIndex(p=>p.texto===e.buenaC), ici=e.elegido===null?-1:vis.findIndex(p=>p.texto===e.fila[e.elegido]);
+        if(but<0){ await dormir(400); continue; } if(ici===but) break;
+        const t=ici<0||but>ici?'ArrowRight':'ArrowLeft', avant=e.elegido; await page.keyboard.down(t); await hasta(`window.__nivel.estado().elegido!==${avant}`,20000).catch(()=>{}); await page.keyboard.up(t); await dormir(250);
+      }
+      e=await E(); if(e.elegido===null||e.fila[e.elegido]!==e.buenaC) continue;
+      if(essai===0) await foto('33-completar-teclado'); await page.keyboard.press('Space'); await dormir(600);
+      await hasta(`(()=>{const e=window.__nivel.estado(); return e.nC>${i} || e.faseB!=="pregunta" || (!e.lanzando && !e.enVuelo);})()`);
+    }
+  } else { if(i===2) await foto('34-completar'); await viser('buena'); }
+  await hasta(`window.__nivel.estado().nC===${i+1}`,120000); e=await E(); const t=await cadre();
+  if(t!==PAYS[NIVEL4.frases[f].pais]+NIVEL4.frases[f].frase||await page.locator('#frase.bien').count()!==1) console.log('PROBLÈME cadre de la phrase complète',JSON.stringify(t));
+  if(JSON.stringify(e.guirnalda)!==JSON.stringify([PAYS[NIVEL4.frases[f].pais],...tr])||e.rotulos.filter(v=>v.puesto>=0).some(v=>v.modo!=='colgado'||v.luz!==1)) console.log('PROBLÈME guirlande complète',JSON.stringify(e.guirnalda));
+  if(!e.regalo) console.log('PROBLÈME : le Roi ne lance pas de bonbons');
+  if(i===0) console.log('phrase C1 complétée au 3e lancer : cadre',JSON.stringify(t),'| lue sur la guirlande',JSON.stringify(e.guirnalda),'| acquis',e.hechas-hC,'| premières gagnées',e.primeras-pC,'(attendu 0)');
+  if(i===1) console.log('phrase C2 au clavier : premières gagnées',e.primeras-pC,'(attendu 1) | glose cachée',!(await page.locator('#glosa').isVisible()));
+  if(i===0||i===2){ await hasta('window.__nivel.estado().caramelos>0',60000).catch(()=>console.log('PROBLÈME : aucun bonbon lancé')); await dormir(1200); e=await E(); console.log('  bonbons en vol vers le public',e.caramelos,'| enfants bras levés',e.brazos,'| enfants devant les barrières',e.delante); await foto(i?'36-regalo':'35-completar-hecha'); }
+}
+e=await E(); console.log('huit phrases complétées | compteur',await page.locator('#contador').textContent(),'| huit phrases différentes',new Set(vuesC.map(v=>v.split(' | ')[0])).size===8,'| premières gagnées',e.primeras-pC,'/ 8 (attendu 7) | plus petite lettre sur une enseigne qui passe',lettreC,'px');
+console.log('phrases à compléter :\n  '+vuesC.join('\n  '));
+await hasta('window.__nivel.estado().terminado'); e=await E(); console.log('fin, premières',e.primeras,'/ 20 | enseignes encore visibles',e.visibles,'| carroza à',e.z.toFixed(1)); await dormir(5000); await foto('10-fiesta'); console.log('pendant la fête : enseignes encore visibles',(await E()).visibles,'(attendu 0)');
 console.log('fps (logiciel)',await page.evaluate('window.__juego.fps()'),JSON.stringify(await page.evaluate('window.__juego.info()')));
 console.log('avant le bilan : panneau visible',await page.locator('#mural').isVisible(),'| Acción visible',await page.locator('#accion').isVisible());
 await page.evaluate('window.__nivel.avanzar(4)'); await hasta('window.__nivel.estado().mural'); await dormir(1500); await foto('11-mural');

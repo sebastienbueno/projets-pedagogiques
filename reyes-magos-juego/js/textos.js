@@ -96,6 +96,9 @@ export const NIVEL4 = {
   consignaFormar: 'FORMO la frase.',
   glosaA: [['lanzo', 'je lance']],
   glosaFormar: [['formo', 'je forme']],
+  // parte C (validado por el profesor): completar la frase
+  consignaCompletar: 'COMPLETO la frase.',
+  glosaCompletar: [['completo', 'je complète']],
   paises: { espana: 'ESPAÑA', francia: 'FRANCIA' },
   frases: [
     { frase: 'Los Reyes Magos traen los regalos.', pais: 'espana' },
@@ -118,6 +121,21 @@ export const NIVEL4 = {
     ['El 5 de enero', 'hay', 'una cabalgata.'],
     ['El 6 de enero', 'comen', 'la galette des Rois.'],
   ],
+  // parte B, las dos últimas frases del alumno: cuatro trozos (lista validada por el profesor)
+  trozosFinos: [
+    ['Los Reyes Magos', 'traen', 'los', 'regalos.'],
+    ['Papá Noel', 'trae', 'los', 'regalos.'],
+    ['Los regalos', 'llegan', 'el 6', 'de enero.'],
+    ['Los regalos', 'llegan', 'el 25', 'de diciembre.'],
+    ['Los niños', 'escriben', 'a', 'los Reyes Magos.'],
+    ['Los niños', 'escriben', 'a', 'Papá Noel.'],
+    ['El 5', 'de enero', 'hay', 'una cabalgata.'],
+    ['El 6', 'de enero', 'comen', 'la galette des Rois.'],
+  ],
+  // parte C, por tema (quién trae, cuándo, a quién escriben, la fiesta): el trozo de `trozos` que falta (0 = el primero, 2 = el último)
+  // y el tercer rótulo que se propone, además del bueno y del de la frase del otro país: [frase, trozo] de `trozos`
+  huecos: [0, 2, 2, 2],
+  terceros: [[4, 0], [6, 0], [6, 2], [0, 2]],
 };
 // « ¡Muy bien! »: elegido por el profesor para felicitar al alumno en la pantalla de victoria
 export const FINAL = { felicidad: '¡Muy bien!', titulo: '¡Felices Reyes!', otraVez: 'Jugar otra vez' };
