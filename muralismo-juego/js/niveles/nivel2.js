@@ -3,7 +3,8 @@
 // et va sur la place qui porte la bonne étiquette : « a la izquierda », « en el centro », « a la derecha », ou « al fondo »
 // au pied de l'échelle (le héros grimpe alors tout seul sur l'échafaudage : le fond, c'est le haut de la fresque).
 // Vue fixe : la fresque sous la phrase, les quatre places en ligne dans la cour, leurs étiquettes en dessous. Au début de chaque
-// phrase, la caméra montre d'abord la fresque en grand. Tout se fait en marchant : s'arrêter sur une place vaut réponse ;
+// phrase, la caméra montre d'abord la fresque en très grand (presque toute la hauteur de l'image), la phrase rangée à côté.
+// Tout se fait en marchant : s'arrêter sur une place vaut réponse ;
 // la traverser ne compte pas. Bonne réponse : un cadre ocre entoure le personnage sur la fresque, et la phrase complète s'affiche.
 // Le bouton Acción ne sert pas dans ce niveau : il n'est pas affiché. Aucun personnage du jeu autre que le héros : « la maestra »
 // des phrases est celle de la fresque.
@@ -16,7 +17,7 @@ import { crear } from '../cargador.js';
 import { patio, enCuadro, aPantalla, sombra, anillo, vista } from '../escena.js';
 import { Jugador } from '../jugador.js';
 import { conectar, direccion } from '../controles.js';
-import { alturaSuelo, ponerObstaculo, acotar } from '../patio.js';
+import { alturaSuelo, ponerObstaculo, acotar, PATIO } from '../patio.js';
 import { seguir, soltar, forzada } from '../camara.js';
 import { montarMurales } from '../decorado.js';
 import { cine, punteado, sonido } from '../cine.js';
@@ -26,12 +27,23 @@ const RADIO = 0.5, PARADA = 0.6;   // partie A : une place (anneau de 50 cm de r
 const ANDAMIO = { x: 2.75, z: -1.35, r: 1.15, piso: 2.0 };   // devant le pilier droit de l'arc central (l'arc reste dégagé : on voit la fresque) ; plancher à 2 m
 const ESCALA = { x: ANDAMIO.x + 0.31, pie: -0.15, alto: -0.5 };    // l'échelle de l'échafaudage, sur sa face avant : où se tient le héros en bas et en haut
 // Les quatre places de la partie A, en ligne dans la cour (mêmes valeurs dans pruebas/encuadre.mjs) ; la dernière est au pied de l'échelle
-const FILA = 0.45;
+const FILA = 0;
 const LUGARES = { izquierda: { x: -1.6, z: FILA }, centro: { x: 0, z: FILA }, derecha: { x: 1.6, z: FILA }, fondo: { x: ESCALA.x, z: FILA } };
 // Partie A : le héros reste dans une bande de la cour, derrière la ligne des places (les étiquettes sont devant, il ne passe jamais dessus)
-const ZONA_A = { x0: -2.8, x: 4.3, z0: -1.0, z: FILA + RADIO };
-const VISTA_A = { pos: [0.5, 2.6, 10.2], mira: [0.5, 1.83, -6.7], fov: 34.8 };   // vue fixe : la fresque sous la phrase, les places et leurs étiquettes au-dessus du soubassement
-const ESTUDIO = { pos: [0, 3.33, 0.6], mira: [0, 3.33, -6.7], fov: 37.2 };       // la fresque seule, en grand, entre la phrase et le soubassement
+const ZONA_A = { x0: -2.8, x: 4.3, z0: FILA - 1.45, z: FILA + RADIO };
+// Vue fixe : la fresque sous la phrase (sur une ligne), les places et leurs étiquettes au-dessus du soubassement. La fresque y est
+// aussi grande que le permet la perspective (elle est à 17 m, derrière l'arcade) : valeurs cherchées par calcul, vérifiées par pruebas/encuadre.mjs
+const VISTA_A = { pos: [0.5, 2.8, 10.2], mira: [0.5, 1.45, -6.7], fov: 32 };
+// La fresque en très grand : 850 px de scène sur les 910 de l'image, à gauche ; la phrase à côté, à droite (mêmes calculs dans pruebas/encuadre.mjs).
+// Renvoie la vue { pos, mira, fov } et la place du cartel { left, width, top } pour l'écran en cours.
+const FRESCO = { alto: 3.4, centro: 2.75, px: 850, hueco: 44 };
+function estudio() {
+  const W = ui.medida.w, H = vista.h / ui.medida.s, m = FRESCO.alto / FRESCO.px, z = 0.6, d = z - (PATIO.muroFondo + 0.09);
+  const ancho = Math.min(860, W - FRESCO.px - 3 * FRESCO.hueco), x0 = (W - FRESCO.px - FRESCO.hueco - ancho) / 2;
+  const dx = (W / 2 - (x0 + FRESCO.px / 2)) * m;   // la caméra se décale à droite : la fresque passe à gauche de l'image
+  return { vista: { pos: [dx, FRESCO.centro, z], mira: [dx, FRESCO.centro, -6.7], fov: 2 * THREE.MathUtils.radToDeg(Math.atan(m * H / 2 / d)) },
+    lado: { left: Math.round(x0 + FRESCO.px + FRESCO.hueco), width: Math.round(ancho), top: 250 } };
+}
 const PIE = { x: 0, z: -5.0 };       // partie B : le pied du mur
 const ARCO = { x: 0, z: -0.6 };      // devant l'arc central : on passe par là pour aller au pied du mur
 const LIMITE = { x: 5.0, z: 6.2 };
@@ -87,8 +99,8 @@ export function nivel2({ estado, pie, guardar, terminar, profe }) {
     profe?.('', saltarEtapa);
     c.plano({ pos: [0.5, 5.2, 10.2], mira: [0.5, 2.2, -6.7], fov: 55 }); heroe.poner('Saluer');
     await c.espera(1.0);
-    ui.consigna(A.consigna);
-    await c.travelling(ESTUDIO, 2.6);
+    const E = estudio(); ui.consigna(A.consigna, { lado: E.lado });
+    await c.travelling(E.vista, 2.6);
     await c.espera(1.0);
     removeEventListener('pointerdown', tocar); removeEventListener('keydown', tocar); c.saltar(false);
     document.getElementById('mandos').style.visibility = '';
@@ -99,12 +111,13 @@ export function nivel2({ estado, pie, guardar, terminar, profe }) {
   async function itemA() {
     const [frase, resp] = A.items[n];
     errores = 0; primero = true; pausa = true; heroe.quieto = true; armado = false; parado = 0; quitarAyuda();
-    ui.consigna(A.consigna, { pregunta: frase });
+    const E = estudio(); ui.consigna(A.consigna, { pregunta: frase, lado: E.lado });
     profe?.(resp, saltarEtapa);
-    // d'abord la fresque en grand, le temps de la lire avec la phrase ; puis la vue de jeu
+    // d'abord la fresque en très grand, le temps de la lire avec la phrase ; puis la vue de jeu
     estudiando = true;
-    if (!enEstudio) { c.desdeJuego(); await c.travelling(ESTUDIO, 0.8); }
-    await c.espera(2.6);
+    if (!enEstudio) { c.desdeJuego(); await c.travelling(E.vista, 0.8); }
+    await c.espera(3.4);
+    ui.consigna(A.consigna, { pregunta: frase, linea: true });
     await c.travelling(VISTA_A, 0.9);
     c.saltar(false); estudiando = false;
     c.cortar(); soltar(); enEstudio = false;
@@ -160,13 +173,14 @@ export function nivel2({ estado, pie, guardar, terminar, profe }) {
       if (lugar === 'fondo') await bajar(); else await c.espera(0.5);
       heroe.quieto = false;
       await c.espera(1.1);
-      ui.consigna(A.consigna, { pregunta: frase }); pausa = false; return;
+      ui.consigna(A.consigna, { pregunta: frase, linea: true }); pausa = false; return;
     }
     // Réussite : son, gouttes, la phrase complète ; la caméra va à la fresque, où un cadre ocre entoure le personnage
     sonido(); quitarAyuda();
     if (primero) estado.cuentas[1]++;
-    pie(); ui.gotas(); ui.frase(frase.replace('____', `<b>${resp}</b>`));
-    c.desdeJuego(); await c.travelling(ESTUDIO, 0.9); enEstudio = true;
+    const E = estudio();
+    pie(); ui.gotas(); ui.frase(frase.replace('____', `<b>${resp}</b>`), { lado: E.lado });
+    c.desdeJuego(); await c.travelling(E.vista, 0.9); enEstudio = true;
     mural.marcar(zona, A.marcos[zona]);
     await c.espera(2.4);
     mural.marcar(null);
@@ -236,9 +250,11 @@ export function nivel2({ estado, pie, guardar, terminar, profe }) {
   async function pasarAB() {
     prepararB();
     // On regarde encore la fresque, puis la cour où sont posés les plateaux de pigments
-    pausa = true; heroe.quieto = true; ui.consigna(B.consigna);
-    if (!enEstudio) { c.desdeJuego(); await c.travelling(ESTUDIO, 0.9); }
+    const E = estudio();
+    pausa = true; heroe.quieto = true; ui.consigna(B.consigna, { lado: E.lado });
+    if (!enEstudio) { c.desdeJuego(); await c.travelling(E.vista, 0.9); }
     await c.espera(1.2);
+    ui.consigna(B.consigna);
     await c.travelling({ pos: [0, 4.4, 10.3], mira: [0, 0.4, 2.2], fov: 52 }, 1.6);
     await c.espera(1.2);
     c.cortar(); soltar(); enEstudio = false; heroe.quieto = false;
@@ -305,7 +321,7 @@ export function nivel2({ estado, pie, guardar, terminar, profe }) {
   seguir(0, heroe.g.position, { inmediato: true });
   presentar();
   if (window.__juego) window.__juego.nivel = {
-    heroe: heroe.g, mural, murales: [mural], saltar: () => c.saltar(), vistas: { VISTA_A, ESTUDIO }, marcos: A.marcos,
+    heroe: heroe.g, mural, murales: [mural], saltar: () => c.saltar(), vistas: { VISTA_A, get ESTUDIO() { return estudio().vista; } }, marcos: A.marcos,
     irA: (k) => { n = k; itemA(); },   // test : aller directement à la phrase k de la partie A
     irB: (k) => { if (parte === 'a') prepararB(); n = k; heroe.quieto = false; itemB(); },   // test : phrase k de la partie B
     ver: () => ({ parte, n, pausa, errores, arriba, carga: !!heroe.carga, lugares: LUGARES, pie: PIE,

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { recursos } from './cargador.js';
 import { patio, luz, enCuadro } from './escena.js';
 import { PATIO } from './patio.js';
+import { NETO, pegar } from './neto.js';
 
 const RES = 768;
 // Générateur pseudo-aléatoire à graine : les bords d'une plaque sont toujours les mêmes
@@ -12,21 +13,37 @@ const azar = (s) => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 429
 
 export class Mural {
   // piezas : { nom de la plaque : [[x0, y0, x1, y1], …] } en fractions de l'image, origine en haut à gauche
-  constructor({ id, x, abajo = 1.05, alto = 3.4, piezas = {} }) {
+  // z : la profondeur du plan de la fresque (par défaut 9 cm devant l'enduit du fond)
+  constructor({ id, x, abajo = 1.05, alto = 3.4, piezas = {}, z = PATIO.muroFondo + 0.09 }) {
     const obra = recursos.obras.obras[id], img = recursos.imagenes[id];
     this.obra = obra; this.alto = alto; this.ancho = alto * obra.proporcion_ancho_alto;
-    this.x = x; this.abajo = abajo; this.piezas = piezas; this.cubiertas = new Set(Object.keys(piezas));
+    this.x = x; this.z = z; this.abajo = abajo; this.piezas = piezas; this.cubiertas = new Set(Object.keys(piezas));
     this.trozos = {};      // éclats restants de chaque plaque
     this.grupo = new THREE.Group();
-    this.grupo.position.set(x, abajo + alto / 2, PATIO.muroFondo + 0.09);
+    this.grupo.position.set(x, abajo + alto / 2, z);
     const geo = new THREE.PlaneGeometry(this.ancho, alto);
 
     const lienzo = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
     this.cw = RES; this.ch = Math.round(RES / obra.proporcion_ancho_alto);
     if (img) {
-      const mapa = new THREE.Texture(img); mapa.colorSpace = THREE.SRGBColorSpace; mapa.needsUpdate = true; mapa.anisotropy = 4;
       this.mascara = lienzo(this.cw, this.ch); this.texMascara = new THREE.CanvasTexture(this.mascara);
-      this.fresco = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: mapa, alphaMap: this.texMascara, alphaTest: 0.5 }));
+      if (NETO) {
+        // L'image nette est dans la page, sous le canvas (js/neto.js) ; ici, le rendu 3D laisse un trou transparent là où la
+        // fresque est découverte. Dessiné avant le monde 3D (renderOrder −1) : la brume et ce qui passe devant restent devant.
+        this.fresco = new THREE.Mesh(geo, new THREE.ShaderMaterial({
+          uniforms: { mascara: { value: this.texMascara } }, transparent: true, blending: THREE.NoBlending,
+          vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+          fragmentShader: 'uniform sampler2D mascara; varying vec2 vUv; void main() { if (texture2D(mascara, vUv).g < 0.5) discard; gl_FragColor = vec4(0.0); }',
+        }));
+        this.fresco.renderOrder = -1;
+        this.imagen = img; this.hoja = lienzo(img.naturalWidth, img.naturalHeight);   // l'image telle quelle, à sa taille, seulement éclairée
+        const x0 = x - this.ancho / 2, x1 = x + this.ancho / 2, y1 = abajo + alto;
+        const esquinas = [new THREE.Vector3(x0, y1, z), new THREE.Vector3(x1, y1, z), new THREE.Vector3(x1, abajo, z), new THREE.Vector3(x0, abajo, z)];
+        this.neto = pegar(this.hoja, this.hoja.width, this.hoja.height, () => esquinas);
+      } else {
+        const mapa = new THREE.Texture(img); mapa.colorSpace = THREE.SRGBColorSpace; mapa.needsUpdate = true; mapa.anisotropy = 4;
+        this.fresco = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: mapa, alphaMap: this.texMascara, alphaTest: 0.5 }));
+      }
       this.grupo.add(this.fresco);
     }
     // Par-dessus : fissures fines ; et, si l'image est absente, le titre et l'auteur peints sur le mur nu
@@ -45,7 +62,10 @@ export class Mural {
   luz() {
     if (!this.fresco) return;
     const c = luz.tarde ? [0.70, 0.52, 0.45] : luz.calida ? [0.80, 0.75, 0.66] : [0.78, 0.76, 0.74];
-    this.fresco.material.color.setRGB(...c, THREE.SRGBColorSpace);
+    if (!this.hoja) return this.fresco.material.color.setRGB(...c, THREE.SRGBColorSpace);
+    const k = this.hoja.getContext('2d'), W = this.hoja.width, H = this.hoja.height;
+    k.globalCompositeOperation = 'source-over'; k.drawImage(this.imagen, 0, 0);
+    k.globalCompositeOperation = 'multiply'; k.fillStyle = `rgb(${c.map((v) => Math.round(v * 255)).join(',')})`; k.fillRect(0, 0, W, H);
   }
 
   // Découpe une plaque en éclats irréguliers (quadrilatères aux sommets décalés)
@@ -208,7 +228,7 @@ export class Mural {
     }
   }
 
-  quitar() { patio.escena.remove(this.grupo); }
+  quitar() { patio.escena.remove(this.grupo); this.neto?.quitar(); }
 }
 
 // Grille régulière de plaques (niveau 1 : 2 colonnes sur 5 rangées)

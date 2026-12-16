@@ -50,16 +50,27 @@ export async function montarPatio() {
   // Brume légère couleur chaux vers le fond du patio (z négatif) : elle teinte les splats, sans rien ajouter au décor.
   const f = (n) => dyno.dynoConst('float', n);
   patio.splat.worldModifier = dyno.dynoBlock({ gsplat: dyno.Gsplat }, { gsplat: dyno.Gsplat }, ({ gsplat }) => {
-    const { center, rgb } = dyno.splitGsplat(gsplat).outputs;
-    const z = dyno.swizzle(center, 'z'), y = dyno.swizzle(center, 'y');
+    const { center, rgb, opacity } = dyno.splitGsplat(gsplat).outputs;
+    const x = dyno.swizzle(center, 'x'), z = dyno.swizzle(center, 'z'), y = dyno.swizzle(center, 'y');
+    // 1 entre a et b, 0 ailleurs (bords de 2,5 cm)
+    const entre = (v, a, b) => dyno.mul(dyno.clamp(dyno.mul(dyno.sub(v, f(a)), f(40)), f(0), f(1)), dyno.clamp(dyno.mul(dyno.sub(f(b), v), f(40)), f(0), f(1)));
+    const caja = (C) => dyno.mul(dyno.mul(entre(x, ...C.x), entre(y, ...C.y)), entre(z, ...C.z));
+    const velo = dyno.mul(dyno.mul(caja(VELO), dyno.sub(f(1), caja(VELO_SALVO))), despeje);
     const fondo = dyno.clamp(dyno.mul(dyno.sub(f(3), z), f(0.09)), f(0), f(1));
     const alto = dyno.clamp(dyno.mul(dyno.sub(y, f(4.5)), f(0.12)), f(0), f(0.6));
-    return { gsplat: dyno.combineGsplat({ gsplat, rgb: dyno.mix(rgb, bruma.color, dyno.mul(dyno.add(fondo, alto), bruma.fuerza)) }) };
+    return { gsplat: dyno.combineGsplat({ gsplat, rgb: dyno.mix(rgb, bruma.color, dyno.mul(dyno.add(fondo, alto), bruma.fuerza)), opacity: dyno.mul(opacity, dyno.sub(f(1), velo)) }) };
   });
   patio.splat.updateGenerator();
   ambiente('dia');
 }
 const bruma = { color: dyno.dynoVec3(new THREE.Vector3(0.937, 0.902, 0.816)), fuerza: dyno.dynoFloat(0.2) };
+// Niveau 3 : devant le mur de gauche, le monde 3D garde des points épars en suspension dans la galerie (mesurés dans le fichier .spz),
+// qui voilent la fresque. Ces points-là, et eux seuls, ne sont pas affichés tant que la fresque de gauche est en place.
+export const VELO = { x: [-9.3, -5.3], y: [0.9, 4.8], z: [-6.46, -3.9] };
+// Sauf la retombée de la voûte, qui passe devant le coin haut gauche de la fresque comme elle le fait à droite : c'est le décor, on n'y touche pas.
+const VELO_SALVO = { x: [-10, -8.5], y: [3.9, 5], z: [-7, -3.8] };
+const despeje = dyno.dynoFloat(0);
+export function despejar(activo) { despeje.value = activo ? 1 : 0; patio.splat.updateVersion(); }
 export const luz = { calida: true, tarde: false };
 
 // Lumière et ciel : jour (niveaux 1, 2 et 4) ou fin de journée (niveau 3)
@@ -80,6 +91,7 @@ export function ambiente(cual, { calida = true } = {}) {
 let mundo = retablo; const cadaCuadro = new Set(); const reloj = new THREE.Clock();
 export const usar = (m) => { mundo = m; };
 export const enCuadro = (f) => { cadaCuadro.add(f); return () => cadaCuadro.delete(f); };
+export const antesDelRender = new Set();   // après tous les rappels, la caméra à jour : ce qui doit coller exactement à l'image rendue (js/neto.js)
 export const medidas = { fps: 0, peor: 0, hz: 0, paso: 1 };   // peor : image la plus longue (ms) depuis la dernière lecture
 let cuenta = 0, antes = 0, lentos = 0;
 
@@ -111,6 +123,7 @@ export function arrancar() {
     }
     // une erreur dans un rappel ne doit ni arrêter les autres ni figer l'image : on la signale une fois et on continue
     cadaCuadro.forEach((f) => { try { f(dt); } catch (e) { if (!f.fallo) { f.fallo = true; console.error(e); } } });
+    if (mundo === patio && antesDelRender.size) { patio.camara.updateMatrixWorld(); antesDelRender.forEach((f) => f()); }
     renderer.render(mundo.escena, mundo.camara);
     if (++cuenta === 30) {
       const ahora = performance.now(); medidas.fps = 30000 / (ahora - antes); antes = ahora; cuenta = 0;

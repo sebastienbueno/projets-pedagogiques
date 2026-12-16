@@ -38,7 +38,7 @@ export function zocalo({ cuentas = [0, 0, 0, 0], actual = -1, abiertos = 0, regl
 
 // --- Écrans peints ------------------------------------------------------------
 const P = () => $('#pantalla');
-export function limpiar() { P().innerHTML = ''; $('#consigna').innerHTML = ''; $('#mandos').innerHTML = ''; $('#etiquetas').innerHTML = ''; rotulos.length = 0; quitarRegla(); }
+export function limpiar() { P().innerHTML = ''; $('#consigna').innerHTML = ''; $('#consigna').removeAttribute('style'); $('#mandos').innerHTML = ''; $('#etiquetas').innerHTML = ''; rotulos.length = 0; quitarRegla(); }
 
 export function pantallaTitulo({ jugar, niveles, creditos }) {
   // L'image fixe en vedette (assets/interfaz/portada.jpg, faite par herramientas/portada.cjs) : le titre en haut au centre,
@@ -65,6 +65,16 @@ export function pantallaNiveles({ titulos, abiertos, elegir, volver }) {
   P().onclick = (e) => { const d = e.target.closest('.nivel'); if (!d) volver(); else if (!d.classList.contains('cerrado')) elegir(+d.dataset.n); };
 }
 
+// « Créditos » : les œuvres du jeu, avec les seuls champs d'OBRAS.json (titre, auteur, date, lieu, crédit de la photo) ; toucher ramène au titre
+export function pantallaCreditos({ obras, volver }) {
+  P().innerHTML = `<div class="centro" style="padding-top:110px">
+    <div class="titulo medio in">${TXT.creditos}</div>
+    <div class="brocha in" style="--d:.15;width:480px"></div>
+    <div class="fila niveles in" style="--d:.3">${obras.map((o, i) =>
+    `<div class="obra"><span class="etiqueta" style="background:${PIGMENTOS[i]}">${o.autor}</span><b>${o.titulo}</b><span>${o.fecha}</span><span>${o.lugar}</span><small>${o.credito_foto}</small></div>`).join('')}</div></div>`;
+  P().onclick = volver;
+}
+
 export function pantallaCarton(n, titulo) {
   P().innerHTML = `<div class="centro" style="justify-content:center;padding:0 0 60px">
     <span class="etiqueta in" style="font-size:42px;letter-spacing:4px;padding:8px 36px">${TXT.nivel} ${n}</span>
@@ -83,14 +93,22 @@ export function pantallaFinal({ otraVez }) {
 }
 
 // --- Consigne ----------------------------------------------------------------
-export function consigna(partes, { tarde = false, pregunta = '' } = {}) {
+// lado : { left, width, top } en pixels de scène : le cartel se range à côté de la fresque montrée en grand (niveau 2) ;
+// linea : la question et la consigne sur une seule ligne (le cartel prend moins de hauteur, la fresque en gagne).
+function cartel(html, clases, lado) {
+  const c = $('#consigna');
+  Object.assign(c.style, lado ? { left: lado.left + 'px', right: 'auto', width: lado.width + 'px', top: lado.top + 'px' } : { left: '', right: '', width: '', top: '' });
+  c.innerHTML = `<div class="cartel ${clases.filter(Boolean).join(' ')}">${html}</div>`;
+}
+export function consigna(partes, { tarde = false, pregunta = '', lado = null, linea = false } = {}) {
   let h = pregunta ? `<span class="pregunta">${pregunta}</span>` : '';
   for (let i = 0; i < partes.length; i += 2) h += `<b>${partes[i]}</b> ${partes[i + 1]} `;
-  $('#consigna').innerHTML = `<div class="cartel in ${tarde ? 'tarde' : ''}">${h.trim()}</div>`;
+  cartel(h.trim(), ['in', tarde && 'tarde', lado && 'lado', linea && 'linea'], lado);
 }
-export function frase(texto, { tarde = false, tiembla = false } = {}) {
-  $('#consigna').innerHTML = `<div class="cartel ${tarde ? 'tarde' : ''} ${tiembla ? 'tiembla' : ''}">${texto}</div>`;
+export function frase(texto, { tarde = false, tiembla = false, lado = null } = {}) {
+  cartel(texto, [tarde && 'tarde', tiembla && 'tiembla', lado && 'lado'], lado);
 }
+export function quitarConsigna() { $('#consigna').innerHTML = ''; }
 export function mostrarRegla(lineas) {
   quitarRegla();
   const d = document.createElement('div'); d.id = 'regla';

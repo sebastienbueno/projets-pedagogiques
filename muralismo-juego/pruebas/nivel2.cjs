@@ -53,7 +53,7 @@ fs.mkdirSync(SALIDA, { recursive: true });
   comprobar(await p.evaluate(() => window.__juego.nivel.mural.cubiertas.size) === 0, 'la fresque est entière dès le début (aucune plaque)');
 
   // Traverser une place sans s'y arrêter ne compte pas : le héros marche à travers l'anneau du centre
-  await a(-0.9, 0.45); await p.keyboard.down('ArrowRight');
+  await a(-0.9, v.lugares.centro.z); await p.keyboard.down('ArrowRight');
   await espera('h.x > 0.9 || v.pausa', 120000); await p.keyboard.up('ArrowRight');
   await p.waitForTimeout(4000); v = await ver(); comprobar(!v.pausa && v.errores === 0 && v.n === 0, `traverser l'anneau du centre sans s'arrêter ne répond pas (x = ${v.x.toFixed(2)})`);
 

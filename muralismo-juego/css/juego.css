@@ -2,6 +2,10 @@
    Toutes les tailles sont en pixels d'une scène de 1080 px de haut, mise à l'échelle par js/interfaz.js. */
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{position:fixed;inset:0;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+/* Sous le canvas : les fresques et les textes à la pleine définition de l'écran, vus par les trous du rendu 3D (js/neto.js) */
+#neto{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+body.en-patio #neto{background:var(--humo)}
+#neto>*{will-change:transform}
 #lienzo{position:fixed;left:0;top:0;display:block}
 #escenario{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden;--zoc:170px}
 #escenario>div{position:absolute}
@@ -45,6 +49,10 @@ html,body{position:fixed;inset:0;overflow:hidden;touch-action:none;-webkit-user-
 .nivel{display:flex;flex-direction:column;align-items:center;gap:20px;width:320px;padding:26px 16px 30px;background:var(--crema);border:7px solid var(--humo);box-shadow:12px 12px 0 var(--humo);cursor:pointer}
 .nivel b{font-family:Slab;font-weight:400;font-size:28px;letter-spacing:1px;line-height:1.15;text-transform:uppercase;text-align:center}
 .nivel:active{transform:translate(6px,6px);box-shadow:6px 6px 0 var(--humo)}
+.obra{display:flex;flex-direction:column;align-items:center;gap:16px;width:470px;padding:26px 22px 30px;background:var(--crema);border:7px solid var(--humo);box-shadow:12px 12px 0 var(--humo);cursor:pointer;text-align:center;font:700 25px/1.25 AH;color:var(--humo);text-wrap:balance}
+.obra b{font-family:Slab;font-weight:400;font-size:36px;letter-spacing:1px;line-height:1.1;text-transform:uppercase;margin:6px 0}
+.obra .etiqueta{font-size:23px;letter-spacing:1px;padding:6px 14px}
+.obra small{font:400 20px/1.3 AH;margin-top:auto;padding-top:10px}
 .nivel.cerrado{background:var(--siena);box-shadow:none;cursor:default;transform:none}
 .nivel.cerrado .etiqueta{background:var(--siena)!important}.nivel.cerrado b{visibility:hidden}
 
@@ -54,6 +62,10 @@ html,body{position:fixed;inset:0;overflow:hidden;touch-action:none;-webkit-user-
 #consigna .cartel.tarde{box-shadow:12px 12px 0 var(--rojo-tarde)}
 #consigna .cartel b{color:var(--rojo)}
 #consigna .pregunta{display:block;font-family:Slab;font-weight:400;font-size:54px;line-height:1.1;color:var(--anil);margin-bottom:6px}
+/* Niveau 2 : sur une ligne pendant le jeu (la fresque monte plus haut dans l'image) ; à côté de la fresque quand elle est montrée en grand */
+#consigna .cartel.linea{font-size:40px;padding:14px 36px;max-width:none;white-space:nowrap}
+#consigna .cartel.linea .pregunta{display:inline;font-size:48px;margin:0 26px 0 0}
+#consigna .cartel.lado{max-width:100%;text-wrap:balance}
 /* Au-dessus de la scène 3D, les animations déplacent l'élément (left/top) sans passer par transform ni opacity. */
 #consigna .cartel,#regla span{position:relative}
 #consigna .cartel.in,#regla span.in{animation:baja .4s cubic-bezier(.2,.9,.25,1) both}

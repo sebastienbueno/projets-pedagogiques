@@ -4,11 +4,12 @@ import { TXT, NIVELES } from './datos.js';
 import { cargarTodo } from './cargador.js';
 import { retablo, patio, usar, arrancar, enCuadro, montarPatio, medidas, calidad } from './escena.js';
 import { Personaje } from './personaje.js';
-import { crear } from './cargador.js';
+import { crear, recursos } from './cargador.js';
 import { desconectar } from './controles.js';
 import { nivel1 } from './niveles/nivel1.js';
 import { nivel2 } from './niveles/nivel2.js';
-import { paseo } from './decorado.js';
+import { nivel3 } from './niveles/nivel3.js';
+import { nivel4 } from './niveles/nivel4.js';
 import * as camara from './camara.js';
 import { ambiente } from './escena.js';
 
@@ -52,7 +53,13 @@ addEventListener('hashchange', () => location.reload());   // ajouter ou retirer
 
 function titulo() {
   cambiar('titulo'); estado.nivel = -1; pie({ version: window.__VERSION || '' });   // version clé USB : son numéro, en petit
-  ui.pantallaTitulo({ jugar: heroes, niveles, creditos: () => {} });
+  ui.pantallaTitulo({ jugar: heroes, niveles, creditos });
+}
+
+// « Créditos » : les œuvres montrées dans le jeu ; toucher ramène au titre
+function creditos() {
+  cambiar('creditos'); estado.nivel = -1; pie();
+  ui.pantallaCreditos({ obras: Object.values(recursos.obras.obras), volver: titulo });
 }
 
 // « Niveles » : un niveau terminé (et le suivant) se rejoue d'ici ; toucher ailleurs ramène au titre
@@ -84,7 +91,7 @@ function carton(n) {
 
 function nivel(n) {
   cambiar('nivel'); estado.nivel = n; pie();
-  salirDeNivel = (n === 0 ? nivel1 : n === 1 ? nivel2 : paseo.bind(null, n))({ estado, pie, guardar, profe: anunciar, terminar: () => (n < 3 ? carton(n + 1) : final()) });
+  salirDeNivel = [nivel1, nivel2, nivel3, nivel4][n]({ estado, pie, guardar, profe: anunciar, terminar: () => (n < 3 ? carton(n + 1) : final()) });
 }
 
 function final() {
