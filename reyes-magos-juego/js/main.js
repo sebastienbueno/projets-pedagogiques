@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import { renderer, ajustar, crearCargador, liberar, texturaHalo } from './motor.js?v=22';
-import { crearRey } from './personajes.js?v=22';
-import * as ui from './interfaz.js?v=22';
-import { NIVELES, IDS, REYES, FINAL, PROFE, NO_CARGA, CUADERNO } from './textos.js?v=22';
+import { renderer, ajustar, crearCargador, liberar, texturaHalo } from './motor.js?v=23';
+import { crearRey } from './personajes.js?v=23';
+import * as ui from './interfaz.js?v=23';
+import { NIVELES, IDS, REYES, FINAL, PROFE, NO_CARGA, CUADERNO } from './textos.js?v=23';
 
 const CLAVE = 'reyes-magos-juego';
 const NIVELES_LISTOS = 4;                 // niveles ya construidos
-const fabricas = [() => import('./nivel1.js?v=22'), () => import('./nivel2.js?v=22'), () => import('./nivel3.js?v=22'), () => import('./nivel4.js?v=22')];
+const fabricas = [() => import('./nivel1.js?v=23'), () => import('./nivel2.js?v=23'), () => import('./nivel3.js?v=23'), () => import('./nivel4.js?v=23')];
 const partida = { heroe: null, hechos: [false, false, false, false], primeras: [null, null, null, null], totales: [null, null, null, null] };
 const MODO_PROFE = location.hash === '#profe' || new URLSearchParams(location.search).has('profe');         // todos los niveles abiertos, botón « Saltar » y respuesta esperada
 try { Object.assign(partida, JSON.parse(localStorage.getItem(CLAVE)) || {}); } catch { /* sin almacenamiento: se juega igual */ }
@@ -51,7 +51,7 @@ document.getElementById('jugar').addEventListener('click', () => { ui.despertarA
 // ---------- introducción (se salta con un toque o una tecla) ----------
 async function intro() {
   const numero = document.getElementById('carton-numero'); ui.carton('', ''); numero.hidden = true;
-  const { crear } = await import('./intro.js?v=22');
+  const { crear } = await import('./intro.js?v=23');
   let fin = false;
   const terminar = async () => {
     if (fin) return; fin = true; removeEventListener('pointerdown', terminar); removeEventListener('keydown', terminar);
@@ -117,12 +117,12 @@ let turnoFinal = 0, fiestaActual = null, inicioFinal = 0, deGolpe = false;
 async function final() {
   soltar(); const turno = ++turnoFinal;
   const numero = document.getElementById('carton-numero'); ui.carton('', ''); numero.hidden = true;
-  const { crear } = await import('./victoria.js?v=22');
+  const { crear } = await import('./victoria.js?v=23');
   const fiesta = await crear({ heroe: partida.heroe, cargador: crearCargador(ui.progreso) });
   numero.hidden = false; if (turno !== turnoFinal) { liberar(fiesta.escena); return; }
   const p = document.getElementById('final'), lista = document.getElementById('resultados'), muyBien = document.getElementById('muy-bien'); lista.textContent = ''; p.classList.remove('titulo', 'felices', 'cuenta', 'listo');
   muyBien.textContent = ''; [...FINAL.felicidad].forEach((letra, i) => { const s = document.createElement('span'); s.textContent = letra; s.style.setProperty('--i', i); muyBien.append(s); });
-  p.querySelector('h1').textContent = FINAL.titulo; document.getElementById('otra-vez').textContent = FINAL.otraVez; document.getElementById('al-cuaderno').textContent = CUADERNO.boton;
+  p.querySelector('h1').textContent = FINAL.titulo; document.getElementById('al-cuaderno').textContent = CUADERNO.boton;
   const logros = NIVELES.map((t, i) => {
     const li = document.createElement('li'), num = document.createElement('b'), nombre = document.createElement('span'), nota = document.createElement('i'), cifra = document.createElement('u');
     num.textContent = i + 1; nombre.textContent = t; nota.append(cifra); li.append(num, nombre, nota); lista.append(li);
@@ -164,13 +164,13 @@ document.getElementById('otra-vez').addEventListener('click', async () => {
 // ---------- « Mi cuaderno »: la expresión escrita, después del juego ----------
 // Nada se escribe en la pantalla ni se guarda: el alumno copia y completa las frases en su cuaderno. Una parte por página.
 const hoja = document.getElementById('hoja'), paginas = document.getElementById('cuaderno-paginas'); let pagina = 0;
-function ponerFrases(frases) {
+function ponerFrases(frases, desde = 0) {
   const ul = document.createElement('ul'); ul.className = 'frases';
   frases.forEach((trozos, i) => {
-    const li = document.createElement('li'), n = document.createElement('span'), texto = document.createElement('p'); n.className = 'num'; n.textContent = i + 1;
+    const li = document.createElement('li'), n = document.createElement('span'), texto = document.createElement('p'); n.className = 'num'; n.textContent = desde + i + 1;
     trozos.forEach((t, k) => {
       if (typeof t === 'string') { texto.append((k && !/^[.,]/.test(t) ? ' ' : '') + t); return; }
-      const h = document.createElement('span'); h.className = 'hueco' + (trozos.filter(x => typeof x !== 'string').length > 1 ? ' corto' : ''); texto.append(' ', h);
+      const h = document.createElement('span'); h.className = 'hueco' + (trozos.filter(x => typeof x !== 'string').length > 1 ? ' corto' : ''); texto.append(k ? ' ' : '', h);
       if (t) { const v = document.createElement('span'); v.className = 'verbo'; v.textContent = `(${t[0]})`; texto.append(v); }
     });
     li.append(n, texto); ul.append(li);
@@ -190,7 +190,6 @@ function ponerOrden(texto, letra) {                                 // el verbo 
 function pintarCuaderno(n) {
   pagina = n; const parte = CUADERNO.partes[n]; hoja.textContent = ''; hoja.scrollTop = 0; hoja.style.animation = 'none'; void hoja.offsetWidth; hoja.style.animation = '';
   const h = document.createElement('h2'), num = document.createElement('span'); num.className = 'num'; num.textContent = n + 1; h.append(num, parte.titulo); hoja.append(h);
-  hoja.classList.toggle('uno', !!parte.reyes);
   if (parte.reyes) {                                                // parte 1: a) elegir un Rey (se marca con un toque, nada más); b) las cinco frases
     const dos = document.createElement('div'), izq = document.createElement('div'), der = document.createElement('div'), fila = document.createElement('div'); dos.className = 'dos'; fila.className = 'reyes';
     for (const id of parte.reyes) {
@@ -198,15 +197,16 @@ function pintarCuaderno(n) {
       b.append(foto, nombre); b.addEventListener('click', () => { const ya = b.classList.contains('elegido'); for (const x of fila.children) x.classList.remove('elegido'); b.classList.toggle('elegido', !ya); fila.classList.toggle('con-elegido', !ya); ui.sonar('toque'); });
       fila.append(b);
     }
-    izq.append(ponerOrden(parte.elijo, 'a)'), fila); der.append(ponerOrden(parte.consigna, 'b)'), ponerFrases(parte.frases)); dos.append(izq, der); hoja.append(dos, ponerAyuda(parte.ayuda));
-  } else {                                                          // parte 2: una imagen y una frase por momento
-    const fila = document.createElement('div'); fila.className = 'momentos';
-    parte.imagenes.forEach((pie, i) => { const f = document.createElement('figure'), foto = document.createElement('img'), c = document.createElement('figcaption'), k = document.createElement('span'); foto.src = `assets/cuaderno/momento${i + 1}.jpg`; foto.alt = ''; foto.draggable = false; k.className = 'num'; k.textContent = i + 1; c.append(k, pie); f.append(foto, c); fila.append(f); });
-    hoja.append(ponerOrden(parte.consigna), fila, ponerFrases(parte.frases), ponerAyuda(parte.ayuda));
+    izq.className = 'izq'; der.className = 'der'; izq.append(ponerOrden(parte.elijo, 'a)'), fila); der.append(ponerOrden(parte.consigna, 'b)'), ponerFrases(parte.frases)); dos.append(izq, der, ponerAyuda(parte.ayuda)); hoja.append(dos);   // la ayuda, bajo los Reyes (en vertical: al final)
+  } else {                                                          // parte 2: las frases bajo el cartel de su país, como en la calle del nivel 4
+    const caja = document.createElement('div'); caja.className = 'paises'; let desde = 0;
+    for (const g of parte.grupos) { const d = document.createElement('div'), c = document.createElement('b'); c.className = 'pais'; c.textContent = g.pais; d.append(c, ponerFrases(g.frases, desde)); desde += g.frases.length; caja.append(d); }
+    hoja.append(ponerOrden(parte.consigna), caja, ponerAyuda(parte.ayuda));
   }
   paginas.textContent = '';
   const boton = (clase, texto, destino) => { const b = document.createElement('button'); b.type = 'button'; b.className = clase; b.textContent = texto; b.disabled = destino < 0 || destino >= CUADERNO.partes.length; b.addEventListener('click', () => { ui.sonar('toque'); pintarCuaderno(destino); }); paginas.append(b); return b; };
   boton('flecha', '', n - 1); CUADERNO.partes.forEach((_, i) => { const b = boton(i === n ? 'aqui' : '', String(i + 1), i); if (i === n) b.disabled = false; }); boton('flecha sig', '', n + 1);
+  document.getElementById('otra-vez').classList.toggle('no', n < CUADERNO.partes.length - 1);      // volver a jugar: solo se propone después de la última página
 }
 async function cuaderno() {
   if (saliendo) return; saliendo = true; ui.despertarAudio(); turnoFinal++;
@@ -214,7 +214,7 @@ async function cuaderno() {
   const c = document.getElementById('cuaderno-consigna'), g = document.getElementById('cuaderno-glosa'); c.textContent = ''; g.textContent = '';
   for (const trozo of CUADERNO.consigna.split(/(\p{Lu}{2,})/u)) { if (/^\p{Lu}{2,}$/u.test(trozo)) { const b = document.createElement('b'); b.textContent = trozo; c.append(b); } else c.append(trozo); }
   for (const [es, fr] of CUADERNO.glosa) { const b = document.createElement('b'); b.textContent = es; g.append(b, ' = ' + fr); }
-  pintarCuaderno(0); ui.mostrarPantalla('cuaderno'); await ui.fundido(false); saliendo = false;
+  document.getElementById('otra-vez').textContent = FINAL.otraVez; pintarCuaderno(0); ui.mostrarPantalla('cuaderno'); await ui.fundido(false); saliendo = false;
 }
 for (const id of ['al-cuaderno', 'menu-cuaderno']) document.getElementById(id).addEventListener('click', e => { e.currentTarget.blur(); cuaderno(); });
 document.getElementById('cuaderno-menu').addEventListener('click', e => { e.currentTarget.blur(); alMenu(); });

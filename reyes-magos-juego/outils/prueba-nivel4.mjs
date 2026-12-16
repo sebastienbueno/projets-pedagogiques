@@ -217,20 +217,21 @@ e=await momento('titulo'); await dormir(1500); await foto('13b-muy-bien'); conso
 e=await momento('caramelos'); await page.evaluate('window.__nivel.avanzar(0.5)'); await dormir(600); await foto('13c-caramelos'); e=await E(); console.log('bonbons lancés vers le joueur',e.caramelos,'| fusées',e.cohetes,'| confettis',e.confeti,'| saut des enfants',e.salto.toFixed(2));
 e=await momento('felices'); e=await momento('cuenta'); console.log('scores à',e.tiempo.toFixed(1),'s | moments',e.momentos.join(','));
 await hasta('document.querySelector("#final").classList.contains("listo")',180000); await page.evaluate('window.__nivel.avanzar(4)'); await dormir(1500); await foto('14-victoria-cuenta');
-console.log('textes :',JSON.stringify(await page.locator('#muy-bien').textContent()),JSON.stringify(await page.locator('#final h1').textContent()),'|',(await page.locator('#resultados li').allInnerTexts()).map(t=>t.replace(/\n/g,' ')).join(' ; '),'| boutons',JSON.stringify(await page.locator('#botones-final button').allTextContents()),'visibles',await page.locator('#al-cuaderno').isVisible(),await page.locator('#otra-vez').isVisible());
+console.log('textes :',JSON.stringify(await page.locator('#muy-bien').textContent()),JSON.stringify(await page.locator('#final h1').textContent()),'|',(await page.locator('#resultados li').allInnerTexts()).map(t=>t.replace(/\n/g,' ')).join(' ; '),'| boutons',JSON.stringify(await page.locator('#botones-final button').allTextContents()),'(attendu « Mi cuaderno » seul) visible',await page.locator('#al-cuaderno').isVisible(),'| « Jugar otra vez » visible',await page.locator('#otra-vez').isVisible(),'(attendu false)');
 console.log('sauvegarde',await page.evaluate('localStorage.getItem("reyes-magos-juego")'));
 // « Mi cuaderno » : les deux pages, puis retour au menu
 await page.click('#al-cuaderno'); await page.waitForSelector('#cuaderno:not([hidden])',{timeout:30000}); await dormir(900); await foto('15-cuaderno-1');
 const hoja=()=>page.evaluate(()=>{const h=document.getElementById('hoja'); return {desborda:h.scrollHeight-h.clientHeight,ancho:h.scrollWidth-h.clientWidth,frases:[...h.querySelectorAll('.frases li')].length,huecos:h.querySelectorAll('.hueco').length,imagenes:[...h.querySelectorAll('img')].filter(i=>i.complete&&i.naturalWidth>0).length,letra:Math.min(...[...h.querySelectorAll('.frases p')].map(p=>parseFloat(getComputedStyle(p).fontSize)))}});
-console.log('cahier, consigne',JSON.stringify(await page.locator('#cuaderno-consigna').textContent()),'| page 1',JSON.stringify(await hoja()),'(attendu 5 phrases, 5 blancs, 3 images)');
+console.log('cahier, consigne',JSON.stringify(await page.locator('#cuaderno-consigna').textContent()),'| page 1',JSON.stringify(await hoja()),'(attendu 5 phrases, 6 blancs, 3 images) | « Jugar otra vez » visible',await page.locator('#otra-vez').isVisible(),'(attendu false)');
 await page.click('.reyes button:nth-child(3)'); console.log('Roi coché',await page.locator('.reyes button.elegido').count());
-await page.click('#cuaderno-paginas button.sig'); await dormir(700); await foto('16-cuaderno-2'); console.log('page 2',JSON.stringify(await hoja()),'(attendu 4 phrases, 7 blancs, 4 images)');
+await page.click('#cuaderno-paginas button.sig'); await dormir(700); await foto('16-cuaderno-2'); console.log('page 2',JSON.stringify(await hoja()),'(attendu 4 phrases, 8 blancs, 0 image) | pays',JSON.stringify(await page.locator('.pais').allTextContents()),'| « Jugar otra vez » visible',await page.locator('#otra-vez').isVisible(),'(attendu true)');
 await page.click('#cuaderno-menu'); await page.waitForSelector('#menu:not([hidden])',{timeout:30000}); await dormir(600); await foto('17-menu'); console.log('maison → menu | bouton « Mi cuaderno » au menu',await page.locator('#menu-cuaderno').isVisible());
-// la félicitation rejouée, passée d'un toucher ; puis « Jugar otra vez »
+// la félicitation rejouée, passée d'un toucher ; puis le cahier et, à sa dernière page, « Jugar otra vez »
 await page.evaluate(()=>{window.__juego.final()}); await page.waitForSelector('#final:not([hidden])',{timeout:300000}); await dormir(1600); await page.mouse.click(512,300); await dormir(500); e=await E();
 console.log('un toucher passe la scène : scores',e.cuenta,'| rideau ouvert',e.telon,'| Rois en place',e.llegan.join(','),'| moments',e.momentos.join(','));
 await hasta('document.querySelector("#final").classList.contains("listo")',180000);
-await page.click('#otra-vez'); await page.waitForSelector('#heroes:not([hidden])',{timeout:120000}); console.log('Jugar otra vez → choix du héros : oui | écran de victoire caché',await page.locator('#final').isHidden());
+await page.click('#al-cuaderno'); await page.waitForSelector('#cuaderno:not([hidden])',{timeout:30000}); await dormir(900); await page.click('#cuaderno-paginas button.sig'); await dormir(500);
+await page.click('#otra-vez'); await page.waitForSelector('#heroes:not([hidden])',{timeout:120000}); console.log('Jugar otra vez (fin du cahier) → choix du héros : oui | cahier caché',await page.locator('#cuaderno').isHidden());
 console.log('erreurs console',erreurs,'requêtes externes',ext.length, ext.slice(0,3));
 let poids=0; for(const [f,n] of vus) if(!avant.has(f)) poids+=n; console.log('poids des fichiers propres au niveau 4',(poids/1e6).toFixed(1),'Mo');
 await nav.close();
