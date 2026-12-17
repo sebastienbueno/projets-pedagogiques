@@ -6,7 +6,7 @@ import { clone as clonarEsqueleto } from 'three/addons/utils/SkeletonUtils.js';
 const A = 'assets/';
 // Version clé USB : les ressources sont incluses dans la page (aucune lecture de fichier, aucun réseau).
 const ruta = (u) => window.__INCLUIDO?.[u] || u;
-export const recursos = { modelos: {}, manifiesto: null, obras: null, plano: null, cielos: {}, patioBytes: null, imagenes: {} };
+export const recursos = { modelos: {}, manifiesto: null, obras: null, plano: null, cielos: {}, patioBytes: null, muroBytes: null, imagenes: {} };
 
 async function bajar(url, alAvanzar) {
   const r = await fetch(ruta(url));
@@ -33,7 +33,7 @@ export async function cargarTodo(alAvanzar) {
     objetos: ['andamio', 'banco', 'bola_pintura', 'brocha', 'cartel', 'cubo_pintura', 'escalera', 'pigmentos'] })) {
     for (const n of nombres) lista.push({ n, url: `${A}${carpeta}/${n}.glb`, ko: recursos.manifiesto.modelos[n + '.glb'].ko });
   }
-  lista.push({ n: '@patio', url: A + 'patio/patio_recortado.spz', ko: 26300 });
+  lista.push({ n: '@patio', url: A + 'patio/patio_recortado.spz', ko: 26300 }, { n: '@muro', url: A + 'muro/muro_grande.spz', ko: 31335 });
   const total = lista.reduce((s, e) => s + e.ko, 0), hecho = new Map();
   const avanza = () => alAvanzar([...hecho.values()].reduce((s, v) => s + v, 0) / total);
   const gltf = new GLTFLoader();
@@ -41,6 +41,7 @@ export async function cargarTodo(alAvanzar) {
   await Promise.all(lista.map(async (e) => {
     const bytes = await bajar(e.url, (n, t) => { hecho.set(e.n, e.ko * n / t * 0.95); avanza(); });
     if (e.n === '@patio') recursos.patioBytes = new Uint8Array(bytes);
+    else if (e.n === '@muro') recursos.muroBytes = new Uint8Array(bytes);
     else recursos.modelos[e.n] = preparar(e.n, await gltf.parseAsync(bytes, ''));
     hecho.set(e.n, e.ko); avanza();
   }));

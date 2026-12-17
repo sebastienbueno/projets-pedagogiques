@@ -1,12 +1,13 @@
-// Niveau 3 « Los dos muros », en fin de journée. Deux fresques de même hauteur derrière les arcs latéraux : à gauche celle de
-// Rivera sous le bandeau « RIVERA », à droite celle d'Orozco sous le bandeau « OROZCO », chacune couverte de quatre plaques.
+// Niveau 3 « Los dos muros », en fin de journée, devant le grand mur d'enduit (js/decorado.js) : deux fresques de 6,3 m de haut,
+// à gauche celle de Rivera sous le bandeau « RIVERA », à droite celle d'Orozco sous le bandeau « OROZCO », chacune couverte de
+// quatre plaques, et entre elles 4,4 m de mur nu.
 // Le geste du niveau : lancer la peinture. Le héros court dans la cour (manette) avec une boule de peinture ; le bouton Acción
 // la lance vers le fond, en cloche. Un pointillé montre la trajectoire et un anneau le point d'impact : où il se place,
-// c'est là qu'elle tombe (de près elle arrive haut sur le mur, de loin elle arrive bas ; devant un pilier, elle s'y écrase).
+// c'est là qu'elle tombe (de près elle arrive haut sur le mur, de loin elle arrive bas).
 // Partie A : une carte (mot ou phrase) ; l'élève court face au mur du bon peintre et lance la peinture sur une plaque d'enduit :
 // la fresque apparaît sous l'éclaboussure, puis la plaque tombe. Sur le mur de l'autre peintre : « No. Leo otra vez. ».
 // Aide après deux erreurs : le bon bandeau clignote.
-// Partie B : la phrase à trou ; les trois verbes sont sur le mur du milieu, chacun dans son anneau, à trois hauteurs.
+// Partie B : la phrase à trou ; les trois verbes sont sur le mur nu du milieu, chacun dans son anneau, à trois hauteurs.
 // L'élève vise le bon. Aide après deux erreurs : le bouton « La regla ». Réussite : gouttes, phrase complète.
 // Aucun personnage du jeu autre que le héros.
 import * as THREE from 'three';
@@ -15,62 +16,19 @@ import { TXT, NIVELES } from '../datos.js';
 import { patio, enCuadro, aPantalla, vista } from '../escena.js';
 import { Jugador } from '../jugador.js';
 import { conectar, direccion } from '../controles.js';
-import { alturaSuelo, acotar, PATIO } from '../patio.js';
+import { alturaSuelo, acotar, PATIO, lugar } from '../patio.js';
 import { seguir, soltar } from '../camara.js';
 import { montarMurales } from '../decorado.js';
 import { cine, sonido } from '../cine.js';
-import { crearLanzador, impacto, TIRO } from '../lanzar.js';
+import { crearLanzador, impacto, TIRO, TIROS } from '../lanzar.js';
+import { INICIO, LIMITE, LIMITE_B, DIANAS, RADIO, vistaGeneral, vistaCerca, vistaTiro } from './vistas3.js';
 
-const ANIL = '#2C5C8A', ROJO = '#B5402A', OCRE = 0xD9962B, HUMO = 0x261D18;
-// (mêmes valeurs dans pruebas/encuadre.mjs)
-export const CAM = { y: 2.0, z: 10.0 };            // la vue d'ensemble : du milieu de la cour, chaque fresque se voit entière dans son arc
-export const BORDE = 8.9;                          // demi-largeur de mur que la vue d'ensemble doit montrer (les fresques vont jusqu'à 8,45 m)
-export const CERCA = { y: 2.2, z: 1.0 };           // le plan rapproché sur un mur : la caméra devant son arc
-export const INICIO = { x: 0, z: 1.2 };            // le héros part du milieu de la cour
-export const LIMITE = { x: 7.5, z: 4.4, z0: -1.7 };   // la cour où il court : plus loin du mur, la boule n'y arrive plus
-export const LIMITE_B = { x: 3.0, z: 4.4, z0: -1.7 };   // partie B : devant l'arc du milieu
-// Partie B : les trois anneaux du mur du milieu (x, hauteur du centre) et leur rayon
-export const DIANAS = [{ x: -1.4, y: 3.4 }, { x: 0, y: 2.55 }, { x: 1.4, y: 1.8 }], RADIO = 0.55;
-// La vue du lancer, par-dessus l'épaule : la caméra derrière le héros (atras, alto), un peu à sa droite (lado), jamais au-delà de xMax ;
-// cartel : la hauteur d'image que prend la consigne, en pixels de scène
-export const TIRO_CAM = { atras: 6.2, alto: 2.5, lado: 0.9, xMax: 6.2, cartel: 215 };
-const CORRE = 4.4, MARGEN = 44;
-const rad = THREE.MathUtils.degToRad, deg = THREE.MathUtils.radToDeg;
-
-// La vue d'ensemble : les deux fresques tiennent dans la largeur, leurs bandeaux touchent presque le haut de l'image.
-// aspecto : largeur / hauteur de l'image 3D ; H : sa hauteur en pixels de scène ; tope : hauteur du bas des bandeaux (m)
-export function vistaGeneral(aspecto, H, tope) {
-  const D = CAM.z - PATIO.muroFondo, t = Math.max(Math.tan(rad(13)), BORDE / D / aspecto);
-  const eje = Math.atan((tope - CAM.y) / D) - Math.atan(t * (1 - 2 * 96 / H));   // le bas des bandeaux à 96 px du haut
-  return { pos: [0, CAM.y, CAM.z], mira: [0, CAM.y + Math.tan(eje) * D, PATIO.muroFondo], fov: 2 * deg(Math.atan(t)) };
-}
-// Un mur de près, de face : la fresque se range du côté de son mur, le cartel prend l'autre côté.
-// m : { x, z, abajo, alto, ancho } ; W, H : largeur de la scène et hauteur de l'image 3D, en pixels de scène
-export function vistaCerca(m, W, H) {
-  const s = Math.sign(m.x), D = CERCA.z - m.z;
-  const P = Math.min((H - 150) / (m.alto + 0.1), (W - 3 * MARGEN - 430) / m.ancho);   // pixels de scène par mètre, sur le mur
-  const wpx = m.ancho * P, cx = m.x - s * (W / 2 - MARGEN - wpx / 2) / P;
-  return {
-    vista: { pos: [cx, CERCA.y, CERCA.z], mira: [cx, m.abajo + m.alto / 2 + 38 / P, m.z], fov: 2 * deg(Math.atan(H / 2 / (P * D))) },
-    lado: { left: Math.round(s > 0 ? MARGEN : wpx + 2 * MARGEN), width: Math.round(W - wpx - 3 * MARGEN), top: 250 }, px: m.alto * P };
-}
-
-// La vue du lancer : les pieds du héros au bas de l'image, le haut de ce qu'il vise (techo, sur le mur du fond) sous la consigne.
-// h : { x, z } le héros ; suelo : la hauteur du sol sous lui ; H : la hauteur de l'image 3D en pixels de scène ; centro : part de h.x que suit le regard
-export function vistaTiro(h, suelo, techo, H, centro = 0.85) {
-  const C = TIRO_CAM, z = Math.min(PATIO.camaraZMax, h.z + C.atras), y = suelo + C.alto, D = z - PATIO.muroFondo;
-  const x = Math.max(-C.xMax, Math.min(C.xMax, h.x + C.lado));
-  const pies = Math.atan2(suelo - 0.3 - y, z - h.z), alto = Math.atan2(techo - y, D), k = 1 - 2 * C.cartel / H;
-  let a = pies, b = alto;   // l'inclinaison du regard : entre les pieds et le haut, là où les deux tombent à leur place dans l'image
-  for (let i = 0; i < 24; i++) { const e = (a + b) / 2; if (Math.tan(alto - e) > k * Math.tan(e - pies)) a = e; else b = e; }
-  const eje = (a + b) / 2;
-  return { pos: [x, y, z], mira: [h.x * centro, y + Math.tan(eje) * D, PATIO.muroFondo], fov: 2 * deg(eje - pies) };
-}
-
+const ANIL = '#2C5C8A', ROJO = '#B5402A', OCRE = 0xD9962B, HUMO = 0x261D18, CORRE = 4.4;
 export function nivel3({ estado, pie, guardar, terminar, profe }) {
   const N = NIVELES[2], A = N.a, B = N.b, c = cine();
   const mundo = new THREE.Group(); patio.escena.add(mundo);
   const murales = montarMurales(2);
+  Object.assign(TIRO, TIROS[lugar]);   // le lancer du grand mur
   const placas = murales.map((m) => Object.keys(m.piezas));
   const v = new THREE.Vector3(), w = new THREE.Vector3();
   let pose = null;   // test : le bras figé à un instant du geste
@@ -80,7 +38,7 @@ export function nivel3({ estado, pie, guardar, terminar, profe }) {
 
   const heroe = new Jugador(estado.heroe, INICIO.x, INICIO.z); mundo.add(heroe.g); heroe.quieto = true;
   let brazo = null; heroe.g.traverse((o) => { if (o.isBone && /RightArm$/.test(o.name)) brazo = o; });
-  const tiro = crearLanzador(mundo);
+  const tiro = crearLanzador(mundo, TIRO, lugar === 'muro' ? 1.8 : 1);
   const bandas = A.carteles.map((texto, i) => ui.rotulo(texto, { banda: i ? ROJO : ANIL }));
   const quitarAyuda = () => bandas.forEach((b) => b.el.classList.remove('parpadea'));
   const mandos = ui.mandos({ guia: true }); document.getElementById('mandos').style.visibility = 'hidden';
@@ -99,7 +57,8 @@ export function nivel3({ estado, pie, guardar, terminar, profe }) {
 
   // --- Où tombe la boule -------------------------------------------------------------------
   const zMedio = PATIO.muroFondo + 0.05;
-  const planoMuro = (x) => (x < PATIO.arcos.izquierdo[1] ? murales[0].z : x > PATIO.arcos.derecho[0] ? murales[1].z : zMedio);
+  const sobre = (m, x) => Math.abs(x - m.x) <= m.ancho / 2;
+  const planoMuro = (x) => (sobre(murales[0], x) ? murales[0].z : sobre(murales[1], x) ? murales[1].z : zMedio);
   // la fresque touchée (i) et, s'il y en a une à cet endroit, la plaque encore en place
   function enFresco(p) {
     if (p.donde !== 'muro') return null;
@@ -159,14 +118,14 @@ export function nivel3({ estado, pie, guardar, terminar, profe }) {
   async function presentar() {
     const tocar = () => c.saltar(); addEventListener('pointerdown', tocar); addEventListener('keydown', tocar);
     profe?.('', saltarEtapa);
-    c.plano({ pos: [0, 6.4, 10.2], mira: [0, 3.4, -6.7], fov: 56 }); heroe.poner('Saluer');
+    c.plano({ pos: [0, 7.5, 14.5], mira: [0, 3.6, -6.7], fov: 56 }); heroe.poner('Saluer');
     await c.espera(0.9);
     await camara(general, 2.4);
     ui.consigna(A.consigna, { tarde: true, lado: centro() });
     await Promise.all(murales.map((m, i) => m.amagar(placas[i][0], 1.5)));
     heroe.poner('Idle'); enMano = true;
     await c.espera(0.5);
-    await tirar();   // une boule sur le mur du milieu : rien à découvrir là, c'est pour montrer
+    await tirar();   // une boule sur le mur nu du milieu : rien à découvrir là, c'est pour montrer
     await c.espera(0.7);
     removeEventListener('pointerdown', tocar); removeEventListener('keydown', tocar); c.saltar(false);
     juego(); document.getElementById('mandos').style.visibility = '';
@@ -218,7 +177,7 @@ export function nivel3({ estado, pie, guardar, terminar, profe }) {
     parte = 'b'; n = 0; quitarAyuda();
     libre(); libre = acotar(LIMITE_B);
     const h = heroe.g.position;
-    if (Math.abs(h.x) > LIMITE_B.x - 0.4) { pausa = true; heroe.quieto = true; tiro.ocultar(); c.ir(heroe, Math.sign(h.x) * 1.2, Math.min(h.z, 3), CORRE, 'Running').then(() => { c.girar(heroe, Math.PI, 0.2); frase(); }); }   // il revient devant l'arc du milieu
+    if (Math.abs(h.x) > LIMITE_B.x - 0.4) { pausa = true; heroe.quieto = true; tiro.ocultar(); c.ir(heroe, Math.sign(h.x) * 1.2, Math.min(h.z, 4.5), CORRE, 'Running').then(() => { c.girar(heroe, Math.PI, 0.2); frase(); }); }   // il revient devant l'arc du milieu
     else frase();
   }
   function frase() {
@@ -262,7 +221,7 @@ export function nivel3({ estado, pie, guardar, terminar, profe }) {
     parte = 'fin'; pausa = true; enMano = false; heroe.quieto = true; tiro.ocultar(); quitarDianas(); ui.quitarRegla(); quitarAyuda();
     document.getElementById('mandos').style.visibility = 'hidden';
     estado.abiertos = Math.max(estado.abiertos, 3); guardar(); pie(); profe?.('', saltarEtapa);
-    heroe.g.position.set(INICIO.x, alturaSuelo(0.4), 0.4); heroe.g.rotation.y = 0; heroe.poner('Victoire');
+    heroe.g.position.set(INICIO.x, alturaSuelo(INICIO.z), INICIO.z); heroe.g.rotation.y = 0; heroe.poner('Victoire');
     ui.frase(N.fin, { tarde: true, lado: centro() }); ui.lluvia(true);
     c.desdeJuego(); await camara(general, 1.0);   // les deux fresques entières, côte à côte, sous la phrase
     await c.espera(7.5);
@@ -295,10 +254,14 @@ export function nivel3({ estado, pie, guardar, terminar, profe }) {
     tiro.avanzar(dt);
     // la caméra suit le héros par-dessus son épaule : lui en bas de l'image, le mur qu'il vise au-dessus de lui
     seguir(dt, h, { fija: tiroCam() });
-    const s = ui.medida.s;
+    const s = ui.medida.s, caja = document.querySelector('#consigna .cartel')?.getBoundingClientRect();
     bandas.forEach((b, i) => {   // le bandeau, juste au-dessus de sa fresque ; hors champ, il reste au bord de l'image, de son côté
       const m = murales[i], q = aPantalla(w.set(m.x, tope, m.z)), mitad = ((b.mitad ||= b.el.offsetWidth / 2) + 14) * s;
-      ui.colocarRotulo(b, Math.max(mitad, Math.min(vista.w - mitad, q.x)), Math.max(96 * s, Math.min(vista.h * 0.6, q.y)), parte !== 'b' || !!fijo);
+      const x = Math.max(mitad, Math.min(vista.w - mitad, q.x));
+      let y = Math.max(96 * s, Math.min(vista.h * 0.6, q.y));
+      // jamais sous la consigne : s'il passe dessous, il descend juste sous elle
+      if (caja?.height && x + mitad > caja.left && x - mitad < caja.right) y = Math.max(y, caja.bottom + ((b.alto ||= b.el.firstChild.offsetHeight) + 22) * s);
+      ui.colocarRotulo(b, x, y, parte !== 'b' || !!fijo);
     });
     for (const d of dianas) { const q = aPantalla(w.set(d.x, d.y - RADIO - 0.1, zMedio)); ui.colocarRotulo(d.r, q.x, q.y, !q.fuera && !fijo); }
   });
@@ -321,7 +284,7 @@ export function nivel3({ estado, pie, guardar, terminar, profe }) {
   };
 
   return () => {
-    quitar(); c.cortar(); soltar(); libre();
+    quitar(); c.cortar(); soltar(); libre(); Object.assign(TIRO, TIROS.patio);
     ui.lluvia(false); ui.quitarRegla(); bandas.forEach((b) => ui.quitarRotulo(b)); quitarDianas(); tiro.quitar();
     document.getElementById('mandos').style.visibility = ''; murales.forEach((m) => m.quitar()); patio.escena.remove(mundo);
   };

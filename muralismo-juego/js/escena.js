@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { SparkRenderer, SplatMesh, dyno } from 'spark';
 import { recursos } from './cargador.js';
 import { medida, ZOC, cuandoAjuste } from './interfaz.js';
+import { LUGARES, usarLugar, lugar } from './patio.js';
 
 const lienzo = document.getElementById('lienzo');
 export const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: false, alpha: true, powerPreference: 'high-performance' });
@@ -43,13 +44,23 @@ patio.escena.add(patio.luces.ambiente, patio.luces.sol);
 export async function montarPatio() {
   patio.spark = new SparkRenderer({ renderer, maxStdDev: 2.3, lodSplatCount: PALIERS[calidad.palier][0] });
   patio.escena.add(patio.spark);
-  patio.splat = new SplatMesh({ fileBytes: recursos.patioBytes, fileName: 'patio_recortado.spz', lod: true });
-  await patio.splat.initialized;
-  recursos.patioBytes = null;
-  patio.escena.add(patio.splat);
-  // Brume légère couleur chaux vers le fond du patio (z négatif) : elle teinte les splats, sans rien ajouter au décor.
+  // Les deux mondes sont ouverts au chargement ; un seul est affiché à la fois (cambiarLugar)
+  mundos.patio = await abrirMundo(recursos.patioBytes, 'patio_recortado.spz'); recursos.patioBytes = null;
+  if (recursos.muroBytes) {
+    mundos.muro = await abrirMundo(recursos.muroBytes, 'muro_grande.spz'); recursos.muroBytes = null;
+    mundos.muro.position.set(...LUGARES.muro.desplazamiento); mundos.muro.visible = false;
+  }
+  patio.splat = mundos.patio;
+  ambiente('dia');
+}
+const mundos = {};
+async function abrirMundo(fileBytes, fileName) {
+  const s = new SplatMesh({ fileBytes, fileName, lod: true });
+  await s.initialized;
+  patio.escena.add(s);
+  // Brume légère couleur chaux vers le fond (z négatif) : elle teinte les splats, sans rien ajouter au décor.
   const f = (n) => dyno.dynoConst('float', n);
-  patio.splat.worldModifier = dyno.dynoBlock({ gsplat: dyno.Gsplat }, { gsplat: dyno.Gsplat }, ({ gsplat }) => {
+  s.worldModifier = dyno.dynoBlock({ gsplat: dyno.Gsplat }, { gsplat: dyno.Gsplat }, ({ gsplat }) => {
     const { center, rgb, opacity } = dyno.splitGsplat(gsplat).outputs;
     const x = dyno.swizzle(center, 'x'), z = dyno.swizzle(center, 'z'), y = dyno.swizzle(center, 'y');
     // 1 entre a et b, 0 ailleurs (bords de 2,5 cm)
@@ -60,8 +71,16 @@ export async function montarPatio() {
     const alto = dyno.clamp(dyno.mul(dyno.sub(y, f(4.5)), f(0.12)), f(0), f(0.6));
     return { gsplat: dyno.combineGsplat({ gsplat, rgb: dyno.mix(rgb, bruma.color, dyno.mul(dyno.add(fondo, alto), bruma.fuerza)), opacity: dyno.mul(opacity, dyno.sub(f(1), velo)) }) };
   });
-  patio.splat.updateGenerator();
-  ambiente('dia');
+  s.updateGenerator();
+  return s;
+}
+// Le lieu du niveau : son monde 3D affiché, ses mesures (js/patio.js)
+export function cambiarLugar(n) {
+  if (!mundos[n]) n = 'patio';
+  usarLugar(n);
+  for (const [k, m] of Object.entries(mundos)) m.visible = k === n;
+  patio.splat = mundos[n];
+  return n;
 }
 const bruma = { color: dyno.dynoVec3(new THREE.Vector3(0.937, 0.902, 0.816)), fuerza: dyno.dynoFloat(0.2) };
 // Niveau 3 : devant le mur de gauche, le monde 3D garde des points épars en suspension dans la galerie (mesurés dans le fichier .spz),
@@ -79,8 +98,10 @@ export function ambiente(cual, { calida = true } = {}) {
   const tarde = cual === 'tarde';
   Object.assign(luz, { calida, tarde });
   patio.escena.background = recursos.cielos[cual];
-  patio.splat.recolor.set(!calida ? 0xFFFFFF : tarde ? 0xFFDDBF : 0xFFF2DC);   // la pierre tire vers l'ocre, ou vers le rouge oxyde
-  bruma.fuerza.value = !calida ? 0 : tarde ? 0.14 : 0.2;
+  // la pierre tire vers l'ocre, ou vers le rouge oxyde ; le grand mur, déjà chaud et très clair, est à peine teinté
+  const grande = lugar === 'muro';
+  patio.splat.recolor.set(!calida ? 0xFFFFFF : tarde ? (grande ? 0xFFE9D9 : 0xFFDDBF) : (grande ? 0xFFF9F0 : 0xFFF2DC));
+  bruma.fuerza.value = !calida ? 0 : (tarde ? 0.14 : 0.2) * (grande ? 0.3 : 1);
   bruma.color.value.set(...(tarde ? [0.90, 0.72, 0.58] : [0.937, 0.902, 0.816]));
   patio.splat.updateVersion();
   patio.luces.ambiente.color.set(tarde ? 0xF3D2B8 : 0xFBF6E6);

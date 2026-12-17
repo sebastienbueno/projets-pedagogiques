@@ -7,7 +7,9 @@
 // Usage : node --import ./pruebas/nodo/three.mjs pruebas/encuadre.mjs
 import * as THREE from 'three';
 import { encuadrar, resultado } from '../js/encuadre.js';
-import { alturaSuelo, PATIO } from '../js/patio.js';
+import { readFileSync } from 'node:fs';
+import { alturaSuelo, PATIO, usarLugar, GRANDES } from '../js/patio.js';
+import { BORDE, INICIO as INICIO3, LIMITE as LIMITE3, LIMITE_B as LIMITE3B, DIANAS as DIANAS3, RADIO as RADIO3, vistaGeneral, vistaCerca, vistaTiro } from '../js/niveles/vistas3.js';
 
 // Repris de js/niveles/nivel1.js (à garder identiques) ; le héros reste dans LIMITE.
 const LIMITE = { x: 5.0, z: 6.2 };
@@ -33,34 +35,11 @@ const PUESTOS = [{ x: -3.8, z: 1.3 }, { x: 0, z: 3.8 }, { x: 4.2, z: 1.5 }];
 // Repris de js/niveles/nivel4.js (à garder identiques) : les places des invités, la zone du héros, le plus grand invité, la vue d'ensemble
 const SITIOS4 = [[-5.2, 1.2], [5.1, 1.4], [-2.6, 3.3], [2.8, 3.2], [5.4, 3.4], [-4.3, 5.2], [-0.3, 5.5], [4.4, 5.3]], LIMITE4 = { x: 5.8, z: 6.0, z0: -0.1 }, ALTO4 = 1.93;
 const PATIO4 = { pos: [0, 5.5, 10.4], mira: [0, 0.6, 1.75], fov: 56 };
-// Repris de js/niveles/nivel3.js, js/decorado.js et js/escena.js (à garder identiques)
-const CAM3 = { y: 2.0, z: 10.0 }, BORDE3 = 8.9, CERCA3 = { y: 2.2, z: 1.0 }, INICIO3 = { x: 0, z: 1.2 }, MARGEN = 44;
-const LIMITE3 = { x: 7.5, z: 4.4, z0: -1.7 }, LIMITE3B = { x: 3.0, z: 4.4, z0: -1.7 };
-const DIANAS3 = [{ x: -1.4, y: 3.4 }, { x: 0, y: 2.55 }, { x: 1.4, y: 1.8 }], RADIO3 = 0.55, TIRO_CAM = { atras: 6.2, alto: 2.5, lado: 0.9, xMax: 6.2, cartel: 215 };
-const MUROS3 = [{ x: -6.78, ancho: 3.25 * 1.0, z: -6.44 }, { x: 6.72, ancho: 3.25 * 1.038, z: PATIO.muroFondo + 0.09 }].map((m) => ({ ...m, alto: 3.25, abajo: 1.05 }));
-const rad = THREE.MathUtils.degToRad, deg = THREE.MathUtils.radToDeg;
-function vistaGeneral(aspecto, H, tope) {
-  const D = CAM3.z - PATIO.muroFondo, t = Math.max(Math.tan(rad(13)), BORDE3 / D / aspecto);
-  const eje = Math.atan((tope - CAM3.y) / D) - Math.atan(t * (1 - 2 * 96 / H));
-  return { pos: [0, CAM3.y, CAM3.z], mira: [0, CAM3.y + Math.tan(eje) * D, PATIO.muroFondo], fov: 2 * deg(Math.atan(t)) };
-}
-function vistaCerca(m, W, H) {
-  const s = Math.sign(m.x), D = CERCA3.z - m.z;
-  const P = Math.min((H - 150) / (m.alto + 0.1), (W - 3 * MARGEN - 430) / m.ancho);
-  const wpx = m.ancho * P, cx = m.x - s * (W / 2 - MARGEN - wpx / 2) / P;
-  return {
-    vista: { pos: [cx, CERCA3.y, CERCA3.z], mira: [cx, m.abajo + m.alto / 2 + 38 / P, m.z], fov: 2 * deg(Math.atan(H / 2 / (P * D))) },
-    lado: { left: Math.round(s > 0 ? MARGEN : wpx + 2 * MARGEN), width: Math.round(W - wpx - 3 * MARGEN), top: 250 } };
-}
-function vistaTiro(h, suelo, techo, H, centro = 0.85) {
-  const C = TIRO_CAM, z = Math.min(PATIO.camaraZMax, h.z + C.atras), y = suelo + C.alto, D = z - PATIO.muroFondo;
-  const x = Math.max(-C.xMax, Math.min(C.xMax, h.x + C.lado));
-  const pies = Math.atan2(suelo - 0.3 - y, z - h.z), alto = Math.atan2(techo - y, D), k = 1 - 2 * C.cartel / H;
-  let a = pies, b = alto;
-  for (let i = 0; i < 24; i++) { const e = (a + b) / 2; if (Math.tan(alto - e) > k * Math.tan(e - pies)) a = e; else b = e; }
-  const eje = (a + b) / 2;
-  return { pos: [x, y, z], mira: [h.x * centro, y + Math.tan(eje) * D, PATIO.muroFondo], fov: 2 * deg(eje - pies) };
-}
+// Niveau 3 : les vues et les mesures sont celles du jeu (js/niveles/vistas3.js), sur le grand mur ; les fresques de js/decorado.js
+const OBRAS = JSON.parse(readFileSync(new URL('../assets/obras/OBRAS.json', import.meta.url))), prop = (id) => OBRAS.obras[id].proporcion_ancho_alto;
+usarLugar('muro');
+const MUROS3 = [[GRANDES.rivera, 'rivera_la_maestra_rural'], [GRANDES.orozco, 'orozco_la_trinchera']].map(([x, id]) => ({ x, ancho: GRANDES.alto * prop(id), z: PATIO.muroFondo + 0.09, alto: GRANDES.alto, abajo: GRANDES.abajo }));
+usarLugar('patio');
 const casos = [
   ['niveau 1 · A, pot à prendre', SITIOS.map(([x, z]) => [{ x, z }])], ['niveau 1 · A, pot porté vers les cartels', [ZONAS_CARTEL], PORTA],
   ['niveau 1 · B, outils à prendre', [OBJ]], ['niveau 1 · B, outil porté vers le mur', [PIE], PORTA],
@@ -89,6 +68,7 @@ for (const [aspecto, nombre] of [[16 / 10, 'tablette 16:10'], [16 / 9, 'écran 1
 // occupe le coin bas gauche (290 px de large, sous −0,70). Une étiquette de place : 210 × 100 px de scène, 14 px sous son anneau.
 const cam = new THREE.PerspectiveCamera(), q = new THREE.Vector3();
 for (const [ancho, alto, nombre] of [[1600, 1068, 'tablette 3:2'], [1600, 1000, 'tablette 16:10'], [1920, 1080, 'écran 16:9'], [2000, 1085, 'tablette, barres du navigateur']]) {
+  usarLugar('patio');
   const s = alto / 1080, H = alto - 162 * s, px = 2 / (H / s), aspecto = ancho / H, medio = (ancho / s) / 2;   // px : un pixel de scène en coordonnées d'image
   const ver = (V) => { cam.fov = V.fov; cam.aspect = aspecto; cam.updateProjectionMatrix(); cam.position.set(...V.pos); cam.lookAt(...V.mira); cam.updateMatrixWorld(); };
   const en = (x, y, z) => { q.set(x, y, z).project(cam); return { x: q.x * medio, y: q.y }; };   // x en pixels de scène depuis le milieu, y en coordonnées d'image
@@ -121,6 +101,7 @@ for (const [ancho, alto, nombre] of [[1600, 1068, 'tablette 3:2'], [1600, 1000, 
   // Niveau 3. Un bandeau : 76 px de haut, 250 de large. Le cartel de consigne : au milieu dans la vue d'ensemble (une carte et la
   // consigne : jusqu'à 215 px du haut), du côté libre dans les autres vues.
   const malos3 = [], exige3 = (ok, texto) => { if (!ok) malos3.push(texto); };
+  usarLugar('muro');   // les niveaux 3 et 4 : devant le grand mur
   const W = ancho / s, Hs = H / s, tope = MUROS3[0].abajo + MUROS3[0].alto + 0.12;
   const esquinas = (m) => { const xs = [], ys = []; for (const sx of [-1, 1]) for (const y of [m.abajo, m.abajo + m.alto]) { const r = en(m.x + sx * m.ancho / 2, y, m.z); xs.push(r.x + medio); ys.push(r.y); } return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; };
   const bandeau = (m) => { const b = en(m.x, tope, m.z); return b.y + 76 * px < 0.995 && Math.abs(b.x) + 125 < medio; };
@@ -130,12 +111,13 @@ for (const [ancho, alto, nombre] of [[1600, 1068, 'tablette 3:2'], [1600, 1000, 
   let alto3 = 0;
   for (const m of MUROS3) {
     const e = esquinas(m), dentro = m.x < 0 ? e.x1 - medio : e.x0 - medio;
-    exige3(e.x0 > 6 && e.x1 < W - 6 && e.y1 < 0.97 && Math.abs(dentro) > cartel + 12, `vue d'ensemble : fresque de ${e.x0.toFixed(0)} à ${e.x1.toFixed(0)} px (image ${W.toFixed(0)}, cartel ±${cartel.toFixed(0)})`);
+    const hb = en(m.x, tope, m.z).y + 76 * px;   // le haut du bandeau : sous la consigne (une carte et la consigne : 215 px du haut)
+    exige3(e.x0 > 6 && e.x1 < W - 6 && e.y0 > -0.97 && hb < 1 - 2 * 215 / Hs, `vue d'ensemble : fresque de ${e.x0.toFixed(0)} à ${e.x1.toFixed(0)} px, de ${e.y0.toFixed(2)} à ${e.y1.toFixed(2)} ; haut du bandeau ${hb.toFixed(2)} (image ${W.toFixed(0)}, consigne ${(1 - 2 * 215 / Hs).toFixed(2)})`);
     exige3(bandeau(m), `vue d'ensemble : bandeau hors de l'image`);
     alto3 = (e.y1 - e.y0) / px;
   }
   const pies0 = en(INICIO3.x, alturaSuelo(INICIO3.z), INICIO3.z), cab0 = en(INICIO3.x, alturaSuelo(INICIO3.z) + 1.9, INICIO3.z);
-  exige3(pies0.y > -0.97 && cab0.y < 1 - 2 * 215 / Hs, `vue d'ensemble : la tête du héros sous le cartel (${cab0.y.toFixed(2)})`);
+  exige3(pies0.y > -0.97 && cab0.y < 1 - 2 * 215 / Hs, `vue d'ensemble : le héros de ${pies0.y.toFixed(2)} à ${cab0.y.toFixed(2)}`);
   // le plan rapproché sur un mur : la fresque entière de son côté, le cartel de l'autre
   let alto3m = 0;
   for (const m of MUROS3) {
@@ -154,7 +136,7 @@ for (const [ancho, alto, nombre] of [[1600, 1068, 'tablette 3:2'], [1600, 1000, 
     const pie = en(x, su, z), cab = en(x, su + 1.75, z);
     exige3(pie.y > -1 && cab.y < bajo && Math.abs(pie.x) < medio - 60, `lancer, héros (${x.toFixed(1)}, ${z.toFixed(1)}) : de ${pie.y.toFixed(2)} à ${cab.y.toFixed(2)}, à ${pie.x.toFixed(0)} px`);
     heroe3t = Math.min(heroe3t, (cab.y - pie.y) / px);
-    const m = x < PATIO.arcos.izquierdo[1] ? MUROS3[0] : x > PATIO.arcos.derecho[0] ? MUROS3[1] : null;
+    const m = MUROS3.find((k) => Math.abs(x - k.x) <= k.ancho / 2) || null;   // la fresque qu'il a devant lui
     if (!m) continue;
     const e = esquinas(m), b = en(m.x, tope, m.z);
     exige3(e.x0 > 4 && e.x1 < W - 4 && e.y0 > -0.99 && b.y + 76 * px < bajo + 12 * px, `lancer, héros (${x.toFixed(1)}, ${z.toFixed(1)}) : fresque de ${e.x0.toFixed(0)} à ${e.x1.toFixed(0)} px, de ${e.y0.toFixed(2)} à ${e.y1.toFixed(2)} ; haut du bandeau ${(b.y + 76 * px).toFixed(2)} (consigne ${bajo.toFixed(2)})`);

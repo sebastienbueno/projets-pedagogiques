@@ -18,7 +18,7 @@ try {
 } catch (e) { /* sans git : pas de numéro */ }
 
 const obras = JSON.parse(fs.readFileSync(path.join(A, 'obras/OBRAS.json')));
-const lista = ['MANIFEST.json', 'obras/OBRAS.json', 'patio/patio_plano.json', 'patio/patio_recortado.spz', 'cielos/cielo_dia.jpg', 'cielos/cielo_tarde.jpg',
+const lista = ['MANIFEST.json', 'obras/OBRAS.json', 'patio/patio_plano.json', 'patio/patio_recortado.spz', 'muro/muro_grande.spz', 'cielos/cielo_dia.jpg', 'cielos/cielo_tarde.jpg',
   ...fs.readdirSync(path.join(A, 'personajes')).filter((f) => f.endsWith('.glb')).map((f) => 'personajes/' + f),
   ...fs.readdirSync(path.join(A, 'objetos')).filter((f) => f.endsWith('.glb')).map((f) => 'objetos/' + f),
   ...Object.values(obras.obras).map((o) => o.archivo)];

@@ -28,8 +28,9 @@ fs.mkdirSync(SALIDA, { recursive: true });
   const dice = (r) => p.waitForFunction((r) => new RegExp(r).test(document.querySelector('#consigna')?.textContent.replace(/\s+/g, ' ') || ''), r, { timeout: 400000 });
   const visible = (sel) => p.evaluate((s) => getComputedStyle(document.querySelector(s)).visibility !== 'hidden', sel);
   // Où se placer pour que la boule tombe sur le point q du mur : la distance d où la cloche passe à la hauteur q.y
-  const T = { mano: 1.6, tan: 0.839, k: 0.0864 };
-  const sitio = (q) => { const r = Math.sqrt(Math.max(0, T.tan * T.tan - 4 * T.k * (q.y - T.mano))); let z = q.z + (T.tan + r) / (2 * T.k); if (z > 4.3) z = q.z + (T.tan - r) / (2 * T.k); return { x: Math.max(-7.45, Math.min(7.45, q.x)), z }; };
+  // (la cloche du lieu, lue dans le jeu : le grand mur a la sienne)
+  let T = null;
+  const sitio = (q) => { const r = Math.sqrt(Math.max(0, T.tan * T.tan - 4 * T.k * (q.y - T.mano))); let z = q.z + (T.tan + r) / (2 * T.k); if (z > 6.2) z = q.z + (T.tan - r) / (2 * T.k); return { x: Math.max(-9.45, Math.min(9.45, q.x)), z }; };
   const poner = (s) => p.evaluate(([x, z]) => { const h = window.__juego.nivel.heroe; h.position.x = x; h.position.z = z; }, [s.x, s.z]);
   // Le héros y court, aux flèches du clavier
   const TECLAS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'], baja = new Set();
@@ -49,6 +50,8 @@ fs.mkdirSync(SALIDA, { recursive: true });
   const placaDe = (v, i, alta = true) => v.cubiertas[i].slice().sort((a, b) => (alta ? b.y - a.y : a.y - b.y))[0];
 
   await p.evaluate(() => window.__juego.ir.nivel(2));
+  await espera('true'); T = await p.evaluate(() => ({ ...window.__juego.nivel.tiro }));
+  comprobar(await p.evaluate(() => window.__juego.lugar?.() === 'muro'), 'le niveau se joue devant le grand mur');
   comprobar(!(await visible('#mandos')), 'pendant la présentation : ni manette ni bouton');
   await foto('1_presentacion_camara', 2500);
   await espera('v.lanzados === 1');
@@ -65,11 +68,9 @@ fs.mkdirSync(SALIDA, { recursive: true });
   comprobar(v.placas.join() === '4,4', `quatre plaques sur chaque fresque (${v.placas.join(' et ')})`);
   comprobar(v.imp.donde === 'muro' && !v.blanco && !v.listo, 'au milieu de la cour, la boule tomberait sur le mur du milieu : rien à viser là');
 
-  // Devant un pilier : la boule s'y écrase ; ce n'est pas une erreur, on relance
-  await poner({ x: 2.9, z: 1.0 }); await p.waitForTimeout(400); v = await ver();
-  comprobar(v.imp.donde === 'pilar' && !v.listo, 'devant un pilier, la visée s\'arrête au pilier');
+  // Sur le mur nu, entre les deux fresques : la boule s'y écrase ; ce n'est pas une erreur, on relance
   await lanzar(); await espera('v.lanzados === 2 && !v.pausa'); v = await ver();
-  comprobar(v.errores === 0 && v.placas.join() === '4,4' && v.enMano, 'boule lancée sur le pilier : ni erreur ni plaque, une nouvelle boule en main');
+  comprobar(v.errores === 0 && v.placas.join() === '4,4' && v.enMano, 'boule lancée sur le mur nu : ni erreur ni plaque, une nouvelle boule en main');
 
   // Carte 1 : le héros court (aux flèches) face au bon mur, vise une plaque du haut, lance : la plaque tombe
   let q = placaDe(v, v.bueno), enCarrera = null;
@@ -120,7 +121,7 @@ fs.mkdirSync(SALIDA, { recursive: true });
     await espera(`v.parte === 'b' && v.n === ${i} && !v.pausa`); v = await ver();
     if (i === 0) { await asentar(); await foto('9_parte_b_los_verbos', 300); comprobar(/ELIJO el verbo correcto\./.test(await texto()), 'consigne de la partie B : ' + await texto()); }
     const alturas = new Set(v.dianas.map((d) => d.y)), rotulos = await p.evaluate(() => [...document.querySelectorAll('.rotulo.abajo')].filter((r) => r.style.display !== 'none').map((r) => r.innerText.trim()));
-    comprobar(v.dianas.map((d) => d.palabra).sort().join() === VERBOS[i].slice().sort().join() && alturas.size === 3 && rotulos.slice().sort().join() === VERBOS[i].slice().sort().join() && Math.abs(v.heroe.x) <= 3.01,
+    comprobar(v.dianas.map((d) => d.palabra).sort().join() === VERBOS[i].slice().sort().join() && alturas.size === 3 && rotulos.slice().sort().join() === VERBOS[i].slice().sort().join() && Math.abs(v.heroe.x) <= 3.21,
       `phrase ${i + 1} : ${await texto()} | trois anneaux à trois hauteurs : ${v.dianas.map((d) => d.palabra + ' ' + d.y.toFixed(1) + ' m').join(', ')}`);
     if (i === 1) {
       // deux mauvais verbes : « No. Leo otra vez. », puis le bouton « La regla »
@@ -136,7 +137,7 @@ fs.mkdirSync(SALIDA, { recursive: true });
       await foto('13_parte_b_la_regla', 600);
     }
     if (i === 0) {   // entre deux anneaux : ni erreur ni réussite
-      await poner({ x: 0.7, z: -1.5 }); await p.waitForTimeout(450); v = await ver();
+      await poner(sitio({ x: 0.68, y: 2.7, z: -6.66 })); await p.waitForTimeout(450); v = await ver();
       const n0 = v.lanzados; comprobar(!v.blanco && !v.listo, 'entre deux anneaux, rien à viser');
       await lanzar(); await espera(`v.lanzados === ${n0 + 1} && !v.pausa`); v = await ver();
       comprobar(v.errores === 0 && v.n === 0, 'boule lancée à côté des anneaux : ni erreur ni réussite');

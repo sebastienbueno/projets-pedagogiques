@@ -6,17 +6,20 @@ import { patio } from './escena.js';
 import { PATIO } from './patio.js';
 import { crear } from './cargador.js';
 
-// Hauteur de la boule à la distance d : mano + tan·d − k·d² ; vel : vitesse vers le mur (m/s)
-export const TIRO = { mano: 1.6, tan: 0.839, k: 0.0864, vel: 9.5 };
+// Hauteur de la boule à la distance d : mano + tan·d − k·d² ; vel : vitesse vers le mur (m/s).
+// Patio : sommet à 3,64 m, la boule passe sous les arcs. Grand mur : sommet à 7,2 m, à 6,1 m du héros ; reculer d'un mètre
+// fait descendre l'impact d'environ un mètre, du haut des fresques (6,8 m, à 7,7 m du mur) à leur pied (0,5 m, à 12,8 m).
+export const TIROS = { patio: { mano: 1.6, tan: 0.839, k: 0.0864, vel: 9.5 }, muro: { mano: 1.6, tan: 1.833, k: 0.15, vel: 11 } };
+export const TIRO = { ...TIROS.patio };   // celui du lieu en cours (nivel3 le règle)
 export const alturaTiro = (d, T = TIRO) => T.mano + T.tan * d - T.k * d * d;
 
-// Où tombe la boule lancée de (x, z0) : sur un pilier ou un arc de l'arcade du fond, sur le mur d'enduit, ou au sol.
+// Où tombe la boule lancée de (x, z0) : sur un pilier ou un arc de l'arcade du fond (patio), sur le mur d'enduit, ou au sol.
 // planoMuro(x) : la profondeur du mur (ou de la fresque posée dessus) à cet endroit
 export function impacto(x, z0, planoMuro, T = TIRO) {
   const suelo = PATIO.sueloGaleria + 0.03, dSuelo = (T.tan + Math.sqrt(T.tan * T.tan + 4 * T.k * (T.mano - suelo))) / (2 * T.k);
   const en = (z, donde) => { const d = z0 - z; return d >= dSuelo ? { d: dSuelo, x, y: suelo, z: z0 - dSuelo, donde: 'suelo' } : { d, x, y: alturaTiro(d, T), z, donde }; };
-  const zA = PATIO.arcadaZ[1];
-  if (z0 > zA) {
+  const zA = PATIO.arcadaZ?.[1];
+  if (PATIO.arcos && z0 > zA) {   // patio : l'arcade du fond est entre le héros et le mur
     const arco = Object.values(PATIO.arcos).find(([a, b]) => x > a + 0.12 && x < b - 0.12);
     if (!arco) return en(zA, 'pilar');
     const p = en(zA, 'arco'), u = (x - (arco[0] + arco[1]) / 2) / ((arco[1] - arco[0]) / 2);
@@ -34,15 +37,16 @@ function disco(radio, borde) {
   return g;
 }
 
-export function crearLanzador(mundo, T = TIRO) {
+// escala : la taille des marqueurs (pointillé, anneau, gouttes), plus grands devant le grand mur, vu de plus loin
+export function crearLanzador(mundo, T = TIRO, escala = 1) {
   // La boule de peinture : le chiffon noué trempé d'ocre (bola_pintura.glb), centré sur son origine ; il tourne en vol
   const bola = crear('bola_pintura'); bola.userData.raiz.position.y = 0; bola.visible = false; mundo.add(bola);
   // Le pointillé : la trajectoire que suivra la boule
-  const N = 16, puntos = Array.from({ length: N }, () => { const p = disco(0.065, 0.02); p.visible = false; mundo.add(p); return p; });
+  const N = 16, puntos = Array.from({ length: N }, () => { const p = disco(0.065 * escala, 0.02 * escala); p.visible = false; mundo.add(p); return p; });
   // L'anneau : là où elle tombera
   const diana = new THREE.Group();
-  const aro = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.4, 40), new THREE.MeshBasicMaterial({ color: OCRE }));
-  const filo = new THREE.Mesh(new THREE.RingGeometry(0.275, 0.425, 40), new THREE.MeshBasicMaterial({ color: HUMO }));
+  const aro = new THREE.Mesh(new THREE.RingGeometry(0.3 * escala, 0.4 * escala, 40), new THREE.MeshBasicMaterial({ color: OCRE }));
+  const filo = new THREE.Mesh(new THREE.RingGeometry(0.275 * escala, 0.425 * escala, 40), new THREE.MeshBasicMaterial({ color: HUMO }));
   filo.position.z = -0.002; diana.add(filo, aro); diana.visible = false; diana.renderOrder = 4; mundo.add(diana);
   const gotas = new Set(); let t = 0;
 
@@ -57,7 +61,7 @@ export function crearLanzador(mundo, T = TIRO) {
     apuntar(x, z0, imp, enBlanco) {
       t += 0.016;
       puntos.forEach((p, i) => {
-        const d = (i + 1.3) * 0.62; p.visible = d < imp.d - 0.25;
+        const d = (i + 1.3) * 0.62 * Math.max(1, escala * 0.8); p.visible = d < imp.d - 0.25;
         if (p.visible) { punto(x, z0, d, p.position); deCara(p); }
       });
       diana.visible = true;
@@ -80,7 +84,7 @@ export function crearLanzador(mundo, T = TIRO) {
     // Éclaboussure : des gouttes ocre partent du point d'impact et retombent
     salpicar(p, n = 12) {
       for (let i = 0; i < n; i++) {
-        const g = disco(0.07 + Math.random() * 0.1, 0.025); g.position.copy(p); g.position.z += 0.06; mundo.add(g);
+        const g = disco((0.07 + Math.random() * 0.1) * escala, 0.025 * escala); g.position.copy(p); g.position.z += 0.06; mundo.add(g);
         gotas.add({ g, v: new THREE.Vector3((Math.random() - 0.5) * 4.6, 0.8 + Math.random() * 3.2, 0.3 + Math.random() * 1.2), t: 0 });
       }
     },

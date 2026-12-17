@@ -1,5 +1,5 @@
-// Niveau 4 « La inauguración », de jour. La fresque entière dans la travée centrale ; devant l'arc, le pupitre (cartel.glb agrandi
-// à 1,6 m), sa plaque vide. Huit invités, tous différents (js/visitantes.js), attendent dans la cour, entre les bancs, l'échelle
+// Niveau 4 « La inauguración », de jour, devant le grand mur d'enduit : la fresque entière, 6,3 m de haut (js/decorado.js) ; devant
+// elle, le pupitre (cartel.glb agrandi à 1,6 m), sa plaque vide. Huit invités, tous différents (js/visitantes.js), attendent dans la cour, entre les bancs, l'échelle
 // et les seaux du chantier.
 // Le geste du niveau : mener le cortège. Le héros est le guide. Pour chaque ligne du cartel, trois invités portent un mot (deux
 // pour la dernière ligne) ; le héros va chercher celui qui porte le bon : l'invité se range derrière lui. Puis le héros mène tout
@@ -24,7 +24,7 @@ import { ponerAtril } from '../atril.js';
 import { vestir, ELENCO } from '../visitantes.js';
 
 // (mêmes valeurs dans pruebas/encuadre.mjs)
-export const ATRIL = { x: 0, z: -1.15, alto: 1.6 };            // le pupitre, devant l'arc central
+export const ATRIL = { x: 0, z: -1.15, alto: 1.6 };            // le pupitre, devant la fresque
 export const META = { x: 0, z: 0.85, r: 0.8 };                 // l'anneau où le héros amène son cortège, devant le pupitre
 export const LIMITE = { x: 5.8, z: 6.0, z0: -0.1 };            // la cour où il se promène
 export const INICIO = { x: 0, z: 1.7 };
@@ -45,7 +45,7 @@ const SALUDO = 1.0, LEJOS = 2.2;                               // on aborde un i
 export const FILA = 0.95;                                      // l'écart entre deux personnes du cortège, le long du chemin
 // Les places du public, en demi-cercle autour du pupitre : quatre de chaque côté, le passage du milieu reste libre
 export const PUBLICO = [20, 42, 64, 86].flatMap((a) => [-1, 1].map((s) => { const r = THREE.MathUtils.degToRad(a); return { x: s * 3.2 * Math.sin(r), z: ATRIL.z + 3.2 * Math.cos(r) }; }));
-const FIESTA = { pos: [0, 3.3, 7.8], mira: [0, 1.5, -3], fov: 50 };   // le plan de fin : le public de dos, le héros, la maîtresse, le pupitre et la fresque
+const FIESTA = { pos: [0, 3.6, 8.6], mira: [0, 2.4, -3], fov: 52 };   // le plan de fin : le public de dos, le héros, la maîtresse, le pupitre et la fresque
 const azar = (a, b) => a + Math.random() * (b - a);
 
 export function nivel4({ estado, pie, guardar, terminar, profe }) {
@@ -167,7 +167,7 @@ export function nivel4({ estado, pie, guardar, terminar, profe }) {
     c.plano({ pos: [0, 5.6, 10.3], mira: [0, 1.2, -1.5], fov: 56 }); heroe.poner('Saluer');
     await c.espera(3.2);
     ui.consigna(A.consigna);
-    await c.travelling({ pos: [0, 2.3, 2.6], mira: [0, 2.2, -6.7], fov: 50 }, 2.2);
+    await c.travelling({ pos: [0, 3.2, 5.8], mira: [0, 3.5, -6.7], fov: 50 }, 2.2);
     await c.espera(2.2);
     removeEventListener('pointerdown', tocar); removeEventListener('keydown', tocar); c.saltar(false);
     c.cortar(); soltar();

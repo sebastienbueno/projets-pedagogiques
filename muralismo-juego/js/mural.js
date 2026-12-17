@@ -51,7 +51,8 @@ function recta(obra, img) {
 export class Mural {
   // piezas : { nom de la plaque : [[x0, y0, x1, y1], …] } en fractions de l'image, origine en haut à gauche
   // z : la profondeur du plan de la fresque (par défaut 9 cm devant l'enduit du fond)
-  constructor({ id, x, abajo = 1.05, alto = 3.4, piezas = {}, z = PATIO.muroFondo + 0.09 }) {
+  // encima : le trou est tracé après le monde 3D (grand mur ; voir plus bas)
+  constructor({ id, x, abajo = 1.05, alto = 3.4, piezas = {}, z = PATIO.muroFondo + 0.09, encima = false }) {
     const obra = recursos.obras.obras[id], img = recta(obra, recursos.imagenes[id]);
     this.obra = obra; this.alto = alto; this.ancho = alto * obra.proporcion_ancho_alto;
     this.x = x; this.z = z; this.abajo = abajo; this.piezas = piezas; this.cubiertas = new Set(Object.keys(piezas));
@@ -73,7 +74,10 @@ export class Mural {
           vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
           fragmentShader: 'uniform sampler2D mascara; varying vec2 vUv; void main() { if (texture2D(mascara, vUv).g < 0.5) discard; gl_FragColor = vec4(0.0); }',
         }));
-        this.fresco.renderOrder = -1;
+        // Grand mur (encima) : vu de loin, le monde 3D fusionne ses points en gros points flous, dont certains passent devant la
+        // fresque et la voilent. Rien du décor n'y est devant la fresque : le trou est tracé après lui, qui ne la couvre plus.
+        // Les personnages et les objets, tracés avant, restent devant (test de profondeur).
+        this.fresco.renderOrder = encima ? 1 : -1;
         this.imagen = img; this.hoja = lienzo(img.naturalWidth || img.width, img.naturalHeight || img.height);   // l'image à sa taille, seulement éclairée
         const x0 = x - this.ancho / 2, x1 = x + this.ancho / 2, y1 = abajo + alto;
         const esquinas = [new THREE.Vector3(x0, y1, z), new THREE.Vector3(x1, y1, z), new THREE.Vector3(x1, abajo, z), new THREE.Vector3(x0, abajo, z)];
@@ -153,12 +157,14 @@ export class Mural {
     c.clearRect(0, 0, W, H); c.lineJoin = 'round';
     if (!this.fresco) this.rotular(c, W, H);
     // Fissures fines : le contour des plaques encore en place, plus quelques cheveux à l'intérieur
-    c.strokeStyle = luz.tarde ? 'rgba(40,18,14,.5)' : 'rgba(38,29,24,.42)';
+    // sur une grande fresque, vue de loin, le trait est plus épais et plus sombre
+    const grande = this.alto > 5;
+    c.strokeStyle = luz.tarde ? `rgba(40,18,14,${grande ? .7 : .5})` : `rgba(38,29,24,${grande ? .62 : .42})`;
     for (const n of Object.keys(this.trozos)) {
       const abierta = this.grietas[n] || 0;
       for (const t of this.trozos[n]) {
         const r = azar(t.s + 5);
-        c.lineWidth = 1.6; c.beginPath();
+        c.lineWidth = grande ? 3.4 : 1.6; c.beginPath();
         t.p.forEach((a, i) => { const b = t.p[(i + 1) % 4]; if (t.borde[i] || r() < 0.22 + abierta * 0.9) { c.moveTo(a[0] * W, a[1] * H); this.cabello(c, a, b, W, H, r); } });
         c.stroke();
       }
