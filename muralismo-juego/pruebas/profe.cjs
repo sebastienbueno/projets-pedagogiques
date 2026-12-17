@@ -83,12 +83,12 @@ const util = (p) => ({
   }
   e = await u.ver(); comprobar(e.parte === 'fin', `fin du niveau 2 : partie « ${e.parte} »`);
 
-  // Niveau 3 : la réponse affichée est la fresque et le détail attendus (partie A), puis le verbe attendu, qui est dans un des six seaux (partie B)
+  // Niveau 3 : la réponse affichée est la fresque et la partie attendues (partie A), puis le verbe attendu, qui est sur un des six objets (partie B)
   await u.pulsar('[data-a=saltar]'); await u.pantalla('carton');
   comprobar(await s.p.evaluate(() => window.__juego.estado.nivel) === 2, 'carton du niveau 3');
   await u.pulsar('[data-a=saltar]'); await u.pantalla('nivel'); log('carton sauté');
   await s.p.waitForTimeout(2000); await u.pulsar('[data-a=saltar]'); await u.libre('a'); log('présentation sautée');
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 6; i++) {
     await u.libre('a');
     const v = await u.ver(), r = (await u.profe()).respuesta, bueno = `${['RIVERA', 'OROZCO'][v.bueno.i]} · ${v.bueno.zona}`;
     comprobar(v.parte === 'a' && v.n === i && r === bueno && !v.pausa && v.enMano, `niveau 3, partie A, carte ${i + 1} (« ${v.carta} ») : réponse « ${r} » (attendu « ${bueno} »)`);
@@ -100,7 +100,7 @@ const util = (p) => ({
   for (let i = 0; i < 4; i++) {
     await u.libre('b');
     const v = await u.ver(), r = (await u.profe()).respuesta;
-    comprobar(v.parte === 'b' && v.n === i && r === BUENAS3[i] && v.cubos.length === 6 && v.cubos.filter((d) => d.buena).map((d) => d.palabra).join() === BUENAS3[i], `niveau 3, partie B, phrase ${i + 1} : réponse « ${r} » (attendu « ${BUENAS3[i]} »), dans un des six seaux`);
+    comprobar(v.parte === 'b' && v.n === i && r === BUENAS3[i] && v.cubos.length === 6 && v.cubos.filter((d) => d.buena).map((d) => d.palabra).join() === BUENAS3[i], `niveau 3, partie B, phrase ${i + 1} : réponse « ${r} » (attendu « ${BUENAS3[i]} »), sur un des six objets`);
     if (i === 0) await u.foto('8_nivel_3_parte_b');
     await u.pulsar('[data-a=saltar]'); await s.p.waitForTimeout(600);
   }
@@ -115,7 +115,7 @@ const util = (p) => ({
   for (let i = 0; i < 5; i++) {
     await u.libre('a');
     const v = await u.ver(), r = (await u.profe()).respuesta;
-    comprobar(v.n === i && r === BUENAS4[i] && v.escritas === i && v.palabras.filter((d) => d.buena).map((d) => d.palabra).join() === BUENAS4[i], `niveau 4, ligne ${i + 1} : réponse « ${r} » (attendu « ${BUENAS4[i]} »), ${v.escritas} ligne(s) écrite(s), mot sur le mur`);
+    comprobar(v.n === i && r === BUENAS4[i] && v.escritas === i && v.palabras.filter((d) => d.buena).map((d) => d.palabra).join() === BUENAS4[i], `niveau 4, ligne ${i + 1} : réponse « ${r} » (attendu « ${BUENAS4[i]} »), ${v.escritas} ligne(s) écrite(s), réponse sur la fresque`);
     if (i === 0) await u.foto('9_nivel_4');
     await u.pulsar('[data-a=saltar]'); await s.p.waitForTimeout(600);
   }

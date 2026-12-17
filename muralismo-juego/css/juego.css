@@ -78,6 +78,9 @@ body.en-patio #neto{background:var(--humo)}
 .rotulo>span{display:block;transform:translate(-50%,-100%);background:var(--crema);border:5px solid var(--humo);box-shadow:7px 7px 0 var(--ocre);padding:6px 20px;font-weight:700;font-size:36px;line-height:1.2}
 .rotulo.banda>span{font-family:Slab;font-weight:400;font-size:38px;letter-spacing:2px;text-transform:uppercase;color:var(--crema);background:var(--c);box-shadow:none;padding:8px 26px}
 .rotulo.abajo>span{transform:translate(-50%,0);text-align:center;font-size:34px;line-height:1.08;padding:6px 16px 7px}
+.rotulo.respuesta>span{font-family:Slab;font-weight:400;font-size:48px;line-height:1.1;padding:6px 22px 8px}
+.rotulo.visto>span{background:var(--ocre)}
+.lupa{position:absolute;left:0;top:0}
 .rotulo.parpadea>span{animation:parpadea .5s steps(1) infinite}
 @keyframes parpadea{50%{background:var(--ocre);color:var(--humo)}}
 

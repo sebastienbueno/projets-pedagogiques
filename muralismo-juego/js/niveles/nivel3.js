@@ -3,18 +3,18 @@
 // 4,4 m de mur nu.
 // Le geste du niveau : viser et lancer la peinture. La manette déplace la mire (un anneau) sur le mur ; le héros court de
 // lui-même le long de la cour pour rester face à elle. Le bouton Acción lance la boule de peinture jusqu'à la mire.
-// Partie A « restaurer le détail » : les deux fresques sont ternies, comme encrassées. Une carte (mot ou phrase) désigne un
-// détail précis d'une des deux ; quand la mire passe sur un détail, un cadre ocre l'entoure. La peinture lancée sur le bon
-// détail le nettoie : ses couleurs reviennent. Sur un autre détail : « No. Leo otra vez. » ; aide après deux erreurs : le cadre
-// du bon détail clignote. Une démonstration ouvre le niveau (phrases validées par l'enseignant).
-// Partie B « la nacelle » : une planche suspendue va et vient devant le mur, six seaux y pendent, chacun portant un verbe ;
-// la phrase à trou est peinte en grand sur le mur nu. L'élève vise le seau du bon verbe quand il passe : le seau se renverse
-// et le verbe s'inscrit dans la phrase. Aide après deux erreurs : le bouton « La regla ».
+// Partie A « restaurer » : les deux fresques sont sous un voile de poussière clair (leurs couleurs restent reconnaissables).
+// Une carte (une phrase du niveau 2 ou du niveau 3) désigne une grande partie d'une des deux ; quand la mire passe sur une
+// partie, un cadre ocre l'entoure. La peinture lancée sur la bonne partie la nettoie. Sur une autre : « No. Leo otra vez. » ;
+// aide après deux erreurs : le cadre de la bonne partie clignote. Une démonstration ouvre le niveau (phrases validées).
+// Partie B « le chantier » : six objets du jeu sont posés à trois profondeurs dans la cour, chacun portant un verbe. La mire
+// s'accroche à l'objet visé ; le bon objet reçoit la peinture et le verbe se peint en grand sur le mur nu entre les fresques.
+// Aide après deux erreurs : le bouton « La regla ».
 // Aucun personnage du jeu autre que le héros.
 import * as THREE from 'three';
 import * as ui from '../interfaz.js';
 import { TXT, NIVELES } from '../datos.js';
-import { patio, enCuadro, aPantalla, vista } from '../escena.js';
+import { patio, enCuadro, aPantalla, vista, sombra } from '../escena.js';
 import { Jugador } from '../jugador.js';
 import { conectar, direccion } from '../controles.js';
 import { alturaSuelo, PATIO } from '../patio.js';
@@ -23,7 +23,7 @@ import { montarMurales } from '../decorado.js';
 import { cine, sonido } from '../cine.js';
 import { crear } from '../cargador.js';
 import { crearLanzador } from '../lanzar.js';
-import { INICIO, HEROE_X, MIRA, MIRA_B, NACELLE, FRASE, LINEA_B, VISTA_A, VISTA_B, vistaGeneral, vistaCerca } from './vistas3.js';
+import { INICIO, HEROE_X, MIRA, MIRA_B, OBRA_B, CAMARA_B, FRASE, LINEA_B, VISTA_A, vistaGeneral, vistaCerca } from './vistas3.js';
 
 const ANIL = '#2C5C8A', ROJO = '#B5402A', CORRE = 4.4;
 const suave = (k) => k * k * (3 - 2 * k);
@@ -47,7 +47,7 @@ export function nivel3({ estado, pie, guardar, terminar, profe }) {
   // --- Les vues, recalculées si la fenêtre change -------------------------------------------
   const tope = murales[0].abajo + murales[0].alto + 0.12, alturaImagen = () => vista.h / ui.medida.s;
   const general = () => vistaGeneral(patio.camara.aspect, alturaImagen(), tope, VISTA_A);
-  const vistaB = () => vistaGeneral(patio.camara.aspect, alturaImagen(), NACELLE.cornisa, VISTA_B);
+  const vistaB = () => CAMARA_B;
   const cerca = (i) => vistaCerca(murales[i], ui.medida.w, alturaImagen());
   // la caméra va d'un plan à l'autre, puis y reste (« fijo » la tient à jour si la fenêtre change)
   const camara = async (f, dur) => { fijo = null; await c.travelling(f(), dur); fijo = f; };
@@ -90,7 +90,7 @@ export function nivel3({ estado, pie, guardar, terminar, profe }) {
   // Le héros lance : il se tourne vers le mur, lève le bras, la boule part à 0,22 s vers « hasta » (un point ou une fonction)
   async function tirar(hasta) {
     lanzando = true; tiro.ocultar(false);
-    c.girar(heroe, Math.PI, 0.12); heroe.poner('Idle');
+    const h = heroe.g.position; c.girar(heroe, hasta.isVector3 ? Math.atan2(hasta.x - h.x, hasta.z - h.z) : Math.PI, 0.12); heroe.poner('Idle');
     gesto = 1e-4; await c.espera(0.22);
     enMano = false;
     const p = (await tiro.lanzar(mano(v), hasta, c.cada, () => c.rapido)).clone();
@@ -111,9 +111,9 @@ export function nivel3({ estado, pie, guardar, terminar, profe }) {
     ui.consigna(A.consigna, { tarde: true, lado: centro() });
     await c.espera(1.8);
     heroe.poner('Idle'); enMano = true;
-    // 1. Je lis la phrase et je cherche le détail : la mire passe d'un détail à l'autre
+    // 1. Je lis la phrase et je cherche le lieu : la mire passe d'une partie à l'autre
     ui.frase(A.demo[0], { tarde: true, lado: centro() });
-    for (const [i, k] of [[0, 'maestra'], [1, 'muerto'], [0, 'soldado']]) { await irMira(centroZona(i, k)); await c.espera(0.5); }
+    for (const [i, k] of [[0, 'derecha'], [1, 'muerto'], [0, 'izquierda']]) { await irMira(centroZona(i, k)); await c.espera(0.5); }
     // 2. La manette pour viser, Acción pour lancer
     ui.frase(A.demo[1], { tarde: true, lado: centro() });
     document.getElementById('mandos').style.visibility = '';
@@ -165,73 +165,59 @@ export function nivel3({ estado, pie, guardar, terminar, profe }) {
   }
   function siguienteA() {
     if (++n < ordenA.length) return carta();
-    // les huit cartes trouvées : tout le reste se nettoie
+    // toutes les cartes trouvées : tout le reste se nettoie
     parte = 'limpieza'; pausa = true; enMano = false; tiro.ocultar(); ayuda = null; enmarcar(0, null); enmarcar(1, null);
     ui.frase(TXT.bien, { tarde: true, lado: centro() }); sonido();
     Promise.all(murales.map((m) => m.limpiarTodo(1.8))).then(() => c.espera(1.0)).then(parteB);
   }
 
-  // --- Partie B : la nacelle et les six seaux --------------------------------------------------
-  const nacelle = new THREE.Group(), cubos = [];
+  // --- Partie B : le chantier, six objets à trois profondeurs ------------------------------------
+  const obras = [];   // { g, r, p (le point visé), palabra, golpe, base }
   let pizarra = null;
-  function montarNacelle() {
-    const madera = new THREE.MeshLambertMaterial({ color: 0x7C3423 }), soga = new THREE.MeshLambertMaterial({ color: 0x261D18 });
-    nacelle.add(new THREE.Mesh(new THREE.BoxGeometry(NACELLE.ancho, 0.14, 0.5), madera));
-    const alto = NACELLE.cornisa - NACELLE.y;
-    for (const s of [-1, 1]) { const k = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, alto, 6), soga); k.position.set(s * (NACELLE.ancho / 2 - 0.15), alto / 2, 0); nacelle.add(k); }
-    B.cubos.forEach((_, i) => {
-      const L = NACELLE.cuerdas[i % 2], x = (i - 2.5) * (NACELLE.ancho - 0.5) / 5;
-      const colgar = new THREE.Group(); colgar.position.set(x, -0.07, 0); nacelle.add(colgar);
-      const k = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, L, 5), soga); k.position.y = -L / 2; colgar.add(k);
-      const asa = new THREE.Group(); asa.position.y = -L; colgar.add(asa);   // le seau pivote à son anse pour se renverser
-      const cubo = crear('cubo_pintura'); cubo.scale.multiplyScalar(NACELLE.cubo / 0.35); cubo.position.y = -NACELLE.cubo; asa.add(cubo);
-      const r = ui.rotulo(''); r.el.classList.add('abajo'); r.el.firstChild.style.fontSize = '28px';
-      cubos.push({ colgar, asa, r, palabra: '', golpe: 0, fase: Math.random() * 6, centro: new THREE.Vector3() });
-    });
-    nacelle.position.set(0, NACELLE.y, NACELLE.z); mundo.add(nacelle);
+  function montarObras() {
+    for (const o of OBRA_B) {
+      const g = new THREE.Group(), y = alturaSuelo(o.z);
+      for (const [nombre, dx, dy, dz, alto, giro] of o.piezas) { const m = crear(nombre, alto); m.position.set(dx, dy, dz); m.rotation.y = giro; g.add(m); }
+      g.position.set(o.x, y, o.z); g.add(sombra(0.5)); mundo.add(g);
+      const r = ui.rotulo(''); if (o.rotulo === 'abajo') r.el.classList.add('abajo');
+      obras.push({ g, r, o, p: new THREE.Vector3(o.x, y + o.y, o.z), palabra: '', golpe: 0, base: y });
+    }
     pizarra = crearPizarra(); mundo.add(pizarra.malla);
   }
-  const cuboEn = (p) => cubos.find((k) => Math.hypot(p.x - k.centro.x, p.y - k.centro.y) < NACELLE.radio) || null;
-  // La phrase peinte sur le mur nu : en grandes lettres sombres ; le verbe trouvé, en rouge, se peint de gauche à droite.
-  // Tracée après le monde 3D, comme la mire.
+  // la mire qui vise un point p (pour les tests) : là où la droite caméra → p coupe le plan de la mire
+  const miraDe = (p) => { const [x, y, z] = CAMARA_B.pos, t = (MIRA_B.z - z) / (p.z - z); return { x: x + (p.x - x) * t, y: y + (p.y - y) * t }; };
+  // l'objet visé : celui dont le point visé est le plus près de la mire à l'écran (à moins de MIRA_B.accroche px de scène)
+  function obraEn(p) {
+    const q = aPantalla(w.copy(p)), lim = MIRA_B.accroche * ui.medida.s; let mejor = null, d0 = lim;
+    for (const k of obras) { const r = aPantalla(v.copy(k.p)), d = Math.hypot(r.x - q.x, r.y - q.y); if (d < d0) { d0 = d; mejor = k; } }
+    return mejor;
+  }
+  // Le verbe trouvé, peint en grand sur le mur nu (de gauche à droite), en rouge ; tracé après le monde 3D, comme la mire.
   function crearPizarra() {
     const W = 2048, H = Math.round(W * FRASE.alto / FRASE.ancho), k = document.createElement('canvas'); k.width = W; k.height = H;
     const tex = new THREE.CanvasTexture(k); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     const malla = new THREE.Mesh(new THREE.PlaneGeometry(FRASE.ancho, FRASE.alto), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
     malla.position.set(FRASE.x, FRASE.y, zMedio + 0.03); malla.renderOrder = 5;
     const ctx = k.getContext('2d');
-    let texto = '', verbo = null, k0 = 0, T = 0;
-    // en lignes, le trou compté comme un mot de la largeur du plus long verbe
-    function medidas() { const hueco = ctx.measureText('vivió').width + T * 0.6, esp = ctx.measureText(' ').width; return { hueco, esp, ancho: (p) => (p === '____' ? hueco : ctx.measureText(p).width) }; }
-    function lignes() {
-      const { esp, ancho } = medidas(), lineas = [[]]; let l = 0;
-      for (const p of texto.split(' ')) { const cur = lineas[lineas.length - 1]; if (cur.length && l + esp + ancho(p) > W * 0.94) { lineas.push([p]); l = ancho(p); } else { l += (cur.length ? esp : 0) + ancho(p); cur.push(p); } }
-      return lineas;
-    }
+    let verbo = null, k0 = 0;
     function dibujar() {
       ctx.clearRect(0, 0, W, H);
-      // les lettres les plus grandes possible : toutes les lignes tiennent dans la hauteur
-      for (T = Math.round(H * 0.3); T > H * 0.1; T -= 4) { ctx.font = `${T}px Slab`; if (lignes().length * T * 1.35 <= H * 0.98) break; }
-      ctx.font = `${T}px Slab`; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
-      const { hueco, esp, ancho } = medidas(), lineas = lignes();
-      const paso = T * 1.35, y0 = H / 2 - (lineas.length - 1) * paso / 2 + T * 0.36;
-      lineas.forEach((ln, j) => {
-        const total = ln.reduce((s, p, i) => s + ancho(p) + (i ? esp : 0), 0), y = y0 + j * paso; let x = (W - total) / 2;
-        for (const p of ln) {
-          ctx.fillStyle = '#261D18';
-          if (p === '____') {
-            ctx.fillRect(x, y + T * 0.12, hueco, Math.max(6, T * 0.08));
-            if (verbo) { ctx.save(); ctx.beginPath(); ctx.rect(x, y - T * 1.1, hueco * k0, T * 1.4); ctx.clip(); ctx.fillStyle = '#B5402A'; ctx.textAlign = 'center'; ctx.fillText(verbo, x + hueco / 2, y); ctx.restore(); }
-          } else ctx.fillText(p, x, y);
-          x += ancho(p) + esp;
-        }
-      });
+      if (verbo) {
+        let T = Math.round(H * 0.8); ctx.font = `${T}px Slab`;
+        while (ctx.measureText(verbo).width > W * 0.92 && T > 40) { T -= 8; ctx.font = `${T}px Slab`; }
+        const ancho = ctx.measureText(verbo).width, x = (W - ancho) / 2, y = H / 2 + T * 0.36;
+        ctx.save(); ctx.beginPath(); ctx.rect(0, 0, x + ancho * k0, H); ctx.clip();
+        ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#B5402A'; ctx.fillText(verbo, x, y);
+        ctx.fillStyle = '#D9962B'; ctx.fillRect(x, y + T * 0.12, ancho, Math.max(10, T * 0.07));   // le coup de pinceau ocre
+        ctx.restore();
+      }
       tex.needsUpdate = true;
     }
+    dibujar();
     return {
       malla,
-      escribir(t) { texto = t; verbo = null; dibujar(); },
-      // le verbe se peint dans le trou (dur : en secondes)
+      borrar() { verbo = null; dibujar(); },
+      // le verbe se peint (dur : en secondes)
       pintar(pal, dur = 0.7) {
         verbo = pal; k0 = 0; let t = 0;
         return new Promise((fin) => { const q = c.cada((dt) => { t += dt; k0 = c.rapido ? 1 : Math.min(1, t / dur); dibujar(); if (k0 >= 1) { q(); fin(); } }); });
@@ -243,9 +229,9 @@ export function nivel3({ estado, pie, guardar, terminar, profe }) {
   const completa = (k) => B.items[k][0].replace(/____( \([^)]*\))?/, `<b>${B.items[k][1]}</b>`);   // la phrase, le verbe conjugué à sa place
   async function parteB() {
     parte = 'paso'; n = 0; pausa = true; ayuda = null;
-    montarNacelle();
-    mira.set(0, 4.6, NACELLE.z);
-    // l'héroïne s'avance sous la nacelle, la caméra la suit
+    montarObras();
+    mira.set(0, 1.6, MIRA_B.z);
+    // l'héroïne recule au premier plan, la caméra passe derrière elle : la cour en profondeur
     c.desdeJuego(); await Promise.all([c.ir(heroe, 0, LINEA_B, 2.6, 'Running'), camara(vistaB, 1.6)]);
     heroe.poner('Idle'); parte = 'b';
     ui.frase(B.demo, { tarde: true });
@@ -256,8 +242,8 @@ export function nivel3({ estado, pie, guardar, terminar, profe }) {
     const [texto, buena] = B.items[n];
     errores = 0; primero = true; reglaVista = false; ui.quitarRegla(); pie();
     const orden = B.cubos.slice().sort(() => Math.random() - 0.5);
-    cubos.forEach((k, i) => { k.palabra = orden[i]; k.r.el.firstChild.textContent = orden[i]; k.asa.rotation.x = 0; });
-    pizarra.escribir(texto);
+    obras.forEach((k, i) => { k.palabra = orden[i]; k.r.el.firstChild.textContent = orden[i]; });
+    pizarra.borrar();
     ui.consigna(B.consigna, { tarde: true, pregunta: texto }); profe?.(buena, saltarEtapa);
     reanudar();
   }
@@ -272,9 +258,9 @@ export function nivel3({ estado, pie, guardar, terminar, profe }) {
       ui.consigna(B.consigna, { tarde: true, pregunta: texto });
       return reanudar();
     }
-    // le bon seau se renverse, la peinture coule, le verbe se peint dans la phrase
-    sonido(); ui.quitarRegla(); pie();
-    let t = 0; const q = c.cada((dt) => { t += dt; k.asa.rotation.x = -2.2 * suave(Math.min(1, t / 0.45)); if (t > 0.3 && t - dt <= 0.3) tiro.salpicar(k.centro, 10); if (t >= 0.45) q(); });
+    // le bon objet : la peinture éclabousse, le verbe se peint en grand sur le mur
+    sonido(); ui.quitarRegla(); pie(); k.salto = 1;
+    tiro.salpicar(k.p, 10);
     await pizarra.pintar(buena, 0.9);
     if (primero) estado.cuentas[2]++;
     pie(); ui.gotas(); ui.frase(completa(n), { tarde: true });
@@ -289,8 +275,8 @@ export function nivel3({ estado, pie, guardar, terminar, profe }) {
     pausa = true;
     if (parte === 'a') { const p = await tirar(mira.clone()); tiroA(p); }
     else if (parte === 'b') {
-      const k = cuboEn(mira);   // un seau sous la mire : la boule le suit jusqu'à lui ; sinon elle va au mur
-      await tirar(k ? () => k.centro : new THREE.Vector3(mira.x, mira.y, zMedio));
+      const k = obraEn(mira);   // un objet sous la mire : la boule va jusqu'à lui ; sinon elle tombe au sol de la cour
+      await tirar(k ? k.p.clone() : new THREE.Vector3(mira.x, alturaSuelo(mira.z), mira.z));
       tiroB(k);
     }
   }
@@ -299,7 +285,7 @@ export function nivel3({ estado, pie, guardar, terminar, profe }) {
     parte = 'fin'; pausa = true; enMano = false; tiro.ocultar(); ui.quitarRegla();
     document.getElementById('mandos').style.visibility = 'hidden';
     estado.abiertos = Math.max(estado.abiertos, 3); guardar(); pie(); profe?.('', saltarEtapa);
-    mundo.remove(nacelle); cubos.forEach((k) => ui.quitarRotulo(k.r)); cubos.length = 0; pizarra?.quitar(); pizarra = null;
+    obras.forEach((k) => { mundo.remove(k.g); ui.quitarRotulo(k.r); }); obras.length = 0; pizarra?.quitar(); pizarra = null;
     heroe.g.position.set(INICIO.x, alturaSuelo(INICIO.z), INICIO.z); heroe.g.rotation.y = 0; heroe.poner('Victoire');
     ui.frase(N.fin, { tarde: true, lado: centro() }); ui.lluvia(true);
     c.desdeJuego(); await camara(general, 1.0);   // les deux fresques restaurées, côte à côte, sous la phrase
@@ -320,42 +306,39 @@ export function nivel3({ estado, pie, guardar, terminar, profe }) {
   // --- Chaque image ------------------------------------------------------------------
   const quitar = enCuadro((dt) => {
     reloj += dt;
-    const h = heroe.g.position, enB = parte === 'b', L = enB ? MIRA_B : MIRA;
+    const h = heroe.g.position, enB = parte === 'b', L = enB ? { x: MIRA_B.x, y0: MIRA_B.y0, y1: MIRA_B.y1 } : MIRA;
     // la mire : seule pendant la démonstration, sinon sous la manette
     if (guia) { const d = w.subVectors(guia, mira), l = d.length(), paso = 4.2 * dt; if (l <= paso) mira.copy(guia); else mira.addScaledVector(d, paso / l); }
     else if (!pausa) { const d = direccion(); if (d) { mira.x += d.x * d.fuerza * MIRA.vx * dt; mira.y += d.y * d.fuerza * MIRA.vy * dt; } }
     mira.x = Math.max(-L.x, Math.min(L.x, mira.x)); mira.y = Math.max(L.y0, Math.min(L.y1, mira.y));
-    mira.z = enB ? NACELLE.z : planoMuro(mira.x);
+    mira.z = enB || parte === 'paso' ? MIRA_B.z : planoMuro(mira.x);
     // le héros court de lui-même pour rester face à la mire, sur sa ligne
     if (parte !== 'fin' && parte !== 'paso' && !lanzando) {
-      const tx = Math.max(-HEROE_X, Math.min(HEROE_X, enB ? mira.x * 0.6 : mira.x)), dx = tx - h.x;
+      const tx = enB ? 0 : Math.max(-HEROE_X, Math.min(HEROE_X, mira.x)), dx = tx - h.x;
       if (Math.abs(dx) > 0.25 && heroe.clip !== 'Saluer') {
         h.x += Math.sign(dx) * Math.min(Math.abs(dx), CORRE * dt); h.y = alturaSuelo(h.z);
         let r = Math.sign(dx) * Math.PI / 2 - heroe.g.rotation.y; r = Math.atan2(Math.sin(r), Math.cos(r)); heroe.g.rotation.y += r * Math.min(1, dt * 12);
         heroe.poner('Running');
       } else if (heroe.clip === 'Running') heroe.poner('Idle');
-      else if (heroe.clip === 'Idle') { let r = Math.PI - heroe.g.rotation.y; r = Math.atan2(Math.sin(r), Math.cos(r)); heroe.g.rotation.y += r * Math.min(1, dt * 8); }
+      else if (heroe.clip === 'Idle') { let r = (enB ? Math.PI + Math.atan2(mira.x - h.x, h.z - mira.z) * -1 : Math.PI) - heroe.g.rotation.y; r = Math.atan2(Math.sin(r), Math.cos(r)); heroe.g.rotation.y += r * Math.min(1, dt * 8); }
     }
     heroe.mover(dt, null, CORRE, 'Running');
     if (pose != null) girarBrazo(angulo(pose)); else if (gesto) { gesto += dt; girarBrazo(angulo(gesto)); if (gesto > 0.55) gesto = 0; }
     if (fijo) c.plano(fijo());
-    // la nacelle va et vient ; les seaux se balancent (plus fort quand une boule les a touchés)
-    if (cubos.length) {
-      nacelle.position.x = NACELLE.amplitud * Math.sin(reloj * 2 * Math.PI / NACELLE.periodo);
-      for (const k of cubos) {
-        k.golpe = Math.max(0, k.golpe - dt * 0.7);
-        k.colgar.rotation.z = 0.05 * Math.sin(reloj * 1.6 + k.fase) + 0.35 * k.golpe * Math.sin(reloj * 9);
-        k.asa.getWorldPosition(k.centro); k.centro.y -= NACELLE.cubo * 0.5;
-      }
+    // un objet touché : il tremble (mauvais verbe) ou sautille (bon verbe)
+    for (const k of obras) {
+      k.golpe = Math.max(0, k.golpe - dt * 0.8); k.salto = Math.max(0, (k.salto || 0) - dt * 1.5);
+      k.g.rotation.z = 0.09 * k.golpe * Math.sin(reloj * 16);
+      k.g.position.y = k.base + 0.35 * Math.sin(Math.PI * (1 - k.salto)) * (k.salto > 0 ? 1 : 0);
     }
     // ce que vise la mire, et son cadre
-    blanco = parte === 'a' || guia ? detalle(mira) : enB ? cuboEn(mira) : null;
+    blanco = parte === 'a' || guia ? detalle(mira) : enB ? obraEn(mira) : null;
     if (parte === 'a' || parte === 'intro') {
       const parpadea = ayuda && Math.floor(reloj / 0.35) % 2 === 0;
       for (let i = 0; i < 2; i++) enmarcar(i, ayuda?.i === i ? (parpadea ? ayuda.nombre : null) : blanco?.i === i ? blanco.nombre : null);
     }
     const apunta = enMano && !lanzando && (!pausa || !!guia);
-    if (apunta) tiro.apuntar(mano(v), mira, !!blanco); else tiro.ocultar(false);
+    if (apunta) tiro.apuntar(mano(v), enB && blanco ? blanco.p : mira, !!blanco); else tiro.ocultar(false);
     mandos.accion.classList.toggle('listo', apunta && !!blanco);
     if (enMano) { mano(v); v.y -= 0.06; tiro.enMano(v); }
     tiro.avanzar(dt);
@@ -368,8 +351,11 @@ export function nivel3({ estado, pie, guardar, terminar, profe }) {
       if (caja?.height && x + mitad > caja.left && x - mitad < caja.right) y = Math.max(y, caja.bottom + ((b.alto ||= b.el.firstChild.offsetHeight) + 22) * s);
       ui.colocarRotulo(b, x, y, !enB);
     });
-    // le verbe de chaque seau, sous lui
-    for (const k of cubos) { const q = aPantalla(w.set(k.centro.x, k.centro.y - NACELLE.cubo * 0.62, k.centro.z)); ui.colocarRotulo(k.r, q.x, q.y, enB && !q.fuera && k.asa.rotation.x > -0.3); }
+    // le verbe de chaque objet, juste au-dessus (ou en dessous) du point visé ; celui que vise la mire passe à l'ocre
+    for (const k of obras) {
+      const q = aPantalla(w.set(k.p.x, k.p.y + (k.o.rotulo === 'abajo' ? -0.25 : 0.3), k.p.z));
+      ui.colocarRotulo(k.r, q.x, q.y, enB && !q.fuera); k.r.el.classList.toggle('visto', enB && blanco === k);
+    }
   });
 
   presentar();
@@ -390,14 +376,14 @@ export function nivel3({ estado, pie, guardar, terminar, profe }) {
         ayuda: ayuda && { ...ayuda }, regla: !!document.querySelector('[data-a=regla]'), listo: mandos.accion.classList.contains('listo'),
         sucios: murales.map((m) => m.sucio), limpias: murales.map((m) => m.limpias.length), marcos: [...marcos],
         heroe: { x: heroe.g.position.x, z: heroe.g.position.z, clip: heroe.clip },
-        cubos: cubos.map((k) => ({ palabra: k.palabra, buena: k.palabra === B.items[n]?.[1], x: k.centro.x, y: k.centro.y, z: k.centro.z, volcado: k.asa.rotation.x < -1 })),
+        cubos: obras.map((k) => ({ palabra: k.palabra, buena: k.palabra === B.items[n]?.[1], x: k.p.x, y: k.p.y, z: k.p.z, mira: miraDe(k.p), salto: k.salto > 0 })),
       };
     },
   };
 
   return () => {
     quitar(); c.cortar(); soltar();
-    ui.lluvia(false); ui.quitarRegla(); bandas.forEach((b) => ui.quitarRotulo(b)); cubos.forEach((k) => ui.quitarRotulo(k.r)); pizarra?.quitar(); tiro.quitar();
+    ui.lluvia(false); ui.quitarRegla(); bandas.forEach((b) => ui.quitarRotulo(b)); obras.forEach((k) => ui.quitarRotulo(k.r)); pizarra?.quitar(); tiro.quitar();
     document.getElementById('mandos').style.visibility = ''; murales.forEach((m) => m.quitar()); patio.escena.remove(mundo);
   };
 }

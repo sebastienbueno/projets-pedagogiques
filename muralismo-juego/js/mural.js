@@ -83,6 +83,7 @@ export class Mural {
         const esquinas = [new THREE.Vector3(x0, y1, z), new THREE.Vector3(x1, y1, z), new THREE.Vector3(x1, abajo, z), new THREE.Vector3(x0, abajo, z)];
         this.neto = pegar(this.hoja, this.hoja.width, this.hoja.height, () => esquinas);
       } else {
+        this.imagen = img;   // (la loupe du niveau 4 y lit l'image)
         const mapa = new THREE.Texture(img); mapa.colorSpace = THREE.SRGBColorSpace; mapa.needsUpdate = true; mapa.anisotropy = 4;
         this.fresco = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: mapa, alphaMap: this.texMascara, alphaTest: 0.5 }));
       }
@@ -106,13 +107,14 @@ export class Mural {
   luz() {
     if (!this.fresco) return;
     const c = luz.tarde ? [0.70, 0.52, 0.45] : luz.calida ? [0.80, 0.75, 0.66] : [0.78, 0.76, 0.74];
-    if (!this.hoja) return this.fresco.material.color.setRGB(...c.map((v) => v * (this.sucio ? 0.6 : 1)), THREE.SRGBColorSpace);
+    if (!this.hoja) return this.fresco.material.color.setRGB(...c.map((v) => this.sucio ? 0.5 * v + 0.45 : v), THREE.SRGBColorSpace);
     const k = this.hoja.getContext('2d'), W = this.hoja.width, H = this.hoja.height;
     k.save(); k.globalAlpha = 1; k.globalCompositeOperation = 'source-over'; k.drawImage(this.imagen, 0, 0);
     if (this.sucio) {
-      k.globalCompositeOperation = 'saturation'; k.globalAlpha = 0.82; k.fillStyle = '#808080'; k.fillRect(0, 0, W, H);
-      k.globalCompositeOperation = 'multiply'; k.globalAlpha = 1; k.fillStyle = 'rgb(128,116,100)'; k.fillRect(0, 0, W, H);
-      k.globalCompositeOperation = 'source-over';
+      // un voile de poussière clair (couleur de l'enduit) : les couleurs restent reconnaissables, seulement passées
+      k.globalCompositeOperation = 'saturation'; k.globalAlpha = 0.3; k.fillStyle = '#808080'; k.fillRect(0, 0, W, H);
+      k.globalCompositeOperation = 'source-over'; k.globalAlpha = 0.5; k.fillStyle = '#EFE6D0'; k.fillRect(0, 0, W, H);
+      k.globalAlpha = 1;
       for (const l of this.limpias) {
         if (l.r <= 0) continue;
         k.save(); k.beginPath();

@@ -1,8 +1,10 @@
 // Joue le niveau 3 en entier : démonstration, parties A et B, erreurs et aides, fin ; prend les captures.
 // Le geste du niveau : viser et lancer la peinture. La manette (ici les flèches) déplace la mire sur le mur, le héros court
 // de lui-même pour rester face à elle ; le bouton Acción (ici Espace) lance la boule jusqu'à la mire.
-// Partie A : les fresques sont ternies ; chaque carte désigne un détail ; la peinture sur le bon détail le nettoie.
-// Partie B : la nacelle passe avec six seaux de verbes ; on vise le bon seau, le verbe s'inscrit dans la phrase peinte au mur.
+// Partie A : les fresques sont ternies (un voile de poussière clair) ; chaque carte désigne une grande partie d'une fresque ; la
+// peinture sur la bonne partie la nettoie.
+// Partie B : le chantier, six objets différents espacés dans la cour, un verbe sur chacun ; on vise le bon objet, il sautille et le
+// verbe se peint en grand sur le mur.
 // Usage : node pruebas/nivel3.cjs [dossier] [con-rivera]   (« con-rivera » : contrôle privé, jamais dans le dépôt)
 const path = require('path'), fs = require('fs');
 const { abrir } = require('./navegador.cjs');
@@ -41,8 +43,8 @@ fs.mkdirSync(SALIDA, { recursive: true });
     await teclas(new Set());
   };
   const lanzar = () => p.keyboard.press('Space');
-  const DETALLES = { amarillo: [0, 'campo'], 'rojo y negro': [1, 'rojo'], 'El soldado protege la escuela.': [0, 'soldado'], 'El soldado está muerto.': [1, 'muerto'],
-    'Cuenta la educación.': [0, 'alumnos'], 'Cuenta la guerra.': [1, 'cananas'], '«La maestra rural»': [0, 'maestra'], '«La trinchera»': [1, 'zanja'] };
+  const DETALLES = { 'La maestra está a la derecha.': [0, 'derecha'], 'El soldado está a la izquierda.': [0, 'izquierda'], 'Los alumnos están en el centro.': [0, 'centro'],
+    'Los campesinos están al fondo.': [0, 'fondo'], 'El soldado está muerto.': [1, 'muerto'], 'rojo y negro': [1, 'rojo'] };
 
   await p.evaluate(() => window.__juego.ir.nivel(2));
   await espera('true');
@@ -52,8 +54,8 @@ fs.mkdirSync(SALIDA, { recursive: true });
   comprobar(v.sucios.join() === 'true,true', 'les deux fresques sont ternies');
   await foto('1_presentacion', 2500);
   // la démonstration : les trois phrases, la mire qui passe d'un détail à l'autre, une boule qui nettoie un détail
-  await dice('Leo la frase y busco el detalle en el mural\\.'); await espera('v.demo && v.marcos.some(Boolean)');
-  comprobar(true, 'démonstration 1 : « Leo la frase y busco el detalle en el mural. », la mire encadre un détail');
+  await dice('Leo la frase y busco el lugar en el mural\\.'); await espera('v.demo && v.marcos.some(Boolean)');
+  comprobar(true, 'démonstration 1 : « Leo la frase y busco el lugar en el mural. », la mire encadre une partie de la fresque');
   await foto('2_demo_busco', 200);
   await dice('Muevo la palanca para apuntar\\. Lanzo la pintura con Acción\\.');
   comprobar(await visible('#mandos'), 'démonstration 2 : « Muevo la palanca para apuntar. Lanzo la pintura con Acción. », la manette apparaît');
@@ -65,7 +67,7 @@ fs.mkdirSync(SALIDA, { recursive: true });
   v = await ver();
   const vistas = new Set([v.carta]);
   comprobar(await visible('#mandos') && await visible('#accion') && v.enMano, 'la manette et le bouton Acción sont là, le héros a la boule en main');
-  comprobar(/APUNTO al detalle correcto\./.test(await texto()) && DETALLES[v.carta]?.join() === [v.bueno.i, v.bueno.zona].join(), `première carte et consigne : ${await texto()} (détail attendu : ${v.bueno.zona})`);
+  comprobar(/APUNTO al lugar correcto\./.test(await texto()) && DETALLES[v.carta]?.join() === [v.bueno.i, v.bueno.zona].join(), `première carte et consigne : ${await texto()} (détail attendu : ${v.bueno.zona})`);
   const bandas = await p.evaluate(() => [...document.querySelectorAll('.rotulo.banda')].filter((r) => r.style.display !== 'none').map((r) => r.innerText.trim()));
   comprobar(bandas.length >= 1 && bandas.every((b) => /RIVERA|OROZCO/.test(b)), 'les bandeaux des peintres sont affichés : ' + bandas.join(' | '));
 
@@ -102,36 +104,37 @@ fs.mkdirSync(SALIDA, { recursive: true });
   await jugarCarta(); await espera('v.n === 2 && !v.pausa'); v = await ver();
   comprobar(!v.ayuda, 'carte 3 : aide retirée');
 
-  // Cartes 3 à 8 : bonnes réponses du premier coup
-  for (let i = 2; i < 8; i++) {
+  // Cartes 3 à 6 : bonnes réponses du premier coup
+  for (let i = 2; i < 6; i++) {
     v = await ver(); vistas.add(v.carta);
     comprobar(DETALLES[v.carta]?.join() === [v.bueno.i, v.bueno.zona].join() && new RegExp(v.carta.replace(/[.«»]/g, '.')).test(await texto()), `carte ${i + 1} : « ${v.carta} » → ${v.bueno.zona}`);
     await jugarCarta();
-    await espera(i < 7 ? `v.n === ${i + 1} && !v.pausa` : "v.parte !== 'a'");
+    await espera(i < 5 ? `v.n === ${i + 1} && !v.pausa` : "v.parte !== 'a'");
   }
-  comprobar(vistas.size === 8, `les huit cartes sont passées, chacune une fois (${vistas.size})`);
+  comprobar(vistas.size === 6, `les six cartes sont passées, chacune une fois (${vistas.size})`);
   const cuentaA = await p.evaluate(() => window.__juego.estado.cuentas[2]);
-  comprobar(cuentaA === 7, `réussites du premier coup en partie A : ${cuentaA} (attendu 7)`);
+  comprobar(cuentaA === 5, `réussites du premier coup en partie A : ${cuentaA} (attendu 5)`);
   await espera("v.sucios.join() === 'false,false'"); await asentar(); await foto('10_parte_a_restauradas', 300);
   comprobar(true, 'fin de la partie A : les deux fresques entières retrouvent leurs couleurs');
 
-  // Partie B : la nacelle, six seaux
-  await dice('Los cubos pasan\\. Lanzo la pintura al verbo correcto\\.');
-  comprobar(true, 'démonstration de la partie B : « Los cubos pasan. Lanzo la pintura al verbo correcto. »');
+  // Partie B : le chantier, six objets
+  await dice('Lanzo la pintura al verbo correcto\\.');
+  comprobar(true, 'démonstration de la partie B : « Lanzo la pintura al verbo correcto. »');
   const FRASES = ['Orozco nació en 1883.', 'Orozco vivió la Revolución.', 'En 1926 Orozco pintó «La trinchera».', 'Rivera pintó «La maestra rural» en 1923.'];
   const SEIS = 'nace,nació,pinta,pintó,vive,vivió';
-  const alCubo = async (buena) => { const w = await ver(), k = w.cubos.find((c) => c.buena === buena); await apuntar(k); await p.waitForTimeout(60); return k; };
+  const alCubo = async (buena) => { const w = await ver(), k = w.cubos.find((c) => c.buena === buena); await apuntar(k.mira); await p.waitForTimeout(60); return k; };
   for (let i = 0; i < 4; i++) {
     await espera(`v.parte === 'b' && v.n === ${i} && !v.pausa`); v = await ver();
-    if (i === 0) { await asentar(); await foto('11_parte_b_la_nacelle', 300); comprobar(/ELIJO el verbo correcto\./.test(await texto()), 'consigne de la partie B : ' + await texto()); }
-    const rotulos = await p.evaluate(() => [...document.querySelectorAll('.rotulo.abajo')].filter((r) => r.style.display !== 'none').map((r) => r.innerText.trim()));
-    comprobar(v.cubos.map((k) => k.palabra).sort().join() === SEIS && v.cubos.filter((k) => k.buena).length === 1 && rotulos.length >= 4,
-      `phrase ${i + 1} : ${await texto()} | six seaux : ${v.cubos.map((k) => k.palabra).join(', ')} (${rotulos.length} verbes visibles)`);
-    // la nacelle bouge
-    const x0 = v.cubos[0].x; await p.waitForTimeout(700); const x1 = (await ver()).cubos[0].x;
-    if (i === 0) comprobar(Math.abs(x1 - x0) > 0.02, `la nacelle va et vient (${x0.toFixed(2)} → ${x1.toFixed(2)})`);
+    if (i === 0) { await asentar(); await foto('11_parte_b_la_obra', 300); comprobar(/ELIJO el verbo correcto\./.test(await texto()), 'consigne de la partie B : ' + await texto()); }
+    const rotulos = await p.evaluate(() => [...document.querySelectorAll('.rotulo:not(.banda)')].filter((r) => r.style.display !== 'none').map((r) => r.innerText.trim()));
+    comprobar(v.cubos.map((k) => k.palabra).sort().join() === SEIS && v.cubos.filter((k) => k.buena).length === 1 && rotulos.length === 6,
+      `phrase ${i + 1} : ${await texto()} | six objets : ${v.cubos.map((k) => k.palabra).join(', ')} (${rotulos.length} verbes visibles)`);
+    if (i === 0) {   // six objets espacés, en profondeur
+      const d = Math.min(...v.cubos.flatMap((a, j) => v.cubos.slice(j + 1).map((b) => Math.hypot(a.x - b.x, a.z - b.z)))), zs = v.cubos.map((k) => k.z);
+      comprobar(d > 2 && Math.max(...zs) - Math.min(...zs) > 5, `les six objets sont espacés (${d.toFixed(1)} m au moins entre deux), sur ${(Math.max(...zs) - Math.min(...zs)).toFixed(1)} m de profondeur`);
+    }
     if (i === 1) {
-      // deux mauvais seaux : « No. Leo otra vez. », puis le bouton « La regla »
+      // deux mauvais objets : « No. Leo otra vez. », puis le bouton « La regla »
       await alCubo(false); await lanzar(); await dice('No\\. Leo otra vez\\.'); await foto('14_parte_b_error', 300);
       await espera('v.errores === 1 && !v.pausa'); v = await ver(); comprobar(!v.regla, 'une erreur : pas encore d\'aide');
       await alCubo(false); await lanzar(); await espera('v.errores === 2 && !v.pausa'); v = await ver();
@@ -143,19 +146,18 @@ fs.mkdirSync(SALIDA, { recursive: true });
       v = await ver(); comprobar(v.lanzados === n1 && !v.pausa && v.errores === 2, 'toucher le bouton « La regla » ne lance rien');
       await foto('15_parte_b_la_regla', 600);
     }
-    if (i === 0) {   // sur le mur, sous la nacelle : ni erreur ni réussite
-      await apuntar({ x: 0, y: 1.3 }); await p.waitForTimeout(200); v = await ver();
-      const n0 = v.lanzados; comprobar(!v.blanco && !v.listo, 'sous la nacelle, rien à viser');
+    if (i === 0) {   // à côté des objets : ni erreur ni réussite
+      await apuntar({ x: 0, y: 3.8 }); await p.waitForTimeout(200); v = await ver();
+      const n0 = v.lanzados; comprobar(!v.blanco && !v.listo, 'à côté des objets, rien à viser');
       await lanzar(); await espera(`v.lanzados === ${n0 + 1} && !v.pausa`); v = await ver();
-      comprobar(v.errores === 0 && v.n === 0, 'boule lancée à côté des seaux : ni erreur ni réussite');
+      comprobar(v.errores === 0 && v.n === 0, 'boule lancée à côté des objets : ni erreur ni réussite');
     }
     const k = await alCubo(true); v = await ver();
-    comprobar(v.blanco?.palabra === k.palabra && v.listo, `la mire est sur le seau « ${k.palabra} »`);
+    comprobar(v.blanco?.palabra === k.palabra && v.listo, `la mire est sur l'objet « ${k.palabra} »`);
     if (i === 0) { await asentar(); await foto('12_parte_b_apunto', 0); }
     await lanzar();
-    await espera('v.cubos.some((k) => k.volcado)');
     await p.waitForFunction((f) => document.querySelector('#consigna')?.textContent.replace(/\s+/g, ' ').trim() === f, FRASES[i], { timeout: 400000 });
-    comprobar(true, 'le seau se renverse, le verbe se peint dans la phrase : ' + FRASES[i]);
+    comprobar(true, 'le verbe se peint en grand sur le mur, la phrase complète : ' + FRASES[i]);
     if (i === 0 || i === 3) await foto(i === 0 ? '13_parte_b_frase_completa' : '16_parte_b_frase_de_rivera', 400);
   }
   comprobar(await p.evaluate(() => !document.querySelector('#regla')), 'la règle est retirée après la réussite');
@@ -163,7 +165,7 @@ fs.mkdirSync(SALIDA, { recursive: true });
   await asentar(); await foto('17_fin_del_nivel', 300);
   await p.waitForFunction(() => window.__juego.estado.pantalla === 'carton', null, { timeout: 400000 });
   const fin = await p.evaluate(() => ({ cuentas: window.__juego.estado.cuentas, abiertos: window.__juego.estado.abiertos, nivel: window.__juego.estado.nivel }));
-  comprobar(fin.cuentas[2] === 10 && fin.abiertos === 3 && fin.nivel === 3, `niveau terminé : ${fin.cuentas[2]} réussites du premier coup sur 12 (attendu 10), niveau 4 ouvert, carton du niveau ${fin.nivel + 1}`);
+  comprobar(fin.cuentas[2] === 8 && fin.abiertos === 3 && fin.nivel === 3, `niveau terminé : ${fin.cuentas[2]} réussites du premier coup sur 10 (attendu 8), niveau 4 ouvert, carton du niveau ${fin.nivel + 1}`);
   await foto('18_carton_nivel_4', 900);
   const errores = await cerrar();
   console.log(fallos.length ? 'ÉCHECS\n' + fallos.join('\n') : 'niveau 3 : tout est conforme');
