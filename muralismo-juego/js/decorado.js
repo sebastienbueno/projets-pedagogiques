@@ -21,13 +21,13 @@ export function montarMurales(n) {
   if (lugar === 'muro') {
     const G = { alto: GRANDES.alto, abajo: GRANDES.abajo, encima: true };
     const m = n === 2 ? [
-      new Mural({ id: N.obras[0], x: GRANDES.rivera, ...G, piezas: rejilla(2, 2) }),
-      new Mural({ id: N.obras[1], x: GRANDES.orozco, ...G, piezas: rejilla(2, 2) })]
+      new Mural({ id: N.obras[0], x: GRANDES.rivera, ...G }),
+      new Mural({ id: N.obras[1], x: GRANDES.orozco, ...G })]
       : [new Mural({ id: N.obra, x: 0, ...G })];
     return m;
   }
   if (n === 2) return [
-    new Mural({ id: N.obras[0], x: MUROS.rivera, ...DOS, piezas: rejilla(2, 2), z: VELO.z[0] + 0.02 }),   // le mur de gauche est 15 cm plus près que les autres
-    new Mural({ id: N.obras[1], x: MUROS.orozco, ...DOS, piezas: rejilla(2, 2) })];
+    new Mural({ id: N.obras[0], x: MUROS.rivera, ...DOS, z: VELO.z[0] + 0.02 }),   // le mur de gauche est 15 cm plus près que les autres
+    new Mural({ id: N.obras[1], x: MUROS.orozco, ...DOS })];
   return [new Mural({ id: N.obra, x: MUROS.centro })];   // niveau 2 : fresque entière dès le début
 }

@@ -1,15 +1,15 @@
 // Vérifie le cadrage des quatre niveaux sans navigateur : pour chaque place du héros dans la cour (tous les 50 cm)
 // et chaque objectif possible, le héros et ses objectifs doivent tenir dans la partie libre de l'image.
 // Niveau 2, partie A : les deux vues fixes (la fresque, les quatre places et leurs étiquettes, le héros partout dans sa bande).
-// Niveau 3 : la vue d'ensemble (les deux fresques, leurs bandeaux, le héros), le plan rapproché sur chaque mur, et la vue du lancer
-// (par-dessus l'épaule) partout où le héros peut courir : lui, la fresque qu'il a devant lui et son bandeau, les anneaux de la partie B.
-// Niveau 4 : la vue d'ensemble de la cour (les huit invités, leurs mots, le héros partout où il peut aller).
+// Niveau 3 : la vue de la partie A (les deux fresques, leurs bandeaux à côté de la consigne, le héros partout sur sa ligne), le plan
+// rapproché sur chaque mur, et la vue de la partie B (la nacelle dans tout son va-et-vient, les seaux et leurs verbes, la phrase, le héros).
+// Niveau 4 : la vue du faisceau (le mur, les places des mots, le faisceau partout où il va).
 // Usage : node --import ./pruebas/nodo/three.mjs pruebas/encuadre.mjs
 import * as THREE from 'three';
 import { encuadrar, resultado } from '../js/encuadre.js';
 import { readFileSync } from 'node:fs';
 import { alturaSuelo, PATIO, usarLugar, GRANDES } from '../js/patio.js';
-import { BORDE, INICIO as INICIO3, LIMITE as LIMITE3, LIMITE_B as LIMITE3B, DIANAS as DIANAS3, RADIO as RADIO3, vistaGeneral, vistaCerca, vistaTiro } from '../js/niveles/vistas3.js';
+import { BORDE, INICIO as INICIO3, HEROE_X, MIRA_B, LINEA_B, NACELLE, FRASE, VISTA_A as VISTA3A, VISTA_B as VISTA3B, vistaGeneral, vistaCerca } from '../js/niveles/vistas3.js';
 
 // Repris de js/niveles/nivel1.js (à garder identiques) ; le héros reste dans LIMITE.
 const LIMITE = { x: 5.0, z: 6.2 };
@@ -32,9 +32,9 @@ const estudio = (W, H) => {
 };
 const MURAL = { x: 1.7, abajo: 1.05, arriba: 4.45, z: -6.62 };   // la fresque du niveau 2 (js/mural.js)
 const PUESTOS = [{ x: -3.8, z: 1.3 }, { x: 0, z: 3.8 }, { x: 4.2, z: 1.5 }];
-// Repris de js/niveles/nivel4.js (à garder identiques) : les places des invités, la zone du héros, le plus grand invité, la vue d'ensemble
-const SITIOS4 = [[-5.2, 1.2], [5.1, 1.4], [-2.6, 3.3], [2.8, 3.2], [5.4, 3.4], [-4.3, 5.2], [-0.3, 5.5], [4.4, 5.3]], LIMITE4 = { x: 5.8, z: 6.0, z0: -0.1 }, ALTO4 = 1.93;
-const PATIO4 = { pos: [0, 5.5, 10.4], mira: [0, 0.6, 1.75], fov: 56 };
+// Repris de js/niveles/nivel4.js (à garder identiques) : les places des mots sur le mur, la vue du faisceau (VISTA), le faisceau (FOCO)
+const SITIOS4 = [[-4.6, 5.6], [-1.5, 6.0], [1.8, 5.5], [5.0, 5.7], [-3.3, 3.9], [0.2, 3.6], [3.5, 3.8], [-4.9, 1.9], [-1.6, 1.8], [1.7, 2.1]];
+const VISTA4 = { z: 7.5, y: 2.8, bas: 0.3, haut: 7.0, consigna: 150 }, FOCO4 = { r: 1.55, x: 6.0, y0: 0.9, y1: 6.4 };
 // Niveau 3 : les vues et les mesures sont celles du jeu (js/niveles/vistas3.js), sur le grand mur ; les fresques de js/decorado.js
 const OBRAS = JSON.parse(readFileSync(new URL('../assets/obras/OBRAS.json', import.meta.url))), prop = (id) => OBRAS.obras[id].proporcion_ancho_alto;
 usarLugar('muro');
@@ -105,19 +105,22 @@ for (const [ancho, alto, nombre] of [[1600, 1068, 'tablette 3:2'], [1600, 1000, 
   const W = ancho / s, Hs = H / s, tope = MUROS3[0].abajo + MUROS3[0].alto + 0.12;
   const esquinas = (m) => { const xs = [], ys = []; for (const sx of [-1, 1]) for (const y of [m.abajo, m.abajo + m.alto]) { const r = en(m.x + sx * m.ancho / 2, y, m.z); xs.push(r.x + medio); ys.push(r.y); } return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; };
   const bandeau = (m) => { const b = en(m.x, tope, m.z); return b.y + 76 * px < 0.995 && Math.abs(b.x) + 125 < medio; };
-  // la vue d'ensemble
-  ver(vistaGeneral(aspecto, Hs, tope));
-  const cartel = Math.min(1100, W * 0.5 - 40) / 2;
+  // la vue de la partie A : la consigne au milieu (au plus 600 px de large, jusqu'à 215 px du haut avec une carte), les bandeaux à côté
+  ver(vistaGeneral(aspecto, Hs, tope, VISTA3A));
+  const cartel = Math.min(600, W * 0.32) / 2, bajo = 1 - 2 * 215 / Hs;
   let alto3 = 0;
   for (const m of MUROS3) {
-    const e = esquinas(m), dentro = m.x < 0 ? e.x1 - medio : e.x0 - medio;
-    const hb = en(m.x, tope, m.z).y + 76 * px;   // le haut du bandeau : sous la consigne (une carte et la consigne : 215 px du haut)
-    exige3(e.x0 > 6 && e.x1 < W - 6 && e.y0 > -0.97 && hb < 1 - 2 * 215 / Hs, `vue d'ensemble : fresque de ${e.x0.toFixed(0)} à ${e.x1.toFixed(0)} px, de ${e.y0.toFixed(2)} à ${e.y1.toFixed(2)} ; haut du bandeau ${hb.toFixed(2)} (image ${W.toFixed(0)}, consigne ${(1 - 2 * 215 / Hs).toFixed(2)})`);
-    exige3(bandeau(m), `vue d'ensemble : bandeau hors de l'image`);
+    const e = esquinas(m), b = en(m.x, tope, m.z);
+    exige3(e.x0 > 6 && e.x1 < W - 6 && e.y0 > -0.97, `partie A : fresque de ${e.x0.toFixed(0)} à ${e.x1.toFixed(0)} px, de ${e.y0.toFixed(2)} à ${e.y1.toFixed(2)} (image ${W.toFixed(0)})`);
+    exige3(bandeau(m) && Math.abs(b.x) - 125 > cartel + 10, `partie A : bandeau à ${b.x.toFixed(0)} px du milieu, haut à ${(b.y + 76 * px).toFixed(2)} (consigne : ${cartel.toFixed(0)} px de chaque côté)`);
     alto3 = (e.y1 - e.y0) / px;
   }
-  const pies0 = en(INICIO3.x, alturaSuelo(INICIO3.z), INICIO3.z), cab0 = en(INICIO3.x, alturaSuelo(INICIO3.z) + 1.9, INICIO3.z);
-  exige3(pies0.y > -0.97 && cab0.y < 1 - 2 * 215 / Hs, `vue d'ensemble : le héros de ${pies0.y.toFixed(2)} à ${cab0.y.toFixed(2)}`);
+  let heroe3 = Infinity;
+  for (let x = -HEROE_X; x <= HEROE_X + 1e-6; x += 0.5) {
+    const su = alturaSuelo(INICIO3.z), pie = en(x, su, INICIO3.z), cab = en(x, su + 1.9, INICIO3.z);
+    exige3(pie.y > -0.99 && Math.abs(pie.x) < medio - 30 && (cab.y < bajo || Math.abs(cab.x) > cartel + 40), `partie A, héros à ${x.toFixed(1)} m : de ${pie.y.toFixed(2)} à ${cab.y.toFixed(2)}, à ${pie.x.toFixed(0)} px`);
+    heroe3 = Math.min(heroe3, (cab.y - pie.y) / px);
+  }
   // le plan rapproché sur un mur : la fresque entière de son côté, le cartel de l'autre
   let alto3m = 0;
   for (const m of MUROS3) {
@@ -127,49 +130,58 @@ for (const [ancho, alto, nombre] of [[1600, 1068, 'tablette 3:2'], [1600, 1000, 
       `plan sur le mur ${m.x < 0 ? 'de gauche' : 'de droite'} : fresque de ${e.x0.toFixed(0)} à ${e.x1.toFixed(0)} px, de ${e.y0.toFixed(2)} à ${e.y1.toFixed(2)}, cartel ${Z.lado.left}+${Z.lado.width}`);
     alto3m = (e.y1 - e.y0) / px;
   }
-  // la vue du lancer, partout où le héros court. Partie A : ses pieds et sa tête dans l'image, la tête sous la consigne ; devant un
-  // arc de côté, la fresque de cet arc entière dans l'image et son bandeau sous la consigne.
-  const bajo = 1 - 2 * 205 / Hs;   // le bas de la consigne (une carte et la consigne), en coordonnées d'image
-  let alto3t = Infinity, heroe3t = Infinity;
-  for (let x = -LIMITE3.x; x <= LIMITE3.x + 1e-6; x += 0.5) for (let z = LIMITE3.z0; z <= LIMITE3.z + 1e-6; z += 0.47) {
-    const su = alturaSuelo(z); ver(vistaTiro({ x, z }, su, tope + 0.8, Hs));
-    const pie = en(x, su, z), cab = en(x, su + 1.75, z);
-    exige3(pie.y > -1 && cab.y < bajo && Math.abs(pie.x) < medio - 60, `lancer, héros (${x.toFixed(1)}, ${z.toFixed(1)}) : de ${pie.y.toFixed(2)} à ${cab.y.toFixed(2)}, à ${pie.x.toFixed(0)} px`);
-    heroe3t = Math.min(heroe3t, (cab.y - pie.y) / px);
-    const m = MUROS3.find((k) => Math.abs(x - k.x) <= k.ancho / 2) || null;   // la fresque qu'il a devant lui
-    if (!m) continue;
-    const e = esquinas(m), b = en(m.x, tope, m.z);
-    exige3(e.x0 > 4 && e.x1 < W - 4 && e.y0 > -0.99 && b.y + 76 * px < bajo + 12 * px, `lancer, héros (${x.toFixed(1)}, ${z.toFixed(1)}) : fresque de ${e.x0.toFixed(0)} à ${e.x1.toFixed(0)} px, de ${e.y0.toFixed(2)} à ${e.y1.toFixed(2)} ; haut du bandeau ${(b.y + 76 * px).toFixed(2)} (consigne ${bajo.toFixed(2)})`);
-    alto3t = Math.min(alto3t, (e.y1 - e.y0) / px);
-  }
-  // Partie B : les trois anneaux et leurs verbes (une étiquette : 70 px de haut, 190 de large, sous l'anneau) dans l'image, sous la consigne
-  const zMedio = PATIO.muroFondo + 0.05, bajoB = 1 - 2 * 215 / Hs;
-  for (let x = -LIMITE3B.x; x <= LIMITE3B.x + 1e-6; x += 0.5) for (let z = LIMITE3B.z0; z <= LIMITE3B.z + 1e-6; z += 0.47) {
-    const su = alturaSuelo(z); ver(vistaTiro({ x, z }, su, DIANAS3[0].y + RADIO3 + 0.2, Hs, 0.4));
-    const pie = en(x, su, z);
-    exige3(pie.y > -1, `lancer B, héros (${x.toFixed(1)}, ${z.toFixed(1)}) : pieds à ${pie.y.toFixed(2)}`);
-    for (const d of DIANAS3) {
-      const arr = en(d.x, d.y + RADIO3, zMedio), rot = en(d.x, d.y - RADIO3 - 0.1, zMedio);
-      exige3(arr.y < bajoB + 4 * px && rot.y - 70 * px > -0.9 && Math.abs(rot.x) < medio - 110, `lancer B, héros (${x.toFixed(1)}, ${z.toFixed(1)}) : anneau (${d.x}, ${d.y}) de ${(rot.y - 70 * px).toFixed(2)} à ${arr.y.toFixed(2)}, à ${rot.x.toFixed(0)} px`);
+  // Partie B : la corniche sous la phrase de consigne (150 px), la nacelle à ses deux bouts, chaque seau et son verbe (28 px, sous le
+  // seau) au-dessus de la phrase peinte, la phrase entière, le héros partout sur sa ligne (0,6 × la mire de chaque côté)
+  ver(vistaGeneral(aspecto, Hs, NACELLE.cornisa, VISTA3B));
+  const zN = NACELLE.z, zF = PATIO.muroFondo + 0.08, sub = (x, y, z) => { const r = en(x, y, z); return { x: r.x + medio, y: (1 - r.y) * Hs / 2 }; };   // en pixels de scène depuis le coin haut gauche
+  const cor = sub(0, NACELLE.cornisa, zN);
+  exige3(cor.y >= 205, `partie B : corniche à ${cor.y.toFixed(0)} px du haut`);
+  const fr0 = sub(FRASE.x - FRASE.ancho / 2, FRASE.y + FRASE.alto / 2, zF), fr1 = sub(FRASE.x + FRASE.ancho / 2, FRASE.y - FRASE.alto / 2, zF);
+  exige3(fr0.x > 10 && fr1.x < W - 10 && fr1.y < Hs - 10, `partie B : phrase de ${fr0.x.toFixed(0)} à ${fr1.x.toFixed(0)} px, bas à ${fr1.y.toFixed(0)} px`);
+  let cubo3 = Infinity, hueco3 = Infinity;
+  for (const dx of [-NACELLE.amplitud, 0, NACELLE.amplitud]) {
+    const ext = [sub(dx - NACELLE.ancho / 2, NACELLE.y, zN), sub(dx + NACELLE.ancho / 2, NACELLE.y, zN)];
+    exige3(ext[0].x > 10 && ext[1].x < W - 10, `partie B, nacelle à ${dx} m : de ${ext[0].x.toFixed(0)} à ${ext[1].x.toFixed(0)} px`);
+    const cs = [0, 1, 2, 3, 4, 5].map((i) => {
+      const x = dx + (i - 2.5) * (NACELLE.ancho - 0.5) / 5, y = NACELLE.y - 0.07 - NACELLE.cuerdas[i % 2] - NACELLE.cubo;
+      const arr = sub(x, y + NACELLE.cubo, zN), aba = sub(x, y, zN);
+      return { x: aba.x, arr: arr.y, aba: aba.y, rot: aba.y + 8 + 44 };
+    });
+    for (const c of cs) {
+      exige3(c.x > 60 && c.x < W - 60 && c.rot < fr0.y - 6, `partie B, nacelle à ${dx} m : seau à ${c.x.toFixed(0)} px, son verbe jusqu'à ${c.rot.toFixed(0)} px (phrase à ${fr0.y.toFixed(0)} px)`);
+      cubo3 = Math.min(cubo3, c.aba - c.arr);
     }
+    // deux verbes voisins à la même hauteur : au moins 150 px entre eux (un verbe de 28 px fait 110 px de large au plus)
+    for (let i = 2; i < 6; i++) hueco3 = Math.min(hueco3, cs[i].x - cs[i - 2].x);
+    for (let i = 1; i < 6; i++) exige3(cs[i].x - cs[i - 1].x > 60, `partie B : seaux ${i} et ${i + 1} à ${(cs[i].x - cs[i - 1].x).toFixed(0)} px`);
   }
-  // Niveau 4, la vue d'ensemble : chaque invité des pieds au haut de son mot (75 px au-dessus du chapeau), hors de la consigne
-  // (une ligne : 150 px, au milieu) et de la manette (coin bas gauche) ; le héros partout dans sa cour.
+  exige3(hueco3 > 150, `partie B : deux verbes à la même hauteur à ${hueco3.toFixed(0)} px seulement`);
+  for (let x = -MIRA_B.x * 0.6; x <= MIRA_B.x * 0.6 + 1e-6; x += 0.31) {
+    const su = alturaSuelo(LINEA_B), pie = en(x, su, LINEA_B), cab = sub(x, su + 1.9, LINEA_B);
+    exige3(cab.y > fr1.y - 40 || Math.abs(cab.x - (fr0.x + fr1.x) / 2) > (fr1.x - fr0.x) / 2, `partie B, héros à ${x.toFixed(1)} m : la tête (${cab.y.toFixed(0)} px) cache la phrase`);
+    exige3(pie.y > -0.99 && Math.abs(pie.x) < medio - 30, `partie B, héros à ${x.toFixed(1)} m : pieds à ${pie.y.toFixed(2)}, à ${pie.x.toFixed(0)} px`);
+  }
+  // Niveau 4 : la vue du faisceau (vistaFoco dans nivel4.js) : le haut du mur sous la consigne, chaque place de mot et le faisceau
+  // tout entier dans l'image, partout où il peut aller.
   const malos4 = [], exige4 = (ok, texto) => { if (!ok) malos4.push(texto); };
-  ver(PATIO4);
-  let alto4 = Infinity;
-  for (const [x, z] of SITIOS4) {
-    const pie = en(x, alturaSuelo(z), z), rot = en(x, alturaSuelo(z) + ALTO4 + 0.28, z);
-    exige4(pie.y > -0.96 && rot.y + 75 * px < (Math.abs(rot.x) < 640 + 12 ? 1 - 2 * 150 / Hs : 0.97) && Math.abs(rot.x) < medio - 70 && !(pie.x < -medio + 300 && pie.y < -0.66), `vue de la cour : invité (${x}, ${z}) de ${pie.y.toFixed(2)} à ${(rot.y + 75 * px).toFixed(2)}, à ${rot.x.toFixed(0)} px`);
-    alto4 = Math.min(alto4, (en(x, alturaSuelo(z) + 1.75, z).y - pie.y) / px);
+  const D4 = VISTA4.z - PATIO.muroFondo, k4 = 1 - 2 * VISTA4.consigna / Hs, alto4a = Math.atan2(VISTA4.haut - VISTA4.y, D4), bajo4 = Math.atan2(VISTA4.bas - VISTA4.y, D4);
+  let a4 = bajo4, b4 = alto4a;
+  for (let i = 0; i < 24; i++) { const e = (a4 + b4) / 2; if (Math.tan(alto4a - e) > k4 * Math.tan(e - bajo4)) a4 = e; else b4 = e; }
+  const eje4 = (a4 + b4) / 2;
+  ver({ pos: [0, VISTA4.y, VISTA4.z], mira: [0, VISTA4.y + Math.tan(eje4) * D4, PATIO.muroFondo], fov: 2 * eje4 * 0 + 2 * (eje4 - bajo4) * 180 / Math.PI });
+  const zM4 = PATIO.muroFondo + 0.1;
+  for (const [x, y] of SITIOS4) {
+    const iz = en(x - 1.6, y + 0.47, zM4), de = en(x + 1.6, y - 0.47, zM4);   // un mot de 3,2 m au plus (« educación »)
+    exige4(iz.x > -medio + 8 && de.x < medio - 8 && iz.y < k4 && de.y > -0.99, `faisceau : mot en (${x}, ${y}) de ${(iz.x + medio).toFixed(0)} à ${(de.x + medio).toFixed(0)} px, de ${de.y.toFixed(2)} à ${iz.y.toFixed(2)}`);
   }
-  for (let x = -LIMITE4.x; x <= LIMITE4.x + 1e-6; x += 0.5) for (let z = LIMITE4.z0; z <= LIMITE4.z + 1e-6; z += 0.45) {
-    const pie = en(x, alturaSuelo(z), z), cab = en(x, alturaSuelo(z) + 1.8, z);
-    exige4(pie.y > -1 && cab.y < 0.99 && Math.abs(pie.x) < medio - 20, `vue de la cour : héros (${x.toFixed(1)}, ${z.toFixed(1)}) de ${pie.y.toFixed(2)} à ${cab.y.toFixed(2)}, à ${pie.x.toFixed(0)} px`);
+  for (const [x, y] of [[-FOCO4.x, FOCO4.y0], [FOCO4.x, FOCO4.y1], [-FOCO4.x, FOCO4.y1], [FOCO4.x, FOCO4.y0]]) {
+    const c = en(x, y, zM4), r = (en(x + FOCO4.r, y, zM4).x - c.x);
+    exige4(Math.abs(c.x) < medio && c.y > -1 && c.y < 1, `faisceau en (${x}, ${y}) : centre à ${(c.x + medio).toFixed(0)} px, ${c.y.toFixed(2)}`);
   }
+  const alto4 = (en(0, 6.4, zM4).y - en(0, 0.9, zM4).y) / px;
   fallos += malos4.length;
-  console.log(`${nombre} · niveau 4, vue d'ensemble de la cour : ` + (malos4.length ? `${malos4.length} défauts | ${malos4.slice(0, +process.env.DETALLE || 1).join(" ; ")}` : `tout tient (un invité : ${alto4.toFixed(0)} px de scène au moins)`));
+  console.log(`${nombre} · niveau 4, vue du faisceau : ` + (malos4.length ? `${malos4.length} défauts | ${malos4.slice(0, +process.env.DETALLE || 1).join(" ; ")}` : `tout tient (le mur, de 0,9 à 6,4 m : ${alto4.toFixed(0)} px de scène)`));
   fallos += malos3.length;
-  console.log(`${nombre} · niveau 3, vue d'ensemble, plans sur les murs et vue du lancer : ` + (malos3.length ? `${malos3.length} défauts | ${malos3.slice(0, +process.env.DETALLE || 1).join(" ; ")}` : `tout tient (fresques : ${alto3.toFixed(0)} px de scène dans la vue d'ensemble, ${alto3m.toFixed(0)} px dans le plan sur le mur, ${alto3t.toFixed(0)} px au moins dans la vue du lancer, où le héros fait ${heroe3t.toFixed(0)} px au moins)`));
+  console.log(`${nombre} · niveau 3, parties A et B, plans sur les murs : ` + (malos3.length ? `${malos3.length} défauts | ${malos3.slice(0, +process.env.DETALLE || 1).join(" ; ")}` : `tout tient (fresques : ${alto3.toFixed(0)} px de scène dans la partie A, où le héros fait ${heroe3.toFixed(0)} px, ${alto3m.toFixed(0)} px dans le plan sur le mur ; seaux de ${cubo3.toFixed(0)} px dans la partie B)`));
 }
 process.exit(fallos ? 1 : 0);

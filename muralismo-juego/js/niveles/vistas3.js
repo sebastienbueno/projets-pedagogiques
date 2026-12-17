@@ -6,29 +6,35 @@ export const CAM = { y: 3.0, z: 17.0 };            // la vue d'ensemble : du fon
 export const GENERAL = 305;                        // vue d'ensemble : le bas des bandeaux, en pixels de scène depuis le haut (sous la consigne)
 export const BORDE = 9.2;                          // demi-largeur de mur que la vue d'ensemble doit montrer (les fresques vont jusqu'à 8,77 m)
 export const CERCA = { y: 3.0, z: 4.5 };           // le plan rapproché sur une fresque : la caméra devant elle
-export const INICIO = { x: 0, z: 3.0 };            // le héros part du milieu de la cour
-export const LIMITE = { x: 9.5, z: 6.2, z0: -0.3 };   // la cour où il court : de 6,4 à 12,9 m du mur, la boule y arrive en descendant
-export const LIMITE_B = { x: 3.2, z: 6.2, z0: -0.3 };   // partie B : devant le mur nu du milieu
-// Partie B : les trois anneaux du mur du milieu (x, hauteur du centre) et leur rayon
-export const DIANAS = [{ x: -1.35, y: 6.0 }, { x: 0, y: 3.8 }, { x: 1.35, y: 1.6 }], RADIO = 0.65;
-// La vue du lancer, par-dessus l'épaule : la caméra derrière le héros (atras, alto), un peu à sa droite (lado), jamais au-delà de xMax ;
-// cartel : la hauteur d'image que prend la consigne, en pixels de scène
-export const TIRO_CAM = { atras: 6.0, alto: 2.4, lado: 0.9, xMax: 8.5, cartel: 265 };
+export const INICIO = { x: 0, z: 1.0 };            // le héros, sur sa ligne devant les fresques : il suit la mire de gauche à droite
+export const HEROE_X = 5.5;                        // jusqu'où il va de chaque côté (il reste dans l'image ; partie B : 0,6 × la mire)
+// La mire : sa vitesse sous la manette (m/s) et le rectangle du mur où elle va (les deux fresques vont de 0,5 à 6,8 m)
+export const MIRA = { vx: 5.0, vy: 3.6, x: 8.9, y0: 0.55, y1: 6.75 };
+// Partie B. La nacelle : une planche suspendue à la corniche par deux cordes, qui va et vient devant le mur (y : sa hauteur,
+// z : son plan, amplitud et periodo : son va-et-vient) ; les six seaux y pendent à des cordes de deux longueurs.
+export const NACELLE = { y: 6.15, ancho: 7.2, z: PATIO.muroFondo + 0.9, amplitud: 1.8, periodo: 17, cuerdas: [0.35, 1.1], cubo: 0.9, radio: 0.7, cornisa: 7.05 };
+export const MIRA_B = { x: 6.2, y0: 1.0, y1: 6.6 };
+// La phrase, peinte en grand sur le mur nu entre les deux fresques (de −2,35 à 2,23 m)
+export const FRASE = { x: -0.06, y: 2.25, ancho: 4.3, alto: 2.1 };
+// La vue de la partie A : les deux fresques entières, leurs bandeaux sous la consigne (arriba, en pixels de scène), le héros en bas
+export const VISTA_A = { z: 13.0, arriba: 185 };
+export const LINEA_B = -2.6;                       // partie B : le héros s'avance près du mur, sous la nacelle
+export const VISTA_B = { z: 4.6, y: 3.3, arriba: 238, borde: 0, heroe: LINEA_B };   // la vue de la partie B, en contre-plongée : la nacelle et la phrase en grand, le héros en bas
 export const MARGEN = 44;
-const rad = THREE.MathUtils.degToRad, deg = THREE.MathUtils.radToDeg;
+const deg = THREE.MathUtils.radToDeg;
 
 // La vue d'ensemble : les deux fresques tiennent dans la largeur, leurs bandeaux juste sous la consigne, le héros en bas.
 // aspecto : largeur / hauteur de l'image 3D ; H : sa hauteur en pixels de scène ; tope : hauteur du bas des bandeaux (m)
-export function vistaGeneral(aspecto, H, tope) {
-  const D = CAM.z - PATIO.muroFondo, y = CAM.y, k = 1 - 2 * GENERAL / H;
+export function vistaGeneral(aspecto, H, tope, { z = CAM.z, y = CAM.y, borde = BORDE, arriba = GENERAL, heroe = INICIO.z } = {}) {
+  const D = z - PATIO.muroFondo, k = 1 - 2 * arriba / H;
   // en hauteur : les pieds du héros (à son départ) au bas de l'image, le bas des bandeaux à GENERAL px du haut
-  const pies = Math.atan2(PATIO.sueloPatio - 0.25 - y, CAM.z - INICIO.z), alto = Math.atan2(tope - y, D);
+  const pies = Math.atan2(PATIO.sueloPatio - 0.25 - y, z - heroe), alto = Math.atan2(tope - y, D);
   let a = pies, b = alto;
   for (let i = 0; i < 24; i++) { const e = (a + b) / 2; if (Math.tan(alto - e) > k * Math.tan(e - pies)) a = e; else b = e; }
   let eje = (a + b) / 2, t = Math.tan(eje - pies);
   // en largeur : au moins BORDE de chaque côté ; si l'angle doit s'ouvrir, les bandeaux restent à leur place
-  if (t < BORDE / D / aspecto) { t = BORDE / D / aspecto; eje = alto - Math.atan(t * k); }
-  return { pos: [0, y, CAM.z], mira: [0, y + Math.tan(eje) * D, PATIO.muroFondo], fov: 2 * deg(Math.atan(t)) };
+  if (t < borde / D / aspecto) { t = borde / D / aspecto; eje = alto - Math.atan(t * k); }
+  return { pos: [0, y, z], mira: [0, y + Math.tan(eje) * D, PATIO.muroFondo], fov: 2 * deg(Math.atan(t)) };
 }
 // Un mur de près, de face : la fresque se range du côté de son mur, le cartel prend l'autre côté.
 // m : { x, z, abajo, alto, ancho } ; W, H : largeur de la scène et hauteur de l'image 3D, en pixels de scène
@@ -40,16 +46,3 @@ export function vistaCerca(m, W, H) {
     vista: { pos: [cx, CERCA.y, CERCA.z], mira: [cx, m.abajo + m.alto / 2 + 38 / P, m.z], fov: 2 * deg(Math.atan(H / 2 / (P * D))) },
     lado: { left: Math.round(s > 0 ? MARGEN : wpx + 2 * MARGEN), width: Math.round(W - wpx - 3 * MARGEN), top: 250 }, px: m.alto * P };
 }
-
-// La vue du lancer : les pieds du héros au bas de l'image, le haut de ce qu'il vise (techo, sur le mur du fond) sous la consigne.
-// h : { x, z } le héros ; suelo : la hauteur du sol sous lui ; H : la hauteur de l'image 3D en pixels de scène ; centro : part de h.x que suit le regard
-export function vistaTiro(h, suelo, techo, H, centro = 0.85) {
-  const C = TIRO_CAM, z = Math.min(PATIO.camaraZMax, h.z + C.atras), y = suelo + C.alto, D = z - PATIO.muroFondo;
-  const x = Math.max(-C.xMax, Math.min(C.xMax, h.x + C.lado));
-  const pies = Math.atan2(suelo - 0.3 - y, z - h.z), alto = Math.atan2(techo - y, D), k = 1 - 2 * C.cartel / H;
-  let a = pies, b = alto;   // l'inclinaison du regard : entre les pieds et le haut, là où les deux tombent à leur place dans l'image
-  for (let i = 0; i < 24; i++) { const e = (a + b) / 2; if (Math.tan(alto - e) > k * Math.tan(e - pies)) a = e; else b = e; }
-  const eje = (a + b) / 2;
-  return { pos: [x, y, z], mira: [h.x * centro, y + Math.tan(eje) * D, PATIO.muroFondo], fov: 2 * deg(eje - pies) };
-}
-

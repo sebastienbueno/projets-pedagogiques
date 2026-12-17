@@ -90,13 +90,14 @@ export const VELO = { x: [-8.6, -5.0], y: [0.9, 4.45], z: [-6.46, -3.9] };
 const VELO_SALVO = { x: [-10, -8.5], y: [3.9, 5], z: [-7, -3.8] };
 const despeje = dyno.dynoFloat(0);
 export function despejar(activo) { despeje.value = activo ? 1 : 0; patio.splat.updateVersion(); }
-export const luz = { calida: true, tarde: false };
+export const luz = { calida: true, tarde: false, noche: 0 };
 
 // Lumière et ciel : jour (niveaux 1, 2 et 4) ou fin de journée (niveau 3)
 // « calida: false » rend le patio tel qu'il a été fourni (pour la comparaison avant / après).
 export function ambiente(cual, { calida = true } = {}) {
   const tarde = cual === 'tarde';
-  Object.assign(luz, { calida, tarde });
+  Object.assign(luz, { calida, tarde, noche: 0 }); noct.k = 0; noct.base = null;
+  patio.luces.ambiente.intensity = 1.5; patio.luces.sol.intensity = 1.1;
   patio.escena.background = recursos.cielos[cual];
   // la pierre tire vers l'ocre, ou vers le rouge oxyde ; le grand mur, déjà chaud et très clair, est à peine teinté
   const grande = lugar === 'muro';
@@ -106,6 +107,28 @@ export function ambiente(cual, { calida = true } = {}) {
   patio.splat.updateVersion();
   patio.luces.ambiente.color.set(tarde ? 0xF3D2B8 : 0xFBF6E6);
   patio.luces.sol.color.set(tarde ? 0xF0935C : 0xFFDCA0);
+}
+
+// La nuit qui tombe (niveau 4) : k de 0 (l'ambiance du niveau) à 1 (la nuit). Le décor et les personnages s'assombrissent,
+// le ciel aussi ; rien n'est ajouté. La fresque et le mur, eux, sont assombris par le niveau (le voile du projecteur).
+// Par paliers de 5 % : le monde 3D n'est recalculé qu'à chaque palier.
+const noct = { k: 0, base: null, cielo: null, lienzo: null };
+export function noche(k) {
+  k = Math.round(Math.max(0, Math.min(1, k)) * 20) / 20;
+  if (k === noct.k) return;
+  if (!noct.base || noct.k === 0) noct.base = { recolor: patio.splat.recolor.clone(), cielo: patio.escena.background };
+  noct.k = k; luz.noche = k;
+  patio.splat.recolor.copy(noct.base.recolor).multiplyScalar(1 - 0.62 * k); patio.splat.updateVersion();
+  patio.luces.ambiente.intensity = 1.5 * (1 - 0.6 * k); patio.luces.sol.intensity = 1.1 * (1 - 0.8 * k);
+  const cielo = noct.base.cielo;
+  if (!k || !cielo?.image) { patio.escena.background = cielo; return; }
+  const img = cielo.image, L = noct.lienzo ||= document.createElement('canvas');
+  L.width = img.width; L.height = img.height;
+  const c = L.getContext('2d'); c.drawImage(img, 0, 0);
+  c.globalCompositeOperation = 'multiply'; const f = Math.round(255 * (1 - 0.8 * k)); c.fillStyle = `rgb(${f},${f},${Math.round(f * 1.06)})`; c.fillRect(0, 0, L.width, L.height);
+  c.globalCompositeOperation = 'source-over';
+  if (!noct.cielo) { noct.cielo = new THREE.CanvasTexture(L); noct.cielo.colorSpace = cielo.colorSpace; noct.cielo.mapping = cielo.mapping; }
+  noct.cielo.needsUpdate = true; patio.escena.background = noct.cielo;
 }
 
 // --- Boucle --------------------------------------------------------------------

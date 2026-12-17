@@ -55,7 +55,7 @@ export class Mural {
   constructor({ id, x, abajo = 1.05, alto = 3.4, piezas = {}, z = PATIO.muroFondo + 0.09, encima = false }) {
     const obra = recursos.obras.obras[id], img = recta(obra, recursos.imagenes[id]);
     this.obra = obra; this.alto = alto; this.ancho = alto * obra.proporcion_ancho_alto;
-    this.x = x; this.z = z; this.abajo = abajo; this.piezas = piezas; this.cubiertas = new Set(Object.keys(piezas));
+    this.x = x; this.z = z; this.abajo = abajo; this.piezas = piezas; this.sucio = false; this.limpias = []; this.cubiertas = new Set(Object.keys(piezas));
     this.trozos = {};      // éclats restants de chaque plaque
     this.grupo = new THREE.Group();
     this.grupo.position.set(x, abajo + alto / 2, z);
@@ -101,14 +101,48 @@ export class Mural {
   }
 
   // La fresque reçoit la lumière de la galerie : à l'ombre, réchauffée comme le décor.
+  // Ternie (niveau 3) : la même image, presque sans couleur et assombrie, comme encrassée, sauf là où la peinture l'a déjà
+  // nettoyée (« limpias » : des disques qui grandissent, chacun borné à son détail). Rien n'est flou ; l'image n'est pas modifiée.
   luz() {
     if (!this.fresco) return;
     const c = luz.tarde ? [0.70, 0.52, 0.45] : luz.calida ? [0.80, 0.75, 0.66] : [0.78, 0.76, 0.74];
-    if (!this.hoja) return this.fresco.material.color.setRGB(...c, THREE.SRGBColorSpace);
+    if (!this.hoja) return this.fresco.material.color.setRGB(...c.map((v) => v * (this.sucio ? 0.6 : 1)), THREE.SRGBColorSpace);
     const k = this.hoja.getContext('2d'), W = this.hoja.width, H = this.hoja.height;
-    k.globalCompositeOperation = 'source-over'; k.drawImage(this.imagen, 0, 0);
+    k.save(); k.globalAlpha = 1; k.globalCompositeOperation = 'source-over'; k.drawImage(this.imagen, 0, 0);
+    if (this.sucio) {
+      k.globalCompositeOperation = 'saturation'; k.globalAlpha = 0.82; k.fillStyle = '#808080'; k.fillRect(0, 0, W, H);
+      k.globalCompositeOperation = 'multiply'; k.globalAlpha = 1; k.fillStyle = 'rgb(128,116,100)'; k.fillRect(0, 0, W, H);
+      k.globalCompositeOperation = 'source-over';
+      for (const l of this.limpias) {
+        if (l.r <= 0) continue;
+        k.save(); k.beginPath();
+        for (const [x0, y0, x1, y1] of l.rects) k.rect(x0 * W, y0 * H, (x1 - x0) * W, (y1 - y0) * H);
+        k.clip(); k.beginPath(); k.arc(l.u * W, l.v * H, l.r * Math.hypot(W, H), 0, 7); k.clip();
+        k.drawImage(this.imagen, 0, 0); k.restore();
+      }
+    }
     k.globalCompositeOperation = 'multiply'; k.fillStyle = `rgb(${c.map((v) => Math.round(v * 255)).join(',')})`; k.fillRect(0, 0, W, H);
+    k.restore();
   }
+  // Toute la fresque ternie (vrai) ou propre (faux)
+  ensuciar(v = true) { this.sucio = v; this.limpias = []; this.luz(); }
+  // La peinture nettoie un détail : un disque part du point touché (u, v, en fractions) et grandit jusqu'à couvrir les
+  // rectangles « rects ». dur : en secondes. Renvoie une promesse.
+  limpiar(rects, u, v, dur = 0.9) {
+    if (!this.sucio) return Promise.resolve();
+    const l = { rects, u, v, r: 0 }, fin = Math.max(...rects.flatMap(([x0, y0, x1, y1]) => [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]
+      .map(([a, b]) => Math.hypot((a - u) * this.ancho, (b - v) * this.alto) / Math.hypot(this.ancho, this.alto)))) + 0.01;
+    this.limpias.push(l);
+    let t = 0;
+    return new Promise((listo) => {
+      const quitar = enCuadro((dt) => {
+        t += dt; const k = Math.min(1, t / dur); l.r = fin * (1 - (1 - k) * (1 - k)); this.luz();
+        if (k >= 1) { quitar(); listo(); }
+      });
+    });
+  }
+  // Toute la fresque, depuis son centre
+  limpiarTodo(dur = 1.6) { return this.limpiar([[0, 0, 1, 1]], 0.5, 0.5, dur).then(() => this.ensuciar(false)); }
 
   // Découpe une plaque en éclats irréguliers (quadrilatères aux sommets décalés)
   partir(nombre, rects) {
@@ -259,6 +293,16 @@ export class Mural {
   // Le centre d'une plaque, dans le patio
   centro(nombre, destino = new THREE.Vector3()) {
     const [x0, y0, x1, y1] = this.piezas[nombre][0];
+    return destino.set(this.x + ((x0 + x1) / 2 - 0.5) * this.ancho, this.abajo + (1 - (y0 + y1) / 2) * this.alto, this.z);
+  }
+
+  // Un point du mur (x, y) en fractions de la fresque (u, v), ou null s'il est hors d'elle
+  fraccion(x, y) {
+    const u = (x - this.x) / this.ancho + 0.5, v = 1 - (y - this.abajo) / this.alto;
+    return u < 0 || u > 1 || v < 0 || v > 1 ? null : { u, v };
+  }
+  // Le centre d'un rectangle [x0, y0, x1, y1] (fractions), dans le patio
+  punto([x0, y0, x1, y1], destino = new THREE.Vector3()) {
     return destino.set(this.x + ((x0 + x1) / 2 - 0.5) * this.ancho, this.abajo + (1 - (y0 + y1) / 2) * this.alto, this.z);
   }
 
