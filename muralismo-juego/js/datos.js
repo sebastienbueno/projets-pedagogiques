@@ -1,5 +1,5 @@
 // Tous les textes du jeu, repris mot pour mot du cahier des charges (sections 7 et 8). Rien d'autre,
-// sauf les consignes et les démonstrations des niveaux 3 et 4 (validées par l'enseignant le 17 décembre 2026, après l'essai de la version 188), la mission de l'accueil (« mision ») et, au niveau 1, la question de la partie A et les étiquettes
+// sauf les consignes et les démonstrations des niveaux 3 et 4, la glose « * paysans » et les deux phrases ajoutées au niveau 3, les lieux à chercher du niveau 4 (validés par l'enseignant le 17 décembre 2026, après l'essai de la version 188), la mission de l'accueil (« mision ») et, au niveau 1, la question de la partie A et les étiquettes
 // en phrases complètes (« Está en un museo. »), demandées par l'enseignant et soumises à sa validation.
 
 export const TXT = {
@@ -75,7 +75,7 @@ export const NIVELES = [
       // l'enseignant le 17 décembre 2026 (les cartes précédentes visaient des détails « trop spécifiques »)
       items: [
         ['La maestra está a la derecha.', 0, 'derecha'], ['El soldado está a la izquierda.', 0, 'izquierda'],
-        ['Los alumnos están en el centro.', 0, 'centro'], ['Los campesinos están al fondo.', 0, 'fondo'],
+        ['Los alumnos están en el centro.', 0, 'centro'], ['Los campesinos* están al fondo.', 0, 'fondo', '* paysans'],
         ['El soldado está muerto.', 1, 'muerto'], ['rojo y negro', 1, 'rojo'],
       ],
       // Les grandes parties de chaque fresque : [x0, y0, x1, y1] en fractions de la fresque affichée (redressée), origine en
@@ -93,6 +93,9 @@ export const NIVELES = [
         ['Orozco ____ (vivir) la Revolución.', 'vivió', ['vive', 'nació'], 1],
         ['En 1926 Orozco ____ (pintar) «La trinchera».', 'pintó', ['pinta', 'vivió'], 1],
         ['Rivera ____ (pintar) «La maestra rural» en 1923.', 'pintó', ['pinta', 'nació'], 0],
+        // deux phrases ajoutées par l'enseignant le 17 décembre 2026, pour allonger la partie
+        ['Rivera ____ (nacer) en 1886.', 'nació', ['nace', 'vivió'], 0],
+        ['Rivera ____ (vivir) en México.', 'vivió', ['vive', 'pintó'], 0],
       ],
       regla: [['-AR:', 'pintar → pintó'], ['-ER, -IR:', 'nacer, vivir → nació, vivió']],
       demo: 'Lanzo la pintura al verbo correcto.',   // validée le 17 décembre 2026
@@ -114,6 +117,18 @@ export const NIVELES = [
         ['A la derecha, la maestra ____ a leer.', 'enseña', ['protege', 'pinta']],
         ['El mural cuenta ____ del pueblo.', 'la educación', ['la guerra']],
       ],
+      // Entre les lignes du cartel, chercher un lieu de la fresque à la loupe (demandé et validé par l'enseignant le 17 décembre
+      // 2026) : [phrase de la section 8, place (zones du niveau 3), cadre tracé à la réussite (marcos du niveau 2)]
+      lugares: {
+        consigna: ['BUSCO', 'el lugar con la lupa.'],
+        items: [
+          ['El soldado está a la izquierda.', 'izquierda', 'izquierda_soldado'],
+          ['Los alumnos están en el centro.', 'centro', 'centro_alumnos'],
+          ['La maestra está a la derecha.', 'derecha', 'derecha_maestra'],
+        ],
+      },
+      // l'ordre de jeu : une ligne du cartel, un lieu, etc. ; « La maestra está a la derecha. » juste avant « A la derecha, la maestra enseña »
+      orden: [['cartel', 0], ['lugar', 0], ['cartel', 1], ['lugar', 1], ['cartel', 2], ['lugar', 2], ['cartel', 3], ['cartel', 4]],
     },
   },
 ];

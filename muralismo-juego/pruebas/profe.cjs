@@ -111,12 +111,16 @@ const util = (p) => ({
   comprobar(await s.p.evaluate(() => window.__juego.estado.nivel) === 3, 'carton du niveau 4');
   await u.pulsar('[data-a=saltar]'); await u.pantalla('nivel'); log('carton sauté');
   await s.p.waitForTimeout(2000); await u.pulsar('[data-a=saltar]'); await u.libre('a'); log('présentation sautée');
-  const BUENAS4 = ['mural', 'pintó', 'Está', 'enseña', 'la educación'];
-  for (let i = 0; i < 5; i++) {
+  // huit questions : les cinq lignes du cartel, et entre elles trois lieux à chercher à la loupe
+  const PASOS4 = [['cartel', 'mural'], ['lugar', 'a la izquierda'], ['cartel', 'pintó'], ['lugar', 'en el centro'], ['cartel', 'Está'], ['lugar', 'a la derecha'], ['cartel', 'enseña'], ['cartel', 'la educación']];
+  let lineas = 0;
+  for (let i = 0; i < PASOS4.length; i++) {
     await u.libre('a');
-    const v = await u.ver(), r = (await u.profe()).respuesta;
-    comprobar(v.n === i && r === BUENAS4[i] && v.escritas === i && v.palabras.filter((d) => d.buena).map((d) => d.palabra).join() === BUENAS4[i], `niveau 4, ligne ${i + 1} : réponse « ${r} » (attendu « ${BUENAS4[i]} »), ${v.escritas} ligne(s) écrite(s), réponse sur la fresque`);
+    const v = await u.ver(), r = (await u.profe()).respuesta, [tipo, buena] = PASOS4[i];
+    const sobre = tipo === 'cartel' ? v.palabras.filter((d) => d.buena).map((d) => d.palabra).join() === buena : v.palabras.length === 0;
+    comprobar(v.n === i && v.tipo === tipo && r === buena && v.escritas === lineas && sobre, `niveau 4, question ${i + 1} (${tipo === 'cartel' ? 'ligne du cartel' : 'lieu à chercher'}) : réponse « ${r} » (attendu « ${buena} »), ${v.escritas} ligne(s) écrite(s)`);
     if (i === 0) await u.foto('9_nivel_4');
+    if (tipo === 'cartel') lineas++;
     await u.pulsar('[data-a=saltar]'); await s.p.waitForTimeout(600);
   }
   e = await u.ver(); comprobar(e.parte === 'fin' && e.escritas === 5, `fin du niveau 4 : partie « ${e.parte} », ${e.escritas} lignes écrites`);

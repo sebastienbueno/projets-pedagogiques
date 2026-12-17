@@ -1,4 +1,5 @@
-// Joue le niveau 4 en entier (l'ouverture, la démonstration, les cinq lignes du cartel, erreurs et aide, fin) jusqu'à l'écran
+// Joue le niveau 4 en entier (l'ouverture, la démonstration, les cinq lignes du cartel et les trois lieux à chercher, erreurs et
+// aide, fin) jusqu'à l'écran
 // final, et prend les captures. Le geste du niveau : la loupe. En plein jour, toutes les réponses sont écrites sur la fresque, chacune
 // près de ce qu'elle désigne ; la manette (ici les flèches) promène une loupe qui montre la fresque agrandie ; garder la loupe sur
 // la bonne réponse l'inscrit sur le cartel. Ni bouton Acción ni objet à porter.
@@ -26,6 +27,8 @@ fs.mkdirSync(SALIDA, { recursive: true });
     comprobar(cajas.length === n && cajas.every((b) => b.l > 0 && b.r < ancho && b.t > cons) && !choque, `les ${n} réponses sont lisibles, sous la consigne, sans se chevaucher`);
   };
   const LIBRE = { x: -2.8, y: 6.1 };   // un coin de la fresque loin de toutes les réponses
+  const zona = (k) => p.evaluate((k) => { const n = window.__juego.nivel, q = n.mural.punto(n.zonas[k]); return { x: q.x, y: q.y }; }, k);
+  const enReposo = (v) => p.evaluate((l) => { const r = window.__juego.nivel.reposo; return Math.hypot(l.x - r.x, l.y - r.y) < 0.05; }, v.lupa);
   const apuntar = (q) => p.evaluate(([x, y]) => window.__juego.nivel.apuntar(x, y), [q.x, q.y]);
   // La loupe y va aux flèches du clavier
   const TECLAS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'], baja = new Set();
@@ -63,6 +66,10 @@ fs.mkdirSync(SALIDA, { recursive: true });
   comprobar(Math.hypot(libro.x - 1.701, libro.y - 3.461) < 0.05, `« libro » est écrit près du livre de la maîtresse (${libro.x.toFixed(2)}, ${libro.y.toFixed(2)})`);
   await lisibles(3);
   await foto('4_linea_1', 1500);
+  // la loupe part du mur nu, à droite de la fresque : sans la bouger, rien n'est choisi
+  comprobar(await enReposo(v), 'la loupe part du mur nu, à droite de la fresque');
+  await p.waitForTimeout(4000); v = await ver();
+  comprobar(v.progreso === 0 && v.errores === 0 && v.escritas === 0 && !v.pausa, 'sans bouger la loupe : rien n\'est choisi');
 
   // Ligne 1, aux flèches. Un mauvais mot : « No. Leo otra vez. » ; y rester ne répond pas deux fois
   const malo = v.palabras.find((q) => !q.buena);
@@ -87,25 +94,60 @@ fs.mkdirSync(SALIDA, { recursive: true });
   await espera('v.escritas === 1'); await foto('9_la_linea_se_escribe', 1500);
   let antes = await tinta(); comprobar(antes > 2000, `la ligne est inscrite sur la plaque (${antes} points d'encre)`);
 
-  // Lignes 2 à 5 : bonnes réponses du premier coup
-  const FRASES = ['Rivera pintó este mural en 1923.', 'Está en un edificio público.', 'A la derecha, la maestra enseña a leer.', 'El mural cuenta la educación del pueblo.'];
-  const MOTS = ['nació,pinta,pintó', 'Es,Está,Hay', 'enseña,pinta,protege', 'la educación,la guerra'];
-  for (let i = 1; i < 5; i++) {
+  // Premier lieu à chercher : « El soldado está a la izquierda. » ; la loupe immobile sur la mauvaise partie : erreur ; deux erreurs : le cadre clignote
+  await espera("v.n === 1 && !v.pausa"); v = await ver();
+  comprobar(v.tipo === 'lugar' && v.lugar === 'izquierda' && /El soldado está a la izquierda\. ?BUSCO el lugar con la lupa\./.test(await texto()) && v.palabras.length === 0 && await enReposo(v),
+    `premier lieu : ${await texto()} | aucun mot sur le mur, la loupe au départ`);
+  await foto('9b_lugar', 1200);
+  await mover(await zona('centro')); v = await ver();
+  comprobar(v.zona === 'centro' && v.errores === 0, 'la loupe déplacée aux flèches jusqu\'au centre : pas encore de réponse');
+  await espera('v.errores === 1'); await foto('9c_lugar_error', 300);
+  comprobar(/No\. Leo otra vez\./.test(await texto()), 'la loupe immobile au centre : ' + await texto());
+  await espera('!v.pausa'); await p.waitForTimeout(3500); v = await ver();
+  comprobar(v.errores === 1 && v.ayuda === '', 'la loupe restée au centre ne répond pas une seconde fois ; pas encore d\'aide');
+  await apuntar(await zona('fondo'));
+  await espera('v.errores === 2 && !v.pausa'); v = await ver();
+  comprobar(v.ayuda === 'izquierda', `deux erreurs : la partie qui clignote est « ${v.ayuda} »`);
+  await p.waitForFunction(() => window.__juego.nivel.ver().marco === 'ayuda', null, { timeout: 60000 }); await foto('9d_lugar_ayuda', 0);
+  await apuntar(await zona('izquierda'));
+  await p.waitForFunction(() => document.querySelector('#consigna')?.textContent.replace(/\s+/g, ' ').trim() === 'El soldado está a la izquierda.', null, { timeout: 400000 }); v = await ver();
+  comprobar(v.marco === 'izquierda_soldado' && v.invitados.every((q) => q.clip === 'Applaudissements_debout') && v.escritas === 1,
+    `la bonne partie : le cadre entoure le soldat (${v.marco}), le public applaudit, rien ne s'écrit sur le cartel`);
+  comprobar(await p.evaluate(() => document.querySelector('#consigna b')?.textContent) === 'a la izquierda', 'le lieu est en gras dans la phrase');
+  await foto('9e_lugar_marco', 400);
+
+  // Les questions suivantes : bonnes réponses du premier coup (lignes 2 à 5 du cartel, deux lieux)
+  const PASOS = [['cartel', 'Rivera pintó este mural en 1923.', 'nació,pinta,pintó'], ['lugar', 'Los alumnos están en el centro.', 'centro'],
+    ['cartel', 'Está en un edificio público.', 'Es,Está,Hay'], ['lugar', 'La maestra está a la derecha.', 'derecha'],
+    ['cartel', 'A la derecha, la maestra enseña a leer.', 'enseña,pinta,protege'], ['cartel', 'El mural cuenta la educación del pueblo.', 'la educación,la guerra']];
+  let linea = 1;
+  for (let j = 0; j < PASOS.length; j++) {
+    const [tipo, frase, mots] = PASOS[j], i = j + 2;
     await espera(`v.n === ${i} && !v.pausa`); v = await ver();
-    comprobar(v.palabras.map((k) => k.palabra).sort().join() === MOTS[i - 1], `ligne ${i + 1} : ${await texto()} | mots sur le mur : ${v.palabras.map((k) => k.palabra).join(', ')}`);
-    await lisibles(i === 4 ? 2 : 3);
-    if (i === 3) {   // « enseña » près de la maîtresse, « protege » près du soldat
+    comprobar(await enReposo(v), `question ${i + 1} : la loupe repart du mur nu`);
+    if (tipo === 'lugar') {
+      comprobar(v.tipo === 'lugar' && v.lugar === mots && v.palabras.length === 0 && /BUSCO el lugar con la lupa\./.test(await texto()), `question ${i + 1}, lieu : ${await texto()}`);
+      await apuntar(await zona(mots));
+      await p.waitForFunction((f) => document.querySelector('#consigna')?.textContent.replace(/\s+/g, ' ').trim() === f, frase, { timeout: 400000 });
+      comprobar(true, 'phrase complète : ' + frase);
+      if (mots === 'derecha') await foto('9f_la_maestra', 300);
+      continue;
+    }
+    linea++;
+    comprobar(v.palabras.map((k) => k.palabra).sort().join() === mots, `ligne ${linea} : ${await texto()} | mots sur le mur : ${v.palabras.map((k) => k.palabra).join(', ')}`);
+    await lisibles(linea === 5 ? 2 : 3);
+    if (linea === 4) {   // « enseña » près de la maîtresse, « protege » près du soldat
       const e = v.palabras.find((k) => k.palabra === 'enseña'), pr = v.palabras.find((k) => k.palabra === 'protege');
       comprobar(e.x > 1 && e.y > 3.5 && pr.x < -1 && pr.y > 4.5, `« enseña » près de la maîtresse (${e.x.toFixed(1)}, ${e.y.toFixed(1)}), « protege » près du soldat (${pr.x.toFixed(1)}, ${pr.y.toFixed(1)})`);
       await foto('10_ensena_protege', 1500);
     }
-    if (i === 4) await foto('11_dos_palabras', 1500);
+    if (linea === 5) await foto('11_dos_palabras', 1500);
     await apuntar(v.palabras.find((k) => k.buena));
-    await p.waitForFunction((f) => document.querySelector('#consigna')?.textContent.replace(/\s+/g, ' ').trim() === f, FRASES[i - 1], { timeout: 400000 });
-    comprobar(true, 'phrase complète : ' + FRASES[i - 1]);
-    await espera(`v.escritas === ${i + 1}`);
+    await p.waitForFunction((f) => document.querySelector('#consigna')?.textContent.replace(/\s+/g, ' ').trim() === f, frase, { timeout: 400000 });
+    comprobar(true, 'phrase complète : ' + frase);
+    await espera(`v.escritas === ${linea}`);
     let ahora = await tinta(); for (let k = 0; k < 60 && ahora <= antes + 1500; k++) { await p.waitForTimeout(500); ahora = await tinta(); }   // la ligne s'écrit de gauche à droite
-    comprobar(ahora > antes + 1500, `ligne ${i + 1} inscrite (${ahora} points d'encre)`); antes = ahora;
+    comprobar(ahora > antes + 1500, `ligne ${linea} inscrite (${ahora} points d'encre)`); antes = ahora;
   }
   // Fin : le cartel complet, puis la fête, puis l'écran final
   await espera("v.parte === 'fin'"); await foto('12_el_cartel_completo', 4000);
@@ -116,7 +158,7 @@ fs.mkdirSync(SALIDA, { recursive: true });
   await foto('13_la_fiesta', 1500);
   await p.waitForFunction(() => window.__juego.estado.pantalla === 'final', null, { timeout: 400000 });
   const fin = await p.evaluate(() => ({ cuentas: window.__juego.estado.cuentas, abiertos: window.__juego.estado.abiertos, texto: document.getElementById('pantalla').innerText.replace(/\s+/g, ' ').trim() }));
-  comprobar(fin.cuentas[3] === 4 && fin.abiertos === 3, `niveau terminé : ${fin.cuentas[3]} réussites du premier coup sur 5 (attendu 4)`);
+  comprobar(fin.cuentas[3] === 6 && fin.abiertos === 3, `niveau terminé : ${fin.cuentas[3]} réussites du premier coup sur 8 (attendu 6)`);
   comprobar(/¡Muy bien!/.test(fin.texto) && /¡Mural terminado!/i.test(fin.texto) && /Otra vez/i.test(fin.texto), 'écran final : ' + fin.texto);
   await foto('14_pantalla_final', 2500);
   const errores = await cerrar();

@@ -63,6 +63,7 @@ body.en-patio #neto{background:var(--humo)}
 #consigna .cartel b{color:var(--rojo)}
 #consigna .pregunta{display:block;font-family:Slab;font-weight:400;font-size:54px;line-height:1.1;color:var(--anil);margin-bottom:6px}
 /* Niveau 2 : sur une ligne pendant le jeu (la fresque monte plus haut dans l'image) ; à côté de la fresque quand elle est montrée en grand */
+#consigna .glosa{display:block;font:400 34px/1.2 AH;color:var(--humo);margin-top:4px}
 #consigna .cartel.linea{font-size:40px;padding:14px 36px;max-width:none;white-space:nowrap}
 #consigna .cartel.linea .pregunta{display:inline;font-size:48px;margin:0 26px 0 0}
 #consigna .cartel.lado{max-width:100%;text-wrap:balance}

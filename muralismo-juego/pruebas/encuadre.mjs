@@ -177,8 +177,15 @@ for (const [ancho, alto, nombre] of [[1600, 1068, 'tablette 3:2'], [1600, 1000, 
       cajas.forEach((a, i) => cajas.slice(i + 1).forEach((b) => exige4(!(a.l < b.r + 6 && b.l < a.r + 6 && a.t < b.b + 6 && b.t < a.b + 6), `« ${a.palabra} » et « ${b.palabra} » se chevauchent`)));
     }
   }
-  const m4 = anc4 / 2 - 0.3;
-  for (const [x, y] of [[-m4, GRANDES.abajo + LUPA.suelo], [m4, GRANDES.abajo + GRANDES.alto - LUPA.techo], [-m4, GRANDES.abajo + GRANDES.alto - LUPA.techo], [m4, GRANDES.abajo + LUPA.suelo]]) {
+  const m4 = anc4 / 2 + LUPA.fuera, reposo = [m4, GRANDES.abajo + GRANDES.alto / 2];
+  // le départ de la loupe, à chaque question : sur le mur nu, loin de toute réponse et de toute étiquette (rien n'est choisi tant
+  // que l'élève ne l'a pas déplacée)
+  {
+    const c = sub(...reposo, zM4), cajas = Object.entries(DETALLES).map(([p, d]) => caja(p, d)).concat(NEUTROS.map((d) => caja('protege', d)));
+    exige4(cajas.every((k) => c.x < k.l - 20 || c.x > k.r + 20 || c.y < k.t - 20 || c.y > k.b + 20), `départ de la loupe (${c.x.toFixed(0)}, ${c.y.toFixed(0)} px) sur une étiquette`);
+    exige4(Object.values(DETALLES).concat(NEUTROS).every(([u, v]) => { const [x, y] = uv4(u, v); return Math.hypot(x - reposo[0], y - reposo[1]) > LUPA.prise + 0.5; }), 'départ de la loupe trop près d\'un détail');
+  }
+  for (const [x, y] of [reposo, [-m4, GRANDES.abajo + LUPA.suelo], [m4, GRANDES.abajo + GRANDES.alto - LUPA.techo], [-m4, GRANDES.abajo + GRANDES.alto - LUPA.techo], [m4, GRANDES.abajo + LUPA.suelo]]) {
     const c = sub(x, y, zM4), r = LUPA.d / 2 + 10;
     exige4(c.x - r > 0 && c.x + r * 1.3 < W && c.y > 230 && c.y + r < Hs,   // en haut, le bord de la loupe peut passer sous la consigne
        `loupe en (${x.toFixed(1)}, ${y.toFixed(1)}) : centre à ${c.x.toFixed(0)}, ${c.y.toFixed(0)} px`);

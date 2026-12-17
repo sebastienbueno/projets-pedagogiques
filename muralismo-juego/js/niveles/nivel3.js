@@ -133,14 +133,16 @@ export function nivel3({ estado, pie, guardar, terminar, profe }) {
 
   // --- Partie A : la carte, le détail ----------------------------------------------------------
   const ordenA = A.items.map((_, i) => i).sort(() => Math.random() - 0.5);
+  // la carte, avec sa glose (« * paysans ») en petit dessous si elle en a une (demandée par l'enseignant le 17 décembre 2026)
+  const pregunta = (it) => it[3] ? `${it[0]}<small class="glosa">${it[3]}</small>` : it[0];
   function carta() {
-    const [texto, bueno, zona] = A.items[ordenA[n]];
+    const [, bueno, zona] = A.items[ordenA[n]], texto = pregunta(A.items[ordenA[n]]);
     errores = 0; primero = true; ayuda = null;
     ui.consigna(A.consigna, { tarde: true, pregunta: texto, lado: centro() }); profe?.(`${A.carteles[bueno]} · ${zona}`, saltarEtapa);
     reanudar();
   }
   async function tiroA(p) {
-    const [texto, bueno, zona] = A.items[ordenA[n]], d = detalle(p);
+    const [, bueno, zona] = A.items[ordenA[n]], texto = pregunta(A.items[ordenA[n]]), d = detalle(p);
     if (!d) return reanudar();   // ni sur un détail ni sur une fresque : rien ne se passe, une autre boule
     if (d.i !== bueno || d.nombre !== zona) {
       primero = false; errores++;

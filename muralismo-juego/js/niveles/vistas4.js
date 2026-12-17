@@ -12,7 +12,10 @@ export const BANCOS = [0.35, 2.0, 3.65].flatMap((z) => [-2.35, -0.95, 0.95, 2.35
 export const RANGADOS = [['andamio', -5.0, -5.6, 3.0, 0.15], ['escalera', -3.85, -5.3, 2.0, 0.5]];
 // La loupe : son diamètre (px de scène), son grossissement, sa vitesse sous la manette (m/s), le temps qu'il faut la garder sur
 // une réponse (s) ; « prise » : la distance (m) au détail désigné en dessous de laquelle la loupe est sur cette réponse
-export const LUPA = { d: 300, zoom: 2.2, v: 2.6, tiempo: 1.2, prise: 0.85, techo: 0.7, suelo: 1.1 };   // la loupe va de « suelo » m au-dessus du bas de la fresque à « techo » m sous son haut
+export const LUPA = { d: 300, zoom: 2.2, v: 2.6, tiempo: 2.5, prise: 0.85, techo: 0.7, suelo: 1.1, fuera: 1.6, calma: 0.25 };
+// La loupe va de « suelo » m au-dessus du bas de la fresque à « techo » m sous son haut, et jusqu'à « fuera » m de ses côtés : à chaque
+// question elle repart de là, sur le mur nu à droite de la fresque, loin de toute réponse (l'élève doit la déplacer lui-même).
+// Pour un lieu à chercher, elle doit rester immobile (« calma » s sans toucher la manette) pendant « tiempo » s.
 // Où sont écrites les réponses : près de ce qu'elles désignent. [u, v, dx, dy] : le détail (fractions de la fresque, origine en
 // haut à gauche) et le point d'attache de l'étiquette, décalé de dx, dy mètres (dy < 0 : l'étiquette pend sous ce point ; dy > 0 :
 // elle est posée dessus). Un trait relie l'étiquette au détail. Les autres mots, à des endroits neutres.
