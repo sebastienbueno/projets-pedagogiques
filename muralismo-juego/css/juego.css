@@ -141,3 +141,24 @@ body.en-patio #neto{background:var(--humo)}
 .tallo{position:absolute;left:-2px;top:0;width:4px;background:var(--humo);transform-origin:2px 0}
 /* Outil de l'image d'accueil (#foto-portada) : seule la 3D, sans interface */
 body.foto #escenario{display:none}
+
+/* La fête finale : le titre tamponné au-dessus des deux fresques, puis la page du cahier */
+.centro.fiesta{padding-top:28px;gap:10px;pointer-events:none}
+.sello{background:var(--crema);border:7px solid var(--humo);box-shadow:14px 14px 0 var(--ocre);padding:10px 46px 16px;font-family:Slab;font-size:96px;line-height:1;text-transform:uppercase;color:var(--humo);animation:sello .5s cubic-bezier(.3,1.6,.5,1) .35s both}
+.sello b{font-weight:400;color:var(--rojo)}
+@keyframes sello{from{opacity:0;transform:scale(1.8) rotate(-8deg)}to{opacity:1;transform:rotate(-3deg)}}
+.cuaderno{position:absolute;top:30px;background:var(--crema);border:7px solid var(--humo);box-shadow:14px 14px 0 var(--ocre);padding:20px 34px 22px;font-family:AH;font-size:26px;line-height:1.22;color:var(--humo)}
+.cinta-cuad{display:inline-block;background:var(--rojo);color:var(--crema);font-weight:700;font-size:24px;letter-spacing:1px;text-transform:uppercase;padding:4px 16px}
+.cuaderno h3{font-family:Slab;font-weight:400;font-size:44px;line-height:1.05;color:var(--anil);margin:10px 0 10px}
+.cuaderno ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.cuaderno li{display:flex;gap:16px;align-items:flex-start}
+.cuaderno li>b{flex:none;width:40px;height:40px;background:var(--humo);color:var(--crema);font-family:Slab;font-weight:400;font-size:28px;display:flex;align-items:center;justify-content:center}
+.cuaderno li em{display:block;font-style:normal;font-weight:700;color:var(--rojo)}
+.cuaderno .ay{margin:12px 0 2px}
+.cuaderno .ay b{color:var(--rojo)}
+.cuaderno .fr{font-size:21px;margin:0 0 10px;opacity:.8}
+.cuaderno .utiles{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:baseline;border-top:4px solid var(--humo);padding-top:10px;font-size:23px}
+.cuaderno .utiles em{font-style:normal;font-weight:700;width:100%}
+.cuaderno .utiles span{background:var(--cal);border:3px solid var(--humo);padding:2px 12px}
+.cuaderno .utiles small{font-size:18px;margin-left:8px;opacity:.75}
+.cuaderno .pie-cuad{display:flex;justify-content:flex-end;margin-top:16px}

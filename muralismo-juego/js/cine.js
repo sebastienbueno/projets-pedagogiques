@@ -79,13 +79,17 @@ export function punteado(a, b, y) {
 
 // Son court de réussite, synthétisé
 let audio = null;
-export function sonido() {
+export function sonido(notas = [[660, 0], [880, 0.11]], duree = 0.22) {
   try {
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-    [660, 880].forEach((f, i) => {
-      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.11;
-      o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.24);
+    notas.forEach(([f, d]) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + d;
+      o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + duree);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + duree + 0.02);
     });
   } catch (e) { /* sans son */ }
+}
+// La fanfare de la fête finale : un arpège montant, puis l'accord tenu
+export function fanfarria() {
+  sonido([[523, 0], [659, 0.14], [784, 0.28], [1047, 0.42], [523, 0.7], [659, 0.7], [784, 0.7], [1047, 0.7]], 0.9);
 }

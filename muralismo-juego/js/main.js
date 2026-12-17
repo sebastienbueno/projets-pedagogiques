@@ -10,6 +10,7 @@ import { nivel1 } from './niveles/nivel1.js';
 import { nivel2 } from './niveles/nivel2.js';
 import { nivel3 } from './niveles/nivel3.js';
 import { nivel4 } from './niveles/nivel4.js';
+import { fiesta } from './niveles/fiesta.js';
 import * as camara from './camara.js';
 import { ambiente } from './escena.js';
 import { lugar } from './patio.js';
@@ -39,7 +40,7 @@ function cambiar(pantalla) {
   salirDeNivel?.(); salirDeNivel = null; desconectar();
   figuras.forEach((f) => retablo.escena.remove(f.g)); figuras = [];
   ui.limpiar(); ui.lluvia(false); profe.saltar = null; profe.respuesta = '';
-  const enPatio = pantalla === 'nivel';
+  const enPatio = pantalla === 'nivel' || pantalla === 'final';   // la fête finale se joue dans le patio, devant le grand mur
   document.body.classList.toggle('en-patio', enPatio);
   usar(enPatio ? patio : retablo);
   estado.pantalla = pantalla;
@@ -97,12 +98,7 @@ function nivel(n) {
 
 function final() {
   cambiar('final'); estado.nivel = -1; pie();
-  figura(estado.heroe, 210, 500, { clip: 'Victoire', giro: 0.3 });
-  figura('maestra_muralista', -350, 390, { clip: 'Pointer', giro: -0.5 });
-  figura('visitante', -130, 430, { clip: 'Applaudissements_debout', giro: -0.35 });
-  colocarFiguras();
-  ui.pantallaFinal({ otraVez: titulo });
-  ui.lluvia(true);
+  salirDeNivel = fiesta({ estado, otraVez: titulo });
 }
 
 // --- Démarrage -------------------------------------------------------------------

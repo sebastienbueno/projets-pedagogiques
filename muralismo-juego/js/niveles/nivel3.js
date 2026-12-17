@@ -14,9 +14,9 @@
 import * as THREE from 'three';
 import * as ui from '../interfaz.js';
 import { TXT, NIVELES } from '../datos.js';
-import { patio, enCuadro, aPantalla, vista, sombra } from '../escena.js';
+import { patio, enCuadro, aPantalla, vista, sombra, desdePantalla } from '../escena.js';
 import { Jugador } from '../jugador.js';
-import { conectar, direccion } from '../controles.js';
+import { conectar, direccion, punteroRaton } from '../controles.js';
 import { alturaSuelo, PATIO } from '../patio.js';
 import { soltar } from '../camara.js';
 import { montarMurales } from '../decorado.js';
@@ -42,7 +42,7 @@ export function nivel3({ estado, pie, guardar, terminar, profe }) {
   const tiro = crearLanzador(mundo, 1.8);
   const bandas = A.carteles.map((texto, i) => ui.rotulo(texto, { banda: i ? ROJO : ANIL }));
   const mandos = ui.mandos({ guia: true }); document.getElementById('mandos').style.visibility = 'hidden';
-  conectar(mandos, { accion: () => lanzar(), mover: ui.quitarGuia });
+  conectar(mandos, { accion: () => lanzar(), mover: ui.quitarGuia, raton: true });
 
   // --- Les vues, recalculées si la fenêtre change -------------------------------------------
   const tope = murales[0].abajo + murales[0].alto + 0.12, alturaImagen = () => vista.h / ui.medida.s;
@@ -311,7 +311,11 @@ export function nivel3({ estado, pie, guardar, terminar, profe }) {
     const h = heroe.g.position, enB = parte === 'b', L = enB ? { x: MIRA_B.x, y0: MIRA_B.y0, y1: MIRA_B.y1 } : MIRA;
     // la mire : seule pendant la démonstration, sinon sous la manette
     if (guia) { const d = w.subVectors(guia, mira), l = d.length(), paso = 4.2 * dt; if (l <= paso) mira.copy(guia); else mira.addScaledVector(d, paso / l); }
-    else if (!pausa) { const d = direccion(); if (d) { mira.x += d.x * d.fuerza * MIRA.vx * dt; mira.y += d.y * d.fuerza * MIRA.vy * dt; } }
+    else if (!pausa) {
+      const r = punteroRaton(), q = r && desdePantalla(r.x, r.y, enB ? MIRA_B.z : zMedio, w);   // la souris vise directement
+      if (q) { mira.x = q.x; mira.y = q.y; }
+      const d = direccion(); if (d) { mira.x += d.x * d.fuerza * MIRA.vx * dt; mira.y += d.y * d.fuerza * MIRA.vy * dt; }
+    }
     mira.x = Math.max(-L.x, Math.min(L.x, mira.x)); mira.y = Math.max(L.y0, Math.min(L.y1, mira.y));
     mira.z = enB || parte === 'paso' ? MIRA_B.z : planoMuro(mira.x);
     // le héros court de lui-même pour rester face à la mire, sur sa ligne

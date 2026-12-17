@@ -159,8 +159,23 @@ fs.mkdirSync(SALIDA, { recursive: true });
   await p.waitForFunction(() => window.__juego.estado.pantalla === 'final', null, { timeout: 400000 });
   const fin = await p.evaluate(() => ({ cuentas: window.__juego.estado.cuentas, abiertos: window.__juego.estado.abiertos, texto: document.getElementById('pantalla').innerText.replace(/\s+/g, ' ').trim() }));
   comprobar(fin.cuentas[3] === 6 && fin.abiertos === 3, `niveau terminé : ${fin.cuentas[3]} réussites du premier coup sur 8 (attendu 6)`);
-  comprobar(/¡Muy bien!/.test(fin.texto) && /¡Mural terminado!/i.test(fin.texto) && /Otra vez/i.test(fin.texto), 'écran final : ' + fin.texto);
-  await foto('14_pantalla_final', 2500);
+  comprobar(/¡Muy bien!/.test(fin.texto) && /¡Mural terminado!/i.test(fin.texto), 'la fête finale : ' + fin.texto);
+  // la fête : devant les deux fresques, l'héroïne lève les bras, la maîtresse parle, les huit invités applaudissent
+  let f = await ver();
+  comprobar(f.parte === 'fiesta' && f.murales === 2 && f.heroe === 'Victoire' && f.maestra === 'Talk_Passionately' && f.invitados.length === 8 && f.invitados.every((c) => c === 'Applaudissements_debout'),
+    `la fête : deux fresques, l'héroïne ${f.heroe}, la maîtresse ${f.maestra}, ${f.invitados.length} invités qui applaudissent`);
+  await foto('14_la_fiesta', 3000);
+  // puis la page du cahier, à côté de « La trinchera »
+  await espera("v.parte === 'cuaderno'"); await p.waitForTimeout(1500);
+  const cuad = await p.evaluate(() => document.querySelector('.cuaderno')?.innerText.replace(/\s+/g, ' ').trim() ?? '');
+  comprobar(/En tu cuaderno · Expresión escrita/i.test(cuad) && /Presenta «La trinchera» de Orozco/.test(cuad) && /El mural/.test(cuad) && /Lo que vemos/.test(cuad) && /Lo que cuenta/.test(cuad) && /Escribe 80 palabras/.test(cuad) && /Palabras útiles/.test(cuad) && /Otra vez/i.test(cuad),
+    'la page du cahier : ' + cuad);
+  const caja = await p.evaluate(() => { const b = document.querySelector('.cuaderno').getBoundingClientRect(), z = document.getElementById('zocalo').getBoundingClientRect(); return { b: b.bottom, z: z.top, r: b.right, w: innerWidth }; });
+  comprobar(caja.b < caja.z && caja.r < caja.w, `la page tient dans l'image, au-dessus du soubassement (${Math.round(caja.b)} < ${Math.round(caja.z)} px)`);
+  await foto('15_el_cuaderno', 500);
+  await p.click('.cuaderno [data-a=otra]');
+  await p.waitForFunction(() => window.__juego.estado.pantalla === 'titulo', null, { timeout: 60000 });
+  comprobar(true, '« Otra vez » ramène au titre');
   const errores = await cerrar();
   console.log(fallos.length ? 'ÉCHECS\n' + fallos.join('\n') : 'niveau 4 : tout est conforme');
   process.exit(errores || fallos.length ? 1 : 0);

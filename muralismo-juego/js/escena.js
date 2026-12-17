@@ -191,6 +191,15 @@ export function aPantalla(p, { borde = false } = {}) {
   return { x: (x * .5 + .5) * vista.w, y: (-y * .5 + .5) * vista.h, visible: borde || (!detras && Math.abs(v.x) < 1.2), fuera };
 }
 
+// L'inverse : le point d'un plan z = constante sous un point de l'écran (en pixels de la page), ou null
+export function desdePantalla(cx, cy, z, destino = new THREE.Vector3()) {
+  const cam = patio.camara;
+  v.set(cx / vista.w * 2 - 1, -(cy / vista.h) * 2 + 1, 0.5).unproject(cam).sub(cam.position);
+  if (Math.abs(v.z) < 1e-6) return null;
+  const t = (z - cam.position.z) / v.z;
+  return t > 0 ? destino.copy(cam.position).addScaledVector(v, t) : null;
+}
+
 // Ombre de contact : disque doux, de la teinte des ombres du patio
 let texSombra = null;
 export function sombra(radio) {

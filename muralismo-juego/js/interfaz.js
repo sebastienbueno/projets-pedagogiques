@@ -15,6 +15,7 @@ export function ajustar() {
   alAjustar.forEach((f) => f());
 }
 export const cuandoAjuste = (f) => alAjustar.push(f);
+export const quitarAjuste = (f) => { const i = alAjustar.indexOf(f); if (i >= 0) alAjustar.splice(i, 1); };
 addEventListener('resize', ajustar);
 
 export function progresoCarga(p) { $('#carga .barra i').style.width = Math.round(p * 100) + '%'; }
@@ -89,6 +90,26 @@ export function pantallaFinal({ otraVez }) {
     <div class="titulo final in" style="--d:.2">${TXT.terminado[0]}<br><b>${TXT.terminado[1]}</b></div>
     <div class="brocha in" style="--d:.3;width:700px"></div>
     <span class="boton lleno in" style="--d:.5;margin-top:30px" data-a="otra">${TXT.otraVez}</span></div>`;
+  P().onclick = (e) => { if (e.target.closest('[data-a]')) otraVez(); };
+}
+
+// --- La fête finale : le titre tamponné sur la scène 3D, puis la page du cahier à côté de « La trinchera » ----
+export function fiestaTitulo() {
+  P().innerHTML = `<div class="centro fiesta">
+    ${liston(TXT.bien, 520)}
+    <div class="sello"><span>${TXT.terminado[0]}</span> <b>${TXT.terminado[1]}</b></div></div>`;
+}
+// lado : { left, width } en pixels de scène, la place laissée par la fresque ; C : le texte (CUADERNO dans datos.js)
+export function cuaderno(C, lado, { otraVez }) {
+  const [tit, lista] = C.utiles;
+  P().innerHTML = `<div class="cuaderno in" style="left:${lado.left}px;width:${lado.width}px">
+    <div class="cinta-cuad">${C.cinta}</div>
+    <h3>${C.titulo}</h3>
+    <ol>${C.pasos.map(([k, q], i) => `<li><b>${i + 1}</b><span><em>${k}</em>${q}</span></li>`).join('')}</ol>
+    <p class="ay">Escribe <b>${C.palabras} palabras</b>. Usa: <i>${C.usa}</i></p>
+    <p class="fr">${C.frances}</p>
+    <div class="utiles"><em>${tit}</em>${lista.map(([es, fr]) => `<span>${es}${fr ? `<small>${fr}</small>` : ''}</span>`).join('')}</div>
+    <div class="pie-cuad"><span class="boton lleno menor" data-a="otra">${TXT.otraVez}</span></div></div>`;
   P().onclick = (e) => { if (e.target.closest('[data-a]')) otraVez(); };
 }
 

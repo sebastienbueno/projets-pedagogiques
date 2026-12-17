@@ -17,10 +17,10 @@
 import * as THREE from 'three';
 import * as ui from '../interfaz.js';
 import { TXT, NIVELES } from '../datos.js';
-import { patio, enCuadro, sombra, vista, aPantalla } from '../escena.js';
+import { patio, enCuadro, sombra, vista, aPantalla, desdePantalla } from '../escena.js';
 import { Personaje } from '../personaje.js';
 import { Jugador } from '../jugador.js';
-import { conectar, direccion } from '../controles.js';
+import { conectar, direccion, punteroRaton } from '../controles.js';
 import { alturaSuelo, PATIO } from '../patio.js';
 import { soltar } from '../camara.js';
 import { montarMurales } from '../decorado.js';
@@ -177,7 +177,7 @@ export function nivel4({ estado, pie, guardar, terminar, profe }) {
 
   const mandos = ui.mandos({ guia: true }); document.getElementById('mandos').style.visibility = 'hidden';
   mandos.accion.style.display = 'none';
-  conectar(mandos, { accion() {}, mover: ui.quitarGuia });
+  conectar(mandos, { accion() {}, mover: ui.quitarGuia, raton: true });
 
   // la loupe reste sur la fresque ou sur le mur nu à côté d'elle
   const limitar = (p) => { const mx = mural.ancho / 2 + LUPA.fuera; p.x = Math.max(mural.x - mx, Math.min(mural.x + mx, p.x)); p.y = Math.max(mural.abajo + LUPA.suelo, Math.min(mural.abajo + mural.alto - LUPA.techo, p.y)); return p; };
@@ -303,7 +303,12 @@ export function nivel4({ estado, pie, guardar, terminar, profe }) {
     heroe.mover(dt, null, 2.2);
     // la loupe : seule pendant la démonstration, sinon sous la manette ; toujours sur la fresque
     if (guia) { const dx = guia.x - lupa.x, dy = guia.y - lupa.y, l = Math.hypot(dx, dy), paso = 2.4 * dt; if (l <= paso) lupa.set(guia.x, guia.y, lupa.z); else { lupa.x += dx / l * paso; lupa.y += dy / l * paso; } }
-    else if (!pausa) { const d = direccion(); if (d && d.fuerza > 0.05) { lupa.x += d.x * d.fuerza * LUPA.v * dt; lupa.y += d.y * d.fuerza * LUPA.v * dt; calma = 0; } else calma += dt; }
+    else if (!pausa) {
+      calma += dt;
+      const r = punteroRaton(), q = r && desdePantalla(r.x, r.y, lupa.z, w);   // la souris mène la loupe directement
+      if (q && Math.hypot(q.x - lupa.x, q.y - lupa.y) > 0.01) { lupa.x = q.x; lupa.y = q.y; calma = 0; }
+      const d = direccion(); if (d && d.fuerza > 0.05) { lupa.x += d.x * d.fuerza * LUPA.v * dt; lupa.y += d.y * d.fuerza * LUPA.v * dt; calma = 0; }
+    }
     limitar(lupa);
     const jugando = verLupa && parte === 'a' && !pausa, tipo = paso()[0];
     // une ligne du cartel : garder la loupe sur une réponse, le bord se remplit ; une réponse refusée ne compte plus tant que la
@@ -345,7 +350,7 @@ export function nivel4({ estado, pie, guardar, terminar, profe }) {
     reposo: REPOSO, zonas: ZONAS,
     trajes: () => new Set(invitados.map((q) => q.traje)).size,   // test : le nombre de tenues différentes
     ver: () => ({
-      parte, n, pausa, errores, escritas, progreso, demo: !!guia, maestra: maestra.clip, lupa: { x: lupa.x, y: lupa.y, visible: verLupa },
+      parte, n, pausa, errores, escritas, progreso, demo: !!guia, maestra: maestra.clip, lupa: { x: lupa.x, y: lupa.y, z: lupa.z, visible: verLupa },
       tipo: paso()[0] || '', linea: paso()[0] === 'cartel' ? paso()[1] : -1, lugar: paso()[0] === 'lugar' ? L.items[paso()[1]][1] : '', zona: zonaEn(lupa), marco: marcada,
       ayuda: ayuda?.palabra || ayudaZona || '', heroe: { x: heroe.g.position.x, z: heroe.g.position.z, clip: heroe.clip }, bancos: BANCOS.length,
       palabras: palabras.map((o) => ({ palabra: o.palabra, buena: paso()[0] === 'cartel' && o.palabra === A.items[paso()[1]][1], x: o.p.x, y: o.p.y, ex: o.e.x, ey: o.e.y })),

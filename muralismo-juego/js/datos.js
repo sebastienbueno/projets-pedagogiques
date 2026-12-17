@@ -135,3 +135,19 @@ export const NIVELES = [
 
 // Les quatre pigments des niches et des gouttes
 export const PIGMENTOS = ['#B5402A', '#2C5C8A', '#5F7D4A', '#D9962B'];
+
+// L'expression écrite de fin, dans le cahier (sujet, étapes, aide et mots utiles validés par l'enseignant le 17 décembre 2026,
+// sur le modèle de « La plaza de Navidad » : 80 mots en 3e ; une ligne en français, comme dans ce modèle)
+export const CUADERNO = {
+  cinta: 'En tu cuaderno · Expresión escrita',
+  titulo: 'Presenta «La trinchera» de Orozco',
+  pasos: [
+    ['El mural', '¿Qué es? ¿Quién lo pintó y cuándo?'],
+    ['Lo que vemos', '¿Qué hay a la izquierda, en el centro, a la derecha, al fondo?'],
+    ['Lo que cuenta', '¿Qué cuenta el mural? Compara con «La maestra rural» con pero.'],
+  ],
+  palabras: 80,
+  usa: 'es un mural de… · pintó · está / están · cuenta… · pero',
+  frances: 'Écris dans ton cahier, avec tes mots, en suivant les trois étapes.',
+  utiles: ['Palabras útiles', [['el muralista'], ['la Revolución'], ['el soldado'], ['la guerra'], ['el pueblo'], ['muerto'], ['triste'], ['la violencia', 'la violence'], ['los brazos', 'les bras']]],
+};
