@@ -86,6 +86,7 @@ body.en-patio #neto{background:var(--humo)}
 #palanca{left:46px;bottom:64px;width:230px;height:230px}
 #palanca i{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px;border-radius:50%;background:var(--ocre);border:6px solid var(--humo)}
 #accion{right:46px;bottom:64px;width:230px;height:230px;display:grid;place-items:center;font-family:Slab;font-size:36px;letter-spacing:2px;text-transform:uppercase;cursor:pointer}
+#accion.listo{background:var(--ocre)}
 #accion.pulsado{transform:translate(5px,5px);box-shadow:3px 3px 0 var(--humo);background:var(--ocre)}
 
 /* Pictogramme animé des commandes (début du niveau 1) */

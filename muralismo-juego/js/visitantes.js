@@ -1,5 +1,6 @@
-// Les invités du niveau 4 : le même modèle (visitante.glb), huit personnes différentes. Chemise, pantalon, ceinture,
-// chapeau, cheveux et teint sont reteints à l'affichage, aux couleurs de la palette ; la taille et la carrure changent aussi.
+// Les invités du niveau 4 : huit personnes différentes. Une femme, un enfant et un ancien ont leur propre modèle ; les cinq
+// autres partagent visitante.glb : chemise, pantalon, ceinture, chapeau, cheveux et teint sont reteints à l'affichage, aux
+// couleurs de la palette ; la taille et la carrure changent aussi.
 // La texture du modèle n'est pas modifiée : chaque zone est reconnue à sa couleur d'origine (blanc des habits, rouge de la
 // ceinture, paille du chapeau, brun des cheveux), et le blanc est chemise au-dessus de la ceinture, pantalon au-dessous.
 import * as THREE from 'three';
@@ -17,6 +18,11 @@ export const INVITADOS = [
   { camisa: C(CAL), pantalon: C(ANIL), faja: C(ROJO), sombrero: gris(0.42), pelo: gris(3.2), piel: gris(0.85), talla: 1.68, ancho: 0.9 },
   { camisa: C(SIENA), pantalon: C(CREMA), faja: C(ANIL), sombrero: gris(1.25), pelo: gris(0.35), piel: gris(0.74), talla: 1.93, ancho: 1 },
   { camisa: C(CREMA), pantalon: C(VERDE), faja: C(ANIL), sombrero: C(SIENA).multiplyScalar(2.2), pelo: gris(1), piel: gris(0.92), talla: 1.57, ancho: 1.14 },
+];
+// Les huit invités, dans l'ordre des places de la cour (SITIOS du niveau 4) : modelo, et traje (variante de INVITADOS) pour visitante.glb
+export const ELENCO = [
+  { modelo: 'visitante', traje: 0 }, { modelo: 'visitante_anciano' }, { modelo: 'visitante_mujer' }, { modelo: 'visitante', traje: 1 },
+  { modelo: 'visitante', traje: 2 }, { modelo: 'visitante', traje: 4 }, { modelo: 'visitante_nino' }, { modelo: 'visitante', traje: 3 },
 ];
 const CINTURA = 1.0;   // hauteur de la ceinture dans le modèle (mesurée : la ceinture rouge va de 0,95 à 1,05 sur 1,9)
 

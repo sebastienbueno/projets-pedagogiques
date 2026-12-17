@@ -29,8 +29,8 @@ export async function cargarTodo(alAvanzar) {
     json(A + 'MANIFEST.json'), json(A + 'obras/OBRAS.json'), json(A + 'patio/patio_plano.json')]);
   const lista = [];
   for (const [carpeta, nombres] of Object.entries({
-    personajes: ['aprendiz_chica', 'aprendiz_chico', 'maestra_muralista', 'visitante'],
-    objetos: ['andamio', 'banco', 'brocha', 'cartel', 'cubo_pintura', 'escalera', 'pigmentos'] })) {
+    personajes: ['aprendiz_chica', 'aprendiz_chico', 'maestra_muralista', 'visitante', 'visitante_mujer', 'visitante_nino', 'visitante_anciano'],
+    objetos: ['andamio', 'banco', 'bola_pintura', 'brocha', 'cartel', 'cubo_pintura', 'escalera', 'pigmentos'] })) {
     for (const n of nombres) lista.push({ n, url: `${A}${carpeta}/${n}.glb`, ko: recursos.manifiesto.modelos[n + '.glb'].ko });
   }
   lista.push({ n: '@patio', url: A + 'patio/patio_recortado.spz', ko: 26300 });
@@ -63,6 +63,7 @@ function preparar(nombre, g) {
   if (nombre === 'cubo_pintura') g.scene.traverse((o) => {
     if (o.isMesh) { o.material.metalness = 0.2; o.material.roughness = 0.75; o.material.color.setScalar(1.9); }
   });
+  if (nombre === 'bola_pintura') g.scene.traverse((o) => { if (o.isMesh) o.material.color.setScalar(1.6); });   // lisible de loin, le soir aussi
   return { escena: g.scene, clips: g.animations, escala, pie: m.bbox_min[1], alto: m.altura_objetivo_m, skin: m.skin };
 }
 
