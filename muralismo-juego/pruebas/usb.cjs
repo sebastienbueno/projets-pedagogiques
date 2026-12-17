@@ -13,6 +13,11 @@ const { chromium } = require('playwright'); const path = require('path');
   await p.waitForFunction(() => window.__juego?.listo, null, { timeout: 300000 });
   await p.evaluate(() => window.__juego.ir.nivel(0)); await p.waitForTimeout(6000);
   if (process.argv[3]) await p.screenshot({ path: process.argv[3], quality: 85 });
+  // le grand mur est dans le fichier : le niveau 3 s'y joue
+  await p.evaluate(() => window.__juego.ir.nivel(2)); await p.waitForTimeout(6000);
+  const lugar = await p.evaluate(() => window.__juego.lugar());
+  if (lugar !== 'muro') errores.push('niveau 3 : lieu « ' + lugar + ' » au lieu du grand mur');
+  console.log('niveau 3 :', lugar);
   console.log('requêtes réseau :', red, '|', errores.length ? 'ERREURS\n' + errores.join('\n') : 'console : aucune erreur');
   await nav.close(); process.exit(errores.length ? 1 : 0);
 })();
