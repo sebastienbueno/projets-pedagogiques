@@ -30,6 +30,24 @@ boton.addEventListener('pointerdown', e => { accionPendiente = true; boton.class
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => boton.addEventListener(t, () => boton.classList.remove('pulsado')));
 addEventListener('contextmenu', e => e.preventDefault());
 
+// En una tableta, con un dedo ya en la pantalla (el pulgar en la palanca, o la mano que sujeta la tableta), el navegador
+// no convierte en « click » el toque de otro dedo: ve un gesto de dos dedos. Sin esto, el altavoz, la casa, « La regla »
+// o un botón del menú no responden mientras se tiene la palanca. El toque de un solo dedo se deja al navegador.
+const PULSABLE = 'button,#tabla', dedos = new Map();        // pointerId → { el, x, y, varios }
+addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch') return;
+  const varios = dedos.size > 0; if (varios) for (const d of dedos.values()) d.varios = true;
+  dedos.set(e.pointerId, { el: e.target.closest?.(PULSABLE) || null, x: e.clientX, y: e.clientY, varios });
+}, true);
+addEventListener('pointerup', e => {
+  const d = dedos.get(e.pointerId); dedos.delete(e.pointerId);
+  if (!d || !d.varios || !d.el || d.el.disabled || !d.el.isConnected || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 30) return;
+  if (document.elementFromPoint(e.clientX, e.clientY)?.closest(PULSABLE) !== d.el) return;                // el dedo se ha ido del botón, o el botón ya no está
+  const anular = () => clearTimeout(reloj), reloj = setTimeout(() => { d.el.removeEventListener('click', anular, true); if (d.el.isConnected && !d.el.disabled) d.el.click(); }, 80);
+  d.el.addEventListener('click', anular, { capture: true, once: true });                                 // si el navegador sí da el « click », no se repite
+}, true);
+addEventListener('pointercancel', e => dedos.delete(e.pointerId), true);
+
 const en = lista => lista.some(c => teclas.has(c));
 export function leerMando() {
   let x = (en(DER) ? 1 : 0) - (en(IZQ) ? 1 : 0) + palanca.x, y = (en(ARR) ? 1 : 0) - (en(ABA) ? 1 : 0) + palanca.y;

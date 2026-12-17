@@ -283,7 +283,7 @@ body.profe #pictograma{bottom:58px}
 #hoja .orden b{display:inline-block;padding:0 9px;border:2px solid var(--tinta);border-radius:6px;letter-spacing:.5px}
 .dos{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:0 clamp(12px,2.4vw,34px);align-items:start}
 .dos>.izq{grid-column:1;grid-row:1}.dos>.der{grid-column:2;grid-row:1/3}.dos>.ayuda{grid-column:1;grid-row:2}
-#hoja{font-size:clamp(19px,2.5vw,34px)}#hoja .frases{gap:clamp(8px,2.4vh,24px)}#hoja .ayuda{margin-top:clamp(10px,3vh,30px)}
+#hoja{font-size:clamp(19px,min(2.5vw,3.9vh),34px)}#hoja .frases{gap:clamp(8px,2.4vh,24px)}#hoja .ayuda{margin-top:clamp(10px,3vh,30px)}
 .reyes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1vw,14px)}
 .reyes button{display:flex;flex-direction:column;padding:0;border:0;border-radius:12px;overflow:hidden;cursor:pointer;background:#fff;color:var(--tinta);font:700 .82em "Atkinson Hyperlegible",sans-serif;
   box-shadow:0 0 0 2px #1a1f3d55,0 5px 12px #0004;transition:transform .15s,box-shadow .15s,opacity .15s}

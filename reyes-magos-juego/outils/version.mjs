@@ -5,7 +5,7 @@ const raiz = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), v = 
 if (!/^\d+$/.test(v || '')) { console.error('Falta el número de versión.'); process.exit(1); }
 for (const f of fs.readdirSync(path.join(raiz, 'js'))) {
   const p = path.join(raiz, 'js', f), s = fs.readFileSync(p, 'utf8');
-  fs.writeFileSync(p, s.replace(/((?:from\s+|import\s*\(\s*)['"])(\.\.?\/[^'"?]+\.js)(?:\?v=\d+)?(['"])/g, `$1$2?v=${v}$3`));
+  fs.writeFileSync(p, s.replace(/((?:from\s+|import\s*\(\s*|import\s+)['"])(\.\.?\/[^'"?]+\.js)(?:\?v=\d+)?(['"])/g, `$1$2?v=${v}$3`));
 }
 const p = path.join(raiz, 'index.html');
 fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace(/(css\/juego\.css|js\/main\.js)(\?v=\d+)?/g, `$1?v=${v}`));

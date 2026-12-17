@@ -11,11 +11,11 @@
 import * as THREE from 'three';
 import { clone as clonarEsqueleto } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries as unir } from 'three/addons/utils/BufferGeometryUtils.js';
-import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=25';
-import { crearRey } from './personajes.js?v=25';
-import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=25';
-import * as ui from './interfaz.js?v=25';
-import { NIVEL4 } from './textos.js?v=25';
+import { renderer, asentar, cartel, texturaHalo } from './motor.js?v=26';
+import { crearRey } from './personajes.js?v=26';
+import { leerMando, tomarAccion, marcarAccionPosible } from './controles.js?v=26';
+import * as ui from './interfaz.js?v=26';
+import { NIVEL4 } from './textos.js?v=26';
 
 const A = 'assets/';
 const VEL = 1.4, ANCHO = 4.2, COLORES = [0xe63946, 0xf4c65a, 0x2a9d8f, 0xfdf8ea, 0xf28482, 0x4f7cff];
