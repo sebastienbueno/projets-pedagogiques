@@ -1,5 +1,6 @@
 // Interface peinte : mise à l'échelle, soubassement, cartels, étiquettes, gouttes.
 import { TXT, PIGMENTOS } from './datos.js';
+import { efecto } from './sonido.js';
 
 const $ = (s) => document.querySelector(s);
 export const ZOC = 170;            // hauteur du soubassement, en pixels de scène
@@ -128,6 +129,7 @@ export function consigna(partes, { tarde = false, pregunta = '', lado = null, li
 }
 export function frase(texto, { tarde = false, tiembla = false, lado = null } = {}) {
   cartel(texto, [tarde && 'tarde', tiembla && 'tiembla', lado && 'lado'], lado);
+  if (tiembla) efecto('error');   // « No. Leo otra vez. »
 }
 export function quitarConsigna() { $('#consigna').innerHTML = ''; }
 export function mostrarRegla(lineas) {

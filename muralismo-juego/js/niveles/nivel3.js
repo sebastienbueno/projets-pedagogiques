@@ -21,6 +21,7 @@ import { alturaSuelo, PATIO } from '../patio.js';
 import { soltar } from '../camara.js';
 import { montarMurales } from '../decorado.js';
 import { cine, sonido } from '../cine.js';
+import { efecto } from '../sonido.js';
 import { crear } from '../cargador.js';
 import { crearLanzador } from '../lanzar.js';
 import { INICIO, HEROE_X, MIRA, MIRA_B, OBRA_B, CAMARA_B, FRASE, LINEA_B, VISTA_A, vistaGeneral, vistaCerca } from './vistas3.js';
@@ -93,8 +94,9 @@ export function nivel3({ estado, pie, guardar, terminar, profe }) {
     const h = heroe.g.position; c.girar(heroe, hasta.isVector3 ? Math.atan2(hasta.x - h.x, hasta.z - h.z) : Math.PI, 0.12); heroe.poner('Idle');
     gesto = 1e-4; await c.espera(0.22);
     enMano = false;
+    efecto('lanzar');
     const p = (await tiro.lanzar(mano(v), hasta, c.cada, () => c.rapido)).clone();
-    tiro.salpicar(p); lanzados++; lanzando = false;
+    tiro.salpicar(p); efecto('salpicadura'); lanzados++; lanzando = false;
     return p;
   }
   // La mire va seule jusqu'à p (démonstration)

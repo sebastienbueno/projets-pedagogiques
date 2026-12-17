@@ -18,6 +18,7 @@ import { alturaSuelo, ponerObstaculo, acotar, PATIO } from '../patio.js';
 import { seguir, soltar, forzada } from '../camara.js';
 import { montarMurales } from '../decorado.js';
 import { cine, punteado, sonido } from '../cine.js';
+import { efecto } from '../sonido.js';
 
 const ANIL = '#2C5C8A', ROJO = '#B5402A';
 const TOMA = 1.0, DEJA = 1.1;   // à moins de 1 m d'un outil, le héros le prend ; dans l'anneau (rayon 1,2 m), il le dépose
@@ -193,7 +194,7 @@ export function nivel1({ estado, pie, guardar, terminar, profe }) {
     const cubo = heroe.carga; let bien;
     pausa = true;
     if (q.pintar) {   // partie B : le héros s'agenouille au pied du mur
-      heroe.quieto = true; heroe.g.rotation.y = Math.PI; heroe.poner('Kneeling');
+      heroe.quieto = true; heroe.g.rotation.y = Math.PI; heroe.poner('Kneeling'); efecto('pincel', { retard: 0.4 });
       heroe.carga = null; pintando = cubo; cubo.position.set(heroe.g.position.x + 0.45, heroe.g.position.y, heroe.g.position.z - 0.25);
       await c.espera(1.3);
       bien = cubo.userData.palabra === B.items[n][1];
@@ -215,7 +216,7 @@ export function nivel1({ estado, pie, guardar, terminar, profe }) {
     ui.frase(parte === 'a' ? TXT.bien : B.items[n][0].replace('____', `<b>${B.items[n][1]}</b>`));
     if (parte === 'a') { heroe.carga = null; cubo.position.set(carteles[q.cartel].zona.x, Y, carteles[q.cartel].zona.z); }
     c.desdeJuego(); await c.travelling(VISTA_MURO, 0.7);
-    await mural.descubrir(placas.shift());
+    efecto('placa', { retard: 0.15 }); await mural.descubrir(placas.shift());
     await c.espera(1.1);
     c.cortar(); soltar(); heroe.quieto = false; heroe.poner('Idle');
     cubos.forEach((k) => k.position.copy(k.userData.casa));

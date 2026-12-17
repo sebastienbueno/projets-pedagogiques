@@ -2,6 +2,7 @@
 // Chaque niveau crée son « cine » ; cortar() arrête tout quand on quitte le niveau, saltar() abrège une présentation.
 import * as THREE from 'three';
 import { patio, enCuadro } from './escena.js';
+import { efecto } from './sonido.js';
 import { forzada } from './camara.js';
 import { alturaSuelo } from './patio.js';
 
@@ -77,19 +78,5 @@ export function punteado(a, b, y) {
   return g;
 }
 
-// Son court de réussite, synthétisé
-let audio = null;
-export function sonido(notas = [[660, 0], [880, 0.11]], duree = 0.22) {
-  try {
-    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-    notas.forEach(([f, d]) => {
-      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + d;
-      o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + duree);
-      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + duree + 0.02);
-    });
-  } catch (e) { /* sans son */ }
-}
-// La fanfare de la fête finale : un arpège montant, puis l'accord tenu
-export function fanfarria() {
-  sonido([[523, 0], [659, 0.14], [784, 0.28], [1047, 0.42], [523, 0.7], [659, 0.7], [784, 0.7], [1047, 0.7]], 0.9);
-}
+// Son court de réussite
+export const sonido = () => efecto('exito');

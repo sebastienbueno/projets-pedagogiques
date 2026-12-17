@@ -1,0 +1,11 @@
+Musique, ambiances et bruitages du jeu « Los muros hablan »
+Créés avec ElevenLabs (https://elevenlabs.io), le 17 décembre 2026, pour l'enseignant.
+Formule gratuite d'ElevenLabs : usage non commercial, avec mention d'ElevenLabs.
+Niveaux sonores égalisés (ffmpeg) ; aucun autre traitement.
+
+musica_titulo.mp3     Eleven Music v2.5, 60 s : warm, gentle instrumental opening theme, nylon-string guitar, soft marimba, light strings, hand percussion, 90 BPM, without mariachi brass
+musica_niveles.mp3    Eleven Music v2.5, 90 s : calm, warm instrumental, nylon guitar fingerpicking, soft marimba, light cello, gentle hand percussion, 80 BPM, contemplative
+musica_fiesta.mp3     Eleven Music v2.5, 30 s : joyful, warm instrumental celebration, nylon guitars, marimba, light strings, hand claps, frame drum, 110 BPM, no brass
+ambiente_patio.mp3    Sound Effects v3, boucle 15 s : quiet stone courtyard, distant songbirds, light breeze
+ambiente_publico.mp3  Sound Effects v3, boucle 15 s : small crowd murmuring softly before a speech
+exito.mp3, error.mp3, salpicadura.mp3, placa.mp3, pincel.mp3, lanzar.mp3, escribir.mp3, aplausos.mp3, clic.mp3   Sound Effects v3, 0,5 à 4 s

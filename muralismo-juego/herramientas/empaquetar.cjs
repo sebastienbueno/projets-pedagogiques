@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '..'), A = path.join(R, 'assets');
 const sinRivera = process.argv.includes('sin-rivera'), ensayo = process.argv.includes('ensayo'), profe = process.argv.includes('profe');   // « ensayo » : compteur de mesure toujours affiché
-const MIME = { json: 'application/json', glb: 'model/gltf-binary', spz: 'application/octet-stream', jpg: 'image/jpeg', svg: 'image/svg+xml', woff2: 'font/woff2', ttf: 'font/ttf' };
+const MIME = { json: 'application/json', glb: 'model/gltf-binary', spz: 'application/octet-stream', jpg: 'image/jpeg', svg: 'image/svg+xml', woff2: 'font/woff2', ttf: 'font/ttf', mp3: 'audio/mpeg' };
 const dato = (f) => `data:${MIME[f.split('.').pop()]};base64,${fs.readFileSync(f).toString('base64')}`;
 
 // Numéro de version : le nombre de commits de la branche (« + » si des modifications ne sont pas encore validées).
@@ -21,6 +21,7 @@ const obras = JSON.parse(fs.readFileSync(path.join(A, 'obras/OBRAS.json')));
 const lista = ['MANIFEST.json', 'obras/OBRAS.json', 'patio/patio_plano.json', 'patio/patio_recortado.spz', 'muro/muro_grande.spz', 'cielos/cielo_dia.jpg', 'cielos/cielo_tarde.jpg',
   ...fs.readdirSync(path.join(A, 'personajes')).filter((f) => f.endsWith('.glb')).map((f) => 'personajes/' + f),
   ...fs.readdirSync(path.join(A, 'objetos')).filter((f) => f.endsWith('.glb')).map((f) => 'objetos/' + f),
+  ...fs.readdirSync(path.join(A, 'audio')).filter((f) => f.endsWith('.mp3')).map((f) => 'audio/' + f),
   ...Object.values(obras.obras).map((o) => o.archivo)];
 const incluido = {};
 for (const f of lista) {

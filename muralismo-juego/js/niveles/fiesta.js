@@ -12,7 +12,8 @@ import { Jugador } from '../jugador.js';
 import { alturaSuelo } from '../patio.js';
 import { soltar } from '../camara.js';
 import { montarMurales } from '../decorado.js';
-import { cine, fanfarria } from '../cine.js';
+import { cine } from '../cine.js';
+import { musica, fondo, efecto } from '../sonido.js';
 import { vestir, ELENCO } from '../visitantes.js';
 import { vistaGeneral, vistaCerca, VISTA_A } from './vistas3.js';
 
@@ -50,7 +51,7 @@ export function fiesta({ estado, otraVez }) {
   const lerp = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
   const avance = (k) => { const A = general(), B = general(VISTA_A.z + 0.5), e = k * k * (3 - 2 * k); c.plano({ pos: lerp(A.pos, B.pos, e), mira: lerp(A.mira, B.mira, e), fov: A.fov + (B.fov - A.fov) * e }); };
   avance(0);
-  ui.fiestaTitulo(); ui.lluvia(true); fanfarria(); ui.gotas(ui.medida.w / 2, ui.medida.h - 162, 14);
+  ui.fiestaTitulo(); ui.lluvia(true); musica('musica_fiesta', { bucle: false }); fondo('ambiente_publico', { volumen: 0.6 }); efecto('aplausos'); ui.gotas(ui.medida.w / 2, ui.medida.h - 162, 14);
 
   const tocar = () => abrirCuaderno();
   const t0 = setTimeout(() => { document.getElementById('pantalla').addEventListener('pointerdown', tocar); addEventListener('keydown', tocar); }, 1200);

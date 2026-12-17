@@ -25,6 +25,7 @@ import { alturaSuelo, PATIO } from '../patio.js';
 import { soltar } from '../camara.js';
 import { montarMurales } from '../decorado.js';
 import { cine, sonido } from '../cine.js';
+import { efecto } from '../sonido.js';
 import { crear } from '../cargador.js';
 import { ponerAtril } from '../atril.js';
 import { vestir, ELENCO } from '../visitantes.js';
@@ -73,6 +74,7 @@ export function nivel4({ estado, pie, guardar, terminar, profe }) {
   }
   pintarHoja();
   const escribir = () => new Promise((fin) => {   // une ligne de plus, en 0,8 s
+    efecto('escribir');
     escritas++; let t = 0;
     const q = c.cada((dt) => { t += dt; const k = c.rapido ? 1 : Math.min(1, t / 0.8); pintarHoja(k); if (k >= 1) { q(); fin(); } });
   });
@@ -171,7 +173,7 @@ export function nivel4({ estado, pie, guardar, terminar, profe }) {
     return Object.assign(p, { sitio: L, aplauso: 0, traje: V ? [V.camisa, V.pantalon, V.faja, V.sombrero].map((k) => k.getHexString()).join('-') : E.modelo });
   });
   const girarHacia = (q, x, z, dt, k = 6) => { let r = Math.atan2(x - q.g.position.x, z - q.g.position.z) - q.g.rotation.y; r = Math.atan2(Math.sin(r), Math.cos(r)); q.g.rotation.y += r * Math.min(1, dt * k); };
-  const aplaudir = (s = 2.4) => invitados.forEach((q) => { q.aplauso = s; q.poner('Applaudissements_debout'); });
+  const aplaudir = (s = 2.4) => (efecto('aplausos'), invitados).forEach((q) => { q.aplauso = s; q.poner('Applaudissements_debout'); });
   const maestra = new Personaje('maestra_muralista'); maestra.g.add(sombra(0.55));
   maestra.g.position.set(MAESTRA.x, alturaSuelo(MAESTRA.z), MAESTRA.z); maestra.g.rotation.y = -0.5; maestra.poner('Idle'); mundo.add(maestra.g);
 
@@ -279,7 +281,7 @@ export function nivel4({ estado, pie, guardar, terminar, profe }) {
     c.desdeJuego(); await c.travelling(vistaPlaca(), 0.9);
     await c.espera(10);
     // puis la fête : le public applaudit, l'héroïne lève les bras, la maîtresse montre le cartel
-    invitados.forEach((q) => { q.g.rotation.y = Math.atan2(ATRIL.x - q.g.position.x, ATRIL.z - q.g.position.z); q.aplauso = 1e9; q.poner('Applaudissements_debout'); });
+    invitados.forEach((q) => { q.g.rotation.y = Math.atan2(ATRIL.x - q.g.position.x, ATRIL.z - q.g.position.z); q.aplauso = 1e9; q.poner('Applaudissements_debout'); }); efecto('aplausos');
     heroe.g.position.set(3.2, alturaSuelo(-1.9), -1.9); heroe.g.rotation.y = 0.2; heroe.poner('Victoire');
     ui.lluvia(true);
     c.ir(maestra, 5.9, -2.6, 2.4).then(() => { maestra.g.rotation.y = -1.9; maestra.poner('Pointer'); });

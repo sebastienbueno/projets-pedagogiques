@@ -14,6 +14,7 @@ import { fiesta } from './niveles/fiesta.js';
 import * as camara from './camara.js';
 import { ambiente } from './escena.js';
 import { lugar } from './patio.js';
+import { musica, fondo, estadoSonido } from './sonido.js';
 
 // Mode professeur : #profe à la fin de l'adresse, ou le fichier clé USB « profe » (où il est actif d'office).
 const PROFE = !!window.__PROFE || location.hash.includes('profe');
@@ -44,6 +45,9 @@ function cambiar(pantalla) {
   document.body.classList.toggle('en-patio', enPatio);
   usar(enPatio ? patio : retablo);
   estado.pantalla = pantalla;
+  // le son : la musique du titre sur les écrans d'accueil, celle des niveaux en jeu ; dans le patio, son ambiance (la fête règle la sienne)
+  if (pantalla !== 'final') musica(pantalla === 'nivel' || pantalla === 'carton' ? 'musica_niveles' : 'musica_titulo');
+  if (pantalla !== 'nivel' && pantalla !== 'final') fondo(null);
 }
 // Mode professeur : tous les niveaux ouverts, un bouton « Saltar » et la réponse attendue. Il n'enregistre aucune progression.
 // Hors de ce mode, rien de tout cela n'existe : « anunciar » vaut null et le soubassement ne reçoit ni bouton ni réponse.
@@ -92,7 +96,7 @@ function carton(n) {
 }
 
 function nivel(n) {
-  cambiar('nivel'); estado.nivel = n; pie();
+  cambiar('nivel'); estado.nivel = n; pie(); fondo(n === 3 ? 'ambiente_publico' : 'ambiente_patio');
   salirDeNivel = [nivel1, nivel2, nivel3, nivel4][n]({ estado, pie, guardar, profe: anunciar, terminar: () => (n < 3 ? carton(n + 1) : final()) });
 }
 
@@ -120,5 +124,5 @@ ui.ajustar();
     setInterval(() => { s.textContent = Math.round(medidas.fps) + ' · ' + calidad.palier + ' · ' + lienzo.width + '×' + lienzo.height + ' · ' + devicePixelRatio.toFixed(2) + ' · ' + Math.round(medidas.peor) + ' · ' + Math.round(medidas.hz) + '/' + medidas.paso; medidas.peor = 0; }, 2000);
   }
   // Accès pour le test automatique
-  window.__patio = patio; window.__juego = { estado, medidas, ui, camara, ambiente, ir: { titulo, heroes, niveles, carton, nivel, final }, lugar: () => lugar, listo: true };
+  window.__patio = patio; window.__juego = { sonido: estadoSonido, estado, medidas, ui, camara, ambiente, ir: { titulo, heroes, niveles, carton, nivel, final }, lugar: () => lugar, listo: true };
 })().catch((e) => { console.error(e); });

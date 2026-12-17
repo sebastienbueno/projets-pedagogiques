@@ -21,6 +21,7 @@ import { alturaSuelo, ponerObstaculo, acotar, PATIO } from '../patio.js';
 import { seguir, soltar, forzada } from '../camara.js';
 import { montarMurales } from '../decorado.js';
 import { cine, punteado, sonido } from '../cine.js';
+import { efecto } from '../sonido.js';
 
 const TOMA = 1.0, DEJA = 1.1;      // partie B : à moins de 1 m d'un plateau, le héros le prend ; dans l'anneau du mur, il le dépose
 const RADIO = 0.5, PARADA = 0.6;   // partie A : une place (anneau de 50 cm de rayon) ; s'y arrêter 0,6 s vaut réponse
@@ -236,7 +237,7 @@ export function nivel2({ estado, pie, guardar, terminar, profe }) {
       ui.frase(frase); pintando = null; pausa = false; return;
     }
     // Réussite sans plaque à faire tomber : gouttes de peinture, phrase complète, et la niche compte la réussite
-    sonido();
+    sonido(); efecto('pincel', { retard: 0.2 });
     if (primero) estado.cuentas[1]++;
     pie(); ui.gotas();
     ui.frase(frase.replace('____', `<b>${buena}</b>`));
