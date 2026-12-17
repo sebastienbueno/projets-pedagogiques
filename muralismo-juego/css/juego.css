@@ -1,0 +1,164 @@
+/* Mise en page du jeu. Les couleurs, polices et composants viennent de da_kit.css, repris tel quel.
+   Toutes les tailles sont en pixels d'une scène de 1080 px de haut, mise à l'échelle par js/interfaz.js. */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{position:fixed;inset:0;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+/* Sous le canvas : les fresques et les textes à la pleine définition de l'écran, vus par les trous du rendu 3D (js/neto.js) */
+#neto{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+body.en-patio #neto{background:var(--humo)}
+#neto>*{will-change:transform}
+#lienzo{position:fixed;left:0;top:0;display:block}
+#escenario{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden;--zoc:170px}
+#escenario>div{position:absolute}
+#pantalla{left:0;right:0;top:0;bottom:var(--zoc)}
+#etiquetas{inset:0;pointer-events:none}
+#fx{inset:0;pointer-events:none;overflow:hidden}
+#mandos{inset:0;pointer-events:none}
+
+/* Apparition des éléments, comme dans les supports de classe */
+.in{animation:in .55s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--d,0)*1s)}
+@keyframes in{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.liston{display:block;filter:drop-shadow(0 8px 0 rgba(38,29,24,.18))}
+
+/* Soubassement permanent */
+#zocalo{left:0;right:0;bottom:0;height:var(--zoc);display:flex;align-items:center;justify-content:center;gap:34px;padding-top:30px}
+.nicho{position:relative;width:104px;height:114px;flex:none}
+.nicho svg{width:100%;height:100%;display:block}
+.nicho b{position:absolute;left:0;right:0;top:30px;text-align:center;font-family:Slab;font-weight:400;font-size:52px;line-height:1;color:var(--crema)}
+.nicho.actual{transform:translateY(-12px) scale(1.24)}
+.nicho.cerrado svg .mf{fill:var(--siena)}
+.nicho.cerrado b{visibility:hidden}
+#zocalo .boton{position:absolute;right:300px;top:62px;font-size:30px;padding:10px 30px;border-width:5px;box-shadow:7px 7px 0 var(--humo);background:var(--ocre)}
+#zocalo .boton:active{transform:translate(4px,4px);box-shadow:3px 3px 0 var(--humo)}
+/* Mode professeur (#profe) : « Saltar » à gauche des niches, la réponse attendue dans le coin de l'image */
+#zocalo .boton.profe{right:auto;left:300px;background:var(--crema)}
+/* Numéro de version du fichier clé USB, sur l'écran d'accueil seulement */
+#zocalo .version{position:absolute;right:22px;bottom:12px;font-weight:700;font-size:22px;line-height:1;color:var(--ocre)}
+#respuesta{left:16px;top:16px;background:var(--humo);color:var(--crema);font-weight:700;font-size:26px;line-height:1.2;padding:6px 16px;pointer-events:none}
+
+/* Écrans peints : titre, carton de niveau, final */
+.centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:26px;padding-top:70px}
+.titulo.grande{font-size:150px;text-align:center}
+.titulo.medio{font-size:112px;text-align:center}
+.titulo.final{font-size:118px;text-align:center}
+.fila{display:flex;gap:44px;align-items:center;justify-content:center}
+.boton{cursor:pointer;white-space:nowrap}
+.boton.menor{font-size:36px;padding:12px 40px;border-width:5px;box-shadow:7px 7px 0 var(--humo)}
+.boton.menor:active{transform:translate(4px,4px);box-shadow:3px 3px 0 var(--humo)}
+/* Écran « Niveles » : une carte par niveau, fermée tant que le niveau précédent n'est pas terminé */
+.fila.niveles{gap:30px;margin-top:44px;align-items:stretch}
+.nivel{display:flex;flex-direction:column;align-items:center;gap:20px;width:320px;padding:26px 16px 30px;background:var(--crema);border:7px solid var(--humo);box-shadow:12px 12px 0 var(--humo);cursor:pointer}
+.nivel b{font-family:Slab;font-weight:400;font-size:28px;letter-spacing:1px;line-height:1.15;text-transform:uppercase;text-align:center}
+.nivel:active{transform:translate(6px,6px);box-shadow:6px 6px 0 var(--humo)}
+.obra{display:flex;flex-direction:column;align-items:center;gap:16px;width:470px;padding:26px 22px 30px;background:var(--crema);border:7px solid var(--humo);box-shadow:12px 12px 0 var(--humo);cursor:pointer;text-align:center;font:700 25px/1.25 AH;color:var(--humo);text-wrap:balance}
+.obra b{font-family:Slab;font-weight:400;font-size:36px;letter-spacing:1px;line-height:1.1;text-transform:uppercase;margin:6px 0}
+.obra .etiqueta{font-size:23px;letter-spacing:1px;padding:6px 14px}
+.obra small{font:400 20px/1.3 AH;margin-top:auto;padding-top:10px}
+.nivel.cerrado{background:var(--siena);box-shadow:none;cursor:default;transform:none}
+.nivel.cerrado .etiqueta{background:var(--siena)!important}.nivel.cerrado b{visibility:hidden}
+
+/* Consigne : un cartel, une seule phrase */
+#consigna{left:0;right:0;top:34px;display:flex;justify-content:center;pointer-events:none}
+#consigna .cartel{font-size:46px;padding:16px 40px;border-width:7px;box-shadow:12px 12px 0 var(--ocre);max-width:1300px;text-align:center}
+#consigna .cartel.tarde{box-shadow:12px 12px 0 var(--rojo-tarde)}
+#consigna .cartel b{color:var(--rojo)}
+#consigna .pregunta{display:block;font-family:Slab;font-weight:400;font-size:54px;line-height:1.1;color:var(--anil);margin-bottom:6px}
+/* Niveau 2 : sur une ligne pendant le jeu (la fresque monte plus haut dans l'image) ; à côté de la fresque quand elle est montrée en grand */
+#consigna .glosa{display:block;font:400 34px/1.2 AH;color:var(--humo);margin-top:4px}
+#consigna .cartel.linea{font-size:40px;padding:14px 36px;max-width:none;white-space:nowrap}
+#consigna .cartel.linea .pregunta{display:inline;font-size:48px;margin:0 26px 0 0}
+#consigna .cartel.lado{max-width:100%;text-wrap:balance}
+/* Au-dessus de la scène 3D, les animations déplacent l'élément (left/top) sans passer par transform ni opacity. */
+#consigna .cartel,#regla span{position:relative}
+#consigna .cartel.in,#regla span.in{animation:baja .4s cubic-bezier(.2,.9,.25,1) both}
+@keyframes baja{from{top:-36px}to{top:0}}
+#consigna .cartel.tiembla{animation:tiembla .5s both}
+@keyframes tiembla{0%,100%{left:0}20%{left:-22px}40%{left:22px}60%{left:-14px}80%{left:14px}}
+
+/* Étiquettes qui suivent les objets de la scène */
+.rotulo{position:absolute;left:0;top:0;white-space:nowrap}
+.rotulo>span{display:block;transform:translate(-50%,-100%);background:var(--crema);border:5px solid var(--humo);box-shadow:7px 7px 0 var(--ocre);padding:6px 20px;font-weight:700;font-size:36px;line-height:1.2}
+.rotulo.banda>span{font-family:Slab;font-weight:400;font-size:38px;letter-spacing:2px;text-transform:uppercase;color:var(--crema);background:var(--c);box-shadow:none;padding:8px 26px}
+.rotulo.abajo>span{transform:translate(-50%,0);text-align:center;font-size:34px;line-height:1.08;padding:6px 16px 7px}
+.rotulo.respuesta>span{font-family:Slab;font-weight:400;font-size:48px;line-height:1.1;padding:6px 22px 8px}
+.rotulo.visto>span{background:var(--ocre)}
+.lupa{position:absolute;left:0;top:0}
+.rotulo.parpadea>span{animation:parpadea .5s steps(1) infinite}
+@keyframes parpadea{50%{background:var(--ocre);color:var(--humo)}}
+
+/* Commandes tactiles : boutons ronds crème, à cheval sur le soubassement */
+.redondo{position:absolute;pointer-events:auto;box-shadow:8px 8px 0 var(--humo)}
+#palanca{left:46px;bottom:64px;width:230px;height:230px}
+#palanca i{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px;border-radius:50%;background:var(--ocre);border:6px solid var(--humo)}
+#accion{right:46px;bottom:64px;width:230px;height:230px;display:grid;place-items:center;font-family:Slab;font-size:36px;letter-spacing:2px;text-transform:uppercase;cursor:pointer}
+#accion.listo{background:var(--ocre)}
+#accion.pulsado{transform:translate(5px,5px);box-shadow:3px 3px 0 var(--humo);background:var(--ocre)}
+
+/* Pictogramme animé des commandes (début du niveau 1) */
+.guia{position:absolute;pointer-events:none}
+.guia.mano{left:118px;bottom:150px;width:86px;height:86px;border-radius:50%;border:6px solid var(--humo);background:var(--rojo);animation:mano 1.6s ease-in-out infinite}
+@keyframes mano{0%,100%{transform:translate(0,0)}50%{transform:translate(70px,-50px)}}
+
+/* Gouttes de peinture */
+.gota{position:absolute;animation:vuela 1.3s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes vuela{0%{opacity:1;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.2)}}
+.gota.lluvia{top:-80px;animation:llueve linear forwards}
+@keyframes llueve{to{transform:translateY(1300px) rotate(200deg)}}
+
+/* Panneau de la règle */
+#regla{position:absolute;left:0;right:0;bottom:calc(var(--zoc) + 40px);display:flex;justify-content:center;pointer-events:none}
+#regla span{background:var(--humo);color:var(--crema);font-weight:700;font-size:40px;padding:18px 44px}
+#regla b{font-family:Slab;font-weight:400;color:var(--ocre);letter-spacing:1px}
+
+/* Chargement : une barre, aucun mot */
+#carga{inset:0;display:grid;place-items:center;background:url(../assets/direccion_artistica/yeso.svg) center/cover var(--cal)}
+#carga .barra{width:900px;height:56px;border:7px solid var(--humo);background:var(--crema);box-shadow:12px 12px 0 var(--ocre)}
+#carga .barra i{display:block;height:100%;width:0;background:var(--rojo);border-right:6px solid var(--humo)}
+.oculto{display:none!important}
+
+/* Écran d'accueil : l'image fixe en vedette. Le titre en haut au centre, la mission et « Jugar » en bas entre les deux apprentis,
+   « Niveles » et « Créditos » dans le soubassement, de part et d'autre des niches.
+   L'image a la hauteur de la zone (910 px) et reste centrée : tout se place par rapport à son milieu, quel que soit l'écran. */
+.fondo-portada{position:absolute;inset:0;background:var(--humo) url(../assets/interfaz/portada.jpg) center/auto 100% no-repeat}
+.cabecera{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center}
+.cabecera .cinta{position:relative;z-index:1;margin-bottom:-44px}
+.cabecera .liston{width:430px;height:auto}
+.cabecera .cartel{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 34px 14px;box-shadow:10px 10px 0 var(--ocre)}
+.titulo.portada{font-size:68px;white-space:nowrap}
+.cabecera .brocha{width:440px;height:14px}
+/* z-index : ces deux blocs débordent sur le soubassement, qui vient après dans la page */
+.base-portada{position:absolute;left:0;right:0;bottom:-28px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:20px;pointer-events:none}
+.base-portada>*{pointer-events:auto}
+.cartel.mision{display:flex;flex-direction:column;align-items:center;padding:12px 34px;border-width:6px;box-shadow:10px 10px 0 var(--ocre);font-size:32px;line-height:1.2}
+.mision b{color:var(--rojo)}
+.base-portada .boton{font-size:46px;padding:14px 64px}
+.pie-portada{position:absolute;left:0;right:0;top:100%;height:var(--zoc);z-index:2;pointer-events:none}
+.pie-portada .boton{position:absolute;top:62px;font-size:30px;padding:10px 30px;pointer-events:auto}
+.pie-portada [data-a=niveles]{right:calc(50% + 300px)}
+.pie-portada [data-a=creditos]{left:calc(50% + 300px)}
+.boton.late{animation:in .55s cubic-bezier(.2,.9,.25,1) both,late 1.4s steps(2) 1.2s infinite;animation-delay:calc(var(--d,0)*1s),1.2s}
+@keyframes late{50%{box-shadow:13px 13px 0 var(--rojo)}}
+#accion{animation:none}
+.tallo{position:absolute;left:-2px;top:0;width:4px;background:var(--humo);transform-origin:2px 0}
+/* Outil de l'image d'accueil (#foto-portada) : seule la 3D, sans interface */
+body.foto #escenario{display:none}
+
+/* La fête finale : le titre tamponné au-dessus des deux fresques, puis la page du cahier */
+.centro.fiesta{padding-top:28px;gap:10px;pointer-events:none}
+.sello{background:var(--crema);border:7px solid var(--humo);box-shadow:14px 14px 0 var(--ocre);padding:10px 46px 16px;font-family:Slab;font-size:96px;line-height:1;text-transform:uppercase;color:var(--humo);animation:sello .5s cubic-bezier(.3,1.6,.5,1) .35s both}
+.sello b{font-weight:400;color:var(--rojo)}
+@keyframes sello{from{opacity:0;transform:scale(1.8) rotate(-8deg)}to{opacity:1;transform:rotate(-3deg)}}
+.cuaderno{position:absolute;top:30px;background:var(--crema);border:7px solid var(--humo);box-shadow:14px 14px 0 var(--ocre);padding:20px 34px 22px;font-family:AH;font-size:26px;line-height:1.22;color:var(--humo)}
+.cinta-cuad{display:inline-block;background:var(--rojo);color:var(--crema);font-weight:700;font-size:24px;letter-spacing:1px;text-transform:uppercase;padding:4px 16px}
+.cuaderno h3{font-family:Slab;font-weight:400;font-size:44px;line-height:1.05;color:var(--anil);margin:10px 0 10px}
+.cuaderno ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.cuaderno li{display:flex;gap:16px;align-items:flex-start}
+.cuaderno li>b{flex:none;width:40px;height:40px;background:var(--humo);color:var(--crema);font-family:Slab;font-weight:400;font-size:28px;display:flex;align-items:center;justify-content:center}
+.cuaderno li em{display:block;font-style:normal;font-weight:700;color:var(--rojo)}
+.cuaderno .ay{margin:12px 0 2px}
+.cuaderno .ay b{color:var(--rojo)}
+.cuaderno .fr{font-size:21px;margin:0 0 10px;opacity:.8}
+.cuaderno .utiles{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:baseline;border-top:4px solid var(--humo);padding-top:10px;font-size:23px}
+.cuaderno .utiles em{font-style:normal;font-weight:700;width:100%}
+.cuaderno .utiles span{background:var(--cal);border:3px solid var(--humo);padding:2px 12px}
+.cuaderno .utiles small{font-size:18px;margin-left:8px;opacity:.75}
+.cuaderno .pie-cuad{display:flex;justify-content:flex-end;margin-top:16px}

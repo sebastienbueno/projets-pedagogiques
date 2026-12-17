@@ -1,0 +1,189 @@
+{
+ "unidades": "metros",
+ "archivo": "patio_recortado.spz (1,68 millones de splats, grado SH 0). Es el mundo original de World Labs sin lo que queda detras de la camara ni los puntos sueltos; no se ha modificado ningun splat.",
+ "ejes": "Y hacia arriba. El fondo del patio (galeria con los muros de yeso) esta hacia -Z. El jugador y la camara estan del lado +Z y miran hacia -Z. X positivo = derecha de la pantalla.",
+ "aviso": "El patio es fiable visto desde dentro mirando hacia -Z. El lado +Z (delante, z > 11) esta roto: la camara no debe mirar hacia +Z ni girar mas de 60 grados a cada lado.",
+ "suelo": {
+  "patio_y": 0.08,
+  "galerias_y": 0.2,
+  "nota": "El suelo visible es el del splat (losas de piedra en el patio, baldosas de barro en las galerias). Plano de colision invisible a estas alturas, con un escalon de 12 cm entre patio y galeria."
+ },
+ "zona_jugable_xz": {
+  "x": [
+   -7.6,
+   7.6
+  ],
+  "z": [
+   -2.2,
+   10.0
+  ],
+  "nota": "Patio abierto entre las columnas. El heroe puede entrar en la galeria del fondo por el arco central (x de -1.8 a 1.8) hasta z = -5.9."
+ },
+ "camara_de_referencia": {
+  "posicion": [
+   0,
+   1.9,
+   10.0
+  ],
+  "mira_a": [
+   0,
+   2.2,
+   -6.7
+  ],
+  "fov": 50,
+  "imagen_parecida": "vistas/01_frente.jpg"
+ },
+ "muros": {
+  "fondo_z": -6.69,
+  "izquierda_x": -12.04,
+  "derecha_x": 12.17,
+  "altura_techo_galeria": 5.0
+ },
+ "pilares": [
+  {
+   "centro_xz": [
+    -8.4,
+    -2.95
+   ],
+   "medio_ancho": 0.6
+  },
+  {
+   "centro_xz": [
+    -3.05,
+    -3.0
+   ],
+   "medio_ancho": 0.9
+  },
+  {
+   "centro_xz": [
+    3.0,
+    -3.05
+   ],
+   "medio_ancho": 0.95
+  },
+  {
+   "centro_xz": [
+    8.35,
+    -3.0
+   ],
+   "medio_ancho": 0.6
+  },
+  {
+   "centro_xz": [
+    -8.45,
+    1.55
+   ],
+   "medio_ancho": 0.6
+  },
+  {
+   "centro_xz": [
+    -8.45,
+    6.4
+   ],
+   "medio_ancho": 0.65
+  },
+  {
+   "centro_xz": [
+    -8.5,
+    10.55
+   ],
+   "medio_ancho": 0.5
+  },
+  {
+   "centro_xz": [
+    8.45,
+    1.55
+   ],
+   "medio_ancho": 0.6
+  },
+  {
+   "centro_xz": [
+    8.45,
+    6.25
+   ],
+   "medio_ancho": 0.65
+  },
+  {
+   "centro_xz": [
+    8.45,
+    10.6
+   ],
+   "medio_ancho": 0.5
+  }
+ ],
+ "macetas": "Dos grupos de macetas con plantas al pie de la arcada del fondo: x de -8 a -4 y x de 4 a 7.5, z = -2.7. Son obstaculos (colision baja).",
+ "arcos_del_fondo": [
+  {
+   "nombre": "central",
+   "hueco_x": [
+    -2.1,
+    2.1
+   ],
+   "altura_clave": 4.6,
+   "altura_en_los_bordes": 4.2,
+   "muro_detras_z": -6.69,
+   "libre_de_macetas": true
+  },
+  {
+   "nombre": "izquierdo",
+   "hueco_x": [
+    -7.9,
+    -3.95
+   ],
+   "muro_detras_z": -6.69,
+   "libre_de_macetas": false
+  },
+  {
+   "nombre": "derecho",
+   "hueco_x": [
+    3.95,
+    7.9
+   ],
+   "muro_detras_z": -6.69,
+   "libre_de_macetas": false
+  }
+ ],
+ "muro_de_yeso": {
+  "color_medio_rgb": [
+   0.45,
+   0.41,
+   0.38
+  ],
+  "nota": "El muro del fondo esta en sombra: es gris calido medio, no blanco. Las placas de yeso del juego toman este tono."
+ },
+ "frescos_propuestos": {
+  "niveles_1_2_4": {
+   "arco": "central",
+   "centro": [
+    0,
+    2.75,
+    -6.66
+   ],
+   "alto_max": 3.5,
+   "ancho_max": 3.7,
+   "nota": "Cuadrado de 3,4 m para La maestra rural; 2,55 x 3,4 m para Alfabetizacion. Borde inferior a y = 1,05."
+  },
+  "nivel_3": {
+   "rivera": {
+    "arco": "izquierdo",
+    "centro": [
+     -5.9,
+     2.75,
+     -6.66
+    ],
+    "lado": 3.3
+   },
+   "orozco": {
+    "arco": "derecho",
+    "centro": [
+     5.9,
+     2.75,
+     -6.66
+    ],
+    "lado": 3.3
+   },
+   "nota": "El arco central queda vacio; la carta aparece en el centro del patio. Camara centrada en x = 0."
+  }
+ },
+ "medidas_a_verificar": "Medidas tomadas sobre la nube de puntos, con una precision de unos 15 cm. Compruebalas en el motor antes de fijar nada."
+}

@@ -1,0 +1,12 @@
+# Fresques de Diego Rivera : protégées en France jusqu'au 1er janvier 2028.
+# Usage en classe uniquement (exception pédagogique). Ne jamais versionner ni publier.
+assets/obras_rivera_solo_clase/
+**/obras_rivera_solo_clase/
+
+# Supports de classe (contiennent des fresques de Rivera) : référence de travail uniquement,
+# jamais versionnés, jamais chargés par le jeu.
+assets/secuencia_solo_clase/
+**/secuencia_solo_clase/
+
+# Version clé USB : un seul fichier, qui contient les fresques de Rivera si elles sont présentes.
+usb/
