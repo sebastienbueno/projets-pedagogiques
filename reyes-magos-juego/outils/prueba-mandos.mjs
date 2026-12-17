@@ -31,11 +31,16 @@ ver('le choix du Roi lance le niveau 1', await hasta('!!window.__nivel && !!wind
 
 // ---------- direcciones (niveles 1 y 3): cada una mueve al héroe hacia su lado de la pantalla ----------
 const quieto = () => hasta('(()=>{const e=window.__nivel.estado(); return !e.cambiando && e.pausa<=0;})()', 60000);
-async function paso(tecla, ms = 700) { const a = (await E()).heroe; await mando.down(tecla); await dormir(ms); await mando.up(tecla); await dormir(250); const b = (await E()).heroe; return { x: b.x - a.x, z: b.z - a.z }; }
+// Se mantiene la dirección hasta que el héroe se ha movido 0,35 m hacia ese lado (o 6 s): el navegador sin tarjeta gráfica va a pocas imágenes por segundo.
+const HACIA = { ArrowUp: ['z', -1], KeyW: ['z', -1], ArrowDown: ['z', 1], KeyS: ['z', 1], ArrowLeft: ['x', -1], KeyA: ['x', -1], ArrowRight: ['x', 1], KeyD: ['x', 1] };
+async function paso(tecla, ms = 6000) {
+  const a = (await E()).heroe, [eje, signo] = HACIA[tecla]; await mando.down(tecla);
+  const bien = await hasta(`(window.__nivel.estado().heroe.${eje}-(${a[eje]}))*${signo}>0.35`, ms); await mando.up(tecla); await dormir(250); const b = (await E()).heroe; return { x: b.x - a.x, z: b.z - a.z, bien };
+}
 async function cuatro(nombre, teclas) {
   const d = {}; for (const [k, t] of Object.entries(teclas)) d[k] = await paso(t);
   const f = v => `${v.x.toFixed(2)};${v.z.toFixed(2)}`;
-  ver(`${nombre} : haut / bas / gauche / droite`, d.arriba.z < -0.2 && d.abajo.z > 0.2 && d.izq.x < -0.2 && d.der.x > 0.2, `déplacements (x;z) ${f(d.arriba)} | ${f(d.abajo)} | ${f(d.izq)} | ${f(d.der)}`);
+  ver(`${nombre} : haut / bas / gauche / droite`, d.arriba.bien && d.abajo.bien && d.izq.bien && d.der.bien, `déplacements (x;z) ${f(d.arriba)} | ${f(d.abajo)} | ${f(d.izq)} | ${f(d.der)}`);
 }
 const FLECHAS = { arriba: 'ArrowUp', abajo: 'ArrowDown', izq: 'ArrowLeft', der: 'ArrowRight' };
 await quieto(); await dormir(1200); await foto('02-nivel1');
@@ -43,23 +48,23 @@ ver('manette et pictogramme affichés', await visible('#palanca') && await visib
 await cuatro(PC ? 'niveau 1, flèches du clavier' : 'niveau 1, doigt sur la manette', FLECHAS);
 if (PC) {
   await cuatro('niveau 1, touches ZQSD (position des touches)', { arriba: 'KeyW', abajo: 'KeyS', izq: 'KeyA', der: 'KeyD' });
-  const c = await medio('#palanca'), a = (await E()).heroe; await page.mouse.move(c.x, c.y); await page.mouse.down(); await page.mouse.move(c.x, c.y - 55, { steps: 4 }); await dormir(700);
+  const c = await medio('#palanca'), a = (await E()).heroe; await page.mouse.move(c.x, c.y); await page.mouse.down(); await page.mouse.move(c.x, c.y - 55, { steps: 4 }); await hasta(`window.__nivel.estado().heroe.z-(${a.z})<-0.35`, 6000);
   await page.mouse.move(c.x + 300, c.y - 300, { steps: 4 }); await dormir(300); await page.mouse.up(); await dormir(250); const b = (await E()).heroe;
   ver('niveau 1, manette à l\'écran tirée à la souris', b.z - a.z < -0.2, `déplacement en z ${(b.z - a.z).toFixed(2)} ; relâchée hors de la manette : le héros s'arrête ${await (async () => { const p = (await E()).heroe; await dormir(500); const q = (await E()).heroe; return Math.hypot(q.x - p.x, q.z - p.z) < 0.02; })()}`);
   // el altavoz con el ratón, y después el teclado: Espacio y Entrar no deben volver a pulsarlo
   await page.click('#sonido'); const m1 = await mudo(); await page.keyboard.press('Space'); await page.keyboard.press('Enter'); await dormir(200); const m2 = await mudo();
   ver('haut-parleur à la souris, puis Espace et Entrée ne le rebasculent pas', m1 === true && m2 === true); await page.click('#sonido'); ver('haut-parleur : son remis', await mudo() === false);
-  const d = await paso('ArrowUp'); ver('après le clic sur le haut-parleur, les flèches répondent toujours', d.z < -0.2, `déplacement en z ${d.z.toFixed(2)}`);
-  await paso('ArrowDown', 1400);
+  const d = await paso('ArrowUp'); ver('après le clic sur le haut-parleur, les flèches répondent toujours', d.bien, `déplacement en z ${d.z.toFixed(2)}`);
+  await paso('ArrowDown');
 } else {
   // en diagonal, y la palanca mantenida mientras otro dedo toca un botón
-  await quieto(); const a = (await E()).heroe; await mando.down('ArrowDown'); await mando.down('ArrowRight'); await dormir(700); await mando.up('ArrowRight'); await mando.up('ArrowDown'); await dormir(250); const b = (await E()).heroe;
+  await quieto(); const a = (await E()).heroe; await mando.down('ArrowDown'); await mando.down('ArrowRight'); await hasta(`(()=>{const h=window.__nivel.estado().heroe; return h.x-(${a.x})>0.2 && h.z-(${a.z})>0.2;})()`, 6000); await mando.up('ArrowRight'); await mando.up('ArrowDown'); await dormir(250); const b = (await E()).heroe;
   ver('niveau 1, manette en diagonale (bas-droite)', b.x - a.x > 0.12 && b.z - a.z > 0.12, `(${(b.x - a.x).toFixed(2)};${(b.z - a.z).toFixed(2)})`);
   await mando.click('#sonido'); const m1 = await mudo(); await mando.click('#sonido'); ver('haut-parleur au doigt', m1 === true && await mudo() === false);
-  await mando.down('ArrowUp'); await dormir(300); const p0 = (await E()).heroe; await mando.click('#sonido'); await dormir(250); const m2 = await mudo(), p1 = (await E()).heroe;
+  await mando.down('ArrowUp'); await dormir(300); const p0 = (await E()).heroe; await mando.click('#sonido'); const m2 = await hasta('window.__sonido.estado().mudo===true', 4000), p1 = (await E()).heroe;
   ver('haut-parleur touché d\'un autre doigt pendant qu\'on tient la manette', m2 === true, `le héros continue d'avancer ${p1.z < p0.z - 0.05}`);
-  if (m2) await mando.click('#sonido'); await mando.up('ArrowUp'); if (await mudo()) await mando.click('#sonido'); ver('haut-parleur : son remis', await mudo() === false);
-  await paso('ArrowDown', 900);
+  if (m2) { await mando.click('#sonido'); await hasta('window.__sonido.estado().mudo===false', 4000); } await mando.up('ArrowUp'); if (await mudo()) await mando.click('#sonido'); ver('haut-parleur : son remis', await mudo() === false);
+  await paso('ArrowDown');
 }
 // la casa: vuelta al menú (en la tableta, con la palanca todavía cogida)
 if (!PC) { await mando.down('ArrowLeft'); await dormir(200); }
@@ -95,7 +100,7 @@ await mando.click('#tabla'); let cerrada = await hasta('document.querySelector("
 if (!cerrada && !PC) { await mando.up('ArrowUp'); await mando.click('#tabla'); ver('un toucher (manette lâchée) ferme le tableau', await hasta('document.querySelector("#tabla").hidden', 3000)); await mando.down('ArrowUp'); }
 if (PC) { await page.keyboard.press('Space'); const s = await hasta('window.__nivel.estado().salto>0', 3000); await dormir(300); ver('après « La regla » à la souris, Espace fait sauter et ne rouvre pas le tableau', s && await S('document.querySelector("#tabla").hidden')); }
 await mando.up('ArrowUp'); await hasta('window.__nivel.estado().salto===0', 10000); await dormir(600);
-const zb = (await E()).z; await mando.down('ArrowDown'); await dormir(1200); await mando.up('ArrowDown'); ver('niveau 2 : vers le bas, le chameau recule', (await E()).z - zb > 0.15, `${((await E()).z - zb).toFixed(1)} m`);
+const zb = (await E()).z; await mando.down('ArrowDown'); const atras = await hasta(`window.__nivel.estado().z-(${zb})>0.6`, 10000); await mando.up('ArrowDown'); ver('niveau 2 : vers le bas, le chameau recule', atras, `${((await E()).z - zb).toFixed(1)} m`);
 await mando.click('#salir'); ver('niveau 2 : maison → menu', await hasta('!document.querySelector("#menu").hidden', 8000));
 
 // ---------- nivel 3: cuatro direcciones ----------

@@ -78,7 +78,7 @@ const vigie=setInterval(async()=>{ try{ const e=await E(); pireChaussee=Math.max
 const AIR=6;   // marge minimale, en pixels, entre deux panneaux à l'arrêt
 const arretes=e=>[...e.rotulos.filter(v=>v.modo==='espera'||v.modo==='colgado'), ...(e.cartelPais?[{texto:PAYS[e.cartelPais.pais],...e.cartelPais}]:[]), ...(e.hueco?[{texto:'(place vide)',...e.hueco}]:[])];
 const chevauchements=(e,quand)=>{ const l=arretes(e); let n=0, air=1e9; for(let i=0;i<l.length;i++) for(let j=i+1;j<l.length;j++){ const a=l[i],b=l[j], dx=Math.abs(a.x-b.x)-(a.ancho+b.ancho)/2, dy=Math.abs(a.y-b.y)-(a.alto+b.alto)/2; if(dy<0) air=Math.min(air,dx); if(dx<AIR&&dy<0){ n++; console.log('PROBLÈME panneaux trop serrés',quand,':',a.texto,'/',b.texto,Math.round(dx)+' px'); } }
-  for(const a of l) if(a.x-a.ancho/2<2||a.x+a.ancho/2>1022||a.y-a.alto/2<2) console.log('PROBLÈME panneau hors écran',quand,':',a.texto,a.x,a.y);
+  for(const a of l) if(a.x-a.ancho/2<2||a.x+a.ancho/2>page.viewportSize().width-2||a.y-a.alto/2<2) console.log('PROBLÈME panneau hors écran',quand,':',a.texto,a.x,a.y);
   pireAir=Math.min(pireAir,air); return n; };
 const noterB=e=>{
   vusB.push(e.paisB+' '+e.fraseB+' | enseignes '+e.fila.join(', '));
