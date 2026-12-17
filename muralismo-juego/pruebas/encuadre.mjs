@@ -34,7 +34,7 @@ const MURAL = { x: 1.7, abajo: 1.05, arriba: 4.45, z: -6.62 };   // la fresque d
 const PUESTOS = [{ x: -3.8, z: 1.3 }, { x: 0, z: 3.8 }, { x: 4.2, z: 1.5 }];
 // Repris de js/niveles/nivel4.js (à garder identiques) : les places des mots sur le mur, la vue du faisceau (VISTA), le faisceau (FOCO)
 const SITIOS4 = [[-4.6, 5.6], [-1.5, 6.0], [1.8, 5.5], [5.0, 5.7], [-3.3, 3.9], [0.2, 3.6], [3.5, 3.8], [-4.9, 1.9], [-1.6, 1.8], [1.7, 2.1]];
-const VISTA4 = { z: 7.5, y: 2.8, bas: 0.3, haut: 7.0, consigna: 150 }, FOCO4 = { r: 1.55, x: 6.0, y0: 0.9, y1: 6.4 };
+const VISTA4 = { z: 7.5, y: 2.8, bas: -0.5, haut: 7.0, consigna: 215 }, FOCO4 = { r: 1.55, x: 6.0, y0: 0.9, y1: 6.4 };
 // Niveau 3 : les vues et les mesures sont celles du jeu (js/niveles/vistas3.js), sur le grand mur ; les fresques de js/decorado.js
 const OBRAS = JSON.parse(readFileSync(new URL('../assets/obras/OBRAS.json', import.meta.url))), prop = (id) => OBRAS.obras[id].proporcion_ancho_alto;
 usarLugar('muro');

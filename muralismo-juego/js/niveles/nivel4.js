@@ -37,7 +37,7 @@ export const FOCO = { r: 1.55, vx: 4.2, vy: 3.2, x: 6.0, y0: 0.9, y1: 6.4, tiemp
 export const SITIOS = [[-4.6, 5.6], [-1.5, 6.0], [1.8, 5.5], [5.0, 5.7], [-3.3, 3.9], [0.2, 3.6], [3.5, 3.8], [-4.9, 1.9], [-1.6, 1.8], [1.7, 2.1]].map(([x, y]) => ({ x, y }));
 const LETRA = 0.62;                                              // hauteur des lettres sur le mur (m)
 // La vue du projecteur : de la cour, à hauteur d'homme ; le mur de 0,3 m (bas) à 7 m (haut, sous la consigne), le public de dos
-const VISTA = { z: 7.5, y: 2.8, bas: 0.3, haut: 7.0, consigna: 150 };
+const VISTA = { z: 7.5, y: 2.8, bas: -0.5, haut: 7.0, consigna: 215 };   // bas : sous le pied du mur, les têtes du public en silhouette
 const APERTURA = { pos: [0, 4.6, 16.5], mira: [0, 2.2, -4], fov: 56 };
 const FIESTA = { pos: [1.4, 3.4, 9.6], mira: [1.4, 2.4, -4], fov: 56 };   // le plan de fin : le public de dos, l'héroïne, la maîtresse, le pupitre et la fresque
 const VELO = 0.8;                                               // l'opacité du noir sur le mur, la nuit venue
@@ -108,7 +108,8 @@ export function nivel4({ estado, pie, guardar, terminar, profe }) {
   const filo = new THREE.Mesh(new THREE.RingGeometry(FOCO.r + 0.16, FOCO.r + 0.2, 64), mat(0x261D18));
   for (const m of [borde, arco, filo]) { m.renderOrder = 7; m.visible = false; m.position.z = zMuro + 0.2; mundo.add(m); }
   function ponerArco(k) {
-    arco.geometry.dispose(); arco.geometry = new THREE.RingGeometry(FOCO.r - 0.02, FOCO.r + 0.16, 64, 1, Math.PI / 2, -Math.max(0.001, k) * Math.PI * 2);
+    const l = Math.max(0.001, k) * Math.PI * 2;   // de midi, dans le sens des aiguilles (un angle négatif retournerait les faces : invisibles)
+    arco.geometry.dispose(); arco.geometry = new THREE.RingGeometry(FOCO.r - 0.02, FOCO.r + 0.16, 64, 1, Math.PI / 2 - l, l);
   }
 
   // --- Les mots sur le mur : visibles seulement dans le faisceau (ou en aide, clignotants) ----------
