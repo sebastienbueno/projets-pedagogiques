@@ -1,10 +1,10 @@
 // node essai.mjs <prefijo> — joue le niveau 1 de bout en bout et prend des captures
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path';
-const require = createRequire(import.meta.url); const { chromium } = require('playwright');
+const require = createRequire(import.meta.url); const { chromium } = require('playwright'); import { MODO, CONTEXTO, crearMando } from './mando.mjs';
 const racine=path.resolve(import.meta.dirname,'../..'); const out=process.argv[2]; const heroe=process.argv[3]||'gaspar';
 const MIME={'.html':'text/html','.js':'text/javascript','.glb':'model/gltf-binary','.ttf':'font/ttf','.css':'text/css','.jpg':'image/jpeg','.png':'image/png','.json':'application/json'};
 const nav=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
-const page=await nav.newPage({viewport:{width:1024,height:640},hasTouch:true});
+const page=await nav.newPage(MODO?CONTEXTO:{viewport:{width:1024,height:640},hasTouch:true}); const mando=await crearMando(page); console.log('mode de commande :',mando.modo,JSON.stringify(page.viewportSize()));
 let erreurs=0, octets=0; const ext=[]; const vus=new Set(); const poids={inicio:0,nivel1:0}; let fase='inicio';
 page.on('console',m=>{if(m.type()==='error'){erreurs++;console.error('Console:',m.text())}}); page.on('pageerror',e=>{erreurs++;console.error('Erreur:',e.message)});
 page.on('request',r=>{ if(!r.url().startsWith('http://depot/')&&!r.url().startsWith('blob:')&&!r.url().startsWith('data:')) ext.push(r.url()); });
@@ -12,11 +12,11 @@ await page.route('http://depot/**',r=>{const f=path.join(racine,decodeURICompone
 const foto=n=>page.screenshot({path:`${out}-${n}.png`}); const E=()=>page.evaluate('window.__nivel.estado()'); const dormir=ms=>page.waitForTimeout(ms);
 const ir=(x,z)=>page.evaluate(([x,z])=>window.__nivel.ir(x,z),[x,z]);
 await page.addInitScript(()=>{window.__sinIntro=true}); await page.goto('http://depot/reyes-magos-juego/index.html'); await page.waitForFunction('window.__listo===true'); await foto('01-titulo');
-await page.click('#jugar'); await page.waitForSelector('#heroes:not([hidden])',{timeout:120000}); await dormir(1500); await foto('02-heroes'); console.log('octets titre+héros',octets);
-fase='nivel1'; await page.click(`#heroes button[data-rey=${heroe}]`); await dormir(600); await foto('03-carton');
+await mando.click('#jugar'); await page.waitForSelector('#heroes:not([hidden])',{timeout:120000}); await dormir(1500); await foto('02-heroes'); console.log('octets titre+héros',octets);
+fase='nivel1'; await mando.click(`#heroes button[data-rey=${heroe}]`); await dormir(600); await foto('03-carton');
 await page.waitForFunction('!!window.__nivel && document.querySelector("#carton").hidden',null,{timeout:180000}); await dormir(1200); await foto('04-inicio'); console.log('octets total après niveau 1',octets);
 // clavier : le héros avance
-let e0=await E(); await page.keyboard.down('ArrowUp'); await dormir(1500); await page.keyboard.up('ArrowUp'); let e1=await E();
+let e0=await E(); await mando.down('ArrowUp'); await dormir(1500); await mando.up('ArrowUp'); let e1=await E();
 console.log('clavier: déplacement', Math.hypot(e1.heroe.x-e0.heroe.x,e1.heroe.z-e0.heroe.z).toFixed(2),'m');
 // tactile : palanca
 const pal=await page.locator('#palanca').boundingBox(); const cx=pal.x+pal.width/2, cy=pal.y+pal.height/2;
@@ -35,7 +35,7 @@ await hasta('window.__nivel.estado().parte==="B" && !window.__nivel.estado().cam
 const orden=['melchor','baltasar','gaspar'];   // un camello cada vez: se maneja hasta la jaima de su Rey
 for(const [i,c] of orden.entries()){
   await hasta(`window.__nivel.estado().indice===${i} && !window.__nivel.estado().cambiando && window.__nivel.estado().pausa<=0`); e=await E(); console.log('chameau dirigé',e.activo); await dormir(700); await foto('12-camello-'+i);
-  if(i===0){ let a=await E(); await page.keyboard.down('ArrowUp'); await dormir(2500); await foto('13-camello-marcha'); await dormir(1500); await page.keyboard.up('ArrowUp'); let b=await E(); console.log('chameau au clavier', Math.hypot(b.heroe.x-a.heroe.x,b.heroe.z-a.heroe.z).toFixed(2),'m');
+  if(i===0){ let a=await E(); await mando.down('ArrowUp'); await dormir(2500); await foto('13-camello-marcha'); await dormir(1500); await mando.up('ArrowUp'); let b=await E(); console.log('chameau au clavier', Math.hypot(b.heroe.x-a.heroe.x,b.heroe.z-a.heroe.z).toFixed(2),'m');
     const malo=orden[1]; for(let k=0;k<2;k++){ await ir(e.zonas[malo].x,e.zonas[malo].z); await page.waitForSelector('#aviso:not([hidden])'); if(k==0) await foto('13-error-camello'); await ir(0,9); await dormir(2600);} await foto('13-ayuda-camello'); }
   await ir(e.zonas[c].x,e.zonas[c].z); await hasta('window.__nivel.estado().pausa>0'); await dormir(700); await foto('14-exito-B-'+i);
 }
