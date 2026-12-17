@@ -46,7 +46,7 @@ function cambiar(pantalla) {
   usar(enPatio ? patio : retablo);
   estado.pantalla = pantalla;
   // le son : la musique du titre sur les écrans d'accueil, celle des niveaux en jeu ; dans le patio, son ambiance (la fête règle la sienne)
-  if (pantalla !== 'final') musica(pantalla === 'nivel' || pantalla === 'carton' ? 'musica_niveles' : 'musica_titulo');
+  if (pantalla !== 'final' && pantalla !== 'nivel' && pantalla !== 'carton') musica('musica_titulo');
   if (pantalla !== 'nivel' && pantalla !== 'final') fondo(null);
 }
 // Mode professeur : tous les niveaux ouverts, un bouton « Saltar » et la réponse attendue. Il n'enregistre aucune progression.
@@ -89,14 +89,18 @@ function heroes() {
   };
 }
 
+// la musique de chaque niveau (son carton compris) : marimba et cordes aux niveaux 1 et 2, guitare aux niveaux 3 et 4
+const MUSICA_NIVEL = ['musica_titulo', 'musica_titulo', 'musica_niveles', 'musica_niveles'];
+
 function carton(n) {
-  cambiar('carton'); estado.nivel = n; profe.saltar = () => nivel(n); pie();
+  cambiar('carton'); musica(MUSICA_NIVEL[n]); estado.nivel = n; profe.saltar = () => nivel(n); pie();
   ui.pantallaCarton(n + 1, NIVELES[n].titulo);
   setTimeout(() => estado.pantalla === 'carton' && nivel(n), 2000);
 }
 
 function nivel(n) {
-  cambiar('nivel'); estado.nivel = n; pie(); fondo(n === 3 ? 'ambiente_publico' : 'ambiente_patio');
+  cambiar('nivel'); estado.nivel = n; pie(); musica(MUSICA_NIVEL[n]);
+  fondo(n === 3 ? 'ambiente_publico' : 'ambiente_patio', { volumen: n === 3 ? 1 : 0.35 });   // le vent du patio, discret
   salirDeNivel = [nivel1, nivel2, nivel3, nivel4][n]({ estado, pie, guardar, profe: anunciar, terminar: () => (n < 3 ? carton(n + 1) : final()) });
 }
 

@@ -18,13 +18,15 @@ const { chromium } = require('playwright'); const path = require('path');
   if (S1.cargados !== 14 || S1.estado !== 'running' || S1.musica !== 'musica_titulo') errores.push('son au titre : ' + JSON.stringify(S1));
   await p.evaluate(() => window.__juego.ir.nivel(0)); await p.waitForTimeout(6000);
   const S2 = await son(); console.log('son au niveau 1 :', JSON.stringify(S2));
-  if (S2.musica !== 'musica_niveles' || S2.ambiente !== 'ambiente_patio') errores.push('son au niveau 1 : ' + JSON.stringify(S2));
+  if (S2.musica !== 'musica_titulo' || S2.ambiente !== 'ambiente_patio') errores.push('son au niveau 1 : ' + JSON.stringify(S2));
   if (process.argv[3]) await p.screenshot({ path: process.argv[3], quality: 85 });
   // le grand mur est dans le fichier : le niveau 3 s'y joue
   await p.evaluate(() => window.__juego.ir.nivel(2)); await p.waitForTimeout(6000);
   const lugar = await p.evaluate(() => window.__juego.lugar());
   if (lugar !== 'muro') errores.push('niveau 3 : lieu « ' + lugar + ' » au lieu du grand mur');
   console.log('niveau 3 :', lugar);
+  const S3 = await son(); console.log('son au niveau 3 :', JSON.stringify(S3));
+  if (S3.musica !== 'musica_niveles' || S3.ambiente !== 'ambiente_patio') errores.push('son au niveau 3 : ' + JSON.stringify(S3));
   await p.evaluate(() => window.__juego.ir.nivel(3)); await p.waitForTimeout(6000);
   const S4 = await son(); console.log('son au niveau 4 :', JSON.stringify(S4));
   if (S4.musica !== 'musica_niveles' || S4.ambiente !== 'ambiente_publico') errores.push('son au niveau 4 : ' + JSON.stringify(S4));

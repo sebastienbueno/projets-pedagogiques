@@ -47,7 +47,7 @@ function poner(via, pedido) {
   const b = pedido && buffers[pedido.nombre];
   if (!b) return;
   const s = ctx.createBufferSource(), g = ctx.createGain();
-  s.buffer = b; s.loop = pedido.bucle; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(pedido.volumen, t + (viejo ? FUNDIDO : 0.6));
+  s.buffer = b; s.loop = pedido.bucle; if (s.loop) s.loopEnd = Math.max(1, b.duration - 1);   // la dernière seconde (silence de fin) ne revient pas à chaque tour g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(pedido.volumen, t + (viejo ? FUNDIDO : 0.6));
   s.connect(g).connect(salidas[via]); s.start(t);
   voces[via] = { nombre: pedido.nombre, s, g };
 }
