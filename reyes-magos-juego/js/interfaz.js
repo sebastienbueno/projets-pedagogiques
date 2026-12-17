@@ -1,5 +1,5 @@
-import { NO } from './textos.js?v=25';
-import { sonar, despertarAudio, ambientar } from './sonido.js?v=25';
+import { NO } from './textos.js?v=26';
+import { sonar, despertarAudio, ambientar } from './sonido.js?v=26';
 const $ = id => document.getElementById(id);
 const hud = $('hud'), consigna = $('consigna'), frase = $('frase'), aviso = $('aviso'), velo = $('velo');
 let relojAviso = 0;

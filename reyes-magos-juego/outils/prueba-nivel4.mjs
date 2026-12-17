@@ -1,25 +1,25 @@
 // node outils/prueba-nivel4.mjs <prefijo> [rey] [bc] — joue le niveau 4 de bout en bout (rue, lumières de Noël sur la place piétonne, phrases à compléter) jusqu'à l'écran de victoire ; « bc » saute la partie A
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path';
-const require = createRequire(import.meta.url); const { chromium } = require('playwright');
+const require = createRequire(import.meta.url); const { chromium } = require('playwright'); import { MODO, CONTEXTO, crearMando } from './mando.mjs';
 import { NIVEL4 } from '../js/textos.js';
 const racine=path.resolve(import.meta.dirname,'../..'); const out=process.argv[2]; const heroe=process.argv[3]||'baltasar';
 const MIME={'.html':'text/html','.js':'text/javascript','.glb':'model/gltf-binary','.ttf':'font/ttf','.css':'text/css','.jpg':'image/jpeg','.png':'image/png','.json':'application/json'};
 const nav=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
-const page=await nav.newPage({viewport:{width:1024,height:640},hasTouch:true});
+const page=await nav.newPage(MODO?CONTEXTO:{viewport:{width:1024,height:640},hasTouch:true}); const mando=await crearMando(page); console.log('mode de commande :',mando.modo,JSON.stringify(page.viewportSize()));
 let erreurs=0; const ext=[]; const vus=new Map();
 page.on('console',m=>{if(m.type()==='error'){erreurs++;console.error('Console:',m.text())}}); page.on('pageerror',e=>{erreurs++;console.error('Erreur:',e.message)});
 page.on('request',r=>{ if(!/^(http:\/\/depot\/|blob:|data:)/.test(r.url())) ext.push(r.url()); });
 await page.route('http://depot/**',r=>{const f=path.join(racine,decodeURIComponent(new URL(r.request().url()).pathname)); if(fs.existsSync(f)){const b=fs.readFileSync(f); vus.set(f,b.length); r.fulfill({body:b,contentType:MIME[path.extname(f)]||'application/octet-stream'})} else {console.error('404',f); r.fulfill({status:404,body:''})}});
 const foto=n=>page.screenshot({path:`${out}-${n}.png`}); const E=()=>page.evaluate('window.__nivel.estado()'); const dormir=ms=>page.waitForTimeout(ms);
 const hasta=async(f,ms=420000)=>{try{await page.waitForFunction(f,null,{timeout:ms,polling:100})}catch(x){console.log('BLOQUÉ sur',f,JSON.stringify(await E())); await foto('bloque'); throw x}};
-const tocar=async(que,enCartel=false)=>{const p=await page.evaluate(([q,c])=>window.__nivel.tocar(q,c),[que,enCartel]); await page.mouse.click(p.x,p.y);};
+const tocar=async(que,enCartel=false)=>{const p=await page.evaluate(([q,c])=>window.__nivel.tocar(q,c),[que,enCartel]); await mando.clickXY(p.x,p.y);};
 const R=t=>t.replace(/\.$/,'').toUpperCase();
 const pregunta=async n=>{ await hasta(`(()=>{const e=window.__nivel.estado(); return e.listo && !e.lanzando && !e.enVuelo && (${n}<0 || e.hechas===${n});})()`); return E(); };
 const cotes=[]; const noter=e=>{ cotes.push(e.ladoBueno); if(e.lados[0]===e.lados[1]||!e.lados.includes('espana')||!e.lados.includes('francia')) console.log('PROBLÈME banderoles',JSON.stringify(e.lados)); if(e.lados[e.ladoBueno]!==e.buena) console.log('PROBLÈME côté',JSON.stringify(e)); };
 await page.addInitScript(([h])=>{ if(!localStorage.getItem('reyes-magos-juego')) localStorage.setItem('reyes-magos-juego',JSON.stringify({heroe:h,hechos:[true,true,true,false],primeras:[6,9,7,null],totales:[6,10,7,null]})); },[heroe]);
 await page.goto('http://depot/reyes-magos-juego/index.html'); await page.waitForFunction('window.__listo===true');
 const avant=new Set(vus.keys());
-await page.click('#niveles button:nth-child(4)'); await dormir(400);
+await mando.click('#niveles button:nth-child(4)'); await dormir(400);
 await page.waitForFunction('!!window.__nivel && document.querySelector("#carton").hidden',null,{timeout:300000}); await dormir(1500); await foto('01-inicio');
 let e=await E(); console.log('départ',JSON.stringify(e));
 console.log('consigne :',await page.locator('#consigna').textContent(),'| phrase :',await page.locator('#frase').textContent(),'| Acción allumé',await page.evaluate('document.querySelector("#accion").classList.contains("posible")'));
@@ -35,9 +35,9 @@ console.log('arrêt 0 réussi au 3e lancer : premières',e.primeras,'| le bon gr
 
 // arrêt 1 : clavier — la flèche choisit le côté, Espace lance
 e=await pregunta(1); noter(e); console.log('avant de choisir : cible',e.elegido,'| Acción possible',await page.evaluate('document.querySelector("#accion").classList.contains("posible")'));
-await page.keyboard.press('Space'); await dormir(600); console.log('Espace sans cible : lancer ?',(await E()).lanzando);
-{ const t=e.ladoBueno?'ArrowRight':'ArrowLeft'; await page.keyboard.down(t); await hasta(`window.__nivel.estado().elegido===${e.ladoBueno}`); await page.keyboard.up(t); await foto('06-teclado'); }
-await page.keyboard.press('Space'); await hasta('window.__nivel.estado().hechas===2'); e=await E(); console.log('arrêt 1 au clavier : premières',e.primeras);
+await mando.press('Space'); await dormir(600); console.log('Espace sans cible : lancer ?',(await E()).lanzando);
+{ const t=e.ladoBueno?'ArrowRight':'ArrowLeft'; await mando.down(t); await hasta(`window.__nivel.estado().elegido===${e.ladoBueno}`); await mando.up(t); await foto('06-teclado'); }
+await mando.press('Space'); await hasta('window.__nivel.estado().hechas===2'); e=await E(); console.log('arrêt 1 au clavier : premières',e.primeras);
 
 // arrêt 2 : la carroza attend la réponse, sans chrono
 e=await pregunta(2); noter(e); await hasta('(()=>{const e=window.__nivel.estado(); return Math.abs(e.z-e.meta)<0.01;})()'); await dormir(6000); e=await E();
@@ -78,7 +78,7 @@ const vigie=setInterval(async()=>{ try{ const e=await E(); pireChaussee=Math.max
 const AIR=6;   // marge minimale, en pixels, entre deux panneaux à l'arrêt
 const arretes=e=>[...e.rotulos.filter(v=>v.modo==='espera'||v.modo==='colgado'), ...(e.cartelPais?[{texto:PAYS[e.cartelPais.pais],...e.cartelPais}]:[]), ...(e.hueco?[{texto:'(place vide)',...e.hueco}]:[])];
 const chevauchements=(e,quand)=>{ const l=arretes(e); let n=0, air=1e9; for(let i=0;i<l.length;i++) for(let j=i+1;j<l.length;j++){ const a=l[i],b=l[j], dx=Math.abs(a.x-b.x)-(a.ancho+b.ancho)/2, dy=Math.abs(a.y-b.y)-(a.alto+b.alto)/2; if(dy<0) air=Math.min(air,dx); if(dx<AIR&&dy<0){ n++; console.log('PROBLÈME panneaux trop serrés',quand,':',a.texto,'/',b.texto,Math.round(dx)+' px'); } }
-  for(const a of l) if(a.x-a.ancho/2<2||a.x+a.ancho/2>1022||a.y-a.alto/2<2) console.log('PROBLÈME panneau hors écran',quand,':',a.texto,a.x,a.y);
+  for(const a of l) if(a.x-a.ancho/2<2||a.x+a.ancho/2>page.viewportSize().width-2||a.y-a.alto/2<2) console.log('PROBLÈME panneau hors écran',quand,':',a.texto,a.x,a.y);
   pireAir=Math.min(pireAir,air); return n; };
 const noterB=e=>{
   vusB.push(e.paisB+' '+e.fraseB+' | enseignes '+e.fila.join(', '));
@@ -104,7 +104,7 @@ const poser=async(k,enCartel)=>{ await hasta(EB); await tocar('buena',enCartel);
 // l'exemple : sans rien toucher, une main montre l'enseigne, le Roi lance une étoile, l'enseigne s'allume et s'accroche à la guirlande
 await hasta('(()=>{const e=window.__nivel.estado(); return e.demo && e.faseB==="pregunta" && e.listoB;})()'); e=await E(); noterB(e); const ejemplo=e.fraseB, ordreExemple=e.fila.join();
 console.log('exemple : carroza garée',e.aparcada,'| pays sur la guirlande',e.paisVisto,'| phrase',JSON.stringify(e.fraseB),'| enseignes',JSON.stringify(e.fila),'| cadre de phrase affiché',await page.locator('#frase').isVisible(),'(attendu false : la phrase se lit sur la guirlande)');
-await tocar('mala',true); await page.keyboard.press('Space'); await dormir(1500); e=await E(); console.log('toucher et Espace pendant l\'exemple : sans effet',e.erroresB===0&&e.elegido===null||e.demo,'| erreurs',e.erroresB);
+await tocar('mala',true); await mando.press('Space'); await dormir(1500); e=await E(); console.log('toucher et Espace pendant l\'exemple : sans effet',e.erroresB===0&&e.elegido===null||e.demo,'| erreurs',e.erroresB);
 await hasta('window.__nivel.estado().mano.ver'); await dormir(600); await foto('21-ejemplo-mano'); console.log('la main de l\'exemple est visible',await page.locator('#mano').isVisible());
 await hasta('window.__nivel.estado().paso>=1'); await dormir(4500); await foto('22-ejemplo-cambia');
 await hasta('window.__nivel.estado().faseB==="hecha"'); await dormir(2500); e=await E(); await foto('23-ejemplo-hecha');
@@ -120,15 +120,15 @@ await hasta('window.__nivel.estado().faseB==="hecha"'); await dormir(2500); awai
 console.log('phrase 1 formée : cadre',JSON.stringify(await cadre()),'verte',await page.locator('#frase.bien').count()===1,'| lue sur la guirlande dans l\'ordre, enseignes allumées',surTrain(e),JSON.stringify(e.guirnalda),'| acquis',e.hechas-h0,'| premières gagnées',e.primeras-p0,'(attendu 0)');
 // phrase 2 : au clavier — Espace sans cible ne lance rien ; les flèches choisissent l'enseigne, Espace lance
 await hasta('window.__nivel.estado().nB===2'); await dormir(5000); await foto('28-salida'); await hasta(EB); e=await E(); noterB(e);
-await page.keyboard.press('Space'); await dormir(600); console.log('phrase 2 : Espace sans cible, lancer ?',(await E()).lanzando,'| Acción possible',await page.evaluate('document.querySelector("#accion").classList.contains("posible")'));
+await mando.press('Space'); await dormir(600); console.log('phrase 2 : Espace sans cible, lancer ?',(await E()).lanzando,'| Acción possible',await page.evaluate('document.querySelector("#accion").classList.contains("posible")'));
 for(let k=0;k<3;k++){
   await hasta(EB);
   for(let n=0;n<8;n++){
     e=await E(); const visibles=e.rotulos.filter(p=>p.puesto<0).sort((a,b)=>a.x-b.x), but=visibles.findIndex(p=>p.texto===e.esperado), ici=e.elegido===null?-1:visibles.findIndex(p=>p.texto===e.fila[e.elegido]);
-    if(ici===but) break; const t=ici<0||but>ici?'ArrowRight':'ArrowLeft', avant=e.elegido; await page.keyboard.down(t); await hasta(`window.__nivel.estado().elegido!==${avant}`,20000).catch(()=>{}); await page.keyboard.up(t); await dormir(250);
+    if(ici===but) break; const t=ici<0||but>ici?'ArrowRight':'ArrowLeft', avant=e.elegido; await mando.down(t); await hasta(`window.__nivel.estado().elegido!==${avant}`,20000).catch(()=>{}); await mando.up(t); await dormir(250);
   }
   if(k===0) await foto('29-teclado');
-  await page.keyboard.press('Space'); await hasta(`(()=>{const e=window.__nivel.estado(); return e.paso>${k} || e.faseB!=="pregunta";})()`);
+  await mando.press('Space'); await hasta(`(()=>{const e=window.__nivel.estado(); return e.paso>${k} || e.faseB!=="pregunta";})()`);
 }
 await hasta('window.__nivel.estado().faseB==="hecha"'); e=await E(); console.log('phrase 2 au clavier : lue sur la guirlande dans l\'ordre, enseignes allumées',surTrain(e),'| premières gagnées',e.primeras-p0,'(attendu 1)');
 // phrase 3 : quatre morceaux. Sans rien toucher, le jeu attend (pas de chrono) ; puis au doigt
@@ -150,7 +150,7 @@ await hasta('window.__nivel.estado().parte==="completar"'); await dormir(1500);
 console.log('partie C : consigne',JSON.stringify(await page.locator('#consigna').textContent()),'| glose',JSON.stringify(await page.locator('#glosa').textContent()),'| Acción visible',await page.locator('#accion').isVisible(),'manette visible',await page.locator('#palanca').isVisible(),'| compteur',await page.locator('#contador').textContent());
 const EC='(()=>{const e=window.__nivel.estado(); return e.parte==="completar" && e.listoB && !e.lanzando && !e.enVuelo;})()';
 // viser une enseigne qui passe : il faut qu'elle soit entièrement à l'écran
-const viser=async que=>{ for(let n=0;n<600;n++){ const p=await page.evaluate(q=>window.__nivel.tocar(q),que); if(p&&p.ok){ await page.mouse.click(p.x,p.y); return true; } await dormir(250); } console.log('PROBLÈME : cible jamais visible',que); return false; };
+const viser=async que=>{ for(let n=0;n<600;n++){ const p=await page.evaluate(q=>window.__nivel.tocar(q),que); if(p&&p.ok){ await mando.clickXY(p.x,p.y); return true; } await dormir(250); } console.log('PROBLÈME : cible jamais visible',que); return false; };
 const pC=(await E()).primeras, hC=(await E()).hechas, vuesC=[]; let lettreC=1e9;
 for(let i=0;i<8;i++){
   await hasta(`window.__nivel.estado().nC===${i}`); await hasta(EC); e=await E();
@@ -177,16 +177,16 @@ for(let i=0;i<8;i++){
     await hasta(EC); await viser('buena');
   } else if(i===1){
     // clavier : Espace sans cible ne lance rien ; les flèches choisissent parmi les enseignes entièrement visibles, Espace lance
-    await page.keyboard.press('Space'); await dormir(600); console.log('phrase C2 : Espace sans cible, lancer ?',(await E()).lanzando);
+    await mando.press('Space'); await dormir(600); console.log('phrase C2 : Espace sans cible, lancer ?',(await E()).lanzando);
     for(let essai=0;essai<12&&(await E()).nC===i&&(await E()).faseB==='pregunta';essai++){
       await hasta(EC,60000).catch(()=>{}); if((await E()).faseB!=='pregunta') break;
       for(let n=0;n<40;n++){
         e=await E(); const vis=e.rotulos.filter(p=>!p.fijo&&p.ok).sort((a,b)=>a.x-b.x), but=vis.findIndex(p=>p.texto===e.buenaC), ici=e.elegido===null?-1:vis.findIndex(p=>p.texto===e.fila[e.elegido]);
         if(but<0){ await dormir(400); continue; } if(ici===but) break;
-        const t=ici<0||but>ici?'ArrowRight':'ArrowLeft', avant=e.elegido; await page.keyboard.down(t); await hasta(`window.__nivel.estado().elegido!==${avant}`,20000).catch(()=>{}); await page.keyboard.up(t); await dormir(250);
+        const t=ici<0||but>ici?'ArrowRight':'ArrowLeft', avant=e.elegido; await mando.down(t); await hasta(`window.__nivel.estado().elegido!==${avant}`,20000).catch(()=>{}); await mando.up(t); await dormir(250);
       }
       e=await E(); if(e.elegido===null||e.fila[e.elegido]!==e.buenaC) continue;
-      if(essai===0) await foto('33-completar-teclado'); await page.keyboard.press('Space'); await dormir(600);
+      if(essai===0) await foto('33-completar-teclado'); await mando.press('Space'); await dormir(600);
       await hasta(`(()=>{const e=window.__nivel.estado(); return e.nC>${i} || e.faseB!=="pregunta" || (!e.lanzando && !e.enVuelo);})()`);
     }
   } else { if(i===2) await foto('34-completar'); await viser('buena'); }
@@ -205,10 +205,10 @@ console.log('fps (logiciel)',await page.evaluate('window.__juego.fps()'),JSON.st
 console.log('avant le bilan : panneau visible',await page.locator('#mural').isVisible(),'| Acción visible',await page.locator('#accion').isVisible());
 await page.evaluate('window.__nivel.avanzar(4)'); await hasta('window.__nivel.estado().mural'); await dormir(1500); await foto('11-mural');
 console.log('bilan :',(await page.locator('#mural h3').allTextContents()).join(' | '),'→',(await page.locator('#mural p').allTextContents()).join(' / '),'| Acción visible',await page.locator('#accion').isVisible());
-await page.keyboard.press('Space'); await dormir(1500); console.log('Espace trop tôt : écran final ?',await page.locator('#final').isVisible());
+await mando.press('Space'); await dormir(1500); console.log('Espace trop tôt : écran final ?',await page.locator('#final').isVisible());
 await page.evaluate('window.__nivel.avanzar(5)'); await hasta('window.__nivel.estado().seguir'); await dormir(800); console.log('ensuite : Acción visible',await page.locator('#accion').isVisible(),'allumé',await page.evaluate('document.querySelector("#accion").classList.contains("posible")')); await foto('12-seguir');
 clearInterval(vigie); console.log('enfants vus sur la chaussée jusqu\'à la fin',Math.max(pireChaussee,(await E()).enCalzada),'(attendu 0)');
-await page.keyboard.press('Space'); await page.waitForSelector('#final:not([hidden])',{timeout:300000}); await dormir(1200); await foto('13-victoria');
+await mando.press('Space'); await page.waitForSelector('#final:not([hidden])',{timeout:300000}); await dormir(1200); await foto('13-victoria');
 e=await E(); console.log('écran de victoire : scène 3D',e.fiesta===true,'| Rois',e.orden.join(', '),'| le héros au centre',e.orden[1]===heroe,'| enfants',e.ninos,'| panneau du bilan encore là',await page.locator('#mural').isVisible(),'| HUD caché',await page.locator('#hud').isHidden(),'| titre déjà là',await page.evaluate('document.querySelector("#final").classList.contains("titulo")'),'(attendu false)');
 // la félicitation : on avance la scène à la main jusqu'à chaque moment du déroulé
 const momento=async(m,max=14)=>{ for(let k=0;k<max*10;k++){ const x=await E(); if(x.momentos.includes(m)) return x; await page.evaluate('window.__nivel.avanzar(0.1)'); } console.log('PROBLÈME : moment jamais atteint',m); return E(); };
@@ -220,18 +220,18 @@ await hasta('document.querySelector("#final").classList.contains("listo")',18000
 console.log('textes :',JSON.stringify(await page.locator('#muy-bien').textContent()),JSON.stringify(await page.locator('#final h1').textContent()),'|',(await page.locator('#resultados li').allInnerTexts()).map(t=>t.replace(/\n/g,' ')).join(' ; '),'| boutons',JSON.stringify(await page.locator('#botones-final button').allTextContents()),'(attendu « Mi cuaderno » seul) visible',await page.locator('#al-cuaderno').isVisible(),'| « Jugar otra vez » visible',await page.locator('#otra-vez').isVisible(),'(attendu false)');
 console.log('sauvegarde',await page.evaluate('localStorage.getItem("reyes-magos-juego")'));
 // « Mi cuaderno » : les deux pages, puis retour au menu
-await page.click('#al-cuaderno'); await page.waitForSelector('#cuaderno:not([hidden])',{timeout:30000}); await dormir(900); await foto('15-cuaderno-1');
+await mando.click('#al-cuaderno'); await page.waitForSelector('#cuaderno:not([hidden])',{timeout:30000}); await dormir(900); await foto('15-cuaderno-1');
 const hoja=()=>page.evaluate(()=>{const h=document.getElementById('hoja'); return {desborda:h.scrollHeight-h.clientHeight,ancho:h.scrollWidth-h.clientWidth,frases:[...h.querySelectorAll('.frases li')].length,huecos:h.querySelectorAll('.hueco').length,imagenes:[...h.querySelectorAll('img')].filter(i=>i.complete&&i.naturalWidth>0).length,letra:Math.min(...[...h.querySelectorAll('.frases p')].map(p=>parseFloat(getComputedStyle(p).fontSize)))}});
 console.log('cahier, consigne',JSON.stringify(await page.locator('#cuaderno-consigna').textContent()),'| page 1',JSON.stringify(await hoja()),'(attendu 5 phrases, 6 blancs, 3 images) | « Jugar otra vez » visible',await page.locator('#otra-vez').isVisible(),'(attendu false)');
-await page.click('.reyes button:nth-child(3)'); console.log('Roi coché',await page.locator('.reyes button.elegido').count());
-await page.click('#cuaderno-paginas button.sig'); await dormir(700); await foto('16-cuaderno-2'); console.log('page 2',JSON.stringify(await hoja()),'(attendu 4 phrases, 8 blancs, 0 image) | pays',JSON.stringify(await page.locator('.pais').allTextContents()),'| « Jugar otra vez » visible',await page.locator('#otra-vez').isVisible(),'(attendu true)');
-await page.click('#cuaderno-menu'); await page.waitForSelector('#menu:not([hidden])',{timeout:30000}); await dormir(600); await foto('17-menu'); console.log('maison → menu | bouton « Mi cuaderno » au menu',await page.locator('#menu-cuaderno').isVisible());
+await mando.click('.reyes button:nth-child(3)'); console.log('Roi coché',await page.locator('.reyes button.elegido').count());
+await mando.click('#cuaderno-paginas button.sig'); await dormir(700); await foto('16-cuaderno-2'); console.log('page 2',JSON.stringify(await hoja()),'(attendu 4 phrases, 8 blancs, 0 image) | pays',JSON.stringify(await page.locator('.pais').allTextContents()),'| « Jugar otra vez » visible',await page.locator('#otra-vez').isVisible(),'(attendu true)');
+await mando.click('#cuaderno-menu'); await page.waitForSelector('#menu:not([hidden])',{timeout:30000}); await dormir(600); await foto('17-menu'); console.log('maison → menu | bouton « Mi cuaderno » au menu',await page.locator('#menu-cuaderno').isVisible());
 // la félicitation rejouée, passée d'un toucher ; puis le cahier et, à sa dernière page, « Jugar otra vez »
-await page.evaluate(()=>{window.__juego.final()}); await page.waitForSelector('#final:not([hidden])',{timeout:300000}); await dormir(1600); await page.mouse.click(512,300); await dormir(500); e=await E();
+await page.evaluate(()=>{window.__juego.final()}); await page.waitForSelector('#final:not([hidden])',{timeout:300000}); await dormir(1600); await mando.clickXY(512,300); await dormir(500); e=await E();
 console.log('un toucher passe la scène : scores',e.cuenta,'| rideau ouvert',e.telon,'| Rois en place',e.llegan.join(','),'| moments',e.momentos.join(','));
 await hasta('document.querySelector("#final").classList.contains("listo")',180000);
-await page.click('#al-cuaderno'); await page.waitForSelector('#cuaderno:not([hidden])',{timeout:30000}); await dormir(900); await page.click('#cuaderno-paginas button.sig'); await dormir(500);
-await page.click('#otra-vez'); await page.waitForSelector('#heroes:not([hidden])',{timeout:120000}); console.log('Jugar otra vez (fin du cahier) → choix du héros : oui | cahier caché',await page.locator('#cuaderno').isHidden());
+await mando.click('#al-cuaderno'); await page.waitForSelector('#cuaderno:not([hidden])',{timeout:30000}); await dormir(900); await mando.click('#cuaderno-paginas button.sig'); await dormir(500);
+await mando.click('#otra-vez'); await page.waitForSelector('#titulo:not([hidden])',{timeout:120000}); console.log('Jugar otra vez (fin du cahier) → écran titre : oui | cahier caché',await page.locator('#cuaderno').isHidden(),'| sauvegarde',await page.evaluate('localStorage.getItem("reyes-magos-juego")'));
 console.log('erreurs console',erreurs,'requêtes externes',ext.length, ext.slice(0,3));
 let poids=0; for(const [f,n] of vus) if(!avant.has(f)) poids+=n; console.log('poids des fichiers propres au niveau 4',(poids/1e6).toFixed(1),'Mo');
 console.log('son :', JSON.stringify(await page.evaluate(() => { const e = window.__sonido.estado(); return { contexte: e.contexto, musique: e.musica, ambiance: e.ambiente, manquants: e.fallos, joues: e.sonados }; })));

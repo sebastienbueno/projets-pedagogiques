@@ -1,13 +1,14 @@
 import * as THREE from 'three';
-import { renderer, ajustar, crearCargador, liberar, texturaHalo } from './motor.js?v=25';
-import { crearRey } from './personajes.js?v=25';
-import * as ui from './interfaz.js?v=25';
-import { NIVELES, IDS, REYES, FINAL, PROFE, NO_CARGA, CUADERNO } from './textos.js?v=25';
+import { renderer, ajustar, crearCargador, liberar, texturaHalo } from './motor.js?v=26';
+import { crearRey } from './personajes.js?v=26';
+import * as ui from './interfaz.js?v=26';
+import './controles.js?v=26';               // teclado, palanca y toques: activos desde la pantalla de título
+import { NIVELES, IDS, REYES, FINAL, PROFE, NO_CARGA, CUADERNO } from './textos.js?v=26';
 
 const CLAVE = 'reyes-magos-juego';
 const NIVELES_LISTOS = 4;                 // niveles ya construidos
 const ESTRELLAS = [6, 10, 13, 20];        // estrellas de cada nivel: una por frase lograda. Nivel terminado = todas (no es una nota).
-const fabricas = [() => import('./nivel1.js?v=25'), () => import('./nivel2.js?v=25'), () => import('./nivel3.js?v=25'), () => import('./nivel4.js?v=25')];
+const fabricas = [() => import('./nivel1.js?v=26'), () => import('./nivel2.js?v=26'), () => import('./nivel3.js?v=26'), () => import('./nivel4.js?v=26')];
 const partida = { heroe: null, hechos: [false, false, false, false], primeras: [null, null, null, null], totales: [null, null, null, null] };
 const MODO_PROFE = location.hash === '#profe' || new URLSearchParams(location.search).has('profe');         // todos los niveles abiertos, botón « Saltar » y respuesta esperada
 try { Object.assign(partida, JSON.parse(localStorage.getItem(CLAVE)) || {}); } catch { /* sin almacenamiento: se juega igual */ }
@@ -26,12 +27,14 @@ document.getElementById('al-menu').textContent = PROFE.menu; document.getElement
 let saliendo = false;
 async function alMenu() { if (saliendo || document.getElementById('velo').classList.contains('negro')) return; saliendo = true; await ui.fundido(true); menu(); await ui.fundido(false); saliendo = false; }
 for (const id of ['salir', 'al-menu']) document.getElementById(id).addEventListener('click', e => { e.currentTarget.blur(); alMenu(); });
-// Empezar de nuevo (modo profesor): borra la partida guardada y vuelve a la pantalla de título.
-document.getElementById('de-nuevo').addEventListener('click', async e => {
-  e.currentTarget.blur(); if (saliendo) return; saliendo = true;
-  Object.assign(partida, { heroe: null, hechos: [false, false, false, false], primeras: [null, null, null, null], totales: [null, null, null, null], fiesta: false }); guardar(); pendiente = null;
+// Empezar de nuevo: borra la partida guardada y vuelve a la pantalla de título (héroe, niveles y estrellas, todo desde el principio).
+// El alumno (« Jugar otra vez », al final del cuaderno) conserva el acceso a « Mi cuaderno » en el menú; el profesor (« Empezar de nuevo ») lo borra todo.
+async function deNuevo(todo) {
+  if (saliendo) return; saliendo = true; ui.despertarAudio(); turnoFinal++; pendiente = null;
+  Object.assign(partida, { heroe: null, hechos: [false, false, false, false], primeras: [null, null, null, null], totales: [null, null, null, null], fiesta: !todo && !!partida.fiesta }); guardar();
   await ui.fundido(true); titulo(); await ui.fundido(false); saliendo = false;
-});
+}
+document.getElementById('de-nuevo').addEventListener('click', e => { e.currentTarget.blur(); deNuevo(true); });
 document.body.classList.toggle('profe', MODO_PROFE);
 const verProfe = () => { cajaProfe.hidden = !MODO_PROFE; document.getElementById('saltar').hidden = !actual?.profe; if (!actual?.profe) { respuestaVista = null; cajaRespuesta.textContent = ''; } };
 function soltar() { window.__nivel = null; if (actual) { const a = actual; actual = null; liberar(a.escena); renderer.renderLists.dispose(); } verProfe(); }
@@ -53,7 +56,7 @@ document.getElementById('jugar').addEventListener('click', () => { ui.despertarA
 async function intro() {
   ui.ambientar('tema');
   const numero = document.getElementById('carton-numero'); ui.carton('', ''); numero.hidden = true;
-  const { crear } = await import('./intro.js?v=25');
+  const { crear } = await import('./intro.js?v=26');
   let fin = false;
   const terminar = async () => {
     if (fin) return; fin = true; removeEventListener('pointerdown', terminar); removeEventListener('keydown', terminar);
@@ -122,7 +125,7 @@ let turnoFinal = 0, fiestaActual = null, inicioFinal = 0, deGolpe = false;
 async function final() {
   soltar(); const turno = ++turnoFinal; ui.ambientar('fiesta', 'calle');
   const numero = document.getElementById('carton-numero'); ui.carton('', ''); numero.hidden = true;
-  const { crear } = await import('./victoria.js?v=25');
+  const { crear } = await import('./victoria.js?v=26');
   const fiesta = await crear({ heroe: partida.heroe, cargador: crearCargador(ui.progreso) });
   numero.hidden = false; if (turno !== turnoFinal) { liberar(fiesta.escena); return; }
   const p = document.getElementById('final'), lista = document.getElementById('resultados'), muyBien = document.getElementById('muy-bien'); lista.textContent = ''; p.classList.remove('titulo', 'felices', 'cuenta', 'listo');
@@ -161,10 +164,7 @@ function saltarFiesta(e) {
   deGolpe = true; fiestaActual.saltar(); deGolpe = false;
 }
 document.getElementById('final').addEventListener('pointerdown', saltarFiesta); addEventListener('keydown', saltarFiesta);
-document.getElementById('otra-vez').addEventListener('click', async () => {
-  if (saliendo) return; saliendo = true; ui.despertarAudio(); turnoFinal++; pendiente = null;
-  await ui.fundido(true); soltar(); await elegirHeroe(); await ui.fundido(false); saliendo = false;
-});
+document.getElementById('otra-vez').addEventListener('click', e => { e.currentTarget.blur(); deNuevo(false); });
 
 // ---------- « Mi cuaderno »: la expresión escrita, después del juego ----------
 // Nada se escribe en la pantalla ni se guarda: el alumno copia y completa las frases en su cuaderno. Una parte por página.
@@ -241,7 +241,7 @@ function menu() {
     b.addEventListener('click', () => { ui.despertarAudio(); pendiente = i; partida.heroe ? empezar(i) : elegirHeroe(); });
     caja.append(b);
   });
-  const c = document.getElementById('menu-cuaderno'); c.textContent = CUADERNO.boton; c.hidden = !(MODO_PROFE || partida.hechos[NIVELES_LISTOS - 1]);       // la expresión escrita: cuando el juego está terminado
+  const c = document.getElementById('menu-cuaderno'); c.textContent = CUADERNO.boton; c.hidden = !(MODO_PROFE || partida.fiesta || partida.hechos[NIVELES_LISTOS - 1]);       // la expresión escrita: cuando el juego se ha terminado una vez (sigue ahí después de « Jugar otra vez »)
   ui.mostrarPantalla('menu');
 }
 
