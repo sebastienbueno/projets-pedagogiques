@@ -235,7 +235,7 @@ export function nivel4({ estado, pie, guardar, terminar, profe }) {
       ui.consigna(L.consigna, { pregunta: texto }); pausa = false; return;
     }
     // Réussite : le cadre entoure les personnages, le public applaudit, la phrase avec le lieu en gras
-    sonido(); ayudaZona = null; marcar(marco, MARCOS[marco]);
+    sonido(); ayudaZona = null; marcar(marco, MARCOS[marco]); verLupa = false;   // la loupe s'efface : le cadre se voit en entier
     if (primero) estado.cuentas[3]++;
     pie(); ui.gotas(); aplaudir(); heroe.poner('Saluer');
     ui.frase(texto.replace(SITIOS[sitio], `<b>${SITIOS[sitio]}</b>`));

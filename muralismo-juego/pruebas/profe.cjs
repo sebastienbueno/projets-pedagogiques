@@ -96,8 +96,8 @@ const util = (p) => ({
     await u.pulsar('[data-a=saltar]'); await s.p.waitForTimeout(600);
   }
   await u.libre('b'); log('niveau 3, partie B');
-  const BUENAS3 = ['nació', 'vivió', 'pintó', 'pintó'];
-  for (let i = 0; i < 4; i++) {
+  const BUENAS3 = ['nació', 'vivió', 'pintó', 'pintó', 'nació', 'vivió'];
+  for (let i = 0; i < BUENAS3.length; i++) {
     await u.libre('b');
     const v = await u.ver(), r = (await u.profe()).respuesta;
     comprobar(v.parte === 'b' && v.n === i && r === BUENAS3[i] && v.cubos.length === 6 && v.cubos.filter((d) => d.buena).map((d) => d.palabra).join() === BUENAS3[i], `niveau 3, partie B, phrase ${i + 1} : réponse « ${r} » (attendu « ${BUENAS3[i]} »), sur un des six objets`);
